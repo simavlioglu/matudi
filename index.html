@@ -3,380 +3,285 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#05030f">
+<meta name="theme-color" content="#090b12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Babavance">
 <link rel="manifest" href="manifest.json">
-<title>Babavance Gamecenter by Tahasonn</title>
+<title>Babavance — Oyun Salonu</title>
 <style>
 :root{
-  --bg1:#05030f; --bg2:#0a0620; --bg3:#000;
-  --accent:#ff2ec2; --accent2:#00e5ff; --gold:#ffcf3f; --green:#39ffb0;
-  --glass:rgba(255,255,255,.045); --glass-b:rgba(255,255,255,.1);
-  --txt:#f1ecff; --txt-dim:#8e8ab8;
+  --bg:#090b12; --surface:#121521; --surface2:#181c2c;
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.15);
+  --txt:#f4f6fb; --muted:#8c93ab; --accent:#6366f1; --accent2:#22d3ee; --gold:#fbbf24;
 }
-*{box-sizing:border-box;}
-html,body{height:100%;}
-body{
-  margin:0; min-height:100vh; color:var(--txt); font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
-  background:
-    radial-gradient(circle at 15% -5%, rgba(255,46,194,.28), transparent 42%),
-    radial-gradient(circle at 85% 0%, rgba(0,229,255,.22), transparent 42%),
-    linear-gradient(180deg, var(--bg1), var(--bg2) 50%, var(--bg3));
-  background-attachment:fixed;
-  position:relative;
-}
-body::before{
-  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
-  background-image:
-    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
-  background-size:42px 42px;
-  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 85%);
-}
-.wrap{max-width:1000px; margin:0 auto; padding:34px 18px 60px; position:relative; z-index:1;}
-.hero{text-align:center; margin-bottom:40px;}
-.hero .badge{
-  display:inline-flex; align-items:center; gap:8px; background:var(--glass); border:1px solid var(--glass-b);
-  padding:7px 16px; border-radius:30px; font-size:12.5px; color:var(--txt-dim); margin-bottom:18px; font-weight:700;
-  letter-spacing:.3px; box-shadow:0 0 0 1px rgba(0,229,255,.08) inset;
-}
-.hero h1{
-  font-size:clamp(30px,8vw,52px); margin:0; font-weight:900; letter-spacing:.5px; line-height:1.08;
-  background:linear-gradient(90deg,var(--accent2),var(--accent),var(--gold),var(--accent2));
-  -webkit-background-clip:text; background-clip:text; color:transparent;
-  background-size:300% auto; animation:shine 7s linear infinite;
-  filter:drop-shadow(0 0 22px rgba(255,46,194,.35));
-}
-@keyframes shine{to{background-position:300% center;}}
-.hero p{color:var(--txt-dim); font-size:15px; margin:12px 0 0;}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+html,body{min-height:100%; background:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;}
+body{padding-bottom:calc(74px + env(safe-area-inset-bottom));}
 
-.cat-title{
-  display:flex; align-items:center; gap:10px; margin:38px 0 16px; font-size:19px; font-weight:800;
-  padding-bottom:10px; border-bottom:1px solid var(--glass-b);
+/* Minimal Sticky Topbar */
+.topbar{
+  position:sticky; top:0; z-index:50;
+  background:rgba(9,11,18,.84); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
 }
-.cat-title .icon{width:30px; height:30px; flex-shrink:0; filter:drop-shadow(0 0 8px rgba(255,46,194,.25));}
-.cat-title .count{
-  font-size:12px; font-weight:700; color:var(--txt-dim); background:var(--glass); border:1px solid var(--glass-b);
-  padding:3px 10px; border-radius:20px; margin-left:4px;
+.topbar-in{max-width:1040px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.brand{display:flex; align-items:center; gap:9px; text-decoration:none; color:var(--txt);}
+.logo{
+  width:32px; height:32px; border-radius:10px; display:grid; place-items:center;
+  font-weight:900; font-size:15px; color:#fff;
+  background:linear-gradient(135deg,#6366f1,#ec4899);
 }
+.brand-t{font-weight:800; font-size:15.5px; letter-spacing:-.01em;}
+.brand-s{font-size:11px; color:var(--muted); font-weight:600; margin-left:4px;}
+.top-act{display:flex; align-items:center; gap:8px;}
+.pill-btn{
+  background:var(--surface); border:1px solid var(--line); color:var(--txt);
+  padding:6px 12px; border-radius:999px; font-size:12.5px; font-weight:700;
+  cursor:pointer; display:inline-flex; align-items:center; gap:6px; transition:border-color .15s;
+}
+.pill-btn:hover{border-color:var(--line2);}
+.install-btn{display:none; background:var(--txt); color:#090b12; border:none;}
+.install-btn.show{display:inline-flex;}
 
-.grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:16px;}
-.g-card{
-  position:relative; display:block; text-decoration:none; color:var(--txt);
-  background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
-  border:1px solid var(--glass-b); border-radius:18px; padding:20px;
-  overflow:hidden; cursor:pointer; transition:transform .22s cubic-bezier(.2,.8,.3,1.1), box-shadow .22s, border-color .22s;
-  box-shadow:0 8px 24px rgba(0,0,0,.4);
-}
-.g-card::after{
-  content:""; position:absolute; inset:0; border-radius:18px; padding:1px;
-  background:linear-gradient(135deg, var(--card-color,var(--accent)), transparent 40%);
-  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite:xor; mask-composite:exclude; opacity:0; transition:opacity .22s; pointer-events:none;
-}
-.g-card:hover{transform:translateY(-6px) scale(1.015); border-color:transparent; box-shadow:0 18px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.04);}
-.g-card:hover::after{opacity:1;}
-.g-card:active{transform:translateY(-2px) scale(.995);}
-.g-card .glow{
-  position:absolute; top:-50px; right:-50px; width:160px; height:160px; border-radius:50%;
-  background:radial-gradient(circle, var(--card-color,var(--accent)) 0%, transparent 70%); opacity:.3; pointer-events:none;
-}
-.g-card .icon-wrap{
-  width:54px; height:54px; border-radius:15px; display:flex; align-items:center; justify-content:center;
-  background:linear-gradient(135deg, var(--card-color,var(--accent)), var(--card-color2,var(--accent2))); margin-bottom:14px;
-  box-shadow:0 6px 18px -2px var(--card-color,rgba(0,0,0,.5));
-}
-.g-card .icon-wrap svg{width:30px; height:30px;}
-.g-card h3{margin:0 0 6px; font-size:17px; font-weight:800;}
-.g-card p{margin:0 0 12px; font-size:13px; color:var(--txt-dim); line-height:1.5; min-height:38px;}
-.g-card .meta{display:flex; gap:8px; flex-wrap:wrap;}
-.g-card .pill{
-  font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; background:rgba(255,255,255,.06);
-  border:1px solid var(--glass-b); color:var(--txt-dim);
-}
-.g-card .pill.on{color:#04120e; background:var(--green); border-color:var(--green); font-weight:800;}
+/* Main Container */
+.wrap{max-width:1040px; margin:0 auto; padding:14px 16px 24px;}
 
-.g-card.soon{opacity:.4; cursor:default; filter:grayscale(.5);}
-.g-card.soon:hover{transform:none; box-shadow:0 8px 24px rgba(0,0,0,.4); border-color:var(--glass-b);}
-.g-card.soon:hover::after{opacity:0;}
-.soon-badge{
-  position:absolute; top:14px; right:14px; font-size:10.5px; font-weight:800; letter-spacing:.3px;
-  background:rgba(0,0,0,.5); border:1px solid var(--glass-b); color:var(--gold); padding:4px 10px; border-radius:20px;
+/* Minimal Search + Random Row */
+.search-row{display:flex; gap:8px; margin-bottom:12px;}
+.search-box{
+  flex:1; display:flex; align-items:center; gap:8px;
+  background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:0 13px;
+  transition:border-color .15s;
 }
-
-.footer{text-align:center; margin-top:54px; color:var(--txt-dim); font-size:12.5px; line-height:1.8;}
-.footer b{color:var(--txt);}
-
-.filters{display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:28px 0 6px;}
-.filter-btn{
-  display:inline-flex; align-items:center; gap:7px; cursor:pointer; user-select:none;
-  background:var(--glass); border:1px solid var(--glass-b); color:var(--txt-dim);
-  padding:9px 18px; border-radius:30px; font-size:13.5px; font-weight:700; transition:all .18s;
-}
-.filter-btn svg{width:16px; height:16px; flex-shrink:0;}
-.filter-btn:hover{border-color:rgba(255,255,255,.3); color:var(--txt);}
-.filter-btn.active{
-  background:linear-gradient(90deg,var(--accent2),var(--accent)); border-color:transparent; color:#05030f;
-  box-shadow:0 6px 18px -4px rgba(255,46,194,.5);
-}
-.cat-section{display:block;}
-.cat-section.hide{display:none;}
-
-.toolbar{display:flex; flex-direction:column; gap:10px; max-width:680px; margin:22px auto 8px;}
-.search-wrap{position:relative;}
+.search-box:focus-within{border-color:rgba(99,102,241,.65);}
+.search-box svg{color:var(--muted); flex-shrink:0;}
 .search-inp{
-  width:100%; padding:12px 16px 12px 42px; border-radius:16px; border:1px solid var(--glass-b);
-  background:rgba(8,5,24,.75); color:var(--txt); font-size:14.5px; font-weight:700; outline:none;
+  width:100%; background:none; border:none; outline:none; color:var(--txt);
+  font-size:14.5px; padding:11px 0; font-family:inherit;
 }
-.search-inp:focus{border-color:var(--accent2); box-shadow:0 0 0 3px rgba(0,229,255,.16);}
-.search-ico{position:absolute; left:14px; top:50%; transform:translateY(-50%); font-size:16px; opacity:.75; pointer-events:none;}
-.pfilters{display:flex; flex-wrap:wrap; justify-content:center; gap:7px;}
-.pf-btn{
-  cursor:pointer; border:1px solid var(--glass-b); background:var(--glass); color:var(--txt-dim);
-  padding:6px 13px; border-radius:20px; font-size:12px; font-weight:700; transition:all .15s;
+.search-inp::placeholder{color:var(--muted);}
+.rand-btn{
+  background:var(--surface2); border:1px solid var(--line); color:var(--txt);
+  padding:0 14px; border-radius:14px; font-size:13px; font-weight:700; cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px; white-space:nowrap; transition:all .14s;
 }
-.pf-btn:hover{color:var(--txt); border-color:rgba(255,255,255,.3);}
-.pf-btn.active{background:rgba(0,229,255,.2); border-color:var(--accent2); color:#fff;}
-.fav-btn{
-  position:absolute; top:14px; right:14px; z-index:4; width:32px; height:32px; border-radius:50%;
-  border:1px solid var(--glass-b); background:rgba(0,0,0,.45); color:#8e8ab8; font-size:16px;
-  display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .14s, color .14s;
-}
-.fav-btn:hover{transform:scale(1.12); color:var(--gold);}
-.fav-btn.on{color:var(--gold); border-color:rgba(255,207,63,.55); background:rgba(255,207,63,.16);}
-.g-card.hidden-card{display:none;}
-.empty-note{text-align:center; padding:34px 16px; color:var(--txt-dim); font-size:15px; font-weight:700; display:none;}
+.rand-btn:hover{border-color:var(--accent2); color:var(--accent2);}
+.rand-btn:active{transform:scale(.96);}
 
+/* Single Minimal Filter Row */
+.chips{
+  display:flex; gap:7px; overflow-x:auto; padding:2px 0 14px; scrollbar-width:none;
+}
+.chips::-webkit-scrollbar{display:none;}
+.chip{
+  flex:0 0 auto; background:var(--surface); border:1px solid var(--line); color:var(--muted);
+  padding:7px 14px; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer;
+  transition:all .14s;
+}
+.chip.on{background:var(--txt); color:#090b12; border-color:var(--txt);}
 
-.tag-badge{position:absolute; top:12px; left:12px; font-size:10px; font-weight:900; letter-spacing:.06em; padding:3px 8px; border-radius:999px; background:linear-gradient(135deg,#f97316,#fbbf24); color:#1a0d04; box-shadow:0 3px 10px rgba(249,115,22,.35); z-index:2;}
-.tag-badge.pink{background:linear-gradient(135deg,#ec4899,#f43f5e); color:#fff; box-shadow:0 3px 10px rgba(244,63,94,.35);}
-.tag-badge.cyan{background:linear-gradient(135deg,#06b6d4,#3b82f6); color:#fff; box-shadow:0 3px 10px rgba(6,182,212,.35);}
-.g-card{transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;}
-.g-card:hover{transform:translateY(-5px) scale(1.015);}
-#randomBtn{box-shadow:0 5px 0 rgba(124,58,237,.65); transition:transform .08s, box-shadow .08s;}
-#randomBtn:active{transform:translateY(3px); box-shadow:0 2px 0 rgba(124,58,237,.65);}
-
-
-/* ---- NATIVE MOBILE APP SHELL (v5) ---- */
-*{-webkit-tap-highlight-color:transparent;}
-body{padding-bottom:calc(82px + env(safe-area-inset-bottom)) !important;}
-.appbar{
-  position:sticky; top:0; z-index:80; width:100%;
-  background:rgba(8,5,24,.82); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
-  border-bottom:1px solid rgba(255,255,255,.1);
-  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
-}
-.appbar-in{max-width:1120px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px;}
-.appbar-brand{display:flex; align-items:center; gap:9px; font-weight:900; font-size:15.5px; letter-spacing:.01em;}
-.appbar-logo{
-  width:34px; height:34px; border-radius:11px; display:grid; place-items:center; font-weight:900; font-size:17px; color:#fff;
-  background:linear-gradient(135deg,#ff2ec2,#7c3aed); box-shadow:0 4px 14px rgba(255,46,194,.4);
-}
-.appbar-right{display:flex; align-items:center; gap:8px;}
-.nick-chip{
-  display:flex; align-items:center; gap:6px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14);
-  color:#fff; padding:6px 12px; border-radius:999px; font-size:12.5px; font-weight:800; cursor:pointer;
-}
-.nick-chip:hover{border-color:var(--accent2);}
-.install-btn{
-  display:none; background:linear-gradient(135deg,#39ffb0,#00e5ff); color:#051510; border:none;
-  padding:6px 12px; border-radius:999px; font-size:12px; font-weight:900; cursor:pointer;
-  box-shadow:0 3px 0 #0b6e4f;
-}
-.install-btn.show{display:inline-flex; align-items:center; gap:4px;}
-
-/* Spotlight Horizontal Carousel */
-.spot-wrap{margin:16px 0 8px;}
-.spot-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; padding:0 2px;}
-.spot-head h2{margin:0; font-size:15px; font-weight:900; letter-spacing:.02em; color:#fff;}
-.spot-row{
-  display:flex; gap:12px; overflow-x:auto; padding:4px 2px 12px;
-  scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;
-}
-.spot-row::-webkit-scrollbar{height:4px;}
-.spot-card{
-  flex:0 0 220px; scroll-snap-align:start; text-decoration:none; color:#fff;
-  border-radius:20px; padding:15px; position:relative; overflow:hidden;
-  border:1px solid rgba(255,255,255,.18); display:flex; flex-direction:column; justify-content:space-between; min-height:126px;
-  box-shadow:0 10px 26px rgba(0,0,0,.42); transition:transform .14s;
-}
-.spot-card:active{transform:scale(.97);}
-.spot-tag{display:inline-block; align-self:flex-start; background:rgba(0,0,0,.42); backdrop-filter:blur(6px); font-size:10px; font-weight:900; padding:3px 8px; border-radius:999px; letter-spacing:.06em; margin-bottom:8px;}
-.spot-title{font-size:16.5px; font-weight:900; line-height:1.2; margin-bottom:4px;}
-.spot-sub{font-size:12px; opacity:.88; line-height:1.35;}
-
-/* Recent Games Strip */
-.recent-wrap{display:none; margin:4px 0 14px;}
-.recent-wrap.show{display:block;}
-.recent-row{display:flex; gap:8px; overflow-x:auto; padding:4px 2px 6px;}
-.recent-pill{
-  flex:0 0 auto; text-decoration:none; color:#fff; background:rgba(255,255,255,.07);
-  border:1px solid rgba(255,255,255,.14); padding:7px 13px; border-radius:999px;
-  font-size:12.5px; font-weight:800; display:inline-flex; align-items:center; gap:6px;
+/* Recent Strip (hidden until played) */
+.recent{display:none; margin-bottom:14px;}
+.recent.show{display:block;}
+.sec-lbl{font-size:12px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; display:flex; justify-content:space-between;}
+.recent-row{display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px;}
+.recent-row::-webkit-scrollbar{display:none;}
+.recent-a{
+  flex:0 0 auto; text-decoration:none; color:var(--txt); background:var(--surface);
+  border:1px solid var(--line); padding:6px 12px; border-radius:10px; font-size:12.5px; font-weight:700;
 }
 
-/* Native Bottom Tab Bar */
+/* Minimal Game Grid */
+.grid{
+  display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;
+}
+@media(max-width:860px){.grid{grid-template-columns:repeat(3, 1fr);}}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2, 1fr); gap:9px;}}
+
+.card{
+  position:relative; text-decoration:none; color:var(--txt);
+  background:var(--surface); border:1px solid var(--line); border-radius:16px;
+  padding:13px; display:flex; flex-direction:column; gap:8px;
+  transition:transform .14s ease, border-color .14s ease, background .14s ease;
+}
+.card:hover{transform:translateY(-2px); border-color:var(--line2); background:var(--surface2);}
+.card:active{transform:scale(.98);}
+.card-top{display:flex; align-items:center; justify-content:space-between; gap:6px;}
+.ico-box{
+  width:40px; height:40px; border-radius:12px; display:grid; place-items:center; flex-shrink:0;
+  background:linear-gradient(135deg, var(--c1), var(--c2));
+}
+.ico-box svg{width:22px; height:22px;}
+.card-right{display:flex; align-items:center; gap:5px;}
+.tag{
+  font-size:10px; font-weight:800; letter-spacing:.04em; padding:2px 7px; border-radius:6px;
+  background:rgba(99,102,241,.2); color:#a5b4fc; border:1px solid rgba(99,102,241,.35);
+}
+.tag.d3{background:rgba(251,191,36,.16); color:#fde68a; border-color:rgba(251,191,36,.35);}
+.fav{
+  background:none; border:none; color:var(--muted); width:28px; height:28px; border-radius:8px;
+  display:grid; place-items:center; cursor:pointer; font-size:15px; transition:color .12s;
+}
+.fav.on{color:var(--gold);}
+.card h3{font-size:14.5px; font-weight:800; line-height:1.25; letter-spacing:-.01em;}
+.card p{
+  font-size:12px; color:var(--muted); line-height:1.4;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  flex:1;
+}
+.card-meta{font-size:11px; color:var(--muted); font-weight:700; display:flex; justify-content:space-between; align-items:center; padding-top:2px;}
+.empty{display:none; text-align:center; padding:42px 16px; color:var(--muted); font-size:14px;}
+
+/* Minimal Bottom Tab Bar */
 .tabbar{
-  position:fixed; left:0; right:0; bottom:0; z-index:90;
-  background:rgba(10,7,28,.9); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
-  border-top:1px solid rgba(255,255,255,.12);
+  position:fixed; left:0; right:0; bottom:0; z-index:60;
+  background:rgba(9,11,18,.9); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  border-top:1px solid var(--line);
   padding:7px 8px calc(7px + env(safe-area-inset-bottom));
   display:flex; justify-content:space-around; align-items:center;
 }
-.tab-item{
-  background:none; border:none; color:var(--txt-dim); font-family:inherit;
-  display:flex; flex-direction:column; align-items:center; gap:2px;
-  font-size:10.5px; font-weight:800; cursor:pointer; padding:4px 10px; border-radius:12px;
-  transition:color .14s, transform .12s;
+.tab{
+  background:none; border:none; color:var(--muted); font-family:inherit;
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  font-size:10.5px; font-weight:700; cursor:pointer; padding:4px 14px; border-radius:10px;
+  transition:color .14s;
 }
-.tab-item .ti{font-size:20px; line-height:1;}
-.tab-item.active{color:var(--accent2);}
-.tab-item:active{transform:scale(.92);}
+.tab.on{color:var(--txt);}
+.tab svg{width:20px; height:20px;}
 
-/* Spinning Karar & Ceza Wheel Modal */
-.wmodal-bg{
-  position:fixed; inset:0; z-index:130; background:rgba(0,0,0,.78); backdrop-filter:blur(6px);
+/* Minimal Wheel Modal */
+.modal-bg{
+  position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.72); backdrop-filter:blur(6px);
   display:none; place-items:center; padding:16px;
 }
-.wmodal-bg.open{display:grid;}
-.wmodal{
-  background:linear-gradient(180deg,#171133,#0c0820); border:1px solid rgba(255,255,255,.16);
-  border-radius:24px; max-width:420px; width:100%; padding:18px; text-align:center;
-  box-shadow:0 22px 60px rgba(0,0,0,.7);
+.modal-bg.open{display:grid;}
+.modal{
+  background:var(--surface); border:1px solid var(--line2); border-radius:22px;
+  max-width:380px; width:100%; padding:18px; text-align:center;
 }
-.wmode-tabs{display:flex; gap:6px; background:rgba(255,255,255,.06); padding:4px; border-radius:12px; margin:10px 0 14px;}
-.wmode-btn{flex:1; border:none; background:transparent; color:var(--txt-dim); font-weight:800; font-size:12.5px; padding:8px; border-radius:9px; cursor:pointer;}
-.wmode-btn.on{background:linear-gradient(135deg,#ff2ec2,#7c3aed); color:#fff;}
-.wheel-stage{position:relative; width:210px; height:210px; margin:6px auto 14px;}
-.wheel-ptr{position:absolute; top:-8px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:10px solid transparent; border-right:10px solid transparent; border-top:18px solid #fbbf24; z-index:5; filter:drop-shadow(0 2px 4px #000);}
-.wheel-disc{
+.m-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;}
+.m-close{
+  background:var(--surface2); border:1px solid var(--line); color:var(--txt);
+  width:32px; height:32px; border-radius:10px; display:grid; place-items:center; cursor:pointer;
+}
+.m-seg{display:flex; gap:4px; background:var(--bg); padding:4px; border-radius:12px; margin-bottom:14px;}
+.m-seg button{flex:1; border:none; background:none; color:var(--muted); font-size:12.5px; font-weight:700; padding:8px; border-radius:9px; cursor:pointer;}
+.m-seg button.on{background:var(--surface2); color:var(--txt);}
+.w-stage{position:relative; width:190px; height:190px; margin:4px auto 14px;}
+.w-ptr{position:absolute; top:-7px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:8px solid transparent; border-right:8px solid transparent; border-top:14px solid var(--txt); z-index:4;}
+.w-disc{
   width:100%; height:100%; border-radius:50%;
-  background:conic-gradient(#f43f5e 0 45deg,#f97316 45deg 90deg,#fbbf24 90deg 135deg,#22c55e 135deg 180deg,#06b6d4 180deg 225deg,#3b82f6 225deg 270deg,#8b5cf6 270deg 315deg,#ec4899 315deg 360deg);
-  border:6px solid rgba(255,255,255,.85); box-shadow:0 10px 0 rgba(0,0,0,.45), 0 16px 32px rgba(0,0,0,.6);
-  transition:transform 2.6s cubic-bezier(.14,.8,.2,1); display:grid; place-items:center;
+  background:conic-gradient(#6366f1 0 45deg,#ec4899 45deg 90deg,#f59e0b 90deg 135deg,#10b981 135deg 180deg,#06b6d4 180deg 225deg,#3b82f6 225deg 270deg,#8b5cf6 270deg 315deg,#f43f5e 315deg 360deg);
+  border:4px solid rgba(255,255,255,.22); transition:transform 2.4s cubic-bezier(.15,.82,.2,1);
+  display:grid; place-items:center;
 }
-.wheel-hub{width:54px; height:54px; border-radius:50%; background:#0b0820; border:3px solid #fbbf24; display:grid; place-items:center; font-size:22px;}
-.wheel-res{min-height:48px; background:rgba(255,255,255,.07); border:1px solid rgba(251,191,36,.35); border-radius:14px; padding:10px 12px; font-size:14px; font-weight:800; color:#fde68a; margin-bottom:12px; display:grid; place-items:center;}
-
+.w-hub{width:44px; height:44px; border-radius:50%; background:var(--bg); border:2px solid rgba(255,255,255,.3);}
+.w-res{min-height:44px; background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:13.5px; font-weight:700; color:var(--txt); margin-bottom:12px; display:grid; place-items:center;}
+.m-act{display:flex; gap:8px;}
+.btn-main{
+  flex:1; background:var(--txt); color:#090b12; border:none; padding:11px; border-radius:12px;
+  font-size:14px; font-weight:800; cursor:pointer; text-decoration:none; display:inline-block;
+}
 </style>
 </head>
 <body>
-<header class="appbar">
-  <div class="appbar-in">
-    <div class="appbar-brand">
-      <div class="appbar-logo">B</div>
-      <span>Babavance</span>
-    </div>
-    <div class="appbar-right">
-      <button class="install-btn" id="btnInstallApp" type="button">📲 Uygulamayı Kur</button>
-      <button class="nick-chip" id="btnNickChip" type="button" title="Oyuncu adını değiştir">👤 <span id="nickChipTxt">Oyuncu</span></button>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html">
+      <div class="logo">B</div>
+      <div><span class="brand-t">Babavance</span><span class="brand-s">by Tahasonn</span></div>
+    </a>
+    <div class="top-act">
+      <button class="pill-btn install-btn" id="btnInstall" type="button">Kur</button>
+      <button class="pill-btn" id="btnNick" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>
+        <span id="nickTxt">Oyuncu</span>
+      </button>
     </div>
   </div>
 </header>
-<div class="wrap">
 
-  <div class="hero">
-    <div class="badge">🎮 Hesapsız · Link ile Katıl · Discord Arkadaş Grubu</div>
-    <h1>Babavance Gamecenter <span style="font-size:.42em; display:block; margin-top:4px; -webkit-text-fill-color:var(--txt-dim); background:none; animation:none;">by Tahasonn</span></h1>
-    <p>Sesli sohbet açıkken telefonunuzdan birlikte oynayın. Link paylaş, kod gir, başla.</p>
-    <button id="randomBtn" type="button" style="margin-top:20px; border:none; cursor:pointer; font-family:inherit; font-weight:800; font-size:15px; color:#05030f; padding:13px 28px; border-radius:30px; background:linear-gradient(90deg,var(--accent2),var(--accent)); box-shadow:0 8px 26px rgba(255,46,194,.35); transition:transform .15s;" onmousedown="this.style.transform='scale(.96)'" onmouseup="this.style.transform='scale(1)'">🎲 Bana Bir Oyun Seç</button>
-  </div>
-
-  <div class="spot-wrap">
-    <div class="spot-head"><h2>🔥 Öne Çıkan 3D &amp; Viral Oyunlar</h2><span style="font-size:11.5px;color:var(--txt-dim);">Kaydır →</span></div>
-    <div class="spot-row">
-      <a class="spot-card" href="kule3d/index.html" style="background:linear-gradient(135deg,#c2410c,#f59e0b);">
-        <span class="spot-tag">🧱 3D FİZİK</span>
-        <div><div class="spot-title">3D Denge Kulesi</div><div class="spot-sub">360° çevir, bloğu çek, yıkana Türk Discord cezası!</div></div>
-      </a>
-      <a class="spot-card" href="caps/index.html" style="background:linear-gradient(135deg,#be123c,#f97316);">
-        <span class="spot-tag">😂 TR ŞAKA</span>
-        <div><div class="spot-title">Caps &amp; Meme Arena</div><div class="spot-sub">Kırmızı şeride en komik Türk meme'ini patlat!</div></div>
-      </a>
-      <a class="spot-card" href="tavla/index.html" style="background:linear-gradient(135deg,#78350f,#b45309);">
-        <span class="spot-tag">🎲 3D MASA</span>
-        <div><div class="spot-title">3D Tavla</div><div class="spot-sub">Gerçek 3D yuvarlanan zarlar ve kahvehane spikeri!</div></div>
-      </a>
-      <a class="spot-card" href="okey/index.html" style="background:linear-gradient(135deg,#065f46,#10b981);">
-        <span class="spot-tag">🀄 3D MASA</span>
-        <div><div class="spot-title">3D Klasik Okey</div><div class="spot-sub">3D yeşil çuha, ahşap ıstaka ve kalın seramik taşlar!</div></div>
-      </a>
-      <a class="spot-card" href="redflag/index.html" style="background:linear-gradient(135deg,#991b1b,#16a34a);">
-        <span class="spot-tag">🚩 POPÜLER</span>
-        <div><div class="spot-title">Red Flag / Green Flag</div><div class="spot-sub">Türk ilişki ve sosyal medya tartışma makinesi!</div></div>
-      </a>
-      <a class="spot-card" href="fiyat/index.html" style="background:linear-gradient(135deg,#15803d,#0d9488);">
-        <span class="spot-tag">🏷️ YENİ</span>
-        <div><div class="spot-title">Fiyatını Bil ₺</div><div class="spot-sub">Baklava, İskender, PS5 kaç TL? En yakın kazanır!</div></div>
-      </a>
+<main class="wrap">
+  <div class="search-row">
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input class="search-inp" id="searchInp" type="text" placeholder="Oyun ara... (tavla, okey, caps, vampir)" autocomplete="off">
     </div>
+    <button class="rand-btn" id="randBtn" type="button" title="Rastgele oyun seç">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+      <span>Rastgele</span>
+    </button>
   </div>
 
-  <div class="recent-wrap" id="recentWrap">
-    <div class="spot-head" style="margin-bottom:6px;"><h2>🕒 Son Oynadıkların</h2></div>
+  <div class="chips" id="chipBar">
+    <button class="chip on" data-f="all" type="button">Tümü</button>
+    <button class="chip" data-f="3d" type="button">3D</button>
+    <button class="chip" data-f="kart" type="button">Kart &amp; Masa</button>
+    <button class="chip" data-f="parti" type="button">Parti</button>
+    <button class="chip" data-f="bilgi" type="button">Bilgi</button>
+    <button class="chip" data-f="fav" type="button">Favoriler</button>
+  </div>
+
+  <section class="recent" id="recentSec">
+    <div class="sec-lbl"><span>Son Oynananlar</span></div>
     <div class="recent-row" id="recentRow"></div>
-  </div>
+  </section>
 
-  <div class="toolbar">
-    <div class="search-wrap">
-      <span class="search-ico">🔍</span>
-      <input class="search-inp" id="searchInp" type="text" placeholder="Oyun ara... (ör. poker, menemen, vampir, kod adı)">
+  <div class="sec-lbl"><span id="gridTitle">Tüm Oyunlar</span><span id="gridCount"></span></div>
+  <div class="grid" id="gameGrid"></div>
+  <div class="empty" id="emptyMsg">Aramana uygun oyun bulunamadı.</div>
+</main>
+
+<nav class="tabbar" aria-label="Alt menü">
+  <button class="tab on" data-t="all" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+    <span>Oyunlar</span>
+  </button>
+  <button class="tab" data-t="3d" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"/><path d="M12 22V12"/><path d="M20.5 7L12 12 3.5 7"/></svg>
+    <span>3D</span>
+  </button>
+  <button class="tab" data-t="fav" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9L12 3z"/></svg>
+    <span>Favoriler</span>
+  </button>
+  <button class="tab" data-t="wheel" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
+    <span>Çark</span>
+  </button>
+</nav>
+
+<div class="modal-bg" id="wheelModal">
+  <div class="modal">
+    <div class="m-head">
+      <strong style="font-size:16px;">Karar &amp; Ceza Çarkı</strong>
+      <button class="m-close" id="btnCloseWheel" type="button" aria-label="Kapat">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
     </div>
-    <div class="pfilters" id="pfilters">
-      <button class="pf-btn active" data-p="all" type="button">👥 Her Kişi Sayısı</button>
-      <button class="pf-btn" data-p="2" type="button">2 Kişi</button>
-      <button class="pf-btn" data-p="4" type="button">3–4 Kişi</button>
-      <button class="pf-btn" data-p="6" type="button">5+ Kişi</button>
-      <button class="pf-btn" data-p="3d" type="button">🎲 3D Oyunlar</button>
-      <button class="pf-btn" data-p="fav" type="button">⭐ Favorilerim</button>
+    <div class="m-seg">
+      <button class="on" id="wmGame" type="button">Rastgele Oyun</button>
+      <button id="wmDare" type="button">Discord Cezası</button>
     </div>
-  </div>
-
-  <div class="filters" id="filters">
-    <div class="filter-btn active" data-cat="all">🎮 Tümü</div>
-    <div class="filter-btn" data-cat="kart">🃏 Kart &amp; Masa</div>
-    <div class="filter-btn" data-cat="parti">🎉 Parti &amp; Sosyal</div>
-    <div class="filter-btn" data-cat="bilgi">🧠 Bilgi &amp; Strateji</div>
-  </div>
-  <div class="empty-note" id="emptyNote">Aramana veya seçtiğin filtreye uygun oyun bulunamadı.</div>
-
-  <div class="cat-section" id="section-kart">
-    <div class="cat-title">
-      <svg class="icon" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" fill="#ffd166"/><circle cx="8" cy="12" r="2.2" fill="#2a1400"/><rect x="13" y="9" width="3" height="3" rx="1" fill="#2a1400"/><rect x="17" y="9" width="3" height="3" rx="1" fill="#2a1400"/><rect x="13" y="13" width="3" height="3" rx="1" fill="#2a1400"/><rect x="17" y="13" width="3" height="3" rx="1" fill="#2a1400"/></svg>
-      Kart &amp; Masa Oyunları <span class="count" id="cnt-kart"></span>
+    <div class="w-stage">
+      <div class="w-ptr"></div>
+      <div class="w-disc" id="wDisc"><div class="w-hub"></div></div>
     </div>
-    <div class="grid" id="grid-kart"></div>
-  </div>
-
-  <div class="cat-section" id="section-parti">
-    <div class="cat-title">
-      <svg class="icon" viewBox="0 0 24 24" fill="none"><path d="M12 2 L14.5 8.5 L21 9 L16 13.5 L17.5 20 L12 16.5 L6.5 20 L8 13.5 L3 9 L9.5 8.5 Z" fill="#ff6b9d"/></svg>
-      Parti &amp; Sosyal Oyunlar <span class="count" id="cnt-parti"></span>
+    <div class="w-res" id="wRes">Çarkı çevir, şansına ne çıkarsa.</div>
+    <div class="m-act">
+      <button class="btn-main" id="btnSpin" type="button">Çevir</button>
+      <a class="btn-main" id="btnOpen" href="#" style="display:none;background:#22c55e;color:#052e16;flex:0 0 auto;padding:11px 18px;">Aç</a>
     </div>
-    <div class="grid" id="grid-parti"></div>
-  </div>
-
-  <div class="cat-section" id="section-bilgi">
-    <div class="cat-title">
-      <svg class="icon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#7c3aed"/><path d="M12 7 l1.6 3.3 3.6 .5 -2.6 2.6 .6 3.6 -3.2 -1.7 -3.2 1.7 .6 -3.6 -2.6 -2.6 3.6 -.5 Z" fill="#ffd166"/></svg>
-      Bilgi &amp; Strateji <span class="count" id="cnt-bilgi"></span>
-    </div>
-    <div class="grid" id="grid-bilgi"></div>
-  </div>
-
-  <div class="footer">
-    Her oyun <b>hesapsız</b> çalışır: ev sahibi oda kurar, arkadaşların linke tıklayıp katılır.<br>
-    Yeni oyunlar eklendikçe burası güncellenecek.
   </div>
 </div>
 
 <script>
-/* Oyun kataloğu. "ready:true" olanlar gerçekten var olan index.html dosyalarına işaret eder. */
 const GAMES = {
   kart: [
-    { ready:true, is3d:true, badge:"3D · YENİ", href:"kule3d/index.html", title:"3D Denge Kulesi", desc:"360° dönebilen 3D ahşap kuleden blok çek, dengeyi bozma! Kuleyi yıkan Türk Discord cezası çeker.", players:"1-8 kişi", color:"#f97316", color2:"#fbbf24",
+    { ready:true, is3d:true, badge:"3D", href:"kule3d/index.html", title:"3D Denge Kulesi", desc:"360° dönebilen 3D ahşap kuleden blok çek, dengeyi bozma! Kuleyi yıkan Türk Discord cezası çeker.", players:"1-8 kişi", color:"#f97316", color2:"#fbbf24",
       icon:'<rect x="4" y="16" width="16" height="4" rx="1" fill="#fff"/><rect x="5" y="11" width="6" height="4" rx="1" fill="#fde68a"/><rect x="13" y="11" width="6" height="4" rx="1" fill="#fde68a"/><rect x="4" y="6" width="16" height="4" rx="1" fill="#fff"/>' },
     { ready:true, href:"blackjack/index.html", title:"21 Masası", desc:"Klasik Blackjack: krupiyeye karşı 21'i yakalamaya çalış, sanal jetonlarla bahis yap.", players:"2-7 kişi", color:"#2ec4b6", color2:"#06d6a0",
       icon:'<rect x="4" y="3" width="10" height="15" rx="2" fill="#fff"/><text x="9" y="14" font-size="9" font-weight="900" fill="#111" text-anchor="middle">A</text><rect x="10" y="6" width="10" height="15" rx="2" fill="#111" opacity=".85"/><text x="15" y="17" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">K</text>' },
@@ -386,7 +291,7 @@ const GAMES = {
       icon:'<rect x="3" y="5" width="18" height="14" rx="2" fill="#fff" opacity=".2"/><rect x="5" y="4" width="8" height="12" rx="2" fill="#fff" transform="rotate(-8 9 10)"/><rect x="11" y="6" width="8" height="12" rx="2" fill="#fff" transform="rotate(8 15 12)"/>' },
     { ready:true, href:"casino/index.html", title:"Mini Casino", desc:"Rulet, Roket (Crash) ve Mayın Tarlası — sanal jetonla şans oyunları, gerçek para yok.", players:"1-10 kişi", color:"#b91c1c", color2:"#ffd166",
       icon:'<circle cx="12" cy="12" r="9" fill="#fff"/><circle cx="12" cy="12" r="6" fill="none" stroke="#b91c1c" stroke-width="1.5"/><circle cx="12" cy="7" r="1.1" fill="#b91c1c"/><circle cx="12" cy="17" r="1.1" fill="#b91c1c"/><circle cx="7" cy="12" r="1.1" fill="#b91c1c"/><circle cx="17" cy="12" r="1.1" fill="#b91c1c"/>' },
-    { ready:true, href:"tavla/index.html", title:"3D Tavla", is3d:true, badge:"3D MASA", desc:"Klasik Türk tavlası: zar at, pul taşı, vur, eve getir. Gammon/mars fırsatları seni bekliyor!", players:"2 kişi", color:"#8b5e3c", color2:"#ffd166",
+    { ready:true, href:"tavla/index.html", title:"3D Tavla", is3d:true, badge:"3D", desc:"Klasik Türk tavlası: zar at, pul taşı, vur, eve getir. Gammon/mars fırsatları seni bekliyor!", players:"2 kişi", color:"#8b5e3c", color2:"#ffd166",
       icon:'<rect x="3" y="4" width="18" height="16" rx="2" fill="#fff" opacity=".15"/><path d="M12 4v16" stroke="#fff" stroke-width="1.5"/><circle cx="7" cy="8" r="2.2" fill="#fff"/><circle cx="17" cy="16" r="2.2" fill="#8b5e3c" stroke="#fff" stroke-width="1"/>' },
     { ready:true, href:"pisti/index.html", title:"Pişti", desc:"Kart at, eşleşirse topla! Vale ile masayı süpür, Pişti yapıp bonus puan kap.", players:"2-4 kişi", color:"#ef476f", color2:"#2ec4b6",
       icon:'<rect x="3" y="6" width="9" height="13" rx="2" fill="#fff" transform="rotate(-6 7 12)"/><rect x="12" y="6" width="9" height="13" rx="2" fill="#fff" opacity=".85" transform="rotate(6 17 12)"/><text x="7.5" y="16" font-size="7" font-weight="900" fill="#ef476f" text-anchor="middle">J</text>' },
@@ -414,7 +319,7 @@ const GAMES = {
       icon:'<rect x="9.5" y="3" width="5" height="10" rx="2.5" fill="#fff"/><path d="M6 10a6 6 0 0 0 12 0" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="11" y="16" width="2" height="4" fill="#fff"/><rect x="8" y="20" width="8" height="1.6" rx="0.8" fill="#fff"/>' },
     { ready:true, href:"taklit/index.html", title:"Taklit Yarışması", desc:"Mikrofonla taklit yap, anonim dinleyin, oy verin. Şakacı Robot Jüri de puan katar!", players:"2-10 kişi", color:"#7c3aed", color2:"#ffd166",
       icon:'<rect x="9" y="2" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 10a6.5 6.5 0 0 0 13 0" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="11" y="16.5" width="2" height="3.5" fill="#fff"/><rect x="7.5" y="20.5" width="9" height="1.6" rx="0.8" fill="#fff"/><circle cx="12" cy="7.5" r="1.3" fill="#7c3aed"/>' },
-    { ready:true, href:"penalti/index.html", title:"3D Penaltı Arenası", is3d:true, badge:"3D STADYUM", desc:"Gece stadyumunda 1'e 1 penaltı atışları! 3+ kişiyseniz eşleşmeli turnuva, kazanan şampiyon olur.", players:"1-16 kişi", color:"#22d36b", color2:"#ffd400",
+    { ready:true, href:"penalti/index.html", title:"3D Penaltı Arenası", is3d:true, badge:"3D", desc:"Gece stadyumunda 1'e 1 penaltı atışları! 3+ kişiyseniz eşleşmeli turnuva, kazanan şampiyon olur.", players:"1-16 kişi", color:"#22d36b", color2:"#ffd400",
       icon:'<circle cx="12" cy="12" r="9" fill="#fff"/><path d="M12 6l3 2.2-1.1 3.5H10.1L9 8.2z" fill="#22d36b"/><path d="M12 3v3M4.5 8l2.6 1M19.5 8l-2.6 1M7 19l2-4M17 19l-2-4" stroke="#22d36b" stroke-width="1.3"/>' },
     { ready:true, href:"mezat/index.html", title:"Çılgın Mezat", desc:"Absürt ve nadir eşyalara anlık pey sür! Gizli ekspertiz ipucuyla rakibine tuzaklı eşyayı kitle.", players:"2-10 kişi", color:"#ffd166", color2:"#ff3d8b",
       icon:'<path d="M14 4l6 6-3 3-6-6 3-3z" fill="#fff"/><path d="M11 10l-7 7 2 2 7-7-2-2z" fill="#fff" opacity=".85"/><rect x="4" y="19" width="10" height="2.2" rx="1" fill="#ffd166"/>' },
@@ -428,6 +333,12 @@ const GAMES = {
       icon:'<circle cx="12" cy="12" r="8.5" fill="#fff"/><circle cx="9" cy="10" r="1.2" fill="#0c0a1d"/><circle cx="15" cy="10" r="1.2" fill="#0c0a1d"/><path d="M9 15h6" stroke="#fb7185" stroke-width="2" stroke-linecap="round"/><path d="M12 12l5 1.5" stroke="#0c0a1d" stroke-width="1.6" stroke-linecap="round"/>' }
   ],
   bilgi: [
+    { ready:true, badge:"YENİ", href:"fiyat/index.html", title:"Fiyatını Bil ₺", desc:"Baklava, İskender, PS5 kaç TL? Türkiye fiyatlarını en yakın tahmin et.", players:"1-8 kişi", color:"#22c55e", color2:"#10b981",
+      icon:'<path d="M5 5h8l6 6-7 7-7-7V5z" fill="#fff"/><circle cx="9.5" cy="9.5" r="1.5" fill="#15803d"/>' },
+    { ready:true, is3d:true, badge:"3D", href:"zamani/index.html", title:"3D Zamanı Durdur", desc:"3D kronometre 1.5 sn sonra kararır; içinden say, tam hedef saniyede durdur.", players:"1-8 kişi", color:"#06b6d4", color2:"#6366f1",
+      icon:'<circle cx="12" cy="13" r="8" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 9v4l3 2" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/><path d="M9 3h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' },
+    { ready:true, is3d:true, badge:"3D", href:"zamani/index.html", title:"3D Zamanı Durdur", desc:"Kronometre 1.5 sn sonra kararır; içinden say, tam hedef saniyede durdur.", players:"1-8 kişi", color:"#06b6d4", color2:"#6366f1",
+      icon:'<circle cx="12" cy="13" r="8" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 9v4l3 2" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/><path d="M9 3h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' },
     { ready:true, href:"quiz/index.html", title:"Bilgi Yarışması", desc:"Kahoot tarzı hızlı çoktan seçmeli yarışma: 10 kategori, 400+ soru, 50/50 joker, podyum!", players:"1-16 kişi", color:"#5865f2", color2:"#ffd166",
       icon:'<circle cx="12" cy="12" r="9" fill="#fff"/><text x="12" y="16.5" font-size="12" font-weight="900" fill="#5865f2" text-anchor="middle">?</text>' },
     { ready:true, href:"futbol/index.html", title:"Futbol Tahmin", desc:"Ortak Futbolcu ve Futbolcu Kim? modları: ipuçlarıyla gerçek futbolcuları bil, hızlı puan topla!", players:"1-16 kişi", color:"#22d36b", color2:"#111827",
@@ -453,303 +364,172 @@ const GAMES = {
   ]
 };
 
-function loadFavs(){
-  try { return JSON.parse(localStorage.getItem("bv_favs") || "[]"); } catch(e){ return []; }
-}
-function saveFavs(arr){
-  try { localStorage.setItem("bv_favs", JSON.stringify(arr)); } catch(e){}
-}
-let favs = loadFavs();
-let activeCat = "all";
-let activeP = "all";
-let searchQuery = "";
+const ALL_GAMES = [
+  ...GAMES.kart.map(g => ({ ...g, cat: "kart" })),
+  ...GAMES.parti.map(g => ({ ...g, cat: "parti" })),
+  ...GAMES.bilgi.map(g => ({ ...g, cat: "bilgi" }))
+];
 
-function normSearch(s){
-  return String(s||"").replace(/İ/g,"i").replace(/I/g,"i").toLocaleLowerCase("tr-TR")
-    .replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ç/g,"c");
-}
-function matchesPlayers(str, mode){
-  if (mode === "all") return true;
-  const nums = (str.match(/\d+/g) || []).map(Number);
-  if (!nums.length) return true;
-  const mn = nums[0], mx = nums.length > 1 ? nums[1] : nums[0];
-  if (mode === "2") return mn <= 2 && mx >= 2;
-  if (mode === "4") return mn <= 4 && mx >= 3;
-  if (mode === "6") return mx >= 5;
-  return true;
-}
+const lsGet = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch(e) { return fb; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
+const norm = s => String(s || "").replace(/İ/g,"i").replace(/I/g,"i").toLocaleLowerCase("tr-TR")
+  .replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ç/g,"c");
 
-function renderGrid(key, containerId, countId) {
-  const list = GAMES[key];
-  const el = document.getElementById(containerId);
-  el.innerHTML = "";
-  let vis = 0;
-  const qn = normSearch(searchQuery.trim());
+let favs = lsGet("bv_favs", []);
+let filter = "all";
+let query = "";
+
+const LABELS = { all:"Tüm Oyunlar", "3d":"3D Oyunlar", kart:"Kart & Masa", parti:"Parti & Sosyal", bilgi:"Bilgi & Strateji", fav:"Favorilerim" };
+
+function render() {
+  const q = norm(query.trim());
+  const list = ALL_GAMES.filter(g => {
+    if (filter === "3d" && !g.is3d) return false;
+    if (filter === "fav" && !favs.includes(g.href)) return false;
+    if (["kart","parti","bilgi"].includes(filter) && g.cat !== filter) return false;
+    if (q && !norm(g.title + " " + g.desc).includes(q)) return false;
+    return true;
+  });
+
+  document.getElementById("gridTitle").textContent = LABELS[filter] || "Oyunlar";
+  document.getElementById("gridCount").textContent = list.length + " oyun";
+  const grid = document.getElementById("gameGrid");
+  grid.innerHTML = "";
+  document.getElementById("emptyMsg").style.display = list.length ? "none" : "block";
+
   list.forEach(g => {
     const isFav = favs.includes(g.href);
-    const matchText = !qn || normSearch(g.title + " " + g.desc).includes(qn);
-    const matchP = activeP === "fav" ? isFav : (activeP === "3d" ? !!g.is3d : matchesPlayers(g.players, activeP));
-    const show = matchText && matchP;
-    if (show) vis++;
-
-    const card = document.createElement(g.ready ? "a" : "div");
-    card.className = "g-card" + (g.ready ? "" : " soon") + (show ? "" : " hidden-card");
-    if (g.ready) card.href = g.href;
-    card.style.setProperty("--card-color", g.color);
-    card.style.setProperty("--card-color2", g.color2);
-    card.innerHTML =
-      '<div class="glow"></div>' + (g.badge ? '<div class="tag-badge ' + (g.badgeCls || '') + '">' + g.badge + '</div>' : '') +
-      (g.ready ? '<button class="fav-btn' + (isFav ? ' on' : '') + '" type="button" title="Favorilere ekle/çıkar">' + (isFav ? '★' : '☆') + '</button>' : '<div class="soon-badge">YAKINDA</div>') +
-      '<div class="icon-wrap"><svg viewBox="0 0 24 24">' + g.icon + '</svg></div>' +
+    const a = document.createElement("a");
+    a.className = "card";
+    a.href = g.href;
+    a.style.setProperty("--c1", g.color);
+    a.style.setProperty("--c2", g.color2);
+    a.innerHTML =
+      '<div class="card-top">' +
+        '<div class="ico-box"><svg viewBox="0 0 24 24">' + g.icon + '</svg></div>' +
+        '<div class="card-right">' +
+          (g.badge ? '<span class="tag' + (g.is3d ? ' d3' : '') + '">' + g.badge + '</span>' : '') +
+          '<button class="fav' + (isFav ? ' on' : '') + '" type="button" aria-label="Favori">' + (isFav ? '★' : '☆') + '</button>' +
+        '</div>' +
+      '</div>' +
       '<h3></h3><p></p>' +
-      '<div class="meta"><span class="pill on">👥 ' + g.players + '</span>' + (g.ready ? '<span class="pill">▶ Oyna</span>' : '<span class="pill">⏳ Hazırlanıyor</span>') + '</div>';
-    card.querySelector("h3").textContent = g.title;
-    card.querySelector("p").textContent = g.desc;
-    const fb = card.querySelector(".fav-btn");
-    if (fb) {
-      fb.addEventListener("click", e => {
-        e.preventDefault(); e.stopPropagation();
-        if (favs.includes(g.href)) favs = favs.filter(x => x !== g.href);
-        else favs.push(g.href);
-        saveFavs(favs);
-        renderAll();
-      });
-    }
-    el.appendChild(card);
+      '<div class="card-meta"><span>' + g.players + '</span><span>Oyna →</span></div>';
+    a.querySelector("h3").textContent = g.title;
+    a.querySelector("p").textContent = g.desc;
+    a.querySelector(".fav").addEventListener("click", e => {
+      e.preventDefault(); e.stopPropagation();
+      favs = favs.includes(g.href) ? favs.filter(x => x !== g.href) : [...favs, g.href];
+      lsSet("bv_favs", favs);
+      render();
+    });
+    a.addEventListener("click", () => {
+      if (navigator.vibrate) navigator.vibrate(8);
+      const rec = lsGet("bv_recent", []).filter(x => x.href !== g.href);
+      rec.unshift({ href: g.href, title: g.title });
+      lsSet("bv_recent", rec.slice(0, 6));
+    });
+    grid.appendChild(a);
   });
-  document.getElementById(countId).textContent = vis + " oyun";
-  return vis;
 }
 
-function renderAll(){
-  let totalVis = 0;
-  ["kart","parti","bilgi"].forEach(k => {
-    const cnt = renderGrid(k, "grid-"+k, "cnt-"+k);
-    const sec = document.getElementById("section-"+k);
-    if (!sec) return;
-    const hideSec = (activeCat !== "all" && activeCat !== k) || cnt === 0;
-    sec.classList.toggle("hide", hideSec);
-    if (!hideSec) totalVis += cnt;
+function renderRecent() {
+  const rec = lsGet("bv_recent", []);
+  const sec = document.getElementById("recentSec");
+  const row = document.getElementById("recentRow");
+  if (!rec.length) { sec.classList.remove("show"); return; }
+  sec.classList.add("show");
+  row.innerHTML = "";
+  rec.forEach(item => {
+    const a = document.createElement("a");
+    a.className = "recent-a"; a.href = item.href; a.textContent = item.title;
+    row.appendChild(a);
   });
-  document.getElementById("emptyNote").style.display = totalVis === 0 ? "block" : "none";
 }
-renderAll();
 
-document.querySelectorAll(".filter-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    activeCat = btn.dataset.cat;
-    renderAll();
-  });
-});
-document.querySelectorAll(".pf-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".pf-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    activeP = btn.dataset.p;
-    renderAll();
-  });
-});
-document.getElementById("searchInp").addEventListener("input", e => {
-  searchQuery = e.target.value;
-  renderAll();
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.f === f));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.t === f || (f !== "3d" && f !== "fav" && t.dataset.t === "all")));
+  render();
+}
+
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => setFilter(c.dataset.f)));
+document.getElementById("searchInp").addEventListener("input", e => { query = e.target.value; render(); });
+document.getElementById("randBtn").addEventListener("click", () => {
+  const pick = ALL_GAMES[Math.floor(Math.random() * ALL_GAMES.length)];
+  if (pick) location.href = pick.href;
 });
 
-(function setupRandomBtn(){
-  const btn = document.getElementById("randomBtn");
-  if (!btn) return;
-  btn.addEventListener("click", () => {
-    const all = Object.values(GAMES).flat().filter(g => g.ready);
-    if (all.length === 0) return;
-    const pick = all[Math.floor(Math.random() * all.length)];
-    btn.textContent = "🎲 " + pick.title + "!";
-    setTimeout(() => { location.href = pick.href; }, 550);
+// Bottom Tabs
+const wModal = document.getElementById("wheelModal");
+document.querySelectorAll(".tab").forEach(tb => {
+  tb.addEventListener("click", () => {
+    if (navigator.vibrate) navigator.vibrate(8);
+    if (tb.dataset.t === "wheel") { wModal.classList.add("open"); return; }
+    setFilter(tb.dataset.t);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
-})();
-</script>
+});
 
-<nav class="tabbar" aria-label="Ana gezinme">
-  <button class="tab-item active" data-tab="all" type="button"><span class="ti">🏠</span><span>Keşfet</span></button>
-  <button class="tab-item" data-tab="3d" type="button"><span class="ti">🎲</span><span>3D Arena</span></button>
-  <button class="tab-item" data-tab="parti" type="button"><span class="ti">🎉</span><span>Parti</span></button>
-  <button class="tab-item" data-tab="fav" type="button"><span class="ti">⭐</span><span>Favori</span></button>
-  <button class="tab-item" data-tab="wheel" type="button"><span class="ti">🎡</span><span>Çark</span></button>
-</nav>
-
-<div class="wmodal-bg" id="wheelModal">
-  <div class="wmodal">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h2 style="margin:0;font-size:18px;">🎡 Karar &amp; Ceza Çarkı</h2>
-      <button id="btnCloseWheel" type="button" style="background:rgba(255,255,255,.1);border:none;color:#fff;width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:16px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
-    </div>
-    <div class="wmode-tabs">
-      <button class="wmode-btn on" id="wmGame" type="button">🎲 Rastgele Oyun</button>
-      <button class="wmode-btn" id="wmDare" type="button">🔥 Türk Discord Cezası</button>
-    </div>
-    <div class="wheel-stage">
-      <div class="wheel-ptr"></div>
-      <div class="wheel-disc" id="wheelDisc"><div class="wheel-hub">🎯</div></div>
-    </div>
-    <div class="wheel-res" id="wheelRes">Çarkı çevir, şansına ne çıkarsa!</div>
-    <div style="display:flex;gap:8px;">
-      <button id="btnSpinWheel" type="button" style="flex:1;border:none;padding:12px;border-radius:14px;font-weight:900;font-size:15px;color:#05030f;background:linear-gradient(135deg,#00e5ff,#ff2ec2);box-shadow:0 5px 0 #5b21b6;cursor:pointer;">🎡 ÇARKI ÇEVİR!</button>
-      <a id="btnOpenPicked" href="#" style="display:none;text-decoration:none;padding:12px 16px;border-radius:14px;font-weight:900;font-size:14px;color:#052e16;background:#39ffb0;box-shadow:0 5px 0 #15803d;">▶ Aç</a>
-    </div>
-  </div>
-</div>
-
-<script>
-// ---- Mobile App Shell: PWA, Profile Nickname, Recent Games, Bottom Tabs, Spinning Wheel ----
-(function initMobileAppShell(){
-  // Service Worker
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+// Nickname sync
+const nickTxt = document.getElementById("nickTxt");
+const getNick = () => { try { return localStorage.getItem("dc_name") || "Oyuncu"; } catch(e) { return "Oyuncu"; } };
+nickTxt.textContent = getNick();
+document.getElementById("btnNick").addEventListener("click", () => {
+  const cur = getNick();
+  const v = prompt("Tüm oyunlarda kullanılacak adın:", cur === "Oyuncu" ? "" : cur);
+  if (v && v.trim()) {
+    const cl = v.trim().slice(0, 16);
+    try { localStorage.setItem("dc_name", cl); } catch(e) {}
+    nickTxt.textContent = cl;
   }
-  // PWA Install Prompt
-  let deferredPrompt = null;
-  const instBtn = document.getElementById("btnInstallApp");
-  window.addEventListener("beforeinstallprompt", e => {
-    e.preventDefault(); deferredPrompt = e;
-    if (instBtn) instBtn.classList.add("show");
-  });
-  if (instBtn) {
-    instBtn.addEventListener("click", async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice.catch(() => {});
-      deferredPrompt = null; instBtn.classList.remove("show");
-    });
-  }
+});
 
-  // Shared Player Nickname across games
-  const nickTxt = document.getElementById("nickChipTxt");
-  const loadNick = () => { try { return localStorage.getItem("dc_name") || "Oyuncu"; } catch(e){ return "Oyuncu"; } };
-  const saveNick = v => { try { localStorage.setItem("dc_name", v); } catch(e){} };
-  if (nickTxt) nickTxt.textContent = loadNick();
-  const nickBtn = document.getElementById("btnNickChip");
-  if (nickBtn) {
-    nickBtn.addEventListener("click", () => {
-      const cur = loadNick();
-      const next = prompt("Tüm oyunlarda kullanılacak adın:", cur === "Oyuncu" ? "" : cur);
-      if (next && next.trim()) {
-        const cl = next.trim().slice(0, 16);
-        saveNick(cl);
-        if (nickTxt) nickTxt.textContent = cl;
-      }
-    });
-  }
+// PWA Install + SW
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+let dp = null;
+const btnInstall = document.getElementById("btnInstall");
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); dp = e; btnInstall.classList.add("show"); });
+btnInstall.addEventListener("click", async () => {
+  if (!dp) return;
+  dp.prompt(); await dp.userChoice.catch(() => {}); dp = null; btnInstall.classList.remove("show");
+});
 
-  // Recent Games Tracking
-  const loadRecent = () => { try { return JSON.parse(localStorage.getItem("bv_recent") || "[]"); } catch(e){ return []; } };
-  const saveRecent = arr => { try { localStorage.setItem("bv_recent", JSON.stringify(arr.slice(0, 6))); } catch(e){} };
-  function renderRecent(){
-    const list = loadRecent();
-    const wrap = document.getElementById("recentWrap");
-    const row = document.getElementById("recentRow");
-    if (!wrap || !row) return;
-    if (!list.length) { wrap.classList.remove("show"); return; }
-    wrap.classList.add("show");
-    row.innerHTML = "";
-    list.forEach(item => {
-      const a = document.createElement("a");
-      a.className = "recent-pill"; a.href = item.href;
-      a.textContent = "▶ " + item.title;
-      row.appendChild(a);
-    });
-  }
-  renderRecent();
-  document.addEventListener("click", e => {
-    const a = e.target.closest("a.g-card, a.spot-card");
-    if (!a) return;
-    if (navigator.vibrate) navigator.vibrate(10);
-    const href = a.getAttribute("href");
-    const titleEl = a.querySelector("h3, .spot-title");
-    if (href && titleEl) {
-      const title = titleEl.textContent.trim();
-      const rec = loadRecent().filter(x => x.href !== href);
-      rec.unshift({ href, title });
-      saveRecent(rec);
+// Minimal Wheel Modal
+const DARES = [
+  "2 dk boyunca her cümlenin sonuna 'kral' ekle!",
+  "Son 1 haftada en son kimi stalkladığını itiraf et!",
+  "15 sn boyunca 90+4 golü anlatan Türk spiker taklidi yap!",
+  "En utanç verici halı saha veya okul anını anlat!",
+  "1 tur boyunca sesli sohbette sadece fısılda!",
+  "Gruptaki birine aşırı ciddi şekilde 'IBAN atayım mı?' de!",
+  "En sevdiğin Türk dizisi repliğini dramatik oku!",
+  "Aile WhatsApp grubundaki en komik olayı anlat!"
+];
+let wMode = "game", wDeg = 0;
+const wDisc = document.getElementById("wDisc"), wRes = document.getElementById("wRes"), btnOpen = document.getElementById("btnOpen");
+document.getElementById("wmGame").onclick = () => { wMode = "game"; document.getElementById("wmGame").classList.add("on"); document.getElementById("wmDare").classList.remove("on"); wRes.textContent = "Rastgele bir oyun seçmek için çevir."; btnOpen.style.display = "none"; };
+document.getElementById("wmDare").onclick = () => { wMode = "dare"; document.getElementById("wmDare").classList.add("on"); document.getElementById("wmGame").classList.remove("on"); wRes.textContent = "Rastgele Türk Discord cezası için çevir."; btnOpen.style.display = "none"; };
+document.getElementById("btnSpin").onclick = () => {
+  if (navigator.vibrate) navigator.vibrate(15);
+  wDeg += 1440 + Math.floor(Math.random() * 720);
+  wDisc.style.transform = "rotate(" + wDeg + "deg)";
+  wRes.textContent = "Dönüyor..."; btnOpen.style.display = "none";
+  setTimeout(() => {
+    if (wMode === "game") {
+      const pick = ALL_GAMES[Math.floor(Math.random() * ALL_GAMES.length)];
+      wRes.textContent = pick.title;
+      btnOpen.href = pick.href; btnOpen.style.display = "inline-block";
+    } else {
+      wRes.textContent = DARES[Math.floor(Math.random() * DARES.length)];
     }
-  });
+  }, 2450);
+};
+document.getElementById("btnCloseWheel").onclick = () => wModal.classList.remove("open");
+wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open"); };
 
-  // Bottom Tab Bar Wiring
-  const tabs = document.querySelectorAll(".tab-item");
-  const wModal = document.getElementById("wheelModal");
-  tabs.forEach(tb => {
-    tb.addEventListener("click", () => {
-      if (navigator.vibrate) navigator.vibrate(10);
-      const t = tb.dataset.tab;
-      if (t === "wheel") { wModal.classList.add("open"); return; }
-      tabs.forEach(x => x.classList.toggle("active", x === tb));
-      if (t === "all") {
-        activeCat = "all"; activeP = "all";
-      } else if (t === "3d") {
-        activeCat = "all"; activeP = "3d";
-      } else if (t === "parti") {
-        activeCat = "parti"; activeP = "all";
-      } else if (t === "fav") {
-        activeCat = "all"; activeP = "fav";
-      }
-      document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === activeCat));
-      document.querySelectorAll(".pf-btn").forEach(b => b.classList.toggle("active", b.dataset.p === activeP));
-      renderAll();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  });
-
-  // Spinning Karar & Ceza Wheel
-  const WHEEL_DARES = [
-    "Discord'da 2 dk boyunca her cümlenin sonuna 'kral' ekle!",
-    "Son 1 haftada en son kimi stalkladığını itiraf et!",
-    "15 saniye boyunca 90+4 golü anlatan Türk maç spikeri ol!",
-    "En utanç verici halı saha veya okul anını anlat!",
-    "Sesli sohbette 1 tur sadece fısıldayarak konuş!",
-    "Gruptaki birine ciddi ciddi 'IBAN atayım mı kanka?' de!",
-    "Aile WhatsApp grubundaki en komik mesajı anlat!",
-    "En sevdiğin Türk dizisi repliğini dramatik oku!"
-  ];
-  let wheelMode = "game", wheelDeg = 0;
-  const disc = document.getElementById("wheelDisc");
-  const resBox = document.getElementById("wheelRes");
-  const openBtn = document.getElementById("btnOpenPicked");
-  document.getElementById("wmGame").onclick = () => {
-    wheelMode = "game";
-    document.getElementById("wmGame").classList.add("on");
-    document.getElementById("wmDare").classList.remove("on");
-    resBox.textContent = "Çarkı çevir, rastgele bir oyun seçelim!";
-    openBtn.style.display = "none";
-  };
-  document.getElementById("wmDare").onclick = () => {
-    wheelMode = "dare";
-    document.getElementById("wmDare").classList.add("on");
-    document.getElementById("wmGame").classList.remove("on");
-    resBox.textContent = "Çarkı çevir, şanslı kişiye Türk Discord cezası gelsin!";
-    openBtn.style.display = "none";
-  };
-  document.getElementById("btnSpinWheel").onclick = () => {
-    if (navigator.vibrate) navigator.vibrate(20);
-    wheelDeg += 1440 + Math.floor(Math.random() * 720);
-    disc.style.transform = "rotate(" + wheelDeg + "deg)";
-    resBox.textContent = "🎡 Çark dönüyor...";
-    openBtn.style.display = "none";
-    setTimeout(() => {
-      if (wheelMode === "game") {
-        const all = Object.values(GAMES).flat().filter(g => g.ready);
-        const pick = all[Math.floor(Math.random() * all.length)];
-        resBox.textContent = "🎯 Seçilen Oyun: " + pick.title + "!";
-        openBtn.href = pick.href;
-        openBtn.style.display = "inline-block";
-      } else {
-        const d = WHEEL_DARES[Math.floor(Math.random() * WHEEL_DARES.length)];
-        resBox.textContent = "🔥 " + d;
-      }
-      if (navigator.vibrate) navigator.vibrate([15, 25, 15]);
-    }, 2650);
-  };
-  document.getElementById("btnCloseWheel").onclick = () => wModal.classList.remove("open");
-  wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open"); };
-})();
+renderRecent();
+render();
 </script>
 </body>
 </html>
