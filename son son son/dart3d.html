@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>3D Dart — Babavance</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
+<style>
+:root{
+  --bg:#0d1017; --card:#171c29; --line:rgba(255,255,255,.1);
+  --txt:#f8fafc; --muted:#94a3b8;
+  --gold:#fbbf24; --red:#ef4444; --green:#22c55e; --cyan:#38bdf8;
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; user-select:none;}
+html,body{height:100%; background:var(--bg); color:var(--txt); font-family:'Segoe UI',system-ui,-apple-system,sans-serif; overflow:hidden;}
+
+.topbar{
+  position:fixed; top:0; left:0; right:0; z-index:30;
+  padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  background:linear-gradient(180deg, rgba(13,16,23,.92), rgba(13,16,23,0));
+}
+.back{
+  text-decoration:none; color:var(--txt); background:rgba(23,28,41,.86);
+  border:1px solid var(--line); padding:7px 12px; border-radius:12px; font-size:13px; font-weight:700;
+}
+.top-mid{
+  background:rgba(23,28,41,.86); border:1px solid var(--line);
+  padding:6px 13px; border-radius:999px; font-size:12.5px; font-weight:800;
+}
+.ibtn{
+  width:34px; height:34px; border-radius:11px; border:1px solid var(--line);
+  background:rgba(23,28,41,.86); color:var(--txt); font-size:14px; font-weight:800;
+  display:grid; place-items:center; cursor:pointer;
+}
+
+#canvas3d{position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none;}
+
+/* HUD */
+.hud{
+  position:fixed; top:calc(52px + env(safe-area-inset-top)); left:12px; right:12px; z-index:20;
+  display:none; justify-content:space-between; gap:8px; pointer-events:none;
+}
+.pbox{
+  background:rgba(23,28,41,.85); border:1.5px solid var(--line); border-radius:14px;
+  padding:8px 12px; min-width:128px; backdrop-filter:blur(8px);
+}
+.pbox.active{border-color:var(--gold); box-shadow:0 0 18px rgba(251,191,36,.25);}
+.pbox .pn{font-size:11.5px; font-weight:700; color:var(--muted);}
+.pbox .ps{font-size:24px; font-weight:900; line-height:1.1; color:#fff;}
+.darts-left{display:flex; gap:4px; margin-top:4px;}
+.dpip{width:8px; height:8px; border-radius:50%; background:var(--gold);}
+.dpip.used{background:rgba(255,255,255,.16);}
+
+/* Floating Crosshair */
+#reticle{
+  position:fixed; left:50%; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px;
+  z-index:22; pointer-events:none; display:none;
+}
+#reticle::before,#reticle::after{
+  content:""; position:absolute; background:rgba(251,191,36,.9); border-radius:2px;
+}
+#reticle::before{left:16px; top:0; width:2px; height:34px;}
+#reticle::after{top:16px; left:0; height:2px; width:34px;}
+#reticle span{
+  position:absolute; inset:7px; border:2px solid #fff; border-radius:50%;
+  box-shadow:0 0 12px rgba(251,191,36,.8);
+}
+
+.toast{
+  position:fixed; top:calc(126px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+  z-index:25; background:rgba(15,23,42,.92); border:1px solid rgba(251,191,36,.45);
+  color:#fef08a; padding:7px 16px; border-radius:999px; font-size:13px; font-weight:800;
+  opacity:0; transition:opacity .22s; pointer-events:none; white-space:nowrap;
+}
+.toast.show{opacity:1;}
+
+.ctrl{
+  position:fixed; left:0; right:0; bottom:0; z-index:25;
+  padding:10px 16px calc(16px + env(safe-area-inset-bottom));
+  max-width:460px; margin:0 auto; display:none; flex-direction:column; gap:8px;
+}
+.hint{text-align:center; font-size:12px; color:var(--muted); font-weight:600;}
+.btn{
+  width:100%; border:none; border-radius:16px; padding:14px; font-size:15.5px; font-weight:900;
+  cursor:pointer; font-family:inherit; transition:transform .08s, opacity .15s;
+}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.4; cursor:not-allowed;}
+.btn-gold{background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#1a1002; box-shadow:0 4px 0 #b45309;}
+.btn-green{background:linear-gradient(135deg,#22c55e,#16a34a); color:#052010; box-shadow:0 4px 0 #15803d;}
+.btn-blue{background:linear-gradient(135deg,#38bdf8,#2563eb); color:#fff; box-shadow:0 4px 0 #1d4ed8;}
+.btn-sec{background:rgba(255,255,255,.1); color:#fff; border:1px solid var(--line);}
+
+.overlay{
+  position:fixed; inset:0; z-index:60; background:rgba(8,11,18,.88); backdrop-filter:blur(10px);
+  display:none; place-items:center; padding:16px;
+}
+.overlay.open{display:grid;}
+.box{
+  width:100%; max-width:390px; background:var(--card); border:1px solid var(--line);
+  border-radius:24px; padding:22px; box-shadow:0 24px 60px rgba(0,0,0,.6);
+}
+.box h1{font-size:24px; font-weight:900; text-align:center; margin-bottom:4px;}
+.box .sub{font-size:13px; color:var(--muted); text-align:center; margin-bottom:14px;}
+.fld{margin-bottom:10px;}
+.fld label{display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:5px;}
+.fld input{
+  width:100%; background:rgba(0,0,0,.32); border:1px solid var(--line); color:#fff;
+  padding:11px 13px; border-radius:12px; font-size:14px; font-weight:600; outline:none;
+}
+.modes{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;}
+.mbtn{
+  background:rgba(255,255,255,.06); border:1.5px solid var(--line); color:var(--muted);
+  padding:10px; border-radius:12px; font-size:12.5px; font-weight:800; cursor:pointer;
+}
+.mbtn.on{background:rgba(251,191,36,.16); border-color:var(--gold); color:var(--gold);}
+.stack{display:flex; flex-direction:column; gap:8px;}
+.code-pill{
+  text-align:center; font-size:28px; font-weight:900; letter-spacing:6px; color:var(--gold);
+  background:rgba(0,0,0,.35); border:1px dashed var(--gold); border-radius:14px; padding:10px; margin:10px 0;
+}
+.err{color:#fca5a5; font-size:12.5px; text-align:center; margin-top:6px; min-height:16px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back" href="index.html">← Oyunlar</a>
+  <div class="top-mid" id="topMid">3D Dart</div>
+  <div style="display:flex;gap:6px;">
+    <button class="ibtn" id="btnMute" type="button">🔊</button>
+    <button class="ibtn" id="btnRules" type="button">?</button>
+  </div>
+</div>
+
+<div class="hud" id="hud">
+  <div class="pbox" id="p0box">
+    <div class="pn" id="p0name">Oyuncu</div>
+    <div class="ps" id="p0score">301</div>
+    <div class="darts-left" id="p0darts"></div>
+  </div>
+  <div class="pbox" id="p1box">
+    <div class="pn" id="p1name">Bot</div>
+    <div class="ps" id="p1score">301</div>
+    <div class="darts-left" id="p1darts"></div>
+  </div>
+</div>
+
+<div id="reticle"><span></span></div>
+<div class="toast" id="toast"></div>
+<canvas id="canvas3d"></canvas>
+
+<div class="ctrl" id="ctrl">
+  <div class="hint" id="hint">Sürükleyerek hedefi tut, doğru anda AT!</div>
+  <button class="btn btn-gold" id="btnThrow" type="button">🎯 DARTI AT</button>
+</div>
+
+<!-- Lobby -->
+<div class="overlay open" id="lobbyOv">
+  <div class="box">
+    <h1>3D Dart</h1>
+    <p class="sub">Gerçek 3D tahta, 301 &amp; Yüksek Skor, Bot ve Online 1v1</p>
+    <div class="fld">
+      <label for="inpName">Oyuncu Adın</label>
+      <input id="inpName" type="text" maxlength="16" placeholder="Adını yaz...">
+    </div>
+    <div class="modes">
+      <button class="mbtn on" id="m301" type="button">301 Geri Sayım</button>
+      <button class="mbtn" id="mHigh" type="button">3 Tur Yüksek Skor</button>
+    </div>
+    <div class="stack">
+      <button class="btn btn-green" id="btnBot" type="button">Bot'a Karşı Oyna</button>
+      <button class="btn btn-gold" id="btnSolo" type="button">Tek Kişilik Antrenman</button>
+      <button class="btn btn-blue" id="btnHost" type="button">Online Oda Kur (1v1)</button>
+      <div style="display:flex;gap:8px;">
+        <input id="inpCode" type="text" maxlength="4" placeholder="Kod" style="flex:1;text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:3px;background:rgba(0,0,0,.32);border:1px solid var(--line);color:#fff;border-radius:12px;padding:10px;">
+        <button class="btn btn-sec" id="btnJoin" type="button" style="width:auto;padding:10px 16px;">Katıl</button>
+      </div>
+    </div>
+    <div id="hostWait" style="display:none;">
+      <div class="code-pill" id="roomCodeTxt">----</div>
+      <div class="hint">Kodu arkadaşına gönder, bağlanınca maç başlar!</div>
+    </div>
+    <div class="err" id="lobbyErr"></div>
+  </div>
+</div>
+
+<!-- End -->
+<div class="overlay" id="endOv">
+  <div class="box" style="text-align:center;">
+    <h1 id="endTitle">Maç Bitti!</h1>
+    <p class="sub" id="endSub"></p>
+    <div class="stack">
+      <button class="btn btn-green" id="btnRematch" type="button">Tekrar Oyna</button>
+      <button class="btn btn-sec" id="btnMenu" type="button">Ana Menü</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rules -->
+<div class="overlay" id="rulesOv">
+  <div class="box">
+    <h1>Nasıl Oynanır?</h1>
+    <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:14px;">
+      • Ekranda sürükleyerek nişangahı tahta üzerinde gezdir.<br>
+      • Elinin hafif doğal sallanmasını yakalayıp <b>DARTI AT</b> tuşuna bas.<br>
+      • <b>Kırmızı Merkez (Bullseye):</b> 50 puan · <b>Yeşil Halka:</b> 25 puan · <b>İç İnce Halka:</b> 3× (Triple) · <b>Dış İnce Halka:</b> 2× (Double).<br>
+      • <b>301 Modu:</b> 301'den tam 0'a ilk inen kazanır (0'ın altına inersen tur yanar!).
+    </p>
+    <button class="btn btn-gold" id="btnCloseRules" type="button">Anladım</button>
+  </div>
+</div>
+
+<script>
+const SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+const BOARD_R = 1.0;
+
+let muted = false, actx = null;
+function initAudio() { if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); } if (actx && actx.state === "suspended") actx.resume(); }
+function playThud(good) {
+  if (muted) return;
+  try {
+    initAudio(); if (!actx) return;
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = good ? "triangle" : "sine";
+    o.frequency.setValueAtTime(good ? 320 : 150, actx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(55, actx.currentTime + 0.09);
+    g.gain.setValueAtTime(0.45, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.1);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.11);
+  } catch(e) {}
+}
+(async () => { try { if ("wakeLock" in navigator) await navigator.wakeLock.request("screen"); } catch(e) {} })();
+
+/* ---------- Three.js 3D Dartboard ---------- */
+const canvas = document.getElementById("canvas3d");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d1017);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 30);
+camera.position.set(0, 0.04, 3.6);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+const spot = new THREE.SpotLight(0xfff5d6, 1.25, 12, Math.PI/3, 0.45);
+spot.position.set(0.4, 2.2, 3.2);
+scene.add(spot);
+
+// Draw crisp dartboard canvas texture
+function makeDartboardTex() {
+  const s = 1024, c = document.createElement("canvas");
+  c.width = s; c.height = s;
+  const ctx = c.getContext("2d"), cx = s/2, cy = s/2, R = s * 0.43;
+
+  // Outer black surround
+  ctx.fillStyle = "#0e1116";
+  ctx.beginPath(); ctx.arc(cx, cy, s*0.495, 0, Math.PI*2); ctx.fill();
+
+  const step = (Math.PI * 2) / 20;
+  for (let i = 0; i < 20; i++) {
+    const a0 = -Math.PI/2 - step/2 + i * step;
+    const a1 = a0 + step;
+    const even = i % 2 === 0;
+
+    // Single main
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a1); ctx.closePath();
+    ctx.fillStyle = even ? "#121318" : "#f3ead8"; ctx.fill();
+
+    // Double ring (0.92 - 1.0)
+    ctx.beginPath(); ctx.arc(cx, cy, R, a0, a1); ctx.arc(cx, cy, R*0.91, a1, a0, true); ctx.closePath();
+    ctx.fillStyle = even ? "#dc2626" : "#15803d"; ctx.fill();
+
+    // Triple ring (0.56 - 0.64)
+    ctx.beginPath(); ctx.arc(cx, cy, R*0.64, a0, a1); ctx.arc(cx, cy, R*0.56, a1, a0, true); ctx.closePath();
+    ctx.fillStyle = even ? "#dc2626" : "#15803d"; ctx.fill();
+
+    // Sector wire
+    ctx.strokeStyle = "rgba(220,225,235,.55)"; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a0)*R, cy + Math.sin(a0)*R); ctx.stroke();
+
+    // Number
+    const mid = (a0 + a1) / 2;
+    ctx.fillStyle = "#f8fafc"; ctx.font = "bold 36px sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(String(SECTORS[i]), cx + Math.cos(mid)*(R*1.08), cy + Math.sin(mid)*(R*1.08));
+  }
+  // Ring wires
+  [R, R*0.91, R*0.64, R*0.56].forEach(rad => {
+    ctx.strokeStyle = "rgba(220,225,235,.6)"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI*2); ctx.stroke();
+  });
+  // Outer bull (25)
+  ctx.fillStyle = "#15803d"; ctx.beginPath(); ctx.arc(cx, cy, R*0.105, 0, Math.PI*2); ctx.fill();
+  // Inner bull (50)
+  ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.arc(cx, cy, R*0.048, 0, Math.PI*2); ctx.fill();
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 4;
+  return tex;
+}
+
+const boardGroup = new THREE.Group();
+scene.add(boardGroup);
+const boardCyl = new THREE.Mesh(
+  new THREE.CylinderGeometry(BOARD_R * 1.15, BOARD_R * 1.15, 0.12, 48),
+  [
+    new THREE.MeshStandardMaterial({ color:0x1b1e28, roughness:0.7 }),
+    new THREE.MeshStandardMaterial({ map: makeDartboardTex(), roughness:0.65 }),
+    new THREE.MeshStandardMaterial({ color:0x11131a })
+  ]
+);
+boardCyl.rotation.x = Math.PI / 2;
+boardGroup.add(boardCyl);
+
+const dartsGroup = new THREE.Group();
+scene.add(dartsGroup);
+
+function createDartMesh(colorHex) {
+  const g = new THREE.Group();
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.08, 10), new THREE.MeshStandardMaterial({ color:0xd1d5db, metalness:0.8, roughness:0.2 }));
+  tip.rotation.x = -Math.PI/2; tip.position.z = 0.04;
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.015, 0.16, 12), new THREE.MeshStandardMaterial({ color:0xfbbf24, metalness:0.6, roughness:0.3 }));
+  barrel.rotation.x = Math.PI/2; barrel.position.z = 0.15;
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.014, 0.18, 10), new THREE.MeshStandardMaterial({ color:0x1e293b }));
+  shaft.rotation.x = Math.PI/2; shaft.position.z = 0.31;
+  const flightMat = new THREE.MeshStandardMaterial({ color:colorHex, side:THREE.DoubleSide, roughness:0.4 });
+  const f1 = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.13), flightMat);
+  f1.rotation.y = Math.PI/2; f1.position.z = 0.42;
+  const f2 = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.13), flightMat);
+  f2.rotation.x = Math.PI/2; f2.position.z = 0.42;
+  g.add(tip, barrel, shaft, f1, f2);
+  return g;
+}
+
+/* ---------- Scoring Math ---------- */
+function scoreBoardHit(x, y) {
+  // Board playable radius in world units: BOARD_R * 1.15 * (0.43/0.495) ≈ 0.999
+  const R = 1.0;
+  const r = Math.hypot(x, y) / R;
+  if (r <= 0.048) return { pts:50, label:"BULLSEYE! 50" };
+  if (r <= 0.105) return { pts:25, label:"Yeşil Merkez! 25" };
+  if (r > 1.0) return { pts:0, label:"Dışarı! 0" };
+  // Angle clockwise from top (+Y)
+  let ang = Math.atan2(x, y); // 0 at top, + clockwise
+  if (ang < 0) ang += Math.PI * 2;
+  const idx = Math.floor(((ang + Math.PI / 20) % (Math.PI * 2)) / (Math.PI / 10));
+  const base = SECTORS[idx];
+  if (r >= 0.91) return { pts:base * 2, label:"DOUBLE " + base + "! (" + (base*2) + ")" };
+  if (r >= 0.56 && r <= 0.64) return { pts:base * 3, label:"TRIPLE " + base + "! (" + (base*3) + ")" };
+  return { pts:base, label:String(base) + " puan" };
+}
+
+/* ---------- Game State ---------- */
+let mode = "bot"; // bot | solo | online
+let rule = "301"; // 301 | high
+let mySeat = 0;
+let players = [{ name:"Oyuncu", score:301 }, { name:"Bot", score:301 }];
+let turn = 0, dartsLeft = 3, roundNum = 1, maxRounds = 3;
+let phase = "lobby"; // lobby | aim | flying | end
+let aimX = 0, aimY = 0; // Normalized -1..1
+let flyingDart = null;
+let turnStartScore = 301;
+let toastT = null;
+
+let peer = null, conn = null;
+function genCode() { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i=0;i<4;i++) s += c[Math.floor(Math.random()*c.length)]; return s; }
+function sendNet(m) { if (conn && conn.open) try { conn.send(m); } catch(e) {} }
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function canControl() {
+  return phase === "aim" && (mode === "solo" || (mode === "bot" && turn === 0) || (mode === "online" && turn === mySeat));
+}
+
+function updateHUD() {
+  document.getElementById("p0name").textContent = players[0].name;
+  document.getElementById("p1name").textContent = players[1].name;
+  document.getElementById("p0score").textContent = players[0].score;
+  document.getElementById("p1score").textContent = players[1].score;
+  document.getElementById("p0box").classList.toggle("active", turn === 0);
+  document.getElementById("p1box").classList.toggle("active", turn === 1);
+  [0, 1].forEach(pi => {
+    const el = document.getElementById("p" + pi + "darts");
+    el.innerHTML = "";
+    for (let i = 0; i < 3; i++) {
+      const s = document.createElement("span");
+      s.className = "dpip" + ((turn !== pi || i >= dartsLeft) ? " used" : "");
+      el.appendChild(s);
+    }
+  });
+  document.getElementById("topMid").textContent = rule === "301" ? "301 Dart" : ("Tur " + roundNum + "/" + maxRounds);
+  document.getElementById("btnThrow").disabled = !canControl();
+  document.getElementById("reticle").style.display = canControl() ? "block" : "none";
+}
+
+function startMatch() {
+  while (dartsGroup.children.length) dartsGroup.remove(dartsGroup.children[0]);
+  const initSc = rule === "301" ? 301 : 0;
+  players[0].score = initSc; players[1].score = initSc;
+  turn = 0; dartsLeft = 3; roundNum = 1; turnStartScore = initSc;
+  aimX = 0; aimY = 0.25;
+  phase = "aim";
+  document.getElementById("lobbyOv").classList.remove("open");
+  document.getElementById("endOv").classList.remove("open");
+  document.getElementById("hud").style.display = "flex";
+  document.getElementById("ctrl").style.display = "flex";
+  updateHUD();
+}
+
+function throwDartAt(tx, ty, fromNet = false) {
+  if (phase !== "aim") return;
+  phase = "flying";
+  if (!fromNet && mode === "online") sendNet({ t:"throw", tx, ty });
+  updateHUD();
+
+  const mesh = createDartMesh(turn === 0 ? 0xef4444 : 0x38bdf8);
+  mesh.position.set(tx * 0.25, ty * 0.25 - 0.5, 2.8);
+  dartsGroup.add(mesh);
+  flyingDart = {
+    mesh, sx: mesh.position.x, sy: mesh.position.y, sz: 2.8,
+    tx, ty, tz: 0.06, t: 0
+  };
+}
+
+function onDartLanded(tx, ty) {
+  const hit = scoreBoardHit(tx, ty);
+  playThud(hit.pts >= 25);
+  if (navigator.vibrate) navigator.vibrate(14);
+  showToast(players[turn].name + ": " + hit.label);
+
+  let bust = false;
+  if (rule === "301") {
+    const next = players[turn].score - hit.pts;
+    if (next < 0) {
+      bust = true;
+      players[turn].score = turnStartScore;
+      showToast("BUST! 0'ın altına indi, tur yandı!");
+    } else {
+      players[turn].score = next;
+    }
+    if (players[turn].score === 0) {
+      finishGame(turn, "Tam 0'a inerek 301'i bitirdi!");
+      return;
+    }
+  } else {
+    players[turn].score += hit.pts;
+  }
+
+  dartsLeft = bust ? 0 : dartsLeft - 1;
+  if (dartsLeft <= 0) {
+    setTimeout(() => {
+      while (dartsGroup.children.length) dartsGroup.remove(dartsGroup.children[0]);
+      if (mode === "solo") {
+        roundNum++;
+        if (rule === "high" && roundNum > maxRounds) {
+          finishGame(0, "Toplam Skor: " + players[0].score + " puan!");
+          return;
+        }
+      } else {
+        if (turn === 1) {
+          roundNum++;
+          if (rule === "high" && roundNum > maxRounds) {
+            const w = players[0].score >= players[1].score ? 0 : 1;
+            finishGame(w, players[0].name + " " + players[0].score + " - " + players[1].score + " " + players[1].name);
+            return;
+          }
+        }
+        turn = 1 - turn;
+      }
+      dartsLeft = 3;
+      turnStartScore = players[turn].score;
+      phase = "aim";
+      updateHUD();
+      if (mode === "bot" && turn === 1) botThrow();
+    }, 900);
+  } else {
+    phase = "aim";
+    updateHUD();
+    if (mode === "bot" && turn === 1) setTimeout(botThrow, 650);
+  }
+}
+
+function botThrow() {
+  if (phase !== "aim" || mode !== "bot" || turn !== 1) return;
+  // Aim near triple 20 (0, 0.6) or bullseye (0, 0) with human-like spread
+  const targetY = (rule === "301" && players[1].score <= 50) ? 0 : 0.60;
+  const tx = (Math.random() - 0.5) * 0.28;
+  const ty = targetY + (Math.random() - 0.5) * 0.28;
+  setTimeout(() => { if (phase === "aim" && turn === 1) throwDartAt(tx, ty); }, 550);
+}
+
+function finishGame(winnerIdx, sub) {
+  phase = "end";
+  document.getElementById("endTitle").textContent = players[winnerIdx].name + " Kazandı!";
+  try{ if(window.parent!==window) window.parent.postMessage({type:"bv_finish", game:"3D Dart", score:Math.max(120, players[0].score||220), win:winnerIdx===0}, "*"); }catch(_){}
+  document.getElementById("endSub").textContent = sub;
+  document.getElementById("endOv").classList.add("open");
+  updateHUD();
+}
+
+/* ---------- Drag Aim + Sway ---------- */
+let drag = false, lx = 0, ly = 0, swayX = 0, swayY = 0;
+canvas.addEventListener("pointerdown", e => {
+  if (!canControl()) return;
+  drag = true; lx = e.clientX; ly = e.clientY;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove", e => {
+  if (!drag || !canControl()) return;
+  aimX = Math.max(-1.05, Math.min(1.05, aimX + (e.clientX - lx) * 0.0045));
+  aimY = Math.max(-1.05, Math.min(1.05, aimY - (e.clientY - ly) * 0.0045));
+  lx = e.clientX; ly = e.clientY;
+});
+canvas.addEventListener("pointerup", () => { drag = false; });
+
+document.getElementById("btnThrow").onclick = () => {
+  if (!canControl()) return;
+  throwDartAt(aimX + swayX, aimY + swayY);
+};
+
+/* ---------- Lobby & UI ---------- */
+const inpName = document.getElementById("inpName");
+try { inpName.value = localStorage.getItem("dc_name") || ""; } catch(e) {}
+function saveNick() {
+  const n = (inpName.value || "").trim().slice(0, 16) || "Oyuncu";
+  try { localStorage.setItem("dc_name", n); } catch(e) {}
+  return n;
+}
+document.getElementById("m301").onclick = () => { rule = "301"; document.getElementById("m301").classList.add("on"); document.getElementById("mHigh").classList.remove("on"); };
+document.getElementById("mHigh").onclick = () => { rule = "high"; document.getElementById("mHigh").classList.add("on"); document.getElementById("m301").classList.remove("on"); };
+
+document.getElementById("btnBot").onclick = () => { initAudio(); mode = "bot"; mySeat = 0; players = [{ name:saveNick(), score:0 }, { name:"Dart Bot", score:0 }]; startMatch(); };
+document.getElementById("btnSolo").onclick = () => { initAudio(); mode = "solo"; mySeat = 0; players = [{ name:saveNick(), score:0 }, { name:"Antrenman", score:0 }]; startMatch(); };
+document.getElementById("btnHost").onclick = () => {
+  initAudio(); const nick = saveNick(); const code = genCode();
+  document.getElementById("lobbyErr").textContent = "";
+  document.getElementById("hostWait").style.display = "block";
+  document.getElementById("roomCodeTxt").textContent = code;
+  if (peer) try { peer.destroy(); } catch(e) {}
+  peer = new Peer("bv-dart-" + code);
+  peer.on("connection", c => {
+    conn = c; conn.on("data", handleNet);
+    conn.on("open", () => { mode = "online"; mySeat = 0; players[0].name = nick; });
+  });
+  peer.on("error", () => { document.getElementById("lobbyErr").textContent = "Bağlantı hatası."; });
+};
+document.getElementById("btnJoin").onclick = () => {
+  initAudio(); const nick = saveNick();
+  const code = (document.getElementById("inpCode").value || "").trim().toUpperCase();
+  if (code.length < 4) { document.getElementById("lobbyErr").textContent = "4 haneli kodu yaz."; return; }
+  if (peer) try { peer.destroy(); } catch(e) {}
+  peer = new Peer();
+  peer.on("open", () => {
+    conn = peer.connect("bv-dart-" + code);
+    conn.on("data", handleNet);
+    conn.on("open", () => { mode = "online"; mySeat = 1; sendNet({ t:"join", name:nick }); });
+  });
+  peer.on("error", () => { document.getElementById("lobbyErr").textContent = "Oda bulunamadı."; });
+};
+function handleNet(d) {
+  if (!d) return;
+  if (d.t === "join" && mySeat === 0) {
+    players[1].name = String(d.name || "Rakip").slice(0, 16);
+    sendNet({ t:"start", p0:players[0].name, p1:players[1].name, rule });
+    startMatch();
+  } else if (d.t === "start") {
+    rule = d.rule || "301";
+    players = [{ name:d.p0, score:0 }, { name:d.p1, score:0 }];
+    startMatch();
+  } else if (d.t === "throw") {
+    throwDartAt(d.tx, d.ty, true);
+  } else if (d.t === "rematch") {
+    startMatch();
+  }
+}
+
+document.getElementById("btnRematch").onclick = () => { if (mode === "online") sendNet({ t:"rematch" }); startMatch(); };
+document.getElementById("btnMenu").onclick = () => {
+  document.getElementById("endOv").classList.remove("open");
+  document.getElementById("lobbyOv").classList.add("open");
+  document.getElementById("hud").style.display = "none";
+  document.getElementById("ctrl").style.display = "none";
+  document.getElementById("reticle").style.display = "none";
+  phase = "lobby";
+};
+document.getElementById("btnMute").onclick = () => { muted = !muted; document.getElementById("btnMute").textContent = muted ? "🔇" : "🔊"; };
+document.getElementById("btnRules").onclick = () => document.getElementById("rulesOv").classList.add("open");
+document.getElementById("btnCloseRules").onclick = () => document.getElementById("rulesOv").classList.remove("open");
+
+function onResize() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.position.z = window.innerHeight > window.innerWidth ? 4.4 : 3.2;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+window.addEventListener("resize", onResize);
+onResize();
+
+const reticle = document.getElementById("reticle");
+function loop(now) {
+  requestAnimationFrame(loop);
+  const t = now * 0.001;
+  swayX = Math.sin(t * 2.3) * 0.065;
+  swayY = Math.cos(t * 1.9) * 0.065;
+
+  if (canControl()) {
+    const v = new THREE.Vector3(aimX + swayX, aimY + swayY, 0.08).project(camera);
+    const sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+    const sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+    reticle.style.left = sx + "px";
+    reticle.style.top = sy + "px";
+  }
+
+  if (flyingDart) {
+    flyingDart.t += 0.085;
+    const k = Math.min(1, flyingDart.t);
+    const arc = Math.sin(k * Math.PI) * 0.22;
+    flyingDart.mesh.position.set(
+      flyingDart.sx + (flyingDart.tx - flyingDart.sx) * k,
+      flyingDart.sy + (flyingDart.ty - flyingDart.sy) * k + arc,
+      flyingDart.sz + (flyingDart.tz - flyingDart.sz) * k
+    );
+    flyingDart.mesh.rotation.x = (1 - k) * 0.35;
+    if (k >= 1) {
+      const tx = flyingDart.tx, ty = flyingDart.ty;
+      flyingDart = null;
+      onDartLanded(tx, ty);
+    }
+  }
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

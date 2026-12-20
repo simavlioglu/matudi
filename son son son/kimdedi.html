@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Kim Dedi? — Babavance</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#131629; --card:#1e233d; --card2:#282f52; --line:rgba(255,255,255,.1);
+  --txt:#ffffff; --muted:#9da7cc;
+  --gold:#ffcf40; --cyan:#38bdf8; --green:#2ed573; --red:#ff4d6d;
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+html,body{min-height:100%; background:radial-gradient(ellipse 95% 42% at 50% 0%, #243063, var(--bg) 70%); background-color:var(--bg); color:var(--txt); font-family:'Plus Jakarta Sans', system-ui, sans-serif;}
+.app{max-width:460px; margin:0 auto; min-height:100dvh; padding:calc(12px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));}
+
+.top{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;}
+.back{text-decoration:none; color:#fff; background:var(--card); border:1.5px solid var(--line); padding:8px 13px; border-radius:14px; font-size:13px; font-weight:700;}
+.title{font-family:'Fredoka', sans-serif; font-size:19px;}
+.pill-score{background:rgba(255,207,64,.16); border:1px solid var(--gold); color:var(--gold); padding:6px 12px; border-radius:999px; font-size:13px; font-weight:800;}
+
+.card{background:var(--card); border:1.5px solid var(--line); border-radius:22px; padding:16px; margin-bottom:12px; box-shadow:0 10px 26px rgba(0,0,0,.3);}
+.card h2{font-family:'Fredoka', sans-serif; font-size:18px; color:var(--gold); margin-bottom:8px;}
+label{display:block; font-size:12px; font-weight:700; color:var(--muted); margin:8px 0 5px;}
+input[type=text]{
+  width:100%; background:rgba(0,0,0,.28); border:1.5px solid var(--line); color:#fff;
+  border-radius:14px; padding:11px 13px; font-size:14px; font-weight:600; outline:none;
+}
+
+.btn{
+  width:100%; border:none; border-radius:16px; padding:13px 16px;
+  font-family:'Fredoka', sans-serif; font-size:15.5px; font-weight:700;
+  cursor:pointer; margin-top:8px; transition:transform .08s;
+}
+.btn:active{transform:translateY(2px);}
+.btn-cyan{background:linear-gradient(145deg,#38bdf8,#2563eb); color:#fff; box-shadow:0 4px 0 #1d4ed8;}
+.btn-gold{background:#ffcf40; color:#1c1404; box-shadow:0 4px 0 #c7940a;}
+.btn-sec{background:var(--card2); color:#fff; border:1.5px solid var(--line);}
+
+.tbar{height:8px; background:rgba(255,255,255,.1); border-radius:999px; overflow:hidden; margin-bottom:12px;}
+.tfill{height:100%; width:100%; background:linear-gradient(90deg, var(--green), var(--gold), var(--red)); transition:width .1s linear;}
+
+.quote-box{
+  background:linear-gradient(145deg, rgba(56,189,248,.14), rgba(139,92,246,.14));
+  border:1.5px solid rgba(56,189,248,.38); border-radius:20px; padding:22px 16px;
+  text-align:center; margin-bottom:14px;
+}
+.q-cat{font-size:11px; font-weight:800; letter-spacing:.06em; color:var(--cyan); text-transform:uppercase;}
+.q-txt{font-family:'Fredoka', sans-serif; font-size:21px; line-height:1.32; margin-top:8px;}
+.combo{display:inline-block; margin-top:8px; font-size:12px; font-weight:800; color:var(--gold);}
+
+.opts{display:flex; flex-direction:column; gap:9px;}
+.opt{
+  background:var(--card2); border:1.5px solid var(--line); color:#fff;
+  padding:14px 16px; border-radius:16px; font-size:15px; font-weight:700;
+  cursor:pointer; text-align:left; font-family:inherit; transition:transform .08s, border-color .15s, background .15s;
+}
+.opt:active{transform:scale(.98);}
+.opt.correct{background:rgba(46,213,115,.22); border-color:var(--green); color:#6ee7b7;}
+.opt.wrong{background:rgba(255,77,109,.22); border-color:var(--red); color:#ff8fa3;}
+.opt:disabled{cursor:default;}
+
+.joker-row{display:flex; justify-content:space-between; align-items:center; margin-top:12px;}
+.jbtn{
+  background:rgba(255,207,64,.16); border:1.5px solid var(--gold); color:var(--gold);
+  padding:7px 13px; border-radius:999px; font-size:12px; font-weight:800; cursor:pointer;
+}
+.jbtn:disabled{opacity:.35; cursor:not-allowed;}
+
+.screen{display:none;}
+.screen.active{display:block;}
+.podium-score{font-family:'Fredoka', sans-serif; font-size:52px; color:var(--gold); text-align:center; margin:8px 0;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="back" href="index.html">← Oyunlar</a>
+    <span class="title">💬 Kim Dedi?</span>
+    <span class="pill-score" id="scorePill">0 puan</span>
+  </header>
+
+  <section class="screen active" id="scrHome">
+    <div class="card">
+      <h2>Efsane Replikler &amp; Türk Kültürü</h2>
+      <p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:12px;">
+        Yeşilçam, unutulmaz Türk dizileri ve internet efsanelerinden 10 hızlı soru! Seri yakaladıkça kombo puanı katlanır.
+      </p>
+      <label for="inpNick">Oyuncu Adın</label>
+      <input id="inpNick" type="text" maxlength="16" placeholder="Adını yaz...">
+      <button class="btn btn-cyan" id="btnPlay" type="button">🚀 Yarışmayı Başlat (10 Soru)</button>
+    </div>
+  </section>
+
+  <section class="screen" id="scrGame">
+    <div class="tbar"><div class="tfill" id="tFill"></div></div>
+    <div class="quote-box">
+      <div class="q-cat" id="qCat">REPLİK · 1/10</div>
+      <div class="q-txt" id="qTxt"></div>
+      <div class="combo" id="comboTxt"></div>
+    </div>
+    <div class="opts" id="optsBox"></div>
+    <div class="joker-row">
+      <button class="jbtn" id="btnFifty" type="button">⚡ 50/50 Joker (1)</button>
+      <span id="qProg" style="font-size:12px;color:var(--muted);font-weight:700;">1 / 10</span>
+    </div>
+  </section>
+
+  <section class="screen" id="scrEnd">
+    <div class="card" style="text-align:center;">
+      <h2 id="endTitle">Yarışma Bitti!</h2>
+      <div class="podium-score" id="finalScore">0</div>
+      <p id="endStats" style="font-size:14px;color:var(--muted);margin-bottom:14px;"></p>
+      <button class="btn btn-gold" id="btnAgain" type="button">Tekrar Oyna</button>
+      <button class="btn btn-sec" id="btnHome" type="button">Ana Menü</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS = [
+  { cat:"Yeşilçam", q:"“Sevgi neydi? Sevgi iyilikti, dostluktu, sevgi emekti.”", opts:["Selvi Boylum Al Yazmalım","Hababam Sınıfı","Tosun Paşa","Çöpçüler Kralı"], a:0 },
+  { cat:"Yeşilçam", q:"“Senin annen bir melekti yavrum.”", opts:["Neşeli Günler","Süt Kardeşler","Bizim Aile","Gülen Gözler"], a:0 },
+  { cat:"Yeşilçam", q:"“Benim adım Cemil, ben de severim!”", opts:["Şabanoğlu Şaban","Mavi Boncuk","Kibar Feyzo","Sakar Şakir"], a:1 },
+  { cat:"Dizi Repliği", q:"“O gemi bir gün gelecek.”", opts:["Leyla ile Mecnun","Behzat Ç.","Ezel","Avrupa Yakası"], a:0 },
+  { cat:"Dizi Repliği", q:"“İki kişinin bildiği sır değildir.”", opts:["Kurtlar Vadisi","İçerde","Çukur","Aşk-ı Memnu"], a:0 },
+  { cat:"Dizi Repliği", q:"“Mesele sevmek değil azizim, kime sorsan herkes seviyor.”", opts:["Ezel (Ramiz Dayı)","Kuzey Güney","Poyraz Karayel","Suskunlar"], a:0 },
+  { cat:"Dizi Repliği", q:"“Beni beni, Bihter'ini!”", opts:["Aşk-ı Memnu","Yaprak Dökümü","Fatmagül'ün Suçu Ne","Öyle Bir Geçer Zaman Ki"], a:0 },
+  { cat:"Dizi Repliği", q:"“Amaan Ali Rıza Bey, ağzımızın tadı kaçmasın.”", opts:["Yaprak Dökümü","Aşk-ı Memnu","Süper Baba","İkinci Bahar"], a:0 },
+  { cat:"Komedi", q:"“Ben aslında yoğum.”", opts:["Gibi (Yılmaz)","Avrupa Yakası (Burhan)","İşler Güçler","Kardeş Payı"], a:0 },
+  { cat:"Komedi", q:"“Nişantaşı çocuğuyum ben, benim burada ne işim var?”", opts:["Avrupa Yakası (Burhan Altıntop)","Yalan Dünya","Jet Sosyete","Çok Güzel Hareketler"], a:0 },
+  { cat:"Komedi", q:"“İlkkan, ben senin hiçbir şeyin değilim.”", opts:["Gibi","Prens","Var Bunlar","Ayak İşleri"], a:0 },
+  { cat:"Sinema", q:"“Komutan Logar, bir cisim yaklaşıyor efendim!”", opts:["G.O.R.A.","A.R.O.G.","Yahşi Batı","Pek Yakında"], a:0 },
+  { cat:"Sinema", q:"“Alevli meyve tabağı geliyor!”", opts:["Kolpaçino","Kutsal Damacana","Recep İvedik","Organize İşler"], a:0 },
+  { cat:"Sinema", q:"“Hallederiz Kadir!” repliği hangi unutulmaz karakterle özdeşleşmiştir?", opts:["Organize İşler","Vizontele","Babam ve Oğlum","Eşkıya"], a:0 },
+  { cat:"İnternet Kültürü", q:"“Yüzde yüz yerli, yüzde yüz doğal, nereden baksan kral hareket” hangi Türk sosyal medya kalıbının parçasıdır?", opts:["Nereden baksan kral hareket","Aynen kardeşim Aras Kargo","Çay koydum gel","Burası çok önemli"], a:0 },
+  { cat:"Yeşilçam", q:"“Hakiki Tosun Paşa benim!”", opts:["Tosun Paşa","Şaban Oğlu Şaban","Süt Kardeşler","Çarıklı Milyoner"], a:0 },
+  { cat:"Dizi Repliği", q:"“Saçma sapan konuşma la!”", opts:["Behzat Ç.","Kurtlar Vadisi","Kuzey Güney","Arka Sokaklar"], a:0 },
+  { cat:"Dizi Repliği", q:"“Oğlum bak git!” hangi yılın unutulmaz Türk viral videosudur?", opts:["2012","2006","2018","2021"], a:0 },
+  { cat:"Sinema", q:"“Zeki Müren de bizi görecek mi?”", opts:["Vizontele","G.O.R.A.","Hokkabaz","Eyyvah Eyvah"], a:0 },
+  { cat:"Dizi Repliği", q:"“İsmail Abi!” diye bağıran karakter kimdir?", opts:["Mecnun","Yavuz","Erdal Bakkal","İskender"], a:0 }
+];
+
+let deck = [], idx = 0, score = 0, correctCount = 0, combo = 0, fiftyUsed = false, timerInt = null, locked = false;
+
+const inpNick = document.getElementById("inpNick");
+try { inpNick.value = localStorage.getItem("dc_name") || ""; } catch(e) {}
+
+function showScr(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function startGame() {
+  const n = (inpNick.value || "").trim().slice(0, 16) || "Oyuncu";
+  try { localStorage.setItem("dc_name", n); } catch(e) {}
+  deck = shuffle(QUESTIONS).slice(0, 10);
+  idx = 0; score = 0; correctCount = 0; combo = 0; fiftyUsed = false;
+  document.getElementById("scorePill").textContent = "0 puan";
+  document.getElementById("btnFifty").disabled = false;
+  document.getElementById("btnFifty").textContent = "⚡ 50/50 Joker (1)";
+  showScr("scrGame");
+  renderQ();
+}
+
+function renderQ() {
+  clearInterval(timerInt);
+  locked = false;
+  const item = deck[idx];
+  document.getElementById("qCat").textContent = item.cat + " · " + (idx + 1) + "/10";
+  document.getElementById("qTxt").textContent = item.q;
+  document.getElementById("qProg").textContent = (idx + 1) + " / 10";
+  document.getElementById("comboTxt").textContent = combo >= 2 ? ("🔥 " + combo + "x Kombo!") : "";
+
+  const indexed = item.opts.map((t, i) => ({ t, isAns: i === item.a }));
+  const mixed = shuffle(indexed);
+  const box = document.getElementById("optsBox");
+  box.innerHTML = "";
+  mixed.forEach(o => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "opt"; b.textContent = o.t;
+    b.dataset.ans = o.isAns ? "1" : "0";
+    b.onclick = () => pick(b, o.isAns);
+    box.appendChild(b);
+  });
+
+  let left = 120; // 12 seconds
+  const fill = document.getElementById("tFill");
+  fill.style.width = "100%";
+  timerInt = setInterval(() => {
+    left--;
+    fill.style.width = Math.max(0, (left / 120) * 100) + "%";
+    if (left <= 0) { clearInterval(timerInt); pick(null, false); }
+  }, 100);
+}
+
+function pick(btn, ok) {
+  if (locked) return;
+  locked = true;
+  clearInterval(timerInt);
+  const all = document.querySelectorAll(".opt");
+  all.forEach(b => {
+    b.disabled = true;
+    if (b.dataset.ans === "1") b.classList.add("correct");
+  });
+  if (ok) {
+    combo++; correctCount++;
+    score += 100 + Math.min(100, (combo - 1) * 25);
+    if (navigator.vibrate) navigator.vibrate(12);
+  } else {
+    combo = 0;
+    if (btn) btn.classList.add("wrong");
+  }
+  document.getElementById("scorePill").textContent = score + " puan";
+
+  setTimeout(() => {
+    idx++;
+    if (idx >= deck.length) finishGame();
+    else renderQ();
+  }, 1050);
+}
+
+document.getElementById("btnFifty").onclick = () => {
+  if (fiftyUsed || locked) return;
+  fiftyUsed = true;
+  document.getElementById("btnFifty").disabled = true;
+  document.getElementById("btnFifty").textContent = "⚡ 50/50 Kullanıldı";
+  const wrongs = [...document.querySelectorAll(".opt")].filter(b => b.dataset.ans === "0");
+  shuffle(wrongs).slice(0, 2).forEach(b => { b.style.visibility = "hidden"; b.disabled = true; });
+};
+
+function finishGame() {
+  showScr("scrEnd");
+  document.getElementById("finalScore").textContent = score + " puan";
+  document.getElementById("endStats").textContent = correctCount + " / 10 doğru cevap! " +
+    (correctCount >= 8 ? "Türk dizi-sinema profesörüsün kral!" : correctCount >= 5 ? "Gayet sağlam genel kültür!" : "Biraz daha Yeşilçam maratonu lazım!");
+}
+
+document.getElementById("btnPlay").onclick = startGame;
+document.getElementById("btnAgain").onclick = startGame;
+document.getElementById("btnHome").onclick = () => showScr("scrHome");
+</script>
+</body>
+</html>

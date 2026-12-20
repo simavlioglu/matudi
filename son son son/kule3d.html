@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=2" />
+<title>3D Denge Kulesi — Ahşap Kule</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
+<style>
+:root{
+  --bg0:#0c0907; --bg1:#1a130e; --card:#221912; --line:rgba(255,220,175,.14);
+  --txt:#fef3e2; --muted:#bfa58a; --gold:#fbbf24; --accent:#f97316;
+  --ok:#22c55e; --bad:#ef4444; --cyan:#38bdf8;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:radial-gradient(ellipse at 50% 0%, #2c1e14, var(--bg0) 70%);
+  color:var(--txt); min-height:100vh; display:flex; flex-direction:column; align-items:center;
+  padding:10px 12px 24px;
+}
+.topbar{
+  width:100%; max-width:760px; display:flex; align-items:center; justify-content:space-between;
+  gap:8px; margin-bottom:10px;
+}
+.back{
+  text-decoration:none; color:var(--txt); background:rgba(255,255,255,.08);
+  border:1px solid var(--line); padding:7px 12px; border-radius:10px; font-size:13px; font-weight:700;
+}
+.back:hover{background:rgba(255,255,255,.15);}
+.brand{font-weight:900; font-size:17px; letter-spacing:.02em; display:flex; align-items:center; gap:7px;}
+.badge3d{background:linear-gradient(135deg,#f97316,#fbbf24); color:#1a0d04; font-size:11px; font-weight:900; padding:2px 7px; border-radius:999px;}
+.topbtns{display:flex; gap:6px;}
+.iconbtn{
+  background:rgba(255,255,255,.08); border:1px solid var(--line); color:var(--txt);
+  width:36px; height:36px; border-radius:10px; cursor:pointer; font-size:16px; display:grid; place-items:center;
+}
+.iconbtn:hover{background:rgba(255,255,255,.16);}
+#app{width:100%; max-width:760px;}
+.card{
+  background:linear-gradient(180deg, rgba(42,30,21,.95), rgba(26,18,12,.96));
+  border:1px solid var(--line); border-radius:18px; padding:18px; box-shadow:0 16px 40px rgba(0,0,0,.5);
+}
+h1{font-size:24px; font-weight:900; margin-bottom:6px;}
+h2{font-size:18px; font-weight:800; margin-bottom:8px;}
+p{color:var(--muted); font-size:14px; line-height:1.5;}
+.field{margin:12px 0;}
+.field label{display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase; letter-spacing:.05em;}
+input[type=text]{
+  width:100%; padding:11px 13px; border-radius:11px; border:1px solid var(--line);
+  background:rgba(0,0,0,.35); color:var(--txt); font-size:15px; outline:none;
+}
+input[type=text]:focus{border-color:var(--gold);}
+.row{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+.btn{
+  background:linear-gradient(135deg, #f97316, #fbbf24); color:#1f1105; border:none;
+  padding:11px 16px; border-radius:12px; font-size:14px; font-weight:900; cursor:pointer;
+  transition:transform .12s, filter .12s; flex:1; min-width:120px; text-align:center;
+}
+.btn:hover{filter:brightness(1.08);}
+.btn:active{transform:scale(.97);}
+.btn.sec{background:rgba(255,255,255,.1); color:var(--txt); border:1px solid var(--line);}
+.btn.danger{background:linear-gradient(135deg,#dc2626,#ef4444); color:#fff;}
+.btn.small{padding:7px 11px; font-size:12.5px; min-width:auto; flex:0 0 auto;}
+.codebox{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  background:rgba(0,0,0,.4); border:1px dashed var(--gold); border-radius:12px; padding:10px 14px; margin:10px 0;
+}
+.codeval{font-size:24px; font-weight:900; letter-spacing:.18em; color:var(--gold);}
+.plist{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0;}
+.pchip{
+  display:flex; align-items:center; gap:6px; background:rgba(255,255,255,.07);
+  border:1px solid var(--line); border-radius:999px; padding:5px 11px; font-size:13px; font-weight:700;
+}
+.pchip.active{border-color:var(--gold); background:rgba(251,191,36,.18); color:var(--gold); box-shadow:0 0 14px rgba(251,191,36,.25);}
+.pchip.out{opacity:.45; text-decoration:line-through;}
+
+/* 3D Stage */
+.hud{
+  display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; margin-bottom:8px;
+}
+.turnbox{
+  background:rgba(0,0,0,.42); border:1px solid var(--line); border-radius:12px;
+  padding:8px 12px; font-size:14px; font-weight:800;
+}
+.turnbox.me{border-color:var(--gold); background:rgba(251,191,36,.15); color:#fde68a;}
+.stabwrap{
+  background:rgba(0,0,0,.42); border:1px solid var(--line); border-radius:12px;
+  padding:6px 10px; min-width:140px; text-align:center;
+}
+.stablbl{font-size:11px; font-weight:700; color:var(--muted); margin-bottom:4px;}
+.stabbar{height:8px; border-radius:999px; background:rgba(255,255,255,.12); overflow:hidden;}
+.stabfill{height:100%; border-radius:999px; transition:width .35s, background .35s;}
+
+.stage-wrap{
+  position:relative; width:100%; height:410px; border-radius:16px; overflow:hidden;
+  background:radial-gradient(circle at 50% 35%, #2b1d13, #0e0906 80%);
+  border:1px solid rgba(251,191,36,.28); box-shadow:inset 0 0 50px rgba(0,0,0,.6);
+  touch-action:none; cursor:grab;
+}
+.stage-wrap:active{cursor:grabbing;}
+.stage-wrap canvas{width:100% !important; height:100% !important; display:block;}
+.cam-controls{
+  position:absolute; bottom:10px; right:10px; display:flex; gap:6px; z-index:10;
+}
+.cam-btn{
+  background:rgba(15,10,6,.78); border:1px solid rgba(255,255,255,.22); color:var(--txt);
+  width:34px; height:34px; border-radius:10px; font-size:15px; font-weight:800; cursor:pointer;
+  backdrop-filter:blur(4px);
+}
+.cam-hint{
+  position:absolute; top:10px; left:10px; background:rgba(15,10,6,.72); border:1px solid rgba(255,255,255,.16);
+  color:#fde68a; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:999px; pointer-events:none;
+}
+.spiker{
+  margin-top:9px; background:rgba(0,0,0,.45); border:1px solid rgba(251,191,36,.28);
+  border-radius:12px; padding:9px 12px; font-size:13.5px; font-weight:700; color:#fde68a; text-align:center;
+}
+.dare-card{
+  margin-top:12px; background:linear-gradient(135deg, rgba(220,38,38,.22), rgba(249,115,22,.18));
+  border:1.5px solid rgba(239,68,68,.55); border-radius:14px; padding:14px; text-align:center;
+}
+.dare-title{font-size:12px; font-weight:900; letter-spacing:.08em; color:#fca5a5; text-transform:uppercase; margin-bottom:4px;}
+.dare-txt{font-size:16px; font-weight:800; color:#fff; line-height:1.4;}
+
+.modal-bg{
+  position:fixed; inset:0; background:rgba(0,0,0,.72); display:none; place-items:center; z-index:100; padding:16px;
+}
+.modal-bg.open{display:grid;}
+.modal{background:#221912; border:1px solid var(--line); border-radius:18px; max-width:460px; width:100%; padding:18px;}
+.modal ul{margin:10px 0 14px 18px; color:var(--muted); font-size:14px; line-height:1.6;}
+.toast{
+  position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#111; border:1px solid var(--gold);
+  color:#fff; padding:9px 16px; border-radius:999px; font-size:13px; font-weight:700; z-index:120; display:none;
+}
+@media(max-width:520px){
+  .stage-wrap{height:350px;}
+  .hud{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="back" href="index.html">← Oyunlar</a>
+  <div class="brand">🧱 Denge Kulesi <span class="badge3d">3D</span></div>
+  <div class="topbtns">
+    <button class="iconbtn" id="btnMute" title="Sesi Aç/Kapat">🔊</button>
+    <button class="iconbtn" id="btnRules" title="Kurallar">?</button>
+  </div>
+</div>
+
+<div id="app"></div>
+
+<div class="modal-bg" id="rulesModal">
+  <div class="modal">
+    <h2>🧱 3D Denge Kulesi Nasıl Oynanır?</h2>
+    <ul>
+      <li>Kule 14 katlı ve her katta 3 ahşap blok bulunur.</li>
+      <li><b>Kamerayı döndür:</b> Parmağınla veya fareyle sürükleyerek 3D kuleye her açıdan bak.</li>
+      <li>Sıra sendeyken üstteki en son kat hariç istediğin bir bloğa dokunup çek. Çekilen blok otomatik üste eklenir.</li>
+      <li>Bir katın tek kalan orta bloğunu veya her iki yan bloğunu çekersen <b>kule 3D olarak yıkılır!</b></li>
+      <li>Kuleyi yıkan kişi rastgele bir <b>Türk Discord / Sosyal Medya Cezası</b> çeker!</li>
+    </ul>
+    <button class="btn" id="btnCloseRules">Anladım, Başlayalım</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== Net (PeerJS Star Topology) ===================== */
+const Net = (() => {
+  const PREFIX = "dcoyun-v1-";
+  const L = { update: [], action: [], whisper: [], close: [] };
+  let peer = null, isHost = false, code = "", myId = "", myName = "", leaving = false;
+  let conns = new Map(), hostConn = null, roster = [], state = null, lastErr = "";
+
+  const clean = (s, n = 18) => String(s == null ? "" : s).replace(/[\u0000-\u001f]/g, "").trim().slice(0, n) || "Oyuncu";
+  const genCode = () => {
+    const ch = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let o = ""; for (let i = 0; i < 4; i++) o += ch[Math.floor(Math.random() * ch.length)];
+    return o;
+  };
+  const emit = (k, ...a) => (L[k] || []).forEach(fn => { try { fn(...a); } catch (e) {} });
+  const sendAll = (msg) => conns.forEach(c => { try { if (c.open) c.send(msg); } catch (e) {} });
+  const pubRoster = () => sendAll({ _t: "roster", roster });
+
+  function reset() {
+    leaving = true;
+    try { conns.forEach(c => c.close()); } catch (e) {}
+    try { if (hostConn) hostConn.close(); } catch (e) {}
+    try { if (peer) peer.destroy(); } catch (e) {}
+    conns.clear(); hostConn = null; peer = null; isHost = false; code = ""; roster = []; state = null;
+    setTimeout(() => { leaving = false; }, 120);
+  }
+
+  return {
+    on(k, fn) { (L[k] = L[k] || []).push(fn); },
+    me() { return myId; },
+    isHost() { return isHost; },
+    code() { return code; },
+    roster() { return roster; },
+    state() { return state; },
+    leave() { reset(); },
+    host(name) {
+      reset(); myName = clean(name); code = genCode(); isHost = true; leaving = false;
+      return new Promise((res, rej) => {
+        peer = new Peer(PREFIX + "kule3d-" + code);
+        let done = false;
+        peer.on("open", id => {
+          myId = id; done = true;
+          roster = [{ id, name: myName, host: true }];
+          peer.on("connection", c => {
+            c.on("data", d => {
+              if (!d || typeof d !== "object") return;
+              if (d._t === "hello") {
+                const nm = clean(d.name);
+                conns.set(c.peer, c);
+                roster = roster.filter(p => p.id !== c.peer);
+                roster.push({ id: c.peer, name: nm, host: false });
+                pubRoster();
+                if (state) c.send({ _t: "state", state });
+                emit("update", state, roster);
+              } else if (d._t === "act") {
+                emit("action", c.peer, d.payload);
+              }
+            });
+            c.on("close", () => {
+              conns.delete(c.peer);
+              roster = roster.filter(p => p.id !== c.peer);
+              pubRoster();
+              emit("update", state, roster);
+            });
+          });
+          res(code);
+        });
+        peer.on("error", err => { if (!done) { done = true; rej(err); } });
+      });
+    },
+    join(roomCode, name) {
+      reset(); myName = clean(name); code = clean(roomCode, 6).toUpperCase(); isHost = false; leaving = false;
+      return new Promise((res, rej) => {
+        peer = new Peer();
+        let done = false;
+        const fail = err => { if (!done) { done = true; rej(err); } };
+        const timer = setTimeout(() => fail(new Error("Oda zaman aşımına uğradı")), 14000);
+        peer.on("open", id => {
+          myId = id;
+          hostConn = peer.connect(PREFIX + "kule3d-" + code, { reliable: true });
+          hostConn.on("open", () => {
+            clearTimeout(timer); done = true;
+            hostConn.send({ _t: "hello", name: myName });
+            res(code);
+          });
+          hostConn.on("data", d => {
+            if (!d || typeof d !== "object") return;
+            if (d._t === "roster") { roster = d.roster || []; emit("update", state, roster); }
+            else if (d._t === "state") { state = d.state; emit("update", state, roster); }
+            else if (d._t === "whisper") { emit("whisper", d.payload); }
+          });
+          hostConn.on("close", () => { if (!leaving) emit("close"); });
+          hostConn.on("error", err => fail(err));
+        });
+        peer.on("error", err => { clearTimeout(timer); fail(err); });
+      });
+    },
+    publish(newState) {
+      state = newState;
+      if (isHost) sendAll({ _t: "state", state });
+      emit("update", state, roster);
+    },
+    act(payload) {
+      if (isHost) emit("action", myId, payload);
+      else if (hostConn && hostConn.open) hostConn.send({ _t: "act", payload });
+    }
+  };
+})();
+
+/* ===================== Sound & Utils ===================== */
+const Snd = (() => {
+  let ctx = null, muted = false;
+  const ac = () => { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); return ctx; };
+  function tone(f, dur, type = "sine", vol = 0.14) {
+    if (muted) return;
+    try {
+      const a = ac(), o = a.createOscillator(), g = a.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(vol, a.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + dur);
+      o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + dur);
+    } catch (e) {}
+  }
+  return {
+    toggle() { muted = !muted; return muted; },
+    wood() { tone(240, 0.08, "triangle", 0.22); setTimeout(() => tone(360, 0.06, "triangle", 0.14), 55); },
+    place() { tone(320, 0.09, "triangle", 0.18); },
+    crash() { [140, 110, 85, 65].forEach((f, i) => setTimeout(() => tone(f, 0.26, "sawtooth", 0.18), i * 65)); },
+    win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, 0.16, "triangle", 0.14), i * 85)); }
+  };
+})();
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+function toast(msg) {
+  const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block";
+  clearTimeout(toast._t); toast._t = setTimeout(() => { el.style.display = "none"; }, 2400);
+}
+function wakeLock() { try { if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} }
+function loadName() { try { return localStorage.getItem("dc_name") || ""; } catch (e) { return ""; } }
+function saveName(v) { try { localStorage.setItem("dc_name", v); } catch (e) {} }
+
+/* ===================== Turkish Dares & Commentary ===================== */
+const DARES = [
+  "Discord'da 2 dakika boyunca her cümlenin sonuna 'kral' ekleyerek konuş!",
+  "Son 1 haftada en son kimi stalkladığını gruba itiraf et!",
+  "Sesli sohbette 15 saniye boyunca 90+4'te gol yemiş Türk maç spikeri taklidi yap!",
+  "Aile WhatsApp grubuna 'Bu akşam menemen soğanlı mı soğansız mı?' yaz!",
+  "Discord durumunu 1 saatliğine 'Kuleyi yıktım, mühendislikten atıldım' yap!",
+  "En utanç verici halı saha veya okul anını 20 saniyede anlat!",
+  "Bir sonraki turda sadece fısıldayarak konuşmak zorundasın!",
+  "En son söylediğin yemeğin fiyatını ve kuryeyi kaç dakika izlediğini itiraf et!",
+  "Gruptaki birine aşırı ciddi bir şekilde 'IBAN atayım mı kanka?' diye seslen!",
+  "Telefonundaki en son çektiğin (özel olmayan) fotoğrafın ne olduğunu anlat!",
+  "En sevdiğin Türk dizisi repliğini dramatik ses tonuyla oku!",
+  "Bir sonraki oyunun seçim hakkını gruptaki diğer oyunculara devret!"
+];
+
+const PULL_QUIPS = [
+  "🧱 Temiz çekiş! Mühendislik fakültesi alkışlıyor!",
+  "😅 Kule hafif titredi ama ayakta, eller soğukkanlı!",
+  "🔥 Cerrah gibi çektin kral, milim oynamadı!",
+  "👀 Masada nefesler tutuldu, bir sonraki hamle tehlikeli!",
+  "☕ Çayını dökmeden çektin, helal olsun!",
+  "⚡ Kule eğiliyor ama yıkılmıyor, gerilim tavan!"
+];
+
+/* ===================== Game State & Logic ===================== */
+const INIT_LAYERS = 14;
+let mode = "lobby"; // lobby | room | game
+let soloMode = false;
+let myName = loadName();
+let joinCode = "";
+let S = null;
+let botTimer = null;
+
+function makeInitialTower() {
+  const layers = [];
+  for (let y = 0; y < INIT_LAYERS; y++) layers.push([1, 1, 1]);
+  return layers;
+}
+
+function computeStability(layers) {
+  let score = 100;
+  for (let y = 0; y < layers.length - 1; y++) {
+    const [a, b, c] = layers[y];
+    const cnt = a + b + c;
+    if (cnt === 0) return 0;
+    if (cnt === 1 && b === 0) return 0; // only side block left -> instant collapse!
+    if (cnt === 1 && b === 1) score -= 18;
+    else if (cnt === 2 && b === 0) score -= 14; // hollow center
+    else if (cnt === 2) score -= 7;
+  }
+  return Math.max(5, Math.min(100, score));
+}
+
+function makeGameState(players) {
+  return {
+    phase: "play",
+    players: players.map(p => ({ id: p.id, name: p.name, bot: !!p.bot, pulls: 0 })),
+    turnIdx: 0,
+    layers: makeInitialTower(),
+    stability: 100,
+    totalPulls: 0,
+    lastPull: null,
+    quip: "🧱 Kule hazır! Kamerayı çevir, güvenli bir blok seç ve çek.",
+    loserId: null,
+    dare: ""
+  };
+}
+
+function canPull(st, y, x) {
+  if (!st || st.phase !== "play") return false;
+  if (y >= st.layers.length - 1) return false; // cannot pull top layer
+  return st.layers[y] && st.layers[y][x] === 1;
+}
+
+function applyPull(st, playerId, y, x) {
+  if (!canPull(st, y, x)) return false;
+  const cur = st.players[st.turnIdx];
+  if (!cur || cur.id !== playerId) return false;
+
+  st.layers[y][x] = 0;
+  const row = st.layers[y];
+  const cnt = row[0] + row[1] + row[2];
+  let collapsed = false;
+
+  if (cnt === 0 || (cnt === 1 && row[1] === 0)) {
+    collapsed = true;
+  } else {
+    const newStab = computeStability(st.layers);
+    st.stability = newStab;
+    // Slight probabilistic wobble collapse when stability is very low
+    if (newStab <= 28 && Math.random() < (36 - newStab) / 55) collapsed = true;
+  }
+
+  st.lastPull = { y, x, by: cur.name, collapsed, seq: (st.totalPulls || 0) + 1 };
+  st.totalPulls = (st.totalPulls || 0) + 1;
+  cur.pulls = (cur.pulls || 0) + 1;
+
+  if (collapsed) {
+    st.phase = "collapsed";
+    st.stability = 0;
+    st.loserId = cur.id;
+    st.dare = DARES[Math.floor(Math.random() * DARES.length)];
+    st.quip = `💥 GÜM! ${cur.name} kuleyi yıktı!`;
+  } else {
+    // Place pulled block on top
+    const top = st.layers[st.layers.length - 1];
+    const emptyIdx = top.indexOf(0);
+    if (emptyIdx !== -1) top[emptyIdx] = 1;
+    else st.layers.push([1, 0, 0]);
+    st.stability = computeStability(st.layers);
+    st.turnIdx = (st.turnIdx + 1) % st.players.length;
+    st.quip = PULL_QUIPS[st.totalPulls % PULL_QUIPS.length];
+  }
+  return true;
+}
+
+function scheduleBot() {
+  clearTimeout(botTimer);
+  if (!S || S.phase !== "play") return;
+  const cur = S.players[S.turnIdx];
+  if (!cur || !cur.bot) return;
+  if (!soloMode && !Net.isHost()) return;
+  botTimer = setTimeout(() => {
+    if (!S || S.phase !== "play") return;
+    // Pick safest available block
+    const safe = [], risky = [];
+    for (let y = 0; y < S.layers.length - 1; y++) {
+      const r = S.layers[y];
+      const cnt = r[0] + r[1] + r[2];
+      for (let x = 0; x < 3; x++) {
+        if (r[x] !== 1) continue;
+        if (cnt === 3) safe.push([y, x]);
+        else if (cnt === 2 && x === 1 && r[0] === 1 && r[2] === 1) safe.push([y, x]);
+        else if (cnt === 2 && (x === 0 || x === 2) && r[1] === 1) risky.push([y, x]);
+      }
+    }
+    const pool = safe.length ? safe : risky;
+    if (!pool.length) {
+      // Forced collapse
+      for (let y = 0; y < S.layers.length - 1; y++) {
+        const x = S.layers[y].indexOf(1);
+        if (x !== -1) { applyPull(S, cur.id, y, x); break; }
+      }
+    } else {
+      const [y, x] = pool[Math.floor(Math.random() * pool.length)];
+      applyPull(S, cur.id, y, x);
+    }
+    if (soloMode) { onStateUpdate(S); }
+    else { Net.publish(S); }
+  }, 1150);
+}
+
+/* ===================== Three.js 3D Interactive Tower Engine ===================== */
+const Engine3D = (() => {
+  let renderer = null, scene = null, camera = null, mountEl = null;
+  let blockMeshes = [], hoverMesh = null, rafId = 0;
+  let yaw = 0.72, pitch = 0.38, radius = 15.5;
+  let dragging = false, moved = false, lastX = 0, lastY = 0;
+  let collapsedMode = false, collapseBodies = [], lastSeq = 0;
+  const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+  const BW = 2.4, BH = 0.52, BD = 0.78;
+  const woodColors = [0xd9a066, 0xc98d52, 0xe0ac74, 0xbd7f45];
+
+  function isMyTurn() {
+    if (!S || S.phase !== "play") return false;
+    const myId = soloMode ? "me" : Net.me();
+    const cur = S.players[S.turnIdx];
+    return cur && cur.id === myId;
+  }
+
+  function updateCamera() {
+    if (!camera) return;
+    const targetY = Math.min(7.5, ((S ? S.layers.length : INIT_LAYERS) * BH) * 0.48);
+    camera.position.x = Math.sin(yaw) * Math.cos(pitch) * radius;
+    camera.position.z = Math.cos(yaw) * Math.cos(pitch) * radius;
+    camera.position.y = targetY + Math.sin(pitch) * radius;
+    camera.lookAt(0, targetY, 0);
+  }
+
+  function buildTowerMeshes(layers) {
+    blockMeshes.forEach(m => scene.remove(m));
+    blockMeshes = [];
+    collapseBodies = [];
+    collapsedMode = false;
+    const geo = new THREE.BoxGeometry(BW, BH - 0.03, BD - 0.03);
+    const edgeGeo = new THREE.EdgesGeometry(geo);
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x3b220d, transparent: true, opacity: 0.45 });
+
+    for (let y = 0; y < layers.length; y++) {
+      const even = y % 2 === 0;
+      for (let x = 0; x < 3; x++) {
+        if (!layers[y][x]) continue;
+        const mat = new THREE.MeshStandardMaterial({
+          color: woodColors[(y * 3 + x) % woodColors.length],
+          roughness: 0.58,
+          metalness: 0.05
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.add(new THREE.LineSegments(edgeGeo, edgeMat));
+        const offset = (x - 1) * BD;
+        mesh.position.set(even ? 0 : offset, BH / 2 + y * BH, even ? offset : 0);
+        if (!even) mesh.rotation.y = Math.PI / 2;
+        mesh.userData = { y, x, origColor: mat.color.getHex() };
+        scene.add(mesh);
+        blockMeshes.push(mesh);
+      }
+    }
+  }
+
+  function triggerCollapse() {
+    collapsedMode = true;
+    collapseBodies = blockMeshes.map(m => ({
+      mesh: m,
+      vx: (Math.random() - 0.5) * 0.16,
+      vy: 0.04 + Math.random() * 0.08,
+      vz: (Math.random() - 0.5) * 0.16,
+      rx: (Math.random() - 0.5) * 0.14,
+      ry: (Math.random() - 0.5) * 0.14,
+      rz: (Math.random() - 0.5) * 0.14
+    }));
+  }
+
+  function syncState(st) {
+    if (!scene || !st) return;
+    if (st.phase === "collapsed") {
+      if (!collapsedMode) {
+        if (!blockMeshes.length) buildTowerMeshes(st.layers);
+        triggerCollapse();
+        Snd.crash();
+      }
+      return;
+    }
+    if (st.totalPulls !== lastSeq || !blockMeshes.length || collapsedMode) {
+      lastSeq = st.totalPulls;
+      buildTowerMeshes(st.layers);
+      if (st.totalPulls > 0) Snd.wood();
+    }
+  }
+
+  function pickBlock(clientX, clientY) {
+    if (!renderer || !camera || !S || !isMyTurn()) return null;
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(blockMeshes, false);
+    if (!hits.length) return null;
+    const m = hits[0].object;
+    return canPull(S, m.userData.y, m.userData.x) ? m : null;
+  }
+
+  function onDown(e) {
+    dragging = true; moved = false;
+    const pt = e.touches ? e.touches[0] : e;
+    lastX = pt.clientX; lastY = pt.clientY;
+  }
+  function onMove(e) {
+    const pt = e.touches ? e.touches[0] : e;
+    if (dragging) {
+      const dx = pt.clientX - lastX, dy = pt.clientY - lastY;
+      if (Math.abs(dx) + Math.abs(dy) > 4) moved = true;
+      yaw -= dx * 0.0085;
+      pitch = Math.max(0.05, Math.min(1.15, pitch + dy * 0.0065));
+      lastX = pt.clientX; lastY = pt.clientY;
+      updateCamera();
+      return;
+    }
+    const m = pickBlock(pt.clientX, pt.clientY);
+    if (hoverMesh && hoverMesh !== m) {
+      hoverMesh.material.emissive.setHex(0x000000);
+      hoverMesh = null;
+    }
+    if (m) {
+      hoverMesh = m;
+      hoverMesh.material.emissive.setHex(0x664400);
+    }
+  }
+  function onUp(e) {
+    if (!dragging) return;
+    dragging = false;
+    if (moved) return;
+    const pt = e.changedTouches ? e.changedTouches[0] : e;
+    const m = pickBlock(pt.clientX, pt.clientY);
+    if (m) {
+      const { y, x } = m.userData;
+      if (soloMode) {
+        if (applyPull(S, "me", y, x)) onStateUpdate(S);
+      } else {
+        Net.act({ t: "pull", y, x });
+      }
+    }
+  }
+
+  function animate() {
+    if (!mountEl || !document.body.contains(mountEl)) {
+      if (renderer) { renderer.dispose(); renderer = null; }
+      return;
+    }
+    if (collapsedMode && collapseBodies.length) {
+      collapseBodies.forEach(b => {
+        b.vy -= 0.0085;
+        b.mesh.position.x += b.vx;
+        b.mesh.position.y += b.vy;
+        b.mesh.position.z += b.vz;
+        b.mesh.rotation.x += b.rx;
+        b.mesh.rotation.y += b.ry;
+        b.mesh.rotation.z += b.rz;
+        if (b.mesh.position.y < BH / 2) {
+          b.mesh.position.y = BH / 2;
+          b.vy *= -0.35; b.vx *= 0.82; b.vz *= 0.82;
+          b.rx *= 0.7; b.ry *= 0.7; b.rz *= 0.7;
+        }
+      });
+    } else if (S && S.stability < 55 && S.phase === "play") {
+      // Subtle nervous tower sway!
+      const sway = Math.sin(performance.now() * 0.004) * ((55 - S.stability) / 55) * 0.025;
+      scene.rotation.z = sway;
+    } else if (scene) {
+      scene.rotation.z = 0;
+    }
+    renderer.render(scene, camera);
+    rafId = requestAnimationFrame(animate);
+  }
+
+  return {
+    mount(el) {
+      if (mountEl === el && renderer) { syncState(S); return; }
+      mountEl = el;
+      if (typeof THREE === "undefined") {
+        el.innerHTML = '<div style="padding:30px;text-align:center;color:#fca5a5;">3D motoru yüklenemedi. İnternet bağlantını kontrol et.</div>';
+        return;
+      }
+      try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+      catch (e) { el.innerHTML = '<div style="padding:30px;text-align:center;color:#fca5a5;">Tarayıcında WebGL desteklenmiyor.</div>'; return; }
+
+      const W = Math.max(300, el.clientWidth || 680), H = el.clientHeight || 400;
+      renderer.setSize(W, H, false);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      el.appendChild(renderer.domElement);
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(44, W / H, 0.1, 100);
+      updateCamera();
+
+      scene.add(new THREE.AmbientLight(0xfff1dc, 0.75));
+      const key = new THREE.DirectionalLight(0xfffbeb, 1.05); key.position.set(8, 16, 10); scene.add(key);
+      const rim = new THREE.DirectionalLight(0xf97316, 0.45); rim.position.set(-10, 8, -8); scene.add(rim);
+
+      // Wooden tabletop pedestal
+      const table = new THREE.Mesh(
+        new THREE.CylinderGeometry(5.6, 6.1, 0.6, 36),
+        new THREE.MeshStandardMaterial({ color: 0x3b2313, roughness: 0.75 })
+      );
+      table.position.y = -0.3;
+      scene.add(table);
+
+      const dom = renderer.domElement;
+      dom.addEventListener("mousedown", onDown);
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+      dom.addEventListener("touchstart", onDown, { passive: true });
+      dom.addEventListener("touchmove", onMove, { passive: true });
+      dom.addEventListener("touchend", onUp, { passive: true });
+
+      lastSeq = -1;
+      syncState(S);
+      if (rafId) cancelAnimationFrame(rafId);
+      animate();
+    },
+    sync: syncState,
+    zoom(delta) { radius = Math.max(9.5, Math.min(22, radius + delta)); updateCamera(); },
+    rotate(delta) { yaw += delta; updateCamera(); }
+  };
+})();
+
+/* ===================== Render UI ===================== */
+const app = document.getElementById("app");
+
+function onStateUpdate(st) {
+  S = st;
+  if (S && mode !== "game") mode = "game";
+  render();
+  if (S && S.phase === "play") scheduleBot();
+}
+
+Net.on("update", (st) => {
+  if (st) onStateUpdate(st);
+  else render();
+});
+Net.on("action", (fromId, payload) => {
+  if (!Net.isHost() || !S) return;
+  if (payload && payload.t === "pull") {
+    if (applyPull(S, fromId, payload.y, payload.x)) Net.publish(S);
+  }
+});
+Net.on("close", () => {
+  toast("Oda bağlantısı koptu.");
+  mode = "lobby"; S = null; render();
+});
+
+function render() {
+  if (mode === "lobby") {
+    app.innerHTML = `
+      <div class="card">
+        <h1>🧱 3D Denge Kulesi</h1>
+        <p>Ahşap blokları 3D kuleden sırayla çek, dengeyi bozma! Kuleyi yıkan kişi rastgele <b>Türk Discord / Sosyal Medya Cezası</b> çeker.</p>
+        <div class="field">
+          <label>Oyuncu Adın</label>
+          <input type="text" id="inpName" maxlength="16" placeholder="Örn: Tahasonn" value="${esc(myName)}" />
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <button class="btn" id="btnSolo">🤖 Tek Kişi (Botla 3D Oyna)</button>
+          <button class="btn sec" id="btnHost">🌐 Arkadaşlarla Oda Kur</button>
+        </div>
+        <div class="row">
+          <input type="text" id="inpCode" maxlength="6" placeholder="Oda Kodu (Örn: K7M2)" value="${esc(joinCode)}" style="flex:1; text-transform:uppercase;" />
+          <button class="btn sec small" id="btnJoin">Odaya Katıl</button>
+        </div>
+      </div>`;
+    document.getElementById("inpName").oninput = e => { myName = e.target.value; saveName(myName); };
+    document.getElementById("btnSolo").onclick = () => {
+      wakeLock();
+      soloMode = true;
+      const nm = (myName || "Kral").trim() || "Kral";
+      S = makeGameState([{ id: "me", name: nm }, { id: "bot1", name: "Mühendis Bot", bot: true }]);
+      mode = "game";
+      render();
+    };
+    document.getElementById("btnHost").onclick = async () => {
+      wakeLock(); soloMode = false;
+      try {
+        await Net.host(myName || "Ev Sahibi");
+        mode = "room"; render();
+      } catch (e) { toast("Oda kurulamadı: " + e.message); }
+    };
+    document.getElementById("btnJoin").onclick = async () => {
+      wakeLock(); soloMode = false;
+      joinCode = document.getElementById("inpCode").value.trim().toUpperCase();
+      if (!joinCode) return toast("Oda kodunu gir!");
+      try {
+        await Net.join(joinCode, myName || "Oyuncu");
+        mode = "room"; render();
+      } catch (e) { toast("Odaya bağlanılamadı."); }
+    };
+    return;
+  }
+
+  if (mode === "room") {
+    const r = Net.roster();
+    app.innerHTML = `
+      <div class="card">
+        <h2>🌐 Oyun Odası</h2>
+        <div class="codebox">
+          <div><div style="font-size:11px;color:var(--muted);">ODA KODU</div><div class="codeval">${esc(Net.code())}</div></div>
+          <button class="btn small sec" id="btnCopy">📋 Kodu Kopyala</button>
+        </div>
+        <div class="plist">${r.map(p => `<div class="pchip">${p.host ? "👑 " : ""}${esc(p.name)}</div>`).join("")}</div>
+        <div class="row">
+          ${Net.isHost() ? `<button class="btn" id="btnStart">🧱 3D Kuleyi Başlat (${r.length} Kişi)</button>` : `<p>Ev sahibinin oyunu başlatması bekleniyor...</p>`}
+          <button class="btn sec small" id="btnLeave">Çık</button>
+        </div>
+      </div>`;
+    document.getElementById("btnCopy").onclick = () => { navigator.clipboard?.writeText(Net.code()).catch(() => {}); toast("Kod kopyalandı: " + Net.code()); };
+    document.getElementById("btnLeave").onclick = () => { Net.leave(); mode = "lobby"; render(); };
+    if (Net.isHost()) {
+      document.getElementById("btnStart").onclick = () => {
+        const ps = r.slice();
+        if (ps.length < 2) ps.push({ id: "bot1", name: "Mühendis Bot", bot: true });
+        Net.publish(makeGameState(ps));
+      };
+    }
+    return;
+  }
+
+  // GAME SCREEN — preserve 3D canvas DOM if already mounted!
+  const myId = soloMode ? "me" : Net.me();
+  const cur = S.players[S.turnIdx];
+  const isMe = S.phase === "play" && cur && cur.id === myId;
+  const stabColor = S.stability > 60 ? "#22c55e" : S.stability > 35 ? "#fbbf24" : "#ef4444";
+
+  let stageEl = document.getElementById("stage3d");
+  if (!stageEl) {
+    app.innerHTML = `
+      <div class="card" style="padding:14px;">
+        <div class="hud">
+          <div class="turnbox" id="turnBox"></div>
+          <div class="stabwrap">
+            <div class="stablbl">KULE DENGESİ: <b id="stabVal">100%</b></div>
+            <div class="stabbar"><div class="stabfill" id="stabFill"></div></div>
+          </div>
+        </div>
+        <div class="plist" id="gamePlayers" style="margin:6px 0 8px;"></div>
+        <div class="stage-wrap" id="stage3d">
+          <div class="cam-hint">👆 Sürükle: 360° Döndür · Bloğa Dokun: Çek</div>
+          <div class="cam-controls">
+            <button class="cam-btn" id="camLeft" title="Sola Döndür">←</button>
+            <button class="cam-btn" id="camRight" title="Sağa Döndür">→</button>
+            <button class="cam-btn" id="camIn" title="Yakınlaş">+</button>
+            <button class="cam-btn" id="camOut" title="Uzaklaş">−</button>
+          </div>
+        </div>
+        <div class="spiker" id="spikerTxt"></div>
+        <div id="dareSlot"></div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn sec small" id="btnAgain" style="display:none;">🔄 Yeni 3D Kule Kur</button>
+          <button class="btn sec small" id="btnExitGame">← Lobiye Dön</button>
+        </div>
+      </div>`;
+    stageEl = document.getElementById("stage3d");
+    document.getElementById("camLeft").onclick = () => Engine3D.rotate(-0.45);
+    document.getElementById("camRight").onclick = () => Engine3D.rotate(0.45);
+    document.getElementById("camIn").onclick = () => Engine3D.zoom(-2);
+    document.getElementById("camOut").onclick = () => Engine3D.zoom(2);
+    document.getElementById("btnExitGame").onclick = () => {
+      clearTimeout(botTimer);
+      if (!soloMode) Net.leave();
+      mode = "lobby"; S = null; render();
+    };
+    document.getElementById("btnAgain").onclick = () => {
+      const fresh = makeGameState(S.players);
+      if (soloMode) onStateUpdate(fresh);
+      else if (Net.isHost()) Net.publish(fresh);
+    };
+  }
+
+  const tb = document.getElementById("turnBox");
+  tb.className = "turnbox" + (isMe ? " me" : "");
+  tb.textContent = S.phase === "collapsed"
+    ? "💥 KULE YIKILDI! (" + S.totalPulls + " hamle dayandı)"
+    : (isMe ? "🎯 SIRA SENDE! Bir 3D blok seç ve çek" : "⏳ Sıra: " + (cur ? cur.name : "...") + " (Çekilen: " + S.totalPulls + ")");
+
+  document.getElementById("stabVal").textContent = S.stability + "%";
+  const sf = document.getElementById("stabFill");
+  sf.style.width = S.stability + "%";
+  sf.style.background = stabColor;
+
+  document.getElementById("gamePlayers").innerHTML = S.players.map((p, i) =>
+    `<div class="pchip ${S.phase === "play" && i === S.turnIdx ? "active" : ""} ${S.loserId === p.id ? "out" : ""}">
+      ${p.bot ? "🤖 " : ""}${esc(p.name)} · ${p.pulls} çekiş
+    </div>`
+  ).join("");
+
+  document.getElementById("spikerTxt").textContent = S.quip;
+
+  const dareSlot = document.getElementById("dareSlot");
+  const btnAgain = document.getElementById("btnAgain");
+  if (S.phase === "collapsed") {
+    dareSlot.innerHTML = `<div class="dare-card"><div class="dare-title">🔥 KULEYİ YIKANIN CEZASI</div><div class="dare-txt">${esc(S.dare)}</div></div>`;
+    btnAgain.style.display = (soloMode || Net.isHost()) ? "inline-block" : "none";
+  } else {
+    dareSlot.innerHTML = "";
+    btnAgain.style.display = "none";
+  }
+
+  Engine3D.mount(stageEl);
+  Engine3D.sync(S);
+}
+
+/* ===================== Topbar Controls ===================== */
+document.getElementById("btnMute").onclick = e => {
+  const m = Snd.toggle();
+  e.currentTarget.textContent = m ? "🔇" : "🔊";
+};
+document.getElementById("btnRules").onclick = () => document.getElementById("rulesModal").classList.add("open");
+document.getElementById("btnCloseRules").onclick = () => document.getElementById("rulesModal").classList.remove("open");
+document.getElementById("rulesModal").onclick = e => { if (e.target.id === "rulesModal") e.currentTarget.classList.remove("open"); };
+
+render();
+</script>
+</body>
+</html>
