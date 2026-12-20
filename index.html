@@ -2,331 +2,425 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1914">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#151226" id="metaTheme">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Babavance">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<title>Babavance — Oyun Salonu</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<title>Babavance</title>
 <style>
 :root{
-  --bg:#0f1914; --bg-glow:#182c22; --card:#17241d; --card-h:#1d2e25;
-  --line:#273d31; --line-soft:rgba(255,255,255,.07);
-  --txt:#f4faf5; --muted:#93b09e;
-  --mint:#34d399; --mint-d:#059669;
-  --pink:#fb7185; --pink-d:#be123c;
-  --butter:#fde047; --butter-d:#a16207;
+  --outer:#0c0a17;
+  --bg:#151226;
+  --bg-top:#251d47;
+  --panel:#211c3a;
+  --panel-h:#2c264c;
+  --line:rgba(255,255,255,.09);
+  --lip:#0c0918;
+  --ink:#ffffff;
+  --muted:#a6a0c6;
+  --pill-on:#ffcf40;
+  --pill-ink:#1c1505;
+  --pill-lip:#c9960c;
+  --bar-bg:rgba(21,18,38,.86);
 }
+[data-theme="light"]{
+  --outer:#ede6db;
+  --bg:#fbf7f0;
+  --bg-top:#fff0d9;
+  --panel:#ffffff;
+  --panel-h:#f5ede0;
+  --line:rgba(28,24,48,.08);
+  --lip:#dfd4c4;
+  --ink:#1b1730;
+  --muted:#77708f;
+  --pill-on:#1b1730;
+  --pill-ink:#ffffff;
+  --pill-lip:#090712;
+  --bar-bg:rgba(251,247,240,.88);
+}
+
 *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
 html,body{
   min-height:100%;
-  background:radial-gradient(ellipse 85% 40% at 50% 0%, var(--bg-glow), var(--bg) 68%);
+  background:var(--outer);
+  color:var(--ink);
+  font-family:'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Native Mobile App Shell */
+.app-shell{
+  max-width:460px; min-height:100dvh; margin:0 auto;
+  background:radial-gradient(ellipse 100% 34% at 50% 0%, var(--bg-top), var(--bg) 68%);
   background-color:var(--bg);
-  color:var(--txt);
-  font-family:'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  position:relative;
+  padding-bottom:calc(86px + env(safe-area-inset-bottom));
+  box-shadow:0 0 60px rgba(0,0,0,.45);
 }
-body{padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+@media(min-width:500px){
+  .app-shell{border-left:1px solid var(--line); border-right:1px solid var(--line);}
+}
 
-/* Header */
-.top{
-  max-width:980px; margin:0 auto;
-  padding:calc(16px + env(safe-area-inset-top)) 16px 8px;
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
+/* Sticky Native App Header */
+.app-bar{
+  position:sticky; top:0; z-index:40;
+  padding:calc(12px + env(safe-area-inset-top)) 16px 10px;
+  background:var(--bar-bg); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
 }
-.brand{display:flex; align-items:center; gap:11px; text-decoration:none; color:var(--txt);}
+.brand{display:flex; align-items:center; gap:9px; text-decoration:none; color:var(--ink);}
 .logo{
-  width:40px; height:40px; border-radius:14px; display:grid; place-items:center;
-  background:linear-gradient(145deg,#34d399,#10b981);
-  color:#062116; font-weight:800; font-size:20px;
-  box-shadow:0 4px 0 #047857, 0 8px 18px rgba(52,211,153,.24);
+  width:36px; height:36px; border-radius:12px; display:grid; place-items:center;
+  background:linear-gradient(145deg,#ff6b8b,#ff9248);
+  color:#fff; font-family:'Fredoka', sans-serif; font-weight:700; font-size:19px;
+  box-shadow:0 3px 0 #c93b5b;
 }
-.brand-name{
-  font-size:20px; font-weight:800; letter-spacing:-.03em; line-height:1.1;
-  text-shadow:2px 2px 0 rgba(251,113,133,.35);
+.brand-name{font-family:'Fredoka', sans-serif; font-size:20px; font-weight:700; letter-spacing:-.01em;}
+
+.bar-actions{display:flex; align-items:center; gap:7px;}
+.ico-btn{
+  width:36px; height:36px; border-radius:12px;
+  background:var(--panel); border:1.5px solid var(--line); color:var(--ink);
+  display:grid; place-items:center; cursor:pointer;
+  box-shadow:0 3px 0 var(--lip); transition:transform .08s, box-shadow .08s;
 }
-.brand-sub{display:block; font-size:11.5px; font-weight:600; color:var(--muted); margin-top:1px;}
-.top-right{display:flex; align-items:center; gap:8px;}
-.nick-btn{
-  background:var(--card); border:1.5px solid var(--line); color:var(--txt);
-  padding:7px 13px; border-radius:999px; font-size:12.5px; font-weight:700;
-  cursor:pointer; display:inline-flex; align-items:center; gap:7px;
-  box-shadow:0 3px 0 #0a120e; transition:transform .08s, box-shadow .08s;
+.ico-btn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--lip);}
+.ico-btn.on{background:var(--pill-on); color:var(--pill-ink); border-color:transparent;}
+
+.nick-pill{
+  height:36px; padding:0 12px; border-radius:12px;
+  background:var(--panel); border:1.5px solid var(--line); color:var(--ink);
+  font-size:12px; font-weight:700; font-family:inherit;
+  display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+  box-shadow:0 3px 0 var(--lip);
 }
-.nick-btn:active{transform:translateY(2px); box-shadow:0 1px 0 #0a120e;}
-.nick-dot{width:8px; height:8px; border-radius:50%; background:var(--mint);}
+.nick-dot{width:7px; height:7px; border-radius:50%; background:#2ed573;}
 .install-btn{
-  display:none; background:var(--butter); color:#271a03; border:none;
-  padding:7px 13px; border-radius:999px; font-size:12.5px; font-weight:800;
-  cursor:pointer; box-shadow:0 3px 0 var(--butter-d);
+  display:none; height:36px; padding:0 11px; border-radius:12px; border:none;
+  background:#ffcf40; color:#1c1505; font-size:12px; font-weight:800; cursor:pointer;
+  box-shadow:0 3px 0 #c9960c;
 }
-.install-btn.show{display:inline-flex; align-items:center; gap:5px;}
+.install-btn.show{display:inline-flex; align-items:center;}
 
-/* Main Container */
-.wrap{max-width:980px; margin:0 auto; padding:10px 16px 24px;}
+/* Expandable Native Search Drawer */
+.search-drawer{
+  display:none; padding:0 16px 12px;
+}
+.search-drawer.open{display:block;}
+.search-box{
+  display:flex; align-items:center; gap:8px;
+  background:var(--panel); border:1.5px solid var(--pill-on); border-radius:16px;
+  padding:0 12px; box-shadow:0 3px 0 var(--lip);
+}
+.search-box input{
+  flex:1; background:none; border:none; outline:none; color:var(--ink);
+  font-size:14px; font-weight:600; padding:11px 0; font-family:inherit;
+}
+.search-box input::placeholder{color:var(--muted);}
+.clr-btn{background:none; border:none; color:var(--muted); cursor:pointer; font-size:16px; padding:4px;}
 
-/* Search + Juicy Random Button */
-.controls{display:flex; gap:9px; margin-bottom:14px;}
-.search{
-  flex:1; display:flex; align-items:center; gap:9px;
-  background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:0 14px;
-  box-shadow:inset 0 2px 6px rgba(0,0,0,.22); transition:border-color .15s;
-}
-.search:focus-within{border-color:var(--mint);}
-.search svg{color:var(--muted); flex-shrink:0;}
-.search input{
-  width:100%; background:none; border:none; outline:none; color:var(--txt);
-  font-size:14px; font-weight:600; padding:12px 0; font-family:inherit;
-}
-.search input::placeholder{color:var(--muted); font-weight:500;}
-.rand-btn{
-  background:linear-gradient(145deg,#fb7185,#f43f5e); color:#fff; border:none;
-  padding:0 16px; border-radius:16px; font-size:13.5px; font-weight:800; font-family:inherit;
-  cursor:pointer; display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
-  box-shadow:0 4px 0 var(--pink-d), 0 8px 18px rgba(244,63,94,.24);
-  transition:transform .08s, box-shadow .08s;
-}
-.rand-btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--pink-d);}
+/* Main Feed */
+.feed{padding:4px 16px 16px;}
 
-/* Tactile Category Pills */
+/* Horizontal Swipeable Spotlight Carousel */
+.spot-sec{margin-bottom:16px;}
+.sec-row{display:flex; align-items:center; justify-content:space-between; margin-bottom:9px;}
+.sec-lbl{font-family:'Fredoka', sans-serif; font-size:15.5px; font-weight:700;}
+.sec-sub{font-size:11.5px; font-weight:700; color:var(--muted);}
+
+.carousel{
+  display:flex; gap:11px; overflow-x:auto; scroll-snap-type:x mandatory;
+  padding:2px 2px 8px; scrollbar-width:none; margin:0 -16px; padding-left:16px; padding-right:16px;
+}
+.carousel::-webkit-scrollbar{display:none;}
+.hero-card{
+  scroll-snap-align:start; flex:0 0 78%;
+  position:relative; overflow:hidden; text-decoration:none; color:#fff;
+  background:linear-gradient(135deg, var(--c1), var(--c2));
+  border-radius:24px; padding:16px;
+  min-height:126px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  box-shadow:0 5px 0 var(--hlip), 0 12px 22px -10px rgba(0,0,0,.4);
+  transition:transform .1s;
+}
+.hero-card:active{transform:translateY(3px); box-shadow:0 2px 0 var(--hlip);}
+.hero-card::after{
+  content:""; position:absolute; width:130px; height:130px; border-radius:50%;
+  background:rgba(255,255,255,.14); top:-40px; right:-30px; pointer-events:none;
+}
+.hero-txt{position:relative; z-index:2;}
+.hero-pill{
+  display:inline-block; font-size:10px; font-weight:800; letter-spacing:.04em;
+  background:#fff; color:#18132a; padding:3px 9px; border-radius:999px; margin-bottom:7px;
+}
+.hero-txt h2{font-family:'Fredoka', sans-serif; font-size:19px; font-weight:700; line-height:1.15;}
+.hero-txt p{font-size:12px; font-weight:600; color:rgba(255,255,255,.88); margin-top:4px;}
+.hero-ico{
+  position:relative; z-index:2; width:60px; height:60px; flex-shrink:0;
+  border-radius:20px; background:rgba(255,255,255,.22);
+  display:grid; place-items:center; box-shadow:inset 0 2px 2px rgba(255,255,255,.35);
+}
+.hero-ico svg{width:34px; height:34px;}
+
+/* Category Pills */
 .pills{
-  display:flex; gap:8px; overflow-x:auto; padding:2px 0 16px; scrollbar-width:none;
+  display:flex; gap:7px; overflow-x:auto; padding:2px 0 14px; scrollbar-width:none;
 }
 .pills::-webkit-scrollbar{display:none;}
 .pill{
-  flex:0 0 auto; background:var(--card); border:1.5px solid var(--line); color:var(--muted);
-  padding:8px 15px; border-radius:999px; font-size:13px; font-weight:700; font-family:inherit;
-  cursor:pointer; box-shadow:0 3px 0 #0a120e; transition:all .12s;
+  flex:0 0 auto; background:var(--panel); border:1.5px solid var(--line); color:var(--muted);
+  padding:8px 15px; border-radius:999px; font-family:'Fredoka', sans-serif;
+  font-size:13.5px; font-weight:600; cursor:pointer;
+  box-shadow:0 3px 0 var(--lip); transition:transform .08s;
 }
-.pill:hover{color:var(--txt); border-color:#3a5948;}
-.pill.on{
-  background:var(--mint); color:#052014; border-color:var(--mint);
-  box-shadow:0 3px 0 var(--mint-d);
-}
+.pill:active{transform:translateY(2px); box-shadow:0 1px 0 var(--lip);}
+.pill.on{background:var(--pill-on); color:var(--pill-ink); border-color:transparent; box-shadow:0 3px 0 var(--pill-lip);}
 
-/* Recent Strip */
-.recent{display:none; margin-bottom:16px;}
+/* Recent Chips */
+.recent{display:none; margin-bottom:14px;}
 .recent.show{display:block;}
-.sec-head{
-  display:flex; align-items:center; justify-content:space-between;
-  margin-bottom:10px; padding:0 2px;
-}
-.sec-head span{font-size:12.5px; font-weight:800; color:var(--muted); letter-spacing:.04em; text-transform:uppercase;}
-.recent-row{display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; padding-bottom:4px;}
+.recent-row{display:flex; gap:7px; overflow-x:auto; scrollbar-width:none; padding-bottom:4px;}
 .recent-row::-webkit-scrollbar{display:none;}
 .recent-chip{
-  flex:0 0 auto; text-decoration:none; color:var(--txt); background:var(--card);
-  border:1.5px solid var(--line); padding:7px 13px; border-radius:12px;
-  font-size:12.5px; font-weight:700; box-shadow:0 3px 0 #0a120e;
+  flex:0 0 auto; text-decoration:none; color:var(--ink); background:var(--panel);
+  border:1.5px solid var(--line); padding:7px 13px; border-radius:999px;
+  font-size:12px; font-weight:700; box-shadow:0 3px 0 var(--lip);
 }
 
-/* Charming Tactile Game Grid */
-.grid{
-  display:grid; grid-template-columns:repeat(4, 1fr); gap:12px;
-}
-@media(max-width:860px){.grid{grid-template-columns:repeat(3, 1fr);}}
-@media(max-width:560px){.grid{grid-template-columns:repeat(2, 1fr); gap:11px;}}
+/* Pure 2-Column Mobile Game Tile Grid */
+.grid{display:grid; grid-template-columns:repeat(2, 1fr); gap:11px;}
 
-.card{
-  position:relative; text-decoration:none; color:var(--txt);
-  background:var(--card); border:1.5px solid var(--line); border-radius:22px;
-  padding:9px 9px 13px; display:flex; flex-direction:column; gap:9px;
-  box-shadow:0 5px 0 #0a120e, 0 10px 22px rgba(0,0,0,.28);
-  transition:transform .12s ease, box-shadow .12s ease, border-color .14s ease;
+.tile{
+  position:relative; overflow:hidden; text-decoration:none; color:#fff;
+  background:linear-gradient(155deg, var(--c1), var(--c2));
+  border-radius:22px; padding:11px 11px 13px;
+  min-height:152px;
+  display:flex; flex-direction:column; justify-content:space-between;
+  box-shadow:0 5px 0 var(--tlip), 0 10px 20px -10px rgba(0,0,0,.35);
+  transition:transform .1s ease, box-shadow .1s ease;
 }
-.card:hover{transform:translateY(-3px); border-color:#3d604d; box-shadow:0 8px 0 #0a120e, 0 14px 28px rgba(0,0,0,.35);}
-.card:active{transform:translateY(3px); box-shadow:0 2px 0 #0a120e;}
+.tile::before{
+  content:""; position:absolute; width:104px; height:104px; border-radius:50%;
+  background:rgba(255,255,255,.14); top:-38px; right:-30px; pointer-events:none;
+}
+.tile:active{transform:translateY(3px); box-shadow:0 2px 0 var(--tlip);}
 
-.art{
-  position:relative; height:76px; border-radius:15px; overflow:hidden;
-  background:linear-gradient(135deg, var(--c1), var(--c2));
-  display:grid; place-items:center;
-  box-shadow:inset 0 -8px 16px rgba(0,0,0,.18), inset 0 2px 2px rgba(255,255,255,.28);
+.tile-top{position:relative; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:4px;}
+.tag{
+  font-size:10px; font-weight:800; letter-spacing:.03em;
+  padding:3px 8px; border-radius:999px; background:rgba(0,0,0,.24); color:#fff;
 }
-.art::after{
-  content:""; position:absolute; width:90px; height:90px; border-radius:50%;
-  background:rgba(255,255,255,.14); top:-34px; right:-24px; pointer-events:none;
-}
-.art svg{width:34px; height:34px; filter:drop-shadow(0 4px 8px rgba(0,0,0,.28)); position:relative; z-index:1;}
-
-.badge{
-  position:absolute; top:7px; left:7px; z-index:2;
-  font-size:10px; font-weight:800; letter-spacing:.04em;
-  padding:3px 8px; border-radius:999px;
-  background:rgba(15,25,20,.78); color:#fff; backdrop-filter:blur(4px);
-}
-.badge.d3{background:var(--butter); color:#271a03;}
-.badge.new{background:#fff; color:#be123c;}
-
+.tag.hot{background:#fff; color:#18132a;}
 .fav{
-  position:absolute; top:6px; right:6px; z-index:2;
   width:28px; height:28px; border-radius:999px; border:none;
-  background:rgba(15,25,20,.48); color:rgba(255,255,255,.85); backdrop-filter:blur(4px);
-  display:grid; place-items:center; cursor:pointer; font-size:14px; transition:transform .12s, background .12s;
+  background:rgba(0,0,0,.22); color:rgba(255,255,255,.92);
+  display:grid; place-items:center; cursor:pointer; font-size:14px;
 }
-.fav:active{transform:scale(.85);}
-.fav.on{background:rgba(15,25,20,.82); color:var(--butter);}
+.fav.on{background:#fff; color:#f59e0b;}
 
-.card-body{padding:0 5px; display:flex; flex-direction:column; gap:5px; flex:1;}
-.card h3{font-size:14.5px; font-weight:800; line-height:1.25; letter-spacing:-.015em;}
-.card p{
-  font-size:12px; color:var(--muted); line-height:1.42; font-weight:500;
-  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
-  flex:1;
+.tile-ico{
+  position:relative; z-index:2;
+  width:50px; height:50px; margin:6px auto 5px;
+  border-radius:16px; background:rgba(255,255,255,.22);
+  display:grid; place-items:center;
+  box-shadow:inset 0 2px 2px rgba(255,255,255,.32);
 }
-.meta{
-  padding:2px 5px 0; display:flex; align-items:center; justify-content:space-between;
-  font-size:11px; font-weight:700; color:#7fa38d;
-}
-.play-dot{color:var(--mint); font-weight:800;}
+.tile-ico svg{width:28px; height:28px;}
 
+.tile-foot{position:relative; z-index:2; text-align:center;}
+.tile h3{font-family:'Fredoka', sans-serif; font-size:15.5px; font-weight:700; line-height:1.18;}
+.tile-sub{
+  margin-top:2px; font-size:11px; font-weight:600; color:rgba(255,255,255,.86);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
 .empty{display:none; text-align:center; padding:48px 16px; color:var(--muted); font-size:14px; font-weight:600;}
 
-/* Floating Frosted Pill Bottom Dock */
-.dock-wrap{
-  position:fixed; left:0; right:0; bottom:calc(12px + env(safe-area-inset-bottom));
-  z-index:60; display:flex; justify-content:center; padding:0 16px; pointer-events:none;
+/* Native Mobile Bottom Tab Bar */
+.tabbar-wrap{
+  position:fixed; left:0; right:0; bottom:0; z-index:50;
+  display:flex; justify-content:center; pointer-events:none;
 }
-.dock{
-  pointer-events:auto; width:100%; max-width:390px;
-  background:rgba(20,33,26,.9); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
-  border:1.5px solid #2e493a; border-radius:24px; padding:6px;
-  display:grid; grid-template-columns:repeat(4,1fr); gap:4px;
-  box-shadow:0 14px 36px rgba(0,0,0,.55), 0 4px 0 #09110d;
+.tabbar{
+  pointer-events:auto; width:100%; max-width:460px;
+  background:var(--bar-bg); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+  border-top:1px solid var(--line);
+  padding:6px 10px calc(8px + env(safe-area-inset-bottom));
+  display:grid; grid-template-columns:repeat(5, 1fr); align-items:center; gap:2px;
 }
-.dtab{
-  background:none; border:none; color:var(--muted); font-family:inherit;
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
-  padding:7px 4px; border-radius:18px; font-size:10.5px; font-weight:700; cursor:pointer;
-  transition:all .14s;
+.ntab{
+  background:none; border:none; color:var(--muted); font-family:'Fredoka', sans-serif;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  padding:5px 2px; border-radius:14px; font-size:10.5px; font-weight:600; cursor:pointer;
 }
-.dtab svg{width:19px; height:19px;}
-.dtab.on{background:rgba(52,211,153,.18); color:var(--mint);}
+.ntab svg{width:20px; height:20px;}
+.ntab.on{color:var(--pill-on);}
+.ntab-mid{
+  background:linear-gradient(145deg,#ff6b8b,#ff9248); color:#fff;
+  width:46px; height:46px; margin:-16px auto 0; border-radius:16px;
+  display:grid; place-items:center; border:none; cursor:pointer;
+  box-shadow:0 4px 0 #c93b5b, 0 8px 18px rgba(255,107,139,.35);
+  transition:transform .08s;
+}
+.ntab-mid:active{transform:translateY(2px);}
+.ntab-mid svg{width:22px; height:22px;}
 
-/* Cute Wheel Modal */
+/* Wheel Modal */
 .modal-bg{
-  position:fixed; inset:0; z-index:100; background:rgba(8,14,11,.76); backdrop-filter:blur(8px);
+  position:fixed; inset:0; z-index:100; background:rgba(10,8,22,.76); backdrop-filter:blur(8px);
   display:none; place-items:center; padding:16px;
 }
 .modal-bg.open{display:grid;}
 .modal{
-  background:var(--card); border:1.5px solid var(--line); border-radius:26px;
-  max-width:380px; width:100%; padding:20px; text-align:center;
-  box-shadow:0 20px 50px rgba(0,0,0,.6), 0 6px 0 #0a120e;
+  background:var(--panel); border:1.5px solid var(--line); border-radius:26px;
+  max-width:360px; width:100%; padding:20px; text-align:center;
+  box-shadow:0 24px 56px rgba(0,0,0,.55), 0 6px 0 var(--lip);
 }
 .m-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;}
-.m-head strong{font-size:17px; font-weight:800;}
+.m-head strong{font-family:'Fredoka', sans-serif; font-size:18px;}
 .m-close{
-  background:#22362b; border:1px solid var(--line); color:var(--txt);
+  background:var(--panel-h); border:1px solid var(--line); color:var(--ink);
   width:34px; height:34px; border-radius:12px; display:grid; place-items:center; cursor:pointer;
 }
 .m-seg{display:flex; gap:5px; background:var(--bg); padding:4px; border-radius:14px; margin-bottom:16px;}
-.m-seg button{flex:1; border:none; background:none; color:var(--muted); font-size:12.5px; font-weight:700; font-family:inherit; padding:8px; border-radius:10px; cursor:pointer;}
-.m-seg button.on{background:var(--card-h); color:var(--txt);}
-.w-stage{position:relative; width:196px; height:196px; margin:4px auto 16px;}
-.w-ptr{position:absolute; top:-8px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:9px solid transparent; border-right:9px solid transparent; border-top:15px solid var(--butter); z-index:4;}
+.m-seg button{
+  flex:1; border:none; background:none; color:var(--muted);
+  font-family:'Fredoka', sans-serif; font-size:13.5px; font-weight:600;
+  padding:8px; border-radius:11px; cursor:pointer;
+}
+.m-seg button.on{background:var(--panel-h); color:var(--ink);}
+.w-stage{position:relative; width:184px; height:184px; margin:4px auto 16px;}
+.w-ptr{
+  position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+  width:0; height:0; border-left:9px solid transparent; border-right:9px solid transparent;
+  border-top:15px solid #ffcf40; z-index:4;
+}
 .w-disc{
   width:100%; height:100%; border-radius:50%;
-  background:conic-gradient(#34d399 0 45deg,#fb7185 45deg 90deg,#fde047 90deg 135deg,#38bdf8 135deg 180deg,#a78bfa 180deg 225deg,#fb923c 225deg 270deg,#2dd4bf 270deg 315deg,#f472b6 315deg 360deg);
-  border:5px solid #f4faf5; box-shadow:0 6px 0 #0a120e, 0 12px 28px rgba(0,0,0,.45);
+  background:conic-gradient(#ff6b8b 0 45deg,#ff9f43 45deg 90deg,#ffcf40 90deg 135deg,#2ed573 135deg 180deg,#38bdf8 180deg 225deg,#818cf8 225deg 270deg,#c084fc 270deg 315deg,#f472b6 315deg 360deg);
+  border:5px solid #fff; box-shadow:0 6px 0 var(--lip);
   transition:transform 2.4s cubic-bezier(.15,.82,.2,1); display:grid; place-items:center;
 }
-.w-hub{width:44px; height:44px; border-radius:50%; background:var(--bg); border:3px solid #f4faf5;}
+.w-hub{width:40px; height:40px; border-radius:50%; background:var(--panel); border:4px solid #fff;}
 .w-res{
-  min-height:48px; background:var(--bg); border:1.5px solid var(--line); border-radius:14px;
-  padding:10px 14px; font-size:13.5px; font-weight:700; color:#fde68a; margin-bottom:14px;
+  min-height:46px; background:var(--bg); border:1.5px solid var(--line); border-radius:14px;
+  padding:10px 14px; font-size:13.5px; font-weight:700; color:var(--ink); margin-bottom:14px;
   display:grid; place-items:center;
 }
 .m-act{display:flex; gap:8px;}
 .btn-spin{
-  flex:1; background:linear-gradient(145deg,#34d399,#10b981); color:#052014; border:none;
-  padding:12px; border-radius:14px; font-size:14.5px; font-weight:800; font-family:inherit;
-  cursor:pointer; box-shadow:0 4px 0 var(--mint-d); text-decoration:none; display:inline-block;
+  flex:1; background:#ffcf40; color:#1c1505; border:none;
+  padding:12px; border-radius:15px; font-family:'Fredoka', sans-serif;
+  font-size:15.5px; font-weight:700; cursor:pointer; box-shadow:0 4px 0 #c9960c;
 }
-.btn-spin:active{transform:translateY(2px); box-shadow:0 2px 0 var(--mint-d);}
+.btn-open{
+  display:none; flex:0 0 auto; padding:12px 20px; border-radius:15px;
+  background:linear-gradient(145deg,#ff6b8b,#f43f5e); color:#fff;
+  font-family:'Fredoka', sans-serif; font-size:15.5px; font-weight:700;
+  text-decoration:none; box-shadow:0 4px 0 #be123c; place-items:center;
+}
 </style>
 </head>
 <body>
 
-<header class="top">
-  <a class="brand" href="index.html">
-    <div class="logo">B</div>
-    <div>
+<div class="app-shell">
+  <header class="app-bar">
+    <a class="brand" href="index.html">
+      <div class="logo">B</div>
       <span class="brand-name">Babavance</span>
-      <span class="brand-sub">Arkadaşlarla hızlı oyunlar</span>
+    </a>
+    <div class="bar-actions">
+      <button class="install-btn" id="btnInstall" type="button">Kur</button>
+      <button class="ico-btn" id="btnSearchToggle" type="button" aria-label="Ara" title="Ara">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </button>
+      <button class="ico-btn" id="btnTheme" type="button" aria-label="Tema" title="Tema">
+        <svg id="themeIco" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      </button>
+      <button class="nick-pill" id="btnNick" type="button">
+        <span class="nick-dot"></span>
+        <span id="nickTxt">Oyuncu</span>
+      </button>
     </div>
-  </a>
-  <div class="top-right">
-    <button class="install-btn" id="btnInstall" type="button">Kur</button>
-    <button class="nick-btn" id="btnNick" type="button">
-      <span class="nick-dot"></span>
-      <span id="nickTxt">Oyuncu</span>
-    </button>
-  </div>
-</header>
+  </header>
 
-<main class="wrap">
-  <div class="controls">
-    <div class="search">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="searchInp" type="text" placeholder="Oyun ara... (tavla, okey, caps, vampir)" autocomplete="off">
+  <div class="search-drawer" id="searchDrawer">
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="color:var(--muted);"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="searchInp" type="text" placeholder="Oyun ara... (bilardo, karaoke, tavla)" autocomplete="off">
+      <button class="clr-btn" id="clrSearch" type="button" aria-label="Temizle">✕</button>
     </div>
-    <button class="rand-btn" id="randBtn" type="button">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
-      <span>Rastgele</span>
-    </button>
   </div>
 
-  <div class="pills" id="chipBar">
-    <button class="pill on" data-f="all" type="button">Tümü</button>
-    <button class="pill" data-f="3d" type="button">3D Oyunlar</button>
-    <button class="pill" data-f="kart" type="button">Masa &amp; Kart</button>
-    <button class="pill" data-f="parti" type="button">Parti</button>
-    <button class="pill" data-f="bilgi" type="button">Bilgi</button>
-    <button class="pill" data-f="fav" type="button">Favoriler</button>
-  </div>
+  <main class="feed">
+    <!-- Swipeable Spotlight Carousel -->
+    <section class="spot-sec" id="spotSec">
+      <div class="sec-row">
+        <span class="sec-lbl">Öne Çıkanlar</span>
+        <span class="sec-sub">Kaydır →</span>
+      </div>
+      <div class="carousel" id="spotlightRow"></div>
+    </section>
 
-  <section class="recent" id="recentSec">
-    <div class="sec-head"><span>Son Oynananlar</span></div>
-    <div class="recent-row" id="recentRow"></div>
-  </section>
+    <!-- Category Pills -->
+    <div class="pills" id="chipBar">
+      <button class="pill on" data-f="all" type="button">Tümü</button>
+      <button class="pill" data-f="3d" type="button">3D</button>
+      <button class="pill" data-f="kart" type="button">Masa &amp; Kart</button>
+      <button class="pill" data-f="parti" type="button">Parti</button>
+      <button class="pill" data-f="bilgi" type="button">Bilgi</button>
+      <button class="pill" data-f="fav" type="button">Favori</button>
+    </div>
 
-  <div class="sec-head"><span id="gridTitle">Tüm Oyunlar</span><span id="gridCount"></span></div>
-  <div class="grid" id="gameGrid"></div>
-  <div class="empty" id="emptyMsg">Aramana uygun oyun bulunamadı.</div>
-</main>
+    <!-- Recent Strip -->
+    <section class="recent" id="recentSec">
+      <div class="sec-row"><span class="sec-lbl">Son Oynananlar</span></div>
+      <div class="recent-row" id="recentRow"></div>
+    </section>
 
-<div class="dock-wrap">
-  <nav class="dock" aria-label="Alt menü">
-    <button class="dtab on" data-t="all" type="button">
+    <div class="sec-row">
+      <span class="sec-lbl" id="gridTitle">Tüm Oyunlar</span>
+      <span class="sec-sub" id="gridCount"></span>
+    </div>
+    <div class="grid" id="gameGrid"></div>
+    <div class="empty" id="emptyMsg">Aramana uygun oyun bulunamadı.</div>
+  </main>
+</div>
+
+<!-- Native Bottom Tab Bar -->
+<div class="tabbar-wrap">
+  <nav class="tabbar" aria-label="Alt menü">
+    <button class="ntab on" data-t="all" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
-      <span>Oyunlar</span>
+      <span>Keşfet</span>
     </button>
-    <button class="dtab" data-t="3d" type="button">
+    <button class="ntab" data-t="3d" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7L12 2z"/><path d="M12 22V12"/><path d="M20.5 7L12 12 3.5 7"/></svg>
       <span>3D</span>
     </button>
-    <button class="dtab" data-t="fav" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9L12 3z"/></svg>
-      <span>Favoriler</span>
+    <button class="ntab-mid" id="randBtn" type="button" title="Rastgele Oyun">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>
     </button>
-    <button class="dtab" data-t="wheel" type="button">
+    <button class="ntab" data-t="fav" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5L2.6 9.8l6.5-.9L12 3z"/></svg>
+      <span>Favori</span>
+    </button>
+    <button class="ntab" data-t="wheel" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/></svg>
       <span>Çark</span>
     </button>
   </nav>
 </div>
 
+<!-- Wheel Modal -->
 <div class="modal-bg" id="wheelModal">
   <div class="modal">
     <div class="m-head">
       <strong>Karar &amp; Ceza Çarkı</strong>
-      <button class="m-close" id="btnCloseWheel" type="button" aria-label="Kapat">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-      </button>
+      <button class="m-close" id="btnCloseWheel" type="button" aria-label="Kapat">✕</button>
     </div>
     <div class="m-seg">
       <button class="on" id="wmGame" type="button">Rastgele Oyun</button>
@@ -339,7 +433,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom));}
     <div class="w-res" id="wRes">Çarkı çevir, şansına ne çıkarsa!</div>
     <div class="m-act">
       <button class="btn-spin" id="btnSpin" type="button">Çarkı Çevir</button>
-      <a class="btn-spin" id="btnOpen" href="#" style="display:none;background:linear-gradient(145deg,#fb7185,#f43f5e);color:#fff;box-shadow:0 4px 0 #be123c;flex:0 0 auto;padding:12px 18px;">Aç</a>
+      <a class="btn-open" id="btnOpen" href="#">Aç</a>
     </div>
   </div>
 </div>
@@ -347,86 +441,86 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom));}
 <script>
 const GAMES = {
   kart: [
-    { ready:true, is3d:true, badge:"3D", href:"kule3d/index.html", title:"3D Denge Kulesi", desc:"360° dönebilen 3D ahşap kuleden blok çek, dengeyi bozma! Kuleyi yıkan Türk Discord cezası çeker.", players:"1-8 kişi", color:"#f97316", color2:"#fbbf24",
+    { is3d:true, featured:true, badge:"YENİ 3D", href:"bilardo/index.html", title:"3D Bilardo", sub:"Gerçek 3D masa & 8 top", players:"1-2", c1:"#10b981", c2:"#047857", lip:"#064e3b",
+      icon:'<circle cx="12" cy="12" r="9" fill="#111827" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="#fff"/><text x="12" y="14.6" font-size="7.5" font-weight="900" fill="#111" text-anchor="middle">8</text>' },
+    { is3d:true, featured:true, badge:"3D", href:"kule3d/index.html", title:"3D Denge Kulesi", sub:"Blok çek, kuleyi yıkma", players:"1-8", c1:"#ff8a3d", c2:"#f95d2a", lip:"#b53810",
       icon:'<rect x="4" y="16" width="16" height="4" rx="1" fill="#fff"/><rect x="5" y="11" width="6" height="4" rx="1" fill="#fde68a"/><rect x="13" y="11" width="6" height="4" rx="1" fill="#fde68a"/><rect x="4" y="6" width="16" height="4" rx="1" fill="#fff"/>' },
-    { ready:true, href:"blackjack/index.html", title:"21 Masası", desc:"Klasik Blackjack: krupiyeye karşı 21'i yakalamaya çalış, sanal jetonlarla bahis yap.", players:"2-7 kişi", color:"#2ec4b6", color2:"#06d6a0",
-      icon:'<rect x="4" y="3" width="10" height="15" rx="2" fill="#fff"/><text x="9" y="14" font-size="9" font-weight="900" fill="#111" text-anchor="middle">A</text><rect x="10" y="6" width="10" height="15" rx="2" fill="#111" opacity=".85"/><text x="15" y="17" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">K</text>' },
-    { ready:true, href:"poker/index.html", title:"Masa Poker", desc:"Texas Hold'em: ortak kartlar, bahis turları, en iyi 5 kart eli kazanır.", players:"2-8 kişi", color:"#ef476f", color2:"#7c3aed",
-      icon:'<circle cx="12" cy="12" r="9" fill="#fff"/><circle cx="12" cy="12" r="9" fill="none" stroke="#ef476f" stroke-width="2"/><path d="M12 6l1.5 3.5h3.8l-3 2.6 1.1 3.6L12 13.6l-3.4 2.1 1.1-3.6-3-2.6h3.8z" fill="#ef476f"/>' },
-    { ready:true, href:"yalanci/index.html", title:"Yalancı Masası", desc:"Kapalı kart at, kart adını duyur, blöf yap. Yalan yakalayan kazanır.", players:"3-8 kişi", color:"#ffd166", color2:"#f77f00",
-      icon:'<rect x="3" y="5" width="18" height="14" rx="2" fill="#fff" opacity=".2"/><rect x="5" y="4" width="8" height="12" rx="2" fill="#fff" transform="rotate(-8 9 10)"/><rect x="11" y="6" width="8" height="12" rx="2" fill="#fff" transform="rotate(8 15 12)"/>' },
-    { ready:true, href:"casino/index.html", title:"Mini Casino", desc:"Rulet, Roket (Crash) ve Mayın Tarlası — sanal jetonla şans oyunları, gerçek para yok.", players:"1-10 kişi", color:"#b91c1c", color2:"#ffd166",
+    { is3d:true, featured:true, badge:"3D", href:"tavla/index.html", title:"3D Tavla", sub:"Klasik Türk tavlası", players:"2", c1:"#d98a3c", c2:"#a85b22", lip:"#6e3810",
+      icon:'<rect x="3" y="4" width="18" height="16" rx="2" fill="#fff" opacity=".2"/><path d="M12 4v16" stroke="#fff" stroke-width="1.6"/><circle cx="7" cy="8" r="2.3" fill="#fff"/><circle cx="17" cy="16" r="2.3" fill="#6e3810" stroke="#fff" stroke-width="1.2"/>' },
+    { is3d:true, badge:"3D", href:"okey/index.html", title:"3D Okey", sub:"14 taşla serini kur", players:"2-4", c1:"#14b8a6", c2:"#0d9488", lip:"#07635b",
+      icon:'<rect x="3" y="4" width="7" height="16" rx="1.5" fill="#fff"/><rect x="12.5" y="4" width="7" height="16" rx="1.5" fill="#fff" opacity=".88"/><circle cx="6.5" cy="9" r="1.6" fill="#ef4444"/><circle cx="16" cy="9" r="1.6" fill="#0d9488"/>' },
+    { is3d:true, badge:"3D", href:"casino/index.html", title:"Mini Casino", sub:"Rulet, Roket & Mayın", players:"1-10", c1:"#ef4444", c2:"#b91c1c", lip:"#7f1d1d",
       icon:'<circle cx="12" cy="12" r="9" fill="#fff"/><circle cx="12" cy="12" r="6" fill="none" stroke="#b91c1c" stroke-width="1.5"/><circle cx="12" cy="7" r="1.1" fill="#b91c1c"/><circle cx="12" cy="17" r="1.1" fill="#b91c1c"/><circle cx="7" cy="12" r="1.1" fill="#b91c1c"/><circle cx="17" cy="12" r="1.1" fill="#b91c1c"/>' },
-    { ready:true, href:"tavla/index.html", title:"3D Tavla", is3d:true, badge:"3D", desc:"Klasik Türk tavlası: zar at, pul taşı, vur, eve getir. Gammon/mars fırsatları seni bekliyor!", players:"2 kişi", color:"#8b5e3c", color2:"#ffd166",
-      icon:'<rect x="3" y="4" width="18" height="16" rx="2" fill="#fff" opacity=".15"/><path d="M12 4v16" stroke="#fff" stroke-width="1.5"/><circle cx="7" cy="8" r="2.2" fill="#fff"/><circle cx="17" cy="16" r="2.2" fill="#8b5e3c" stroke="#fff" stroke-width="1"/>' },
-    { ready:true, href:"pisti/index.html", title:"Pişti", desc:"Kart at, eşleşirse topla! Vale ile masayı süpür, Pişti yapıp bonus puan kap.", players:"2-4 kişi", color:"#ef476f", color2:"#2ec4b6",
-      icon:'<rect x="3" y="6" width="9" height="13" rx="2" fill="#fff" transform="rotate(-6 7 12)"/><rect x="12" y="6" width="9" height="13" rx="2" fill="#fff" opacity=".85" transform="rotate(6 17 12)"/><text x="7.5" y="16" font-size="7" font-weight="900" fill="#ef476f" text-anchor="middle">J</text>' },
-    { ready:true, href:"batak/index.html", title:"Batak", desc:"İhale yap, koz belirle, el topla! 2'ye 2 takım halinde klasik Türk Batak'ı.", players:"4 kişi", color:"#111827", color2:"#7c3aed",
+    { href:"blackjack/index.html", title:"21 Masası", sub:"Krupiyeye karşı 21", players:"2-7", c1:"#22c55e", c2:"#15803d", lip:"#0f5428",
+      icon:'<rect x="4" y="3" width="10" height="15" rx="2" fill="#fff"/><text x="9" y="14" font-size="9" font-weight="900" fill="#111" text-anchor="middle">A</text><rect x="10" y="6" width="10" height="15" rx="2" fill="#111" opacity=".85"/><text x="15" y="17" font-size="9" font-weight="900" fill="#fff" text-anchor="middle">K</text>' },
+    { href:"poker/index.html", title:"Masa Poker", sub:"Texas Hold'em gecesi", players:"2-8", c1:"#8b5cf6", c2:"#6d28d9", lip:"#4c1d95",
+      icon:'<circle cx="12" cy="12" r="9" fill="#fff"/><circle cx="12" cy="12" r="9" fill="none" stroke="#6d28d9" stroke-width="2"/><path d="M12 6l1.5 3.5h3.8l-3 2.6 1.1 3.6L12 13.6l-3.4 2.1 1.1-3.6-3-2.6h3.8z" fill="#6d28d9"/>' },
+    { href:"yalanci/index.html", title:"Yalancı Masası", sub:"Blöf yap, yalan yakala", players:"3-8", c1:"#f59e0b", c2:"#d97706", lip:"#9a4f04",
+      icon:'<rect x="5" y="4" width="8" height="12" rx="2" fill="#fff" transform="rotate(-8 9 10)"/><rect x="11" y="6" width="8" height="12" rx="2" fill="#fff" opacity=".88" transform="rotate(8 15 12)"/>' },
+    { href:"pisti/index.html", title:"Pişti", sub:"Vale ile masayı süpür", players:"2-4", c1:"#f43f5e", c2:"#e11d48", lip:"#9f1239",
+      icon:'<rect x="3" y="6" width="9" height="13" rx="2" fill="#fff" transform="rotate(-6 7 12)"/><rect x="12" y="6" width="9" height="13" rx="2" fill="#fff" opacity=".88" transform="rotate(6 17 12)"/><text x="7.5" y="16" font-size="7" font-weight="900" fill="#e11d48" text-anchor="middle">J</text>' },
+    { href:"batak/index.html", title:"Batak", sub:"İhale aç, koz belirle", players:"4", c1:"#4f46e5", c2:"#3730a3", lip:"#241f70",
       icon:'<path d="M12 3c-3 4-7 6.5-7 10.5A7 7 0 0 0 19 13.5C19 9.5 15 7 12 3z" fill="#fff"/>' },
-    { ready:true, href:"renkpatlama/index.html", title:"Renk Patlaması", desc:"Renk/sayı eşleştir, özel kartlarla rakibini şaşırt! İlk eli bitiren kazanır.", players:"2-6 kişi", color:"#ef476f", color2:"#ffd166",
-      icon:'<circle cx="8" cy="12" r="5" fill="#ef476f"/><circle cx="16" cy="12" r="5" fill="#ffd166" opacity=".9"/><circle cx="12" cy="7" r="5" fill="#2ec4b6" opacity=".85"/>' },
-    { ready:true, href:"okey/index.html", title:"Okey", desc:"Klasik Okey: 14 taşla taş çek-at, serini kur, elden bitir. Gösterge, okey ve sahte taş kuralları eksiksiz!", players:"2-4 kişi", color:"#2ec4b6", color2:"#ffd166",
-      icon:'<rect x="3" y="4" width="7" height="16" rx="1.5" fill="#fff"/><rect x="12.5" y="4" width="7" height="16" rx="1.5" fill="#fff" opacity=".85"/><circle cx="6.5" cy="9" r="1.6" fill="#ef476f"/><circle cx="16" cy="9" r="1.6" fill="#2ec4b6"/>' }
+    { href:"renkpatlama/index.html", title:"Renk Patlaması", sub:"Renk & sayı eşleştir", players:"2-6", c1:"#ec4899", c2:"#db2777", lip:"#9d174d",
+      icon:'<circle cx="8" cy="12" r="5" fill="#fff"/><circle cx="16" cy="12" r="5" fill="#fde68a" opacity=".92"/><circle cx="12" cy="7" r="5" fill="#a7f3d0" opacity=".88"/>' }
   ],
   parti: [
-    { ready:true, badge:"TR ŞAKA", badgeCls:"pink", href:"caps/index.html", title:"Caps & Meme Arena", desc:"Türk sosyal medya şaka kültürü! Kırmızı şeride en komik caps'i yaz veya hazır kart seç, en çok kahkaha toplayan kazansın.", players:"1-8 kişi", color:"#f43f5e", color2:"#fb923c",
-      icon:'<rect x="3" y="4" width="18" height="11" rx="2" fill="#fff"/><rect x="3" y="15" width="18" height="5" rx="1" fill="#dc2626"/><circle cx="9" cy="9" r="1.5" fill="#111"/><circle cx="15" cy="9" r="1.5" fill="#111"/><path d="M9 12.5c1.5 1.5 4.5 1.5 6 0" stroke="#111" stroke-width="1.6" fill="none" stroke-linecap="round"/>' },
-    { ready:true, badge:"POPÜLER", badgeCls:"pink", href:"redflag/index.html", title:"Red Flag / Green Flag", desc:"İlk buluşma, arkadaşlık ve sosyal medya davranışları: Red Flag mi Green Flag mi? Çoğunluğu tuttur, tartışmayı başlat!", players:"1-8 kişi", color:"#ef4444", color2:"#22c55e",
-      icon:'<path d="M6 4v16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M6 5h11l-2.5 4L17 13H6z" fill="#fff"/>' },
-    { ready:true, badge:"YENİ", badgeCls:"cyan", href:"korsiralama/index.html", title:"Kör Sıralama", desc:"Sonraki ne gelecek bilmeden 5 Türk lezzeti, dizisi veya gündelik olayı 1'den 5'e sırala, arkadaşlarınla kıyasla!", players:"1-8 kişi", color:"#06b6d4", color2:"#3b82f6",
-      icon:'<rect x="4" y="4" width="16" height="3.2" rx="1.5" fill="#fff"/><rect x="4" y="10.4" width="12" height="3.2" rx="1.5" fill="#bae6fd"/><rect x="4" y="16.8" width="8" height="3.2" rx="1.5" fill="#7dd3fc"/>' },
-    { ready:true, href:"imposter/index.html", title:"İmposter", desc:"Herkese gizli kelime verilir, bir kişiye hariç. İpucu ver, tartış, imposterı bul.", players:"4-12 kişi", color:"#7c3aed", color2:"#ff6b9d",
-      icon:'<circle cx="12" cy="9" r="4" fill="#fff"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6" fill="#fff"/><path d="M9 9a3 3 0 1 1 6 0" fill="none" stroke="#7c3aed" stroke-width="1.5"/>' },
-    { ready:true, href:"bomba/index.html", title:"Bomba — Gizli Fünye", desc:"Elindeki bombayla görevi tamamla, süre dolmadan başkasına at. Patlayan elenir!", players:"3-10 kişi", color:"#ef476f", color2:"#2a0a12",
-      icon:'<circle cx="11" cy="14" r="7" fill="#111"/><path d="M11 7 l2-3 2 1-1.5 2.5" stroke="#f77f00" stroke-width="1.8" fill="none"/><circle cx="13" cy="4" r="1.3" fill="#ffd166"/><path d="M8 11 l1 2 -2 1" stroke="#fff" stroke-width="1" fill="none" opacity=".6"/>' },
-    { ready:true, href:"turnuva/index.html", title:"En İyisi Hangisi? Turnuva", desc:"40+ kategoriden bracket oluştur, grupça oyla ya da tek kişi seçsin. Şampiyonu bul!", players:"1-16 kişi", color:"#ffd166", color2:"#7c3aed",
-      icon:'<path d="M9 3h6v4a3 3 0 0 1-6 0z" fill="#fff"/><path d="M9 5H6a1.5 1.5 0 0 0-1.5 1.5v1A6 6 0 0 0 9 13" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M15 5h3a1.5 1.5 0 0 1 1.5 1.5v1A6 6 0 0 1 15 13" fill="none" stroke="#fff" stroke-width="1.4"/><rect x="10.5" y="13" width="3" height="5" fill="#fff"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#fff"/>' },
-    { ready:true, href:"karaoke/index.html", title:"Karaoke Gecesi", desc:"YouTube'dan karaoke aç, sırayla söyle, birbirinize puan verin. Gecenin yıldızını bulun!", players:"2-10 kişi", color:"#ff6b9d", color2:"#7c3aed",
+    { featured:true, badge:"AI JÜRİ", href:"karaoke/index.html", title:"Karaoke Gecesi", sub:"Canlı söz, kayıt & AI jüri", players:"1-10", c1:"#f472b6", c2:"#c026d3", lip:"#86198f",
       icon:'<rect x="9.5" y="3" width="5" height="10" rx="2.5" fill="#fff"/><path d="M6 10a6 6 0 0 0 12 0" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="11" y="16" width="2" height="4" fill="#fff"/><rect x="8" y="20" width="8" height="1.6" rx="0.8" fill="#fff"/>' },
-    { ready:true, href:"taklit/index.html", title:"Taklit Yarışması", desc:"Mikrofonla taklit yap, anonim dinleyin, oy verin. Şakacı Robot Jüri de puan katar!", players:"2-10 kişi", color:"#7c3aed", color2:"#ffd166",
-      icon:'<rect x="9" y="2" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 10a6.5 6.5 0 0 0 13 0" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="11" y="16.5" width="2" height="3.5" fill="#fff"/><rect x="7.5" y="20.5" width="9" height="1.6" rx="0.8" fill="#fff"/><circle cx="12" cy="7.5" r="1.3" fill="#7c3aed"/>' },
-    { ready:true, href:"penalti/index.html", title:"3D Penaltı Arenası", is3d:true, badge:"3D", desc:"Gece stadyumunda 1'e 1 penaltı atışları! 3+ kişiyseniz eşleşmeli turnuva, kazanan şampiyon olur.", players:"1-16 kişi", color:"#22d36b", color2:"#ffd400",
-      icon:'<circle cx="12" cy="12" r="9" fill="#fff"/><path d="M12 6l3 2.2-1.1 3.5H10.1L9 8.2z" fill="#22d36b"/><path d="M12 3v3M4.5 8l2.6 1M19.5 8l-2.6 1M7 19l2-4M17 19l-2-4" stroke="#22d36b" stroke-width="1.3"/>' },
-    { ready:true, href:"mezat/index.html", title:"Çılgın Mezat", desc:"Absürt ve nadir eşyalara anlık pey sür! Gizli ekspertiz ipucuyla rakibine tuzaklı eşyayı kitle.", players:"2-10 kişi", color:"#ffd166", color2:"#ff3d8b",
-      icon:'<path d="M14 4l6 6-3 3-6-6 3-3z" fill="#fff"/><path d="M11 10l-7 7 2 2 7-7-2-2z" fill="#fff" opacity=".85"/><rect x="4" y="19" width="10" height="2.2" rx="1" fill="#ffd166"/>' },
-    { ready:true, href:"eniyimezat/index.html", title:"En İyi Mezat", desc:"En iyi Gün Tabağı, Menemen, Hamburger, Süper Lig ve ŞL Kazanamayanlar + 5 kategori! Bütçeyle kadronu kur, oylat.", players:"2-10 kişi", color:"#ff7b29", color2:"#22d36b",
-      icon:'<path d="M5 12h14a7 7 0 0 1-14 0z" fill="#fff"/><path d="M8 9c0-2 1.5-3 4-3s4 1 4 3" fill="none" stroke="#ffd166" stroke-width="1.8"/><rect x="9" y="19" width="6" height="2" rx="1" fill="#fff"/>' },
-    { ready:true, href:"sarkiemoji/index.html", title:"Emojiden Şarkı Sözü", desc:"3 Adam tarzı: emojilerle anlatılan efsane Türkçe şarkı sözlerini ilk sen çöz, hız puanı kap!", players:"1-12 kişi", color:"#ff2ec2", color2:"#00e5ff",
-      icon:'<path d="M9 17V6l10-2v11" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="17" r="2.6" fill="#fff"/><circle cx="17" cy="15" r="2.6" fill="#ffd166"/>' },
-    { ready:true, href:"vampir/index.html", title:"Vampir Köylü", desc:"Gece vampir avlanır, doktor korur, dedektif sorgular. Gündüz Discord'da tartışıp vampiri yakalayın!", players:"4-12 kişi", color:"#ef4444", color2:"#a855f7",
-      icon:'<path d="M12 3a7 7 0 0 0-7 7v5l3-2 4 3 4-3 3 2v-5a7 7 0 0 0-7-7z" fill="#fff"/><circle cx="9.5" cy="10" r="1.2" fill="#ef4444"/><circle cx="14.5" cy="10" r="1.2" fill="#ef4444"/>' },
-    { ready:true, href:"uydur/index.html", title:"Uydur Bakalım", desc:"Kimsenin bilmediği tuhaf sorulara inandırıcı yalan uydur! Gerçeği bulan +200, kandırdığın kişi başı +150 puan.", players:"3-10 kişi", color:"#2dd4bf", color2:"#fb7185",
-      icon:'<circle cx="12" cy="12" r="8.5" fill="#fff"/><circle cx="9" cy="10" r="1.2" fill="#0c0a1d"/><circle cx="15" cy="10" r="1.2" fill="#0c0a1d"/><path d="M9 15h6" stroke="#fb7185" stroke-width="2" stroke-linecap="round"/><path d="M12 12l5 1.5" stroke="#0c0a1d" stroke-width="1.6" stroke-linecap="round"/>' }
+    { featured:true, badge:"TR ŞAKA", href:"caps/index.html", title:"Caps Arena", sub:"Kırmızı şerit şakaları", players:"1-8", c1:"#fb7185", c2:"#e11d48", lip:"#9f1239",
+      icon:'<rect x="3" y="4" width="18" height="11" rx="2" fill="#fff"/><rect x="3" y="15" width="18" height="5" rx="1" fill="#b91c1c"/><circle cx="9" cy="9" r="1.5" fill="#111"/><circle cx="15" cy="9" r="1.5" fill="#111"/><path d="M9 12.5c1.5 1.5 4.5 1.5 6 0" stroke="#111" stroke-width="1.6" fill="none" stroke-linecap="round"/>' },
+    { badge:"POPÜLER", href:"redflag/index.html", title:"Red / Green Flag", sub:"Bayrağını seç, tartış", players:"1-8", c1:"#ff5e62", c2:"#ff9966", lip:"#c23a3e",
+      icon:'<path d="M6 4v16" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><path d="M6 5h11l-2.5 4L17 13H6z" fill="#fff"/>' },
+    { badge:"YENİ", href:"korsiralama/index.html", title:"Kör Sıralama", sub:"Görmeden 1-5 sırala", players:"1-8", c1:"#38bdf8", c2:"#0284c7", lip:"#035b8a",
+      icon:'<rect x="4" y="4" width="16" height="3.2" rx="1.5" fill="#fff"/><rect x="4" y="10.4" width="12" height="3.2" rx="1.5" fill="#e0f2fe"/><rect x="4" y="16.8" width="8" height="3.2" rx="1.5" fill="#bae6fd"/>' },
+    { is3d:true, badge:"3D", href:"penalti/index.html", title:"3D Penaltı", sub:"Stadyumda 1'e 1 şut", players:"1-16", c1:"#22c55e", c2:"#16a34a", lip:"#116e33",
+      icon:'<circle cx="12" cy="12" r="9" fill="#fff"/><path d="M12 6l3 2.2-1.1 3.5H10.1L9 8.2z" fill="#16a34a"/><path d="M12 3v3M4.5 8l2.6 1M19.5 8l-2.6 1M7 19l2-4M17 19l-2-4" stroke="#16a34a" stroke-width="1.3"/>' },
+    { is3d:true, badge:"3D", href:"bomba/index.html", title:"3D Bomba", sub:"Patlamadan pasla", players:"3-10", c1:"#f43f5e", c2:"#9f1239", lip:"#630b24",
+      icon:'<circle cx="11" cy="14" r="7" fill="#fff"/><path d="M11 7 l2-3 2 1-1.5 2.5" stroke="#fde047" stroke-width="1.8" fill="none"/><circle cx="13" cy="4" r="1.5" fill="#fde047"/>' },
+    { href:"imposter/index.html", title:"İmposter", sub:"Aramızdaki casusu bul", players:"4-12", c1:"#a855f7", c2:"#7c3aed", lip:"#5220a8",
+      icon:'<circle cx="12" cy="9" r="4" fill="#fff"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6" fill="#fff"/><path d="M9 9a3 3 0 1 1 6 0" fill="none" stroke="#7c3aed" stroke-width="1.5"/>' },
+    { href:"vampir/index.html", title:"Vampir Köylü", sub:"Gece avı, gündüz oyu", players:"4-12", c1:"#dc2626", c2:"#7f1d1d", lip:"#4c0f0f",
+      icon:'<path d="M12 3a7 7 0 0 0-7 7v5l3-2 4 3 4-3 3 2v-5a7 7 0 0 0-7-7z" fill="#fff"/><circle cx="9.5" cy="10" r="1.2" fill="#dc2626"/><circle cx="14.5" cy="10" r="1.2" fill="#dc2626"/>' },
+    { href:"turnuva/index.html", title:"En İyisi Turnuva", sub:"40+ kategori bracket", players:"1-16", c1:"#fbbf24", c2:"#ea580c", lip:"#a83c07",
+      icon:'<path d="M9 3h6v4a3 3 0 0 1-6 0z" fill="#fff"/><path d="M9 5H6a1.5 1.5 0 0 0-1.5 1.5v1A6 6 0 0 0 9 13" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M15 5h3a1.5 1.5 0 0 1 1.5 1.5v1A6 6 0 0 1 15 13" fill="none" stroke="#fff" stroke-width="1.4"/><rect x="10.5" y="13" width="3" height="5" fill="#fff"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#fff"/>' },
+    { href:"taklit/index.html", title:"Taklit Yarışması", sub:"Mikrofonla taklit yap", players:"2-10", c1:"#818cf8", c2:"#4f46e5", lip:"#312e81",
+      icon:'<rect x="9" y="2" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 10a6.5 6.5 0 0 0 13 0" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="11" y="16.5" width="2" height="3.5" fill="#fff"/><rect x="7.5" y="20.5" width="9" height="1.6" rx="0.8" fill="#fff"/>' },
+    { href:"mezat/index.html", title:"Çılgın Mezat", sub:"Absürt eşyaya pey sür", players:"2-10", c1:"#fb923c", c2:"#e11d48", lip:"#9f1239",
+      icon:'<path d="M14 4l6 6-3 3-6-6 3-3z" fill="#fff"/><path d="M11 10l-7 7 2 2 7-7-2-2z" fill="#fff" opacity=".88"/><rect x="4" y="19" width="10" height="2.2" rx="1" fill="#fde68a"/>' },
+    { href:"eniyimezat/index.html", title:"En İyi Mezat", sub:"Bütçeyle rüya kadro", players:"2-10", c1:"#f97316", c2:"#16a34a", lip:"#116e33",
+      icon:'<path d="M5 12h14a7 7 0 0 1-14 0z" fill="#fff"/><path d="M8 9c0-2 1.5-3 4-3s4 1 4 3" fill="none" stroke="#fde68a" stroke-width="1.8"/><rect x="9" y="19" width="6" height="2" rx="1" fill="#fff"/>' },
+    { href:"sarkiemoji/index.html", title:"Şarkı Emojisi", sub:"Emojiden şarkı bil", players:"1-12", c1:"#e879f9", c2:"#9333ea", lip:"#641da8",
+      icon:'<path d="M9 17V6l10-2v11" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="17" r="2.6" fill="#fff"/><circle cx="17" cy="15" r="2.6" fill="#fde68a"/>' },
+    { href:"uydur/index.html", title:"Uydur Bakalım", sub:"İnandırıcı yalan yaz", players:"3-10", c1:"#2dd4bf", c2:"#0284c7", lip:"#035b8a",
+      icon:'<circle cx="12" cy="12" r="8.5" fill="#fff"/><circle cx="9" cy="10" r="1.2" fill="#111"/><circle cx="15" cy="10" r="1.2" fill="#111"/><path d="M9 15h6" stroke="#f43f5e" stroke-width="2" stroke-linecap="round"/>' }
   ],
   bilgi: [
-    { ready:true, badge:"YENİ", href:"fiyat/index.html", title:"Fiyatını Bil ₺", desc:"Baklava, İskender, PS5 kaç TL? Türkiye fiyatlarını en yakın tahmin et.", players:"1-8 kişi", color:"#22c55e", color2:"#10b981",
-      icon:'<path d="M5 5h8l6 6-7 7-7-7V5z" fill="#fff"/><circle cx="9.5" cy="9.5" r="1.5" fill="#15803d"/>' },
-    { ready:true, is3d:true, badge:"3D", href:"zamani/index.html", title:"3D Zamanı Durdur", desc:"3D kronometre 1.5 sn sonra kararır; içinden say, tam hedef saniyede durdur.", players:"1-8 kişi", color:"#06b6d4", color2:"#6366f1",
+    { badge:"YENİ", href:"fiyat/index.html", title:"Fiyatını Bil ₺", sub:"Türkiye fiyat tahmini", players:"1-8", c1:"#34d399", c2:"#059669", lip:"#046c4e",
+      icon:'<path d="M5 5h8l6 6-7 7-7-7V5z" fill="#fff"/><circle cx="9.5" cy="9.5" r="1.5" fill="#059669"/>' },
+    { is3d:true, badge:"3D", href:"zamani/index.html", title:"3D Zamanı Durdur", sub:"İçinden say, tam dur", players:"1-8", c1:"#22d3ee", c2:"#4f46e5", lip:"#312e81",
       icon:'<circle cx="12" cy="13" r="8" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 9v4l3 2" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/><path d="M9 3h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' },
-    { ready:true, is3d:true, badge:"3D", href:"zamani/index.html", title:"3D Zamanı Durdur", desc:"Kronometre 1.5 sn sonra kararır; içinden say, tam hedef saniyede durdur.", players:"1-8 kişi", color:"#06b6d4", color2:"#6366f1",
-      icon:'<circle cx="12" cy="13" r="8" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 9v4l3 2" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/><path d="M9 3h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' },
-    { ready:true, href:"quiz/index.html", title:"Bilgi Yarışması", desc:"Kahoot tarzı hızlı çoktan seçmeli yarışma: 10 kategori, 400+ soru, 50/50 joker, podyum!", players:"1-16 kişi", color:"#5865f2", color2:"#ffd166",
-      icon:'<circle cx="12" cy="12" r="9" fill="#fff"/><text x="12" y="16.5" font-size="12" font-weight="900" fill="#5865f2" text-anchor="middle">?</text>' },
-    { ready:true, href:"futbol/index.html", title:"Futbol Tahmin", desc:"Ortak Futbolcu ve Futbolcu Kim? modları: ipuçlarıyla gerçek futbolcuları bil, hızlı puan topla!", players:"1-16 kişi", color:"#22d36b", color2:"#111827",
-      icon:'<circle cx="12" cy="12" r="9" fill="#fff"/><path d="M12 6l3 2.2-1.1 3.5H10.1L9 8.2z" fill="#22d36b"/><path d="M4.5 8l2.6 1M19.5 8l-2.6 1M7 19l2-4M17 19l-2-4" stroke="#22d36b" stroke-width="1.3"/>' },
-    { ready:true, href:"ciz/index.html", title:"Çiz Bil", desc:"Sırası gelen çizer, diğerleri tahmin eder! 640+ kelime, kademeli ipucu açılımı.", players:"3-12 kişi", color:"#ff9f1c", color2:"#2ec4b6",
-      icon:'<path d="M5 19l2-6 10-10 4 4-10 10-6 2z" fill="#fff"/><path d="M15 5l4 4" stroke="#ff9f1c" stroke-width="1.6"/>' },
-    { ready:true, href:"frekans/index.html", title:"Frekans", desc:"Gizli hedefi tek kelimeyle anlat, diğerleri ibreyi doğru yere çeksin. Zıt kavramlar!", players:"3-12 kişi", color:"#5865f2", color2:"#ff6b9d",
+    { href:"quiz/index.html", title:"Bilgi Yarışması", sub:"400+ soru & podyum", players:"1-16", c1:"#6366f1", c2:"#4338ca", lip:"#2c238f",
+      icon:'<circle cx="12" cy="12" r="9" fill="#fff"/><text x="12" y="16.5" font-size="12" font-weight="900" fill="#4338ca" text-anchor="middle">?</text>' },
+    { href:"futbol/index.html", title:"Futbol Tahmin", sub:"İpuçlarından futbolcu", players:"1-16", c1:"#16a34a", c2:"#15803d", lip:"#0f5428",
+      icon:'<circle cx="12" cy="12" r="9" fill="#fff"/><path d="M12 6l3 2.2-1.1 3.5H10.1L9 8.2z" fill="#15803d"/><path d="M4.5 8l2.6 1M19.5 8l-2.6 1M7 19l2-4M17 19l-2-4" stroke="#15803d" stroke-width="1.3"/>' },
+    { href:"ciz/index.html", title:"Çiz Bil", sub:"Çiz ve tahmin ettir", players:"3-12", c1:"#fb923c", c2:"#f97316", lip:"#b84a0b",
+      icon:'<path d="M5 19l2-6 10-10 4 4-10 10-6 2z" fill="#fff"/><path d="M15 5l4 4" stroke="#f97316" stroke-width="1.6"/>' },
+    { href:"frekans/index.html", title:"Frekans", sub:"İbreyi doğru yere çek", players:"3-12", c1:"#8b5cf6", c2:"#ec4899", lip:"#9d174d",
       icon:'<path d="M4 15a8 8 0 0 1 16 0" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="15" r="1.6" fill="#fff"/><path d="M12 15l4-5.5" stroke="#fff" stroke-width="1.6"/>' },
-    { ready:true, href:"kelimeavi/index.html", title:"Kelime Avı", desc:"Herkes aynı gizli 5 harfli kelimeyi bilmeye çalışır. Renkli ipuçları size özel gelir!", players:"2-10 kişi", color:"#6aaa64", color2:"#c9b458",
-      icon:'<rect x="3" y="9" width="5" height="5" rx="1" fill="#6aaa64"/><rect x="9.5" y="9" width="5" height="5" rx="1" fill="#c9b458"/><rect x="16" y="9" width="5" height="5" rx="1" fill="#787c7e"/>' },
-    { ready:true, href:"yasak/index.html", title:"Yasak Kelime", desc:"Takımına hedef kelimeyi anlat ama 5 yasaklı kelimeyi asla söyleme! Gözcü seni dinliyor.", players:"4-10 kişi", color:"#ef476f", color2:"#111827",
-      icon:'<circle cx="12" cy="12" r="9" fill="none" stroke="#ef476f" stroke-width="2"/><path d="M7 7l10 10M17 7L7 17" stroke="#ef476f" stroke-width="2"/>' },
-    { ready:true, href:"emoji/index.html", title:"Emoji Bulmaca", desc:"Emojilerden film, dizi, atasözü, ülke bul! Hız puanı + kademeli harf ipucu.", players:"2-12 kişi", color:"#ffd166", color2:"#ff6b9d",
+    { href:"kelimeavi/index.html", title:"Kelime Avı", sub:"5 harfli gizli kelime", players:"2-10", c1:"#65a30d", c2:"#4d7c0f", lip:"#335409",
+      icon:'<rect x="3" y="9" width="5" height="5" rx="1" fill="#fff"/><rect x="9.5" y="9" width="5" height="5" rx="1" fill="#fde68a"/><rect x="16" y="9" width="5" height="5" rx="1" fill="#ffffff99"/>' },
+    { href:"yasak/index.html", title:"Yasak Kelime", sub:"5 yasakla anlat", players:"4-10", c1:"#f43f5e", c2:"#be123c", lip:"#800a26",
+      icon:'<circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M7 7l10 10M17 7L7 17" stroke="#fff" stroke-width="2.2"/>' },
+    { href:"emoji/index.html", title:"Emoji Bulmaca", sub:"Film, dizi & atasözü", players:"2-12", c1:"#f59e0b", c2:"#ec4899", lip:"#a8185f",
       icon:'<circle cx="12" cy="12" r="9" fill="#fff"/><circle cx="9" cy="10" r="1.3" fill="#111"/><circle cx="15" cy="10" r="1.3" fill="#111"/><path d="M8 15a5 5 0 0 0 8 0" fill="none" stroke="#111" stroke-width="1.5"/>' },
-    { ready:true, href:"hangimiz/index.html", title:"Hangimiz?", desc:"Herkes gizlice bir arkadaşını seçer, oy dağılımı açılır. Komik unvanlar kazanın!", players:"3-12 kişi", color:"#ff6b9d", color2:"#5865f2",
-      icon:'<circle cx="8" cy="9" r="3" fill="#fff"/><circle cx="16" cy="9" r="3" fill="#fff" opacity=".6"/><path d="M3 20c0-3.5 2.2-5.5 5-5.5s5 2 5 5.5M13 20c0-3-1.8-5-4-5.3" fill="none" stroke="#fff" stroke-width="1.5"/>' },
-    { ready:true, href:"secim/index.html", title:"Hangisini Seçerdin?", desc:"Gizlice A ya da B seç, yüzde dağılımını gör. Çoğunluğu tahmin et modu dahil!", players:"3-12 kişi", color:"#2ec4b6", color2:"#7c3aed",
-      icon:'<rect x="3" y="7" width="8" height="10" rx="1.5" fill="#fff"/><rect x="13" y="7" width="8" height="10" rx="1.5" fill="#fff" opacity=".6"/><text x="7" y="15" font-size="7" font-weight="900" fill="#2ec4b6" text-anchor="middle">A</text><text x="17" y="15" font-size="7" font-weight="900" fill="#2ec4b6" text-anchor="middle">B</text>' },
-    { ready:true, href:"yalan3/index.html", title:"2 Doğru 1 Yalan", desc:"Kendin hakkında 2 doğru 1 yalan yaz, kimse bilemesin! Ünlü Yalanı modu da var.", players:"3-12 kişi", color:"#f77f00", color2:"#111827",
+    { href:"hangimiz/index.html", title:"Hangimiz?", sub:"Gizlice arkadaşını seç", players:"3-12", c1:"#ec4899", c2:"#7c3aed", lip:"#4c1d95",
+      icon:'<circle cx="8" cy="9" r="3" fill="#fff"/><circle cx="16" cy="9" r="3" fill="#fff" opacity=".7"/><path d="M3 20c0-3.5 2.2-5.5 5-5.5s5 2 5 5.5M13 20c0-3-1.8-5-4-5.3" fill="none" stroke="#fff" stroke-width="1.6"/>' },
+    { href:"secim/index.html", title:"Hangisini Seçerdin?", sub:"A mı B mi? Yüzdeyi gör", players:"3-12", c1:"#06b6d4", c2:"#6366f1", lip:"#3730a3",
+      icon:'<rect x="3" y="7" width="8" height="10" rx="1.5" fill="#fff"/><rect x="13" y="7" width="8" height="10" rx="1.5" fill="#fff" opacity=".7"/><text x="7" y="15" font-size="7" font-weight="900" fill="#0891b2" text-anchor="middle">A</text><text x="17" y="15" font-size="7" font-weight="900" fill="#0891b2" text-anchor="middle">B</text>' },
+    { href:"yalan3/index.html", title:"2 Doğru 1 Yalan", sub:"Yalanı yakala, puan kap", players:"3-12", c1:"#f97316", c2:"#b45309", lip:"#78350f",
       icon:'<circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2"/><path d="M8 9h.01M16 9h.01M8 15c1.5-1.5 6.5-1.5 8 0" fill="none" stroke="#fff" stroke-width="1.6"/>' },
-    { ready:true, href:"kodadi/index.html", title:"Kod Adı", desc:"Codenames tarzı 2 takımlı 5×5 gizli ajan oyunu: lider tek kelimeyle ipucu verir, siyah karta basan kaybeder!", players:"4-12 kişi", color:"#ef476f", color2:"#38bdf8",
-      icon:'<rect x="3" y="4" width="8" height="7" rx="1.5" fill="#ef476f"/><rect x="13" y="4" width="8" height="7" rx="1.5" fill="#38bdf8"/><rect x="3" y="13" width="8" height="7" rx="1.5" fill="#ffd166"/><rect x="13" y="13" width="8" height="7" rx="1.5" fill="#14141c" stroke="#fff" stroke-width="1.2"/>' }
+    { href:"kodadi/index.html", title:"Kod Adı", sub:"5×5 gizli ajan oyunu", players:"4-12", c1:"#0ea5e9", c2:"#e11d48", lip:"#9f1239",
+      icon:'<rect x="3" y="4" width="8" height="7" rx="1.5" fill="#fff"/><rect x="13" y="4" width="8" height="7" rx="1.5" fill="#bae6fd"/><rect x="3" y="13" width="8" height="7" rx="1.5" fill="#fde68a"/><rect x="13" y="13" width="8" height="7" rx="1.5" fill="#161326" stroke="#fff" stroke-width="1.2"/>' }
   ]
 };
 
@@ -441,19 +535,58 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 const norm = s => String(s || "").replace(/İ/g,"i").replace(/I/g,"i").toLocaleLowerCase("tr-TR")
   .replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ç/g,"c");
 
+/* Theme toggle */
+const metaTheme = document.getElementById("metaTheme");
+const themeIco = document.getElementById("themeIco");
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  metaTheme.setAttribute("content", t === "light" ? "#fbf7f0" : "#151226");
+  themeIco.innerHTML = t === "light"
+    ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+    : '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+}
+let theme = "dark";
+try { theme = localStorage.getItem("bv_theme2") || "dark"; } catch(e) {}
+applyTheme(theme);
+document.getElementById("btnTheme").addEventListener("click", () => {
+  theme = theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("bv_theme2", theme); } catch(e) {}
+  applyTheme(theme);
+});
+
 let favs = lsGet("bv_favs", []);
 let filter = "all";
 let query = "";
+const LABELS = { all:"Tüm Oyunlar", "3d":"3D Oyunlar", kart:"Masa & Kart", parti:"Parti", bilgi:"Bilgi", fav:"Favoriler" };
 
-const LABELS = { all:"Tüm Oyunlar", "3d":"3D Oyunlar", kart:"Masa & Kart", parti:"Parti & Sosyal", bilgi:"Bilgi & Strateji", fav:"Favorilerim" };
+function renderSpotlight() {
+  const row = document.getElementById("spotlightRow");
+  row.innerHTML = "";
+  ALL_GAMES.filter(g => g.featured).forEach(g => {
+    const a = document.createElement("a");
+    a.className = "hero-card";
+    a.href = g.href;
+    a.style.setProperty("--c1", g.c1);
+    a.style.setProperty("--c2", g.c2);
+    a.style.setProperty("--hlip", g.lip);
+    a.innerHTML =
+      '<div class="hero-txt"><span class="hero-pill">' + (g.badge || "POPÜLER") + '</span><h2></h2><p></p></div>' +
+      '<div class="hero-ico"><svg viewBox="0 0 24 24">' + g.icon + '</svg></div>';
+    a.querySelector("h2").textContent = g.title;
+    a.querySelector("p").textContent = g.sub;
+    row.appendChild(a);
+  });
+}
 
 function render() {
   const q = norm(query.trim());
+  document.getElementById("spotSec").style.display = (filter === "all" && !q) ? "block" : "none";
+
   const list = ALL_GAMES.filter(g => {
     if (filter === "3d" && !g.is3d) return false;
     if (filter === "fav" && !favs.includes(g.href)) return false;
     if (["kart","parti","bilgi"].includes(filter) && g.cat !== filter) return false;
-    if (q && !norm(g.title + " " + g.desc).includes(q)) return false;
+    if (q && !norm(g.title + " " + g.sub).includes(q)) return false;
     return true;
   });
 
@@ -466,21 +599,22 @@ function render() {
   list.forEach(g => {
     const isFav = favs.includes(g.href);
     const a = document.createElement("a");
-    a.className = "card";
+    a.className = "tile";
     a.href = g.href;
-    a.style.setProperty("--c1", g.color);
-    a.style.setProperty("--c2", g.color2);
-    const bCls = g.is3d ? " d3" : (g.badge === "YENİ" || g.badge === "TR ŞAKA" || g.badge === "POPÜLER" ? " new" : "");
+    a.style.setProperty("--c1", g.c1);
+    a.style.setProperty("--c2", g.c2);
+    a.style.setProperty("--tlip", g.lip);
+    const tagTxt = g.badge ? g.badge : (g.players + " kişi");
+    const tagCls = g.badge ? "tag hot" : "tag";
     a.innerHTML =
-      '<div class="art">' +
-        (g.badge ? '<span class="badge' + bCls + '">' + g.badge + '</span>' : '') +
+      '<div class="tile-top">' +
+        '<span class="' + tagCls + '">' + tagTxt + '</span>' +
         '<button class="fav' + (isFav ? ' on' : '') + '" type="button" aria-label="Favori">' + (isFav ? '★' : '☆') + '</button>' +
-        '<svg viewBox="0 0 24 24">' + g.icon + '</svg>' +
       '</div>' +
-      '<div class="card-body"><h3></h3><p></p></div>' +
-      '<div class="meta"><span>' + g.players + '</span><span class="play-dot">Oyna →</span></div>';
+      '<div class="tile-ico"><svg viewBox="0 0 24 24">' + g.icon + '</svg></div>' +
+      '<div class="tile-foot"><h3></h3><div class="tile-sub"></div></div>';
     a.querySelector("h3").textContent = g.title;
-    a.querySelector("p").textContent = g.desc;
+    a.querySelector(".tile-sub").textContent = g.sub;
     a.querySelector(".fav").addEventListener("click", e => {
       e.preventDefault(); e.stopPropagation();
       if (navigator.vibrate) navigator.vibrate(10);
@@ -515,7 +649,7 @@ function renderRecent() {
 function setFilter(f) {
   filter = f;
   document.querySelectorAll(".pill").forEach(c => c.classList.toggle("on", c.dataset.f === f));
-  document.querySelectorAll(".dtab").forEach(t => t.classList.toggle("on", t.dataset.t === f || (f !== "3d" && f !== "fav" && t.dataset.t === "all")));
+  document.querySelectorAll(".ntab").forEach(t => t.classList.toggle("on", t.dataset.t === f || (f !== "3d" && f !== "fav" && t.dataset.t === "all")));
   render();
 }
 
@@ -523,7 +657,22 @@ document.querySelectorAll(".pill").forEach(c => c.addEventListener("click", () =
   if (navigator.vibrate) navigator.vibrate(8);
   setFilter(c.dataset.f);
 }));
-document.getElementById("searchInp").addEventListener("input", e => { query = e.target.value; render(); });
+
+/* Search Toggle Drawer */
+const searchDrawer = document.getElementById("searchDrawer");
+const searchInp = document.getElementById("searchInp");
+const btnSearchToggle = document.getElementById("btnSearchToggle");
+btnSearchToggle.addEventListener("click", () => {
+  const open = searchDrawer.classList.toggle("open");
+  btnSearchToggle.classList.toggle("on", open);
+  if (open) searchInp.focus();
+  else { query = ""; searchInp.value = ""; render(); }
+});
+searchInp.addEventListener("input", e => { query = e.target.value; render(); });
+document.getElementById("clrSearch").addEventListener("click", () => {
+  query = ""; searchInp.value = ""; searchInp.focus(); render();
+});
+
 document.getElementById("randBtn").addEventListener("click", () => {
   if (navigator.vibrate) navigator.vibrate(12);
   const pick = ALL_GAMES[Math.floor(Math.random() * ALL_GAMES.length)];
@@ -531,7 +680,7 @@ document.getElementById("randBtn").addEventListener("click", () => {
 });
 
 const wModal = document.getElementById("wheelModal");
-document.querySelectorAll(".dtab").forEach(tb => {
+document.querySelectorAll(".ntab").forEach(tb => {
   tb.addEventListener("click", () => {
     if (navigator.vibrate) navigator.vibrate(8);
     if (tb.dataset.t === "wheel") { wModal.classList.add("open"); return; }
@@ -585,7 +734,7 @@ document.getElementById("btnSpin").onclick = () => {
     if (wMode === "game") {
       const pick = ALL_GAMES[Math.floor(Math.random() * ALL_GAMES.length)];
       wRes.textContent = pick.title;
-      btnOpen.href = pick.href; btnOpen.style.display = "inline-block";
+      btnOpen.href = pick.href; btnOpen.style.display = "inline-grid";
     } else {
       wRes.textContent = DARES[Math.floor(Math.random() * DARES.length)];
     }
@@ -594,6 +743,7 @@ document.getElementById("btnSpin").onclick = () => {
 document.getElementById("btnCloseWheel").onclick = () => wModal.classList.remove("open");
 wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open"); };
 
+renderSpotlight();
 renderRecent();
 render();
 </script>
