@@ -6,40 +6,52 @@
 <title>Babavance Gamecenter by Tahasonn</title>
 <style>
 :root{
-  --bg1:#13091f; --bg2:#0d1b33; --bg3:#071224;
-  --accent:#ff6b9d; --accent2:#7c3aed; --gold:#ffd166; --green:#2ec4b6;
-  --glass:rgba(255,255,255,.06); --glass-b:rgba(255,255,255,.14);
-  --txt:#f4f1ff; --txt-dim:#b0a8d4;
+  --bg1:#05030f; --bg2:#0a0620; --bg3:#000;
+  --accent:#ff2ec2; --accent2:#00e5ff; --gold:#ffcf3f; --green:#39ffb0;
+  --glass:rgba(255,255,255,.045); --glass-b:rgba(255,255,255,.1);
+  --txt:#f1ecff; --txt-dim:#8e8ab8;
 }
 *{box-sizing:border-box;}
 html,body{height:100%;}
 body{
   margin:0; min-height:100vh; color:var(--txt); font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
   background:
-    radial-gradient(circle at 10% 0%, rgba(124,58,237,.35), transparent 45%),
-    radial-gradient(circle at 90% 100%, rgba(255,107,157,.22), transparent 45%),
-    linear-gradient(160deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+    radial-gradient(circle at 15% -5%, rgba(255,46,194,.28), transparent 42%),
+    radial-gradient(circle at 85% 0%, rgba(0,229,255,.22), transparent 42%),
+    linear-gradient(180deg, var(--bg1), var(--bg2) 50%, var(--bg3));
   background-attachment:fixed;
+  position:relative;
 }
-.wrap{max-width:980px; margin:0 auto; padding:30px 18px 60px;}
-.hero{text-align:center; margin-bottom:38px;}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size:42px 42px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 85%);
+}
+.wrap{max-width:1000px; margin:0 auto; padding:34px 18px 60px; position:relative; z-index:1;}
+.hero{text-align:center; margin-bottom:40px;}
 .hero .badge{
   display:inline-flex; align-items:center; gap:8px; background:var(--glass); border:1px solid var(--glass-b);
-  padding:6px 14px; border-radius:30px; font-size:12.5px; color:var(--txt-dim); margin-bottom:16px; font-weight:600;
+  padding:7px 16px; border-radius:30px; font-size:12.5px; color:var(--txt-dim); margin-bottom:18px; font-weight:700;
+  letter-spacing:.3px; box-shadow:0 0 0 1px rgba(0,229,255,.08) inset;
 }
 .hero h1{
-  font-size:clamp(32px,8vw,56px); margin:0; font-weight:900; letter-spacing:.5px;
-  background:linear-gradient(90deg,var(--accent),var(--gold),var(--accent2));
+  font-size:clamp(30px,8vw,52px); margin:0; font-weight:900; letter-spacing:.5px; line-height:1.08;
+  background:linear-gradient(90deg,var(--accent2),var(--accent),var(--gold),var(--accent2));
   -webkit-background-clip:text; background-clip:text; color:transparent;
-  background-size:200% auto; animation:shine 5s linear infinite;
+  background-size:300% auto; animation:shine 7s linear infinite;
+  filter:drop-shadow(0 0 22px rgba(255,46,194,.35));
 }
-@keyframes shine{to{background-position:200% center;}}
-.hero p{color:var(--txt-dim); font-size:15px; margin:10px 0 0;}
+@keyframes shine{to{background-position:300% center;}}
+.hero p{color:var(--txt-dim); font-size:15px; margin:12px 0 0;}
 
 .cat-title{
-  display:flex; align-items:center; gap:10px; margin:36px 0 16px; font-size:19px; font-weight:800;
+  display:flex; align-items:center; gap:10px; margin:38px 0 16px; font-size:19px; font-weight:800;
+  padding-bottom:10px; border-bottom:1px solid var(--glass-b);
 }
-.cat-title .icon{width:30px; height:30px; flex-shrink:0;}
+.cat-title .icon{width:30px; height:30px; flex-shrink:0; filter:drop-shadow(0 0 8px rgba(255,46,194,.25));}
 .cat-title .count{
   font-size:12px; font-weight:700; color:var(--txt-dim); background:var(--glass); border:1px solid var(--glass-b);
   padding:3px 10px; border-radius:20px; margin-left:4px;
@@ -48,39 +60,48 @@ body{
 .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:16px;}
 .g-card{
   position:relative; display:block; text-decoration:none; color:var(--txt);
-  background:var(--glass); border:1px solid var(--glass-b); border-radius:20px; padding:20px;
+  background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+  border:1px solid var(--glass-b); border-radius:18px; padding:20px;
   overflow:hidden; cursor:pointer; transition:transform .22s cubic-bezier(.2,.8,.3,1.1), box-shadow .22s, border-color .22s;
-  box-shadow:0 8px 24px rgba(0,0,0,.28);
+  box-shadow:0 8px 24px rgba(0,0,0,.4);
 }
-.g-card:hover{transform:translateY(-6px) scale(1.015); border-color:var(--accent); box-shadow:0 16px 36px rgba(124,58,237,.35);}
+.g-card::after{
+  content:""; position:absolute; inset:0; border-radius:18px; padding:1px;
+  background:linear-gradient(135deg, var(--card-color,var(--accent)), transparent 40%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude; opacity:0; transition:opacity .22s; pointer-events:none;
+}
+.g-card:hover{transform:translateY(-6px) scale(1.015); border-color:transparent; box-shadow:0 18px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.04);}
+.g-card:hover::after{opacity:1;}
 .g-card:active{transform:translateY(-2px) scale(.995);}
 .g-card .glow{
-  position:absolute; top:-40px; right:-40px; width:140px; height:140px; border-radius:50%;
-  background:radial-gradient(circle, var(--card-color,var(--accent)) 0%, transparent 70%); opacity:.35; pointer-events:none;
+  position:absolute; top:-50px; right:-50px; width:160px; height:160px; border-radius:50%;
+  background:radial-gradient(circle, var(--card-color,var(--accent)) 0%, transparent 70%); opacity:.3; pointer-events:none;
 }
 .g-card .icon-wrap{
-  width:54px; height:54px; border-radius:16px; display:flex; align-items:center; justify-content:center;
+  width:54px; height:54px; border-radius:15px; display:flex; align-items:center; justify-content:center;
   background:linear-gradient(135deg, var(--card-color,var(--accent)), var(--card-color2,var(--accent2))); margin-bottom:14px;
-  box-shadow:0 6px 16px rgba(0,0,0,.35);
+  box-shadow:0 6px 18px -2px var(--card-color,rgba(0,0,0,.5));
 }
 .g-card .icon-wrap svg{width:30px; height:30px;}
 .g-card h3{margin:0 0 6px; font-size:17px; font-weight:800;}
 .g-card p{margin:0 0 12px; font-size:13px; color:var(--txt-dim); line-height:1.5; min-height:38px;}
 .g-card .meta{display:flex; gap:8px; flex-wrap:wrap;}
 .g-card .pill{
-  font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; background:rgba(255,255,255,.08);
+  font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; background:rgba(255,255,255,.06);
   border:1px solid var(--glass-b); color:var(--txt-dim);
 }
-.g-card .pill.on{color:#fff; background:rgba(46,196,182,.22); border-color:rgba(46,196,182,.5);}
+.g-card .pill.on{color:#04120e; background:var(--green); border-color:var(--green); font-weight:800;}
 
-.g-card.soon{opacity:.45; cursor:default; filter:grayscale(.4);}
-.g-card.soon:hover{transform:none; box-shadow:0 8px 24px rgba(0,0,0,.28); border-color:var(--glass-b);}
+.g-card.soon{opacity:.4; cursor:default; filter:grayscale(.5);}
+.g-card.soon:hover{transform:none; box-shadow:0 8px 24px rgba(0,0,0,.4); border-color:var(--glass-b);}
+.g-card.soon:hover::after{opacity:0;}
 .soon-badge{
   position:absolute; top:14px; right:14px; font-size:10.5px; font-weight:800; letter-spacing:.3px;
-  background:rgba(0,0,0,.4); border:1px solid var(--glass-b); color:var(--gold); padding:4px 10px; border-radius:20px;
+  background:rgba(0,0,0,.5); border:1px solid var(--glass-b); color:var(--gold); padding:4px 10px; border-radius:20px;
 }
 
-.footer{text-align:center; margin-top:50px; color:var(--txt-dim); font-size:12.5px; line-height:1.8;}
+.footer{text-align:center; margin-top:54px; color:var(--txt-dim); font-size:12.5px; line-height:1.8;}
 .footer b{color:var(--txt);}
 </style>
 </head>
@@ -91,7 +112,7 @@ body{
     <div class="badge">🎮 Hesapsız · Link ile Katıl · Discord Arkadaş Grubu</div>
     <h1>Babavance Gamecenter <span style="font-size:.42em; display:block; margin-top:4px; -webkit-text-fill-color:var(--txt-dim); background:none; animation:none;">by Tahasonn</span></h1>
     <p>Sesli sohbet açıkken telefonunuzdan birlikte oynayın. Link paylaş, kod gir, başla.</p>
-    <button id="randomBtn" type="button" style="margin-top:18px; border:none; cursor:pointer; font-family:inherit; font-weight:800; font-size:15px; color:#1a0a2e; padding:13px 26px; border-radius:30px; background:linear-gradient(90deg,var(--gold),var(--accent)); box-shadow:0 8px 22px rgba(255,107,157,.4); transition:transform .15s;" onmousedown="this.style.transform='scale(.96)'" onmouseup="this.style.transform='scale(1)'">🎲 Bana Bir Oyun Seç</button>
+    <button id="randomBtn" type="button" style="margin-top:20px; border:none; cursor:pointer; font-family:inherit; font-weight:800; font-size:15px; color:#05030f; padding:13px 28px; border-radius:30px; background:linear-gradient(90deg,var(--accent2),var(--accent)); box-shadow:0 8px 26px rgba(255,46,194,.35); transition:transform .15s;" onmousedown="this.style.transform='scale(.96)'" onmouseup="this.style.transform='scale(1)'">🎲 Bana Bir Oyun Seç</button>
   </div>
 
   <div class="cat-title">
