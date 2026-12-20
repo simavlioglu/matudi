@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Hangimiz?</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg0:#1b0f2e; --bg1:#2a1150; --bg2:#120821;
+  --p1:#ff5ec4; --p2:#7c3aed; --p3:#22d3ee; --gold:#ffd166; --gold2:#ffb703;
+  --good:#2ec4b6; --bad:#ff4d6d; --ink:#fdf7ff;
+  --panel:rgba(30,14,54,.72); --panel2:rgba(60,28,100,.55); --glass-b:rgba(255,255,255,.14);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0; font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif; color:var(--ink);
+  background:
+    radial-gradient(circle at 15% 0%, rgba(124,58,237,.45), transparent 50%),
+    radial-gradient(circle at 85% 10%, rgba(255,94,196,.3), transparent 45%),
+    radial-gradient(circle at 50% 100%, rgba(34,211,238,.18), transparent 50%),
+    linear-gradient(170deg,var(--bg0),var(--bg1) 55%,var(--bg2));
+  min-height:100%; overflow-x:hidden;
+}
+#app{max-width:520px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; position:relative; padding-bottom:14px;}
+.topbar{display:flex; align-items:center; justify-content:space-between; padding:10px 12px 2px;}
+.backlink{color:var(--gold); text-decoration:none; font-size:13px; font-weight:700; opacity:.9; display:flex; align-items:center; gap:4px;}
+.backlink:active{opacity:.5;}
+.icon-btn{background:var(--panel2); border:1px solid var(--glass-b); color:var(--gold); width:36px;height:36px;border-radius:50%; font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer;}
+.icon-btn:active{transform:scale(.92);}
+.hidden{display:none !important;}
+.screen{padding:8px 16px 30px; flex:1; display:flex; flex-direction:column; animation:fadein .35s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+h1.logo{
+  text-align:center; font-size:40px; margin:10px 0 2px; letter-spacing:.5px; font-weight:900;
+  background:linear-gradient(90deg,var(--p1),var(--gold),var(--p3));
+  background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent;
+  animation:shine 5s linear infinite;
+}
+@keyframes shine{to{background-position:200% center;}}
+.subtitle{text-align:center; color:#d9c8ff; font-size:13px; margin-bottom:16px; opacity:.85;}
+.card-panel{
+  background:var(--panel); border:1px solid var(--glass-b); border-radius:18px;
+  padding:16px; box-shadow:0 10px 30px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(8px); margin-bottom:14px;
+}
+input[type=text],textarea{
+  width:100%; padding:13px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.18);
+  background:rgba(0,0,0,.3); color:var(--ink); font-size:16px; outline:none; font-family:inherit;
+}
+input[type=text]:focus,textarea:focus{border-color:var(--p1);}
+label.field-label{font-size:12px; color:#d9c8ff; margin:0 0 6px 2px; display:block; font-weight:700; text-transform:uppercase; letter-spacing:.5px;}
+.btn{
+  display:block; width:100%; text-align:center; border:none; border-radius:14px; padding:15px 16px;
+  font-size:16px; font-weight:800; cursor:pointer; margin-top:10px; transition:transform .1s;
+  box-shadow:0 6px 16px rgba(0,0,0,.35);
+}
+.btn:active{transform:scale(.97);}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2)); color:#2a1150;}
+.btn-pink{background:linear-gradient(135deg,var(--p1),#c13fd6); color:#fff;}
+.btn-felt{background:rgba(255,255,255,.08); color:var(--ink); border:1px solid var(--glass-b);}
+.btn-ghost{background:transparent; color:var(--p3); border:1px solid rgba(34,211,238,.4); box-shadow:none;}
+.btn:disabled{opacity:.4; cursor:not-allowed; transform:none;}
+.row{display:flex; gap:10px;}
+.row>*{flex:1;}
+.tabbar{display:flex; gap:8px; margin-bottom:14px;}
+.tabbar button{flex:1; padding:10px; border-radius:12px; border:1px solid var(--glass-b); background:rgba(0,0,0,.25); color:#d9c8ff; font-weight:700; cursor:pointer;}
+.tabbar button.active{background:linear-gradient(135deg,var(--p1),#c13fd6); color:#fff; border-color:transparent;}
+.err{color:var(--bad); font-size:13px; margin-top:8px; min-height:16px;}
+.hint{color:#c7b6e8; font-size:12px; margin-top:6px; text-align:center;}
+.code-display{
+  font-size:40px; letter-spacing:10px; text-align:center; font-weight:900; color:var(--gold);
+  background:rgba(0,0,0,.3); border-radius:14px; padding:14px 8px; margin:10px 0; border:1px dashed rgba(255,209,102,.5);
+}
+.player-list{list-style:none; margin:0; padding:0;}
+.player-list li{
+  display:flex; align-items:center; gap:10px; padding:10px 12px; background:rgba(0,0,0,.22);
+  border-radius:12px; margin-bottom:8px; font-weight:700;
+}
+.avatar{width:32px;height:32px;border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:14px; font-weight:900; border:2px solid rgba(255,255,255,.2); color:#1b0f2e; flex-shrink:0;}
+.crown{color:var(--gold); margin-left:auto; font-size:16px;}
+.loading{display:flex; align-items:center; justify-content:center; gap:10px; padding:20px; color:#d9c8ff;}
+.spinner{width:22px;height:22px;border-radius:50%; border:3px solid rgba(255,255,255,.15); border-top-color:var(--p1); animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.link-row{display:flex; gap:8px; margin-top:8px;}
+.link-row input{flex:1; font-size:12px; padding:10px;}
+.link-row button{width:auto; padding:0 14px; margin:0;}
+.chip-wrap{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px;}
+.chip{
+  display:flex; align-items:center; gap:6px; padding:9px 12px; border-radius:20px; border:1px solid var(--glass-b);
+  background:rgba(0,0,0,.25); font-size:13px; font-weight:700; cursor:pointer; color:#d9c8ff;
+}
+.chip.on{background:linear-gradient(135deg,var(--p1),#c13fd6); color:#fff; border-color:transparent;}
+.chip-dot{width:8px;height:8px;border-radius:50%; background:currentColor; opacity:.6;}
+.chip-n{font-size:10.5px; opacity:.75; background:rgba(255,255,255,.15); padding:1px 6px; border-radius:10px;}
+.stepper{display:flex; align-items:center; justify-content:center; gap:14px; margin:8px 0;}
+.stepper button{width:40px;height:40px; border-radius:50%; border:none; background:var(--panel2); color:var(--gold); font-size:20px; font-weight:800; cursor:pointer;}
+.stepper .val{font-size:22px; font-weight:900; min-width:34px; text-align:center;}
+.custom-list{list-style:none; margin:8px 0 0; padding:0;}
+.custom-list li{display:flex; align-items:center; gap:8px; background:rgba(0,0,0,.22); border-radius:10px; padding:8px 10px; margin-bottom:6px; font-size:13px;}
+.custom-list li span{flex:1;}
+.x-btn{background:rgba(255,77,109,.2); color:var(--bad); border:none; border-radius:50%; width:24px;height:24px; cursor:pointer; font-weight:900;}
+.round-badge{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:12.5px; color:#d9c8ff; font-weight:700;}
+.cat-badge{background:rgba(0,0,0,.3); padding:4px 12px; border-radius:20px; border:1px solid var(--glass-b);}
+.q-box{
+  background:linear-gradient(160deg, rgba(124,58,237,.35), rgba(255,94,196,.18));
+  border:1px solid rgba(255,255,255,.2); border-radius:22px; padding:28px 18px; text-align:center;
+  margin-bottom:16px; box-shadow:0 14px 34px rgba(0,0,0,.4); position:relative; overflow:hidden;
+}
+.q-box::before{content:"?"; position:absolute; font-size:160px; font-weight:900; color:rgba(255,255,255,.06); top:-30px; left:-10px;}
+.q-text{font-size:22px; font-weight:900; line-height:1.3; position:relative;}
+.vote-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:14px;}
+.vote-card{
+  background:rgba(0,0,0,.25); border:2px solid var(--glass-b); border-radius:16px; padding:14px 8px; text-align:center;
+  cursor:pointer; transition:.15s; display:flex; flex-direction:column; align-items:center; gap:6px;
+}
+.vote-card .avatar{width:44px;height:44px; font-size:18px;}
+.vote-card span.nm{font-weight:800; font-size:13.5px; word-break:break-word;}
+.vote-card.sel{border-color:var(--gold); background:rgba(255,209,102,.15); transform:scale(1.03);}
+.vote-card:active{transform:scale(.96);}
+.progress-note{text-align:center; font-size:13px; color:#d9c8ff; margin-bottom:10px;}
+.reveal-list{list-style:none; margin:0; padding:0;}
+.reveal-row{display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.22); border-radius:12px; padding:10px 12px; margin-bottom:8px;}
+.reveal-row .bar-wrap{flex:1; height:16px; background:rgba(255,255,255,.08); border-radius:10px; overflow:hidden;}
+.reveal-row .bar{height:100%; border-radius:10px; background:linear-gradient(90deg,var(--p1),var(--p3)); width:0%; transition:width 1s cubic-bezier(.2,.9,.3,1);}
+.reveal-row.winner{outline:2px solid var(--gold); background:rgba(255,209,102,.12);}
+.reveal-row .cnt{min-width:26px; text-align:right; font-weight:900; font-size:13px;}
+.winner-box{text-align:center; margin-bottom:16px; animation:popin .5s cubic-bezier(.2,1.6,.4,1);}
+@keyframes popin{from{transform:scale(.4); opacity:0;} to{transform:scale(1); opacity:1;}}
+.winner-box .wname{font-size:24px; font-weight:900; color:var(--gold); margin-top:4px;}
+.winner-box .wtitle{font-size:17px; font-weight:800; color:var(--p3); margin-top:6px; background:rgba(34,211,238,.12); display:inline-block; padding:6px 16px; border-radius:20px; border:1px solid rgba(34,211,238,.4);}
+.big-avatar{width:76px;height:76px; margin:0 auto; font-size:30px;}
+.scoreboard{list-style:none; margin:0; padding:0;}
+.scoreboard li{display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.22); border-radius:12px; padding:10px 12px; margin-bottom:8px;}
+.scoreboard li.top{background:linear-gradient(90deg,rgba(255,209,102,.2),rgba(0,0,0,.18)); border:1px solid var(--gold);}
+.scoreboard .titles{font-size:11px; color:#c7b6e8; margin-top:2px;}
+.pill{padding:3px 9px; border-radius:20px; font-size:11px; font-weight:700; background:rgba(255,255,255,.1); margin-left:auto;}
+.modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,.65); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px; backdrop-filter:blur(2px);}
+.modal{background:linear-gradient(180deg,#2a1150,#160a30); border:1px solid rgba(255,209,102,.3); border-radius:18px; padding:20px; max-width:440px; width:100%; max-height:84vh; overflow-y:auto; box-shadow:0 20px 50px rgba(0,0,0,.6);}
+.modal h2{margin-top:0; color:var(--gold); font-size:20px;}
+.modal p, .modal li{font-size:14px; line-height:1.5; color:#efe3ff;}
+.modal ul{padding-left:20px;}
+.toast{
+  position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:rgba(20,10,35,.95); color:var(--ink);
+  padding:12px 20px; border-radius:14px; border:1px solid rgba(255,209,102,.4); font-weight:700; z-index:60; max-width:90%;
+  text-align:center; box-shadow:0 10px 24px rgba(0,0,0,.5); animation:toastin .25s ease;
+}
+@keyframes toastin{from{opacity:0; transform:translate(-50%,10px);}to{opacity:1; transform:translate(-50%,0);}}
+.confetti{position:fixed; inset:0; pointer-events:none; z-index:40; overflow:hidden;}
+.confetti span{position:absolute; top:-10px; width:8px;height:14px; opacity:.9; animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg); opacity:.3;}}
+footer.credit{text-align:center; font-size:10.5px; color:#8c74b8; margin-top:auto; padding-top:14px;}
+::-webkit-scrollbar{width:6px;} ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2); border-radius:4px;}
+.switch{width:46px; height:26px; border-radius:14px; background:rgba(0,0,0,.4); position:relative; cursor:pointer; border:1px solid rgba(255,255,255,.15); flex-shrink:0;}
+.switch.on{background:linear-gradient(90deg,#7c3aed,var(--good));}
+.switch .knob{position:absolute; top:2px; left:2px; width:20px;height:20px;border-radius:50%; background:#fff; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.4);}
+.switch.on .knob{left:22px;}
+.toggle-row{display:flex; align-items:center; justify-content:space-between; padding:8px 4px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <a class="backlink" href="../index.html">&larr; Oyunlar</a>
+    <div style="display:flex; gap:8px;">
+      <button class="icon-btn" id="btnRules" title="Kurallar">?</button>
+      <button class="icon-btn" id="btnSound" title="Ses">🔊</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-lobi">
+    <h1 class="logo">🎉 Hangimiz?</h1>
+    <div class="subtitle">Arkadaş grubunun en "o" olanını bulma oyunu</div>
+    <div class="card-panel">
+      <label class="field-label">Adın</label>
+      <input type="text" id="inpName" maxlength="14" placeholder="Oyunda görünecek isim">
+    </div>
+    <div class="card-panel">
+      <div class="tabbar">
+        <button id="tabHost" class="active">Oda Kur</button>
+        <button id="tabJoin">Odaya Katıl</button>
+      </div>
+      <div id="paneHost">
+        <p class="hint">Yeni bir oda aç, kodu arkadaşlarınla paylaş.</p>
+        <button class="btn btn-gold" id="btnHost">Odayı Kur</button>
+      </div>
+      <div id="paneJoin" class="hidden">
+        <label class="field-label">Oda Kodu</label>
+        <input type="text" id="inpCode" maxlength="8" placeholder="ör. PARTI" style="text-transform:uppercase; letter-spacing:4px; text-align:center; font-weight:800;">
+        <button class="btn btn-gold" id="btnJoin">Odaya Katıl</button>
+      </div>
+      <div class="err" id="lobiErr"></div>
+      <div class="loading hidden" id="lobiLoading"><div class="spinner"></div><span>Bağlanılıyor…</span></div>
+    </div>
+    <div class="card-panel">
+      <p class="hint">İnternet ya da arkadaş yok mu? Hiç sorun değil:</p>
+      <button class="btn btn-felt" id="btnSolo">🤖 Botlarla Tek Başına Dene</button>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="scr-oda">
+    <h1 class="logo" style="font-size:26px;">Oda Hazır</h1>
+    <div class="card-panel">
+      <div class="code-display" id="odaKod">----</div>
+      <div class="link-row">
+        <input type="text" id="inpInviteLink" readonly>
+        <button class="btn btn-ghost" id="btnCopyLink" style="margin:0;">Kopyala</button>
+      </div>
+      <div class="hint">Ev sahibi telefonu ekranı açık tutsun 💡</div>
+    </div>
+    <div class="card-panel">
+      <label class="field-label">Katılımcılar</label>
+      <ul class="player-list" id="odaOyuncular"></ul>
+    </div>
+    <div id="odaHostPanel"></div>
+    <div id="odaBeklemeNotu" class="hint hidden">Ev sahibinin oyunu başlatması bekleniyor…</div>
+  </div>
+
+  <div class="screen hidden" id="scr-kurulum">
+    <h1 class="logo" style="font-size:24px;">Oyunu Ayarla</h1>
+    <div class="card-panel">
+      <label class="field-label">Kategoriler</label>
+      <div class="chip-wrap" id="catChips">
+<div class="chip" data-cat="klasik"><span class="chip-dot"></span>Klasik<span class="chip-n">55</span></div>
+<div class="chip" data-cat="internet"><span class="chip-dot"></span>İnternet & Yayıncılar<span class="chip-n">46</span></div>
+<div class="chip" data-cat="futbol"><span class="chip-dot"></span>Futbol<span class="chip-n">46</span></div>
+<div class="chip" data-cat="okulis"><span class="chip-dot"></span>Okul / İş<span class="chip-n">45</span></div>
+<div class="chip" data-cat="cesaret"><span class="chip-dot"></span>Cesaret<span class="chip-n">35</span></div>
+<div class="chip" data-cat="aci"><span class="chip-dot"></span>Hafif Acı Gerçekler<span class="chip-n">35</span></div>
+      </div>
+      <p class="hint">En az bir kategori seçili olmalı.</p>
+    </div>
+    <div class="card-panel">
+      <label class="field-label">Tur Sayısı</label>
+      <div class="stepper"><button id="turMinus">−</button><div class="val" id="turVal">10</div><button id="turPlus">+</button></div>
+    </div>
+    <div class="card-panel" id="ayarBot">
+      <label class="field-label">Bot Sayısı</label>
+      <div class="stepper"><button id="botMinus">−</button><div class="val" id="botVal">3</div><button id="botPlus">+</button></div>
+    </div>
+    <div class="card-panel">
+      <label class="field-label">Kendi Sorunu Ekle (opsiyonel)</label>
+      <textarea id="inpCustomQ" rows="2" maxlength="140" placeholder="ör. Hangimiz en çok geç mesaj okur?"></textarea>
+      <button class="btn btn-felt" id="btnAddCustom">+ Soruyu Ekle</button>
+      <ul class="custom-list" id="customList"></ul>
+    </div>
+    <button class="btn btn-gold" id="btnBaslat">Oyunu Başlat</button>
+    <button class="btn btn-ghost" id="btnKuralGorSetup">Kuralları Gör</button>
+  </div>
+
+  <div class="screen hidden" id="scr-bekleme-setup">
+    <h1 class="logo" style="font-size:24px;">Hazırlanıyor…</h1>
+    <div class="card-panel" style="text-align:center;">
+      <div class="loading"><div class="spinner"></div><span>Ev sahibi oyunu ayarlıyor…</span></div>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="scr-oyun">
+    <div class="round-badge">
+      <span id="turNo">Tur 1 / 10</span>
+      <span class="cat-badge" id="catAdi">Klasik</span>
+    </div>
+    <div class="q-box"><div class="q-text" id="soruMetin">Yükleniyor…</div></div>
+    <div class="vote-grid" id="oyGrid"></div>
+    <div class="progress-note" id="oyIlerleme">0 / 0 oy verdi</div>
+    <div id="hostErkenAcPanel"></div>
+  </div>
+
+  <div class="screen hidden" id="scr-reveal">
+    <div class="round-badge">
+      <span id="revTurNo">Tur 1 / 10</span>
+      <span class="cat-badge" id="revCatAdi">Klasik</span>
+    </div>
+    <div class="q-box" style="padding:16px;"><div class="q-text" style="font-size:16px;" id="revSoru">—</div></div>
+    <div class="winner-box">
+      <div class="avatar big-avatar" id="revAvatar">?</div>
+      <div class="wname" id="revIsim">—</div>
+      <div class="wtitle" id="revUnvan">—</div>
+    </div>
+    <ul class="reveal-list" id="revListe"></ul>
+    <div id="revHostPanel"></div>
+  </div>
+
+  <div class="screen hidden" id="scr-skor">
+    <h1 class="logo" style="font-size:28px;">🏆 Grubun Ödülleri</h1>
+    <div class="card-panel" id="skorOzet" style="text-align:center;"></div>
+    <div class="card-panel">
+      <ul class="scoreboard" id="skorListe"></ul>
+    </div>
+    <button class="btn btn-gold" id="btnTekrarOyna">Tekrar Oyna</button>
+    <button class="btn btn-ghost" id="btnLobiyeDon">Lobiye Dön</button>
+  </div>
+
+  <div class="screen hidden" id="scr-koptu">
+    <h1 class="logo" style="font-size:24px;">Bağlantı Koptu</h1>
+    <div class="card-panel" id="koptuMetin" style="text-align:center;">Ev sahibi odadan ayrıldı.</div>
+    <button class="btn btn-gold" id="btnKoptuGeri">Lobiye Dön</button>
+  </div>
+
+  <footer class="credit">Hangimiz? · hesapsız, linkle oynanır</footer>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+/* ======================================================================
+ * 1) Net kütüphanesi (net.js içindeki Net nesnesi — AYNEN kopyalandı)
+ * ==================================================================== */
+const Net = (() => {
+  let gid = "oyun", peer = null, hostConn = null, conns = {}, myId = null, hostId = null, roomCode = null;
+  let amHost = false, myName = "", mine = {}, roster = [], state = null, secretObj = null;
+  const L = { update: [], action: [], whisper: [], close: [], topics: {} };
+  const PREFIX = "dcoyun-v1-";
+  const clean = (s, n = 16) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, n);
+  const fire = (arr, ...a) => arr.forEach(fn => { try { fn(...a); } catch (e) { console.error(e); } });
+  const pid = code => PREFIX + gid + "-" + String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+  function init(gameId) { gid = String(gameId || "oyun").toLowerCase().replace(/[^a-z0-9]/g, ""); return typeof Peer !== "undefined"; }
+
+  function makePeer(id) {
+    return new Promise((res, rej) => {
+      if (typeof Peer === "undefined") return rej(new Error("Bağlantı kütüphanesi yüklenemedi. İnternetini kontrol et."));
+      const p = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 });
+      const t = setTimeout(() => { rej(new Error("Sunucuya bağlanılamadı, tekrar dene.")); try { p.destroy(); } catch (e) {} }, 15000);
+      p.on("open", i => { clearTimeout(t); res(p); });
+      p.on("error", e => { clearTimeout(t); rej(e); });
+    });
+  }
+
+  /* ---------- host ---------- */
+  function rosterPublic() { return roster.map(r => ({ peer: r.peer, name: r.name, mine: r.mine || {} })); }
+  function broadcast(msg, except) { Object.entries(conns).forEach(([id, c]) => { if (id !== except && c.open) { try { c.send(msg); } catch (e) {} } }); }
+  function sendRoster() { broadcast({ k: "r", r: rosterPublic() }); fire(L.update); }
+
+  async function host(name, code) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = true;
+    let tries = code ? 1 : 6, last;
+    while (tries-- > 0) {
+      const c = code ? String(code).toUpperCase() : randomCode();
+      try { peer = await makePeer(pid(c)); roomCode = c; break; }
+      catch (e) { last = e; if (e && e.type === "unavailable-id") { if (code) throw new Error("Bu kodla zaten bir oda var."); continue; } throw new Error(e && e.message || "Oda kurulamadı"); }
+    }
+    if (!peer) throw last || new Error("Oda kurulamadı");
+    myId = peer.id; hostId = myId;
+    roster = [{ peer: myId, name: myName, mine }];
+    peer.on("connection", conn => {
+      conn.on("open", () => {
+        conn.on("data", d => onHostData(conn, d));
+      });
+      conn.on("close", () => dropPeer(conn.peer));
+      conn.on("error", () => dropPeer(conn.peer));
+    });
+    peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    fire(L.update);
+    return roomCode;
+  }
+  function dropPeer(id) {
+    if (!conns[id]) return;
+    delete conns[id]; roster = roster.filter(r => r.peer !== id);
+    fire(L.action, id, { t: "_leave" }); sendRoster();
+  }
+  function onHostData(conn, d) {
+    if (!d || typeof d !== "object") return;
+    const id = conn.peer;
+    if (d.k === "hello") {
+      if (roster.length >= 16) { try { conn.send({ k: "full" }); } catch (e) {} setTimeout(() => conn.close(), 300); return; }
+      conns[id] = conn;
+      let nm = clean(d.name) || "Oyuncu"; const base = nm; let i = 2;
+      while (roster.some(r => r.name === nm)) nm = base.slice(0, 13) + " " + (i++);
+      roster = roster.filter(r => r.peer !== id).concat([{ peer: id, name: nm, mine: {} }]);
+      conn.send({ k: "welcome", me: id, host: myId, r: rosterPublic(), s: state });
+      sendRoster(); fire(L.action, id, { t: "_join" });
+      return;
+    }
+    if (!conns[id]) return;
+    if (d.k === "a") fire(L.action, id, d.a || {});
+    else if (d.k === "m") { const r = roster.find(x => x.peer === id); if (r) { r.mine = Object.assign({}, r.mine, d.m || {}); sendRoster(); } }
+  }
+
+  /* ---------- client ---------- */
+  async function join(code, name) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = false;
+    roomCode = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (roomCode.length < 3) throw new Error("Oda kodunu yaz.");
+    peer = await makePeer();
+    myId = peer.id;
+    return new Promise((res, rej) => {
+      let done = false;
+      const t = setTimeout(() => { if (!done) { done = true; rej(new Error("Oda bulunamadı ya da bağlantı kurulamadı.")); leave(); } }, 15000);
+      peer.on("error", e => { if (!done && e && e.type === "peer-unavailable") { done = true; clearTimeout(t); rej(new Error("Bu kodla oda yok.")); leave(); } });
+      const c = peer.connect(pid(roomCode), { reliable: true });
+      hostConn = c;
+      c.on("open", () => c.send({ k: "hello", name: myName }));
+      c.on("data", d => {
+        if (!d || typeof d !== "object") return;
+        if (d.k === "full") { if (!done) { done = true; clearTimeout(t); rej(new Error("Oda dolu.")); } return; }
+        if (d.k === "welcome") { hostId = d.host; roster = d.r || []; state = d.s; if (!done) { done = true; clearTimeout(t); res(true); } fire(L.update); return; }
+        if (d.k === "r") { roster = d.r || []; fire(L.update); }
+        else if (d.k === "s") { state = d.s; fire(L.update); }
+        else if (d.k === "e") { fire(L.topics[d.t] || [], d.d); }
+        else if (d.k === "w") { secretObj = d.w; fire(L.whisper, d.w); fire(L.update); }
+      });
+      c.on("close", () => { if (done) fire(L.close, "Ev sahibiyle bağlantı koptu."); });
+      peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    });
+  }
+
+  function leave() {
+    try { if (hostConn) hostConn.close(); } catch (e) {}
+    Object.values(conns).forEach(c => { try { c.close(); } catch (e) {} });
+    try { if (peer) peer.destroy(); } catch (e) {}
+    peer = null; hostConn = null; conns = {}; roster = []; state = null; secretObj = null; amHost = false; hostId = null; myId = null; mine = {};
+  }
+
+  /* ---------- ortak ---------- */
+  function publish(s) { if (!amHost) return; state = s; broadcast({ k: "s", s }); fire(L.update); }
+  function emit(topic, data) { if (!amHost) return; broadcast({ k: "e", t: topic, d: data }); fire(L.topics[topic] || [], data); }
+  function act(obj) {
+    if (amHost) { queueMicrotask(() => fire(L.action, myId, obj || {})); return; }
+    if (hostConn && hostConn.open) { try { hostConn.send({ k: "a", a: obj }); } catch (e) {} }
+  }
+  function whisper(id, obj) {
+    if (!amHost) return;
+    if (id === myId) { secretObj = obj; fire(L.whisper, obj); fire(L.update); return; }
+    const c = conns[id]; if (c && c.open) { try { c.send({ k: "w", w: obj }); } catch (e) {} }
+  }
+  function setMine(patch) {
+    mine = Object.assign({}, mine, patch);
+    if (amHost) { const r = roster.find(x => x.peer === myId); if (r) r.mine = Object.assign({}, r.mine, patch); sendRoster(); }
+    else if (hostConn && hostConn.open) { try { hostConn.send({ k: "m", m: patch }); } catch (e) {} }
+  }
+  function players() { return roster.map(r => ({ peer: r.peer, name: clean(r.name), isMe: r.peer === myId, isHost: r.peer === hostId, mine: r.mine || {} })); }
+  function randomCode() { return Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPRSTUVYZ"[Math.floor(Math.random() * 21)]).join(""); }
+  function inviteLink(code) { const u = new URL(location.href); u.searchParams.set("oda", code || roomCode || ""); return u.toString(); }
+  function codeFromUrl() { try { return (new URL(location.href).searchParams.get("oda") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); } catch (e) { return ""; } }
+
+  return {
+    init, host, join, leave, publish, emit, act, whisper, setMine, players, randomCode, inviteLink, codeFromUrl,
+    isHost: () => amHost, me: () => myId, code: () => roomCode, connected: () => !!(amHost ? peer : (hostConn && hostConn.open)),
+    state: () => state, secret: () => secretObj,
+    onUpdate: f => L.update.push(f), onAction: f => L.action.push(f), onWhisper: f => L.whisper.push(f), onClose: f => L.close.push(f),
+    on: (t, f) => (L.topics[t] = L.topics[t] || []).push(f)
+  };
+})();
+/* =================== /Net =================== */
+
+/* ======================================================================
+ * 2) VERİ (sorular, kategoriler, unvanlar)
+ * ==================================================================== */
+const GAME_DATA = {"categories": {"klasik": {"label": "Klasik", "icon": "classic", "qs": ["Hangimiz en çok uyur?", "Hangimiz en kolay kızar?", "Hangimiz en geç gelir?", "Hangimiz en çok yemek yer?", "Hangimiz en çabuk ağlar?", "Hangimiz en çok para harcar?", "Hangimiz en iyi yalan söyler?", "Hangimiz en çok unutkan?", "Hangimiz grup sohbetinde en çok mesaj atar?", "Hangimiz en çok \"yoldayım\" yalanı söyler?", "Hangimiz en çok dedikodu yapar?", "Hangimiz en kolay ikna olur?", "Hangimiz plan yapıp hiç gelmez?", "Hangimiz en çok telefonuna bakar?", "Hangimiz en çabuk sinirlenir ama çabuk geçer?", "Hangimiz en inatçı?", "Hangimiz en çok espri yapar?", "Hangimiz en çok \"espri yapıyorum\" der ama ciddiymiş?", "Hangimiz grup içinde en sessiz?", "Hangimiz herkesi en çok güldürür?", "Hangimiz en pahalı telefona sahip?", "Hangimiz en kötü araba kullanır?", "Hangimiz en çok sosyal medyada gezer?", "Hangimiz en kıskanç?", "Hangimiz en romantik?", "Hangimiz evlenmeye en yakın?", "Hangimiz en geç evlenir?", "Hangimiz en çok yalan özür diler?", "Hangimiz en kolay kanar?", "Hangimiz grup tatiline hiç gelmez?", "Hangimiz en iyi organizatör?", "Hangimiz en kötü sürpriz saklar?", "Hangimiz en çok \"bugün erken yatacağım\" der?", "Hangimiz gece en geç yatar?", "Hangimiz sabah en geç kalkar?", "Hangimiz en çok diyet yapıp bırakır?", "Hangimiz en çok spor salonuna üye olup gitmez?", "Hangimiz en pinti?", "Hangimiz en cömert?", "Hangimiz en çok borç ister?", "Hangimiz en iyi aşçı?", "Hangimiz mutfakta en tehlikeli?", "Hangimiz en çok kaybolur ya da yol sorar?", "Hangimiz en kötü şarkı söyler?", "Hangimiz karaoke'de en iyi?", "Hangimiz en çabuk aşık olur?", "Hangimiz en uzun süre küs kalır?", "Hangimiz grup içinde en \"anne/baba\" tavırlı?", "Hangimiz en çok \"ben haklıydım\" der?", "Hangimiz en kötü yön tarifi yapar?", "Hangimiz en çok fotoğraf çektirir?", "Hangimiz en az fotoğrafta çıkar?", "Hangimiz en çok grup sohbetini sessize alır?", "Hangimiz hesap öderken en geç cüzdanını çıkarır?", "Hangimiz en çok \"bi dakika geliyorum\" der ama saatlerce gelmez?"]}, "internet": {"label": "İnternet & Yayıncılar", "icon": "stream", "qs": ["Hangimiz en çok yayıncı izler?", "Hangimiz en çok mobil oyun oynar?", "Hangimiz en çok meme paylaşır?", "Hangimiz en çok \"algoritma beni buldu\" der?", "Hangimiz gece yarısı en çok video izler?", "Hangimiz en çok sahte haberlere inanır?", "Hangimiz en çok online alışveriş yapar?", "Hangimiz en çok sepete atıp almaz?", "Hangimiz en çok canlı yayın sohbetine yazar?", "Hangimiz en çok \"bugün kesin çalışacağım\" diyip ekran başında kalır?", "Hangimiz en çok dizi maratonuna girer?", "Hangimiz en çok spoiler verir?", "Hangimiz en çok oyun içi harcama yapar?", "Hangimiz en çok Discord'da gece geç saatte online kalır?", "Hangimiz en çok emoji kullanır?", "Hangimiz en çok ekran görüntüsü atar?", "Hangimiz en çok \"DM'den yazarım\" der sonra unutur?", "Hangimiz en çok internetten bir konuda bilgiç kesilir?", "Hangimiz en çok podcast dinler?", "Hangimiz en çok \"algoritma bozuldu\" şakası yapar?", "Hangimiz telefon bataryasını en çabuk bitirir?", "Hangimiz en çok sosyal medyada \"görüldü\" yapıp cevap yazmaz?", "Hangimiz en çok internet bağlantısı kopunca sinirlenir?", "Hangimiz en çok yanlışlıkla story'ye basar?", "Hangimiz en çok oyun sırasında bağırır?", "Hangimiz en çok oyunda küfür eder?", "Hangimiz en çok \"lag var\" bahanesi uydurur?", "Hangimiz en çok yeni çıkan oyuna atlar?", "Hangimiz en çok eski oyunu özler?", "Hangimiz en çok online toplantıda kamerasını kapatır?", "Hangimiz en çok sesli sohbette susar ama dinler?", "Hangimiz en çok grup oyununda liderlik yapar?", "Hangimiz en çok oyunda kaybedince sinirlenir?", "Hangimiz en çok \"bugün erken kapatıyorum\" deyip sabaha kadar oynar?", "Hangimiz en çok internetten alışveriş sepetini unutur?", "Hangimiz en çok yayın açmak ister?", "Hangimiz en çok mekanik klavye tıkırtısını sever?", "Hangimiz en çok internet hız testi yapar?", "Hangimiz en çok \"şu videoyu izle\" linki atar?", "Hangimiz en çok grup sohbetinde GIF atar?", "Hangimiz en çok şaka hesabı/profil açar?", "Hangimiz en çok internette \"ben bunu biliyordum\" der?", "Hangimiz en çok oyun turnuvası organize eder?", "Hangimiz en çok yeni teknolojiye ilk atlar?", "Hangimiz en çok sosyal medyada en uzun hikaye paylaşır?", "Hangimiz en çok bildirim sesini açık bırakır?"]}, "futbol": {"label": "Futbol", "icon": "ball", "qs": ["Hangimiz en çok futbol izler?", "Hangimiz en kötü halı saha oynar?", "Hangimiz en çok maç sırasında bağırır?", "Hangimiz en çok hakeme laf atar?", "Hangimiz en çok maç kaçırır sonra özet izler?", "Hangimiz en iyi kaleci olur?", "Hangimiz halı sahada en çok sakatlanır?", "Hangimiz en çok \"hakem sat\" diye bağırır?", "Hangimiz en çok penaltıyı kaçırır?", "Hangimiz en çok transfer haberlerini takip eder?", "Hangimiz en çok fantezi lig oynar?", "Hangimiz halı sahada en çok top ister ama pas vermez?", "Hangimiz maç izlerken en çok teknik direktörlük taslar?", "Hangimiz en çok derbi öncesi gerilir?", "Hangimiz en çok maçtan sonra moralsiz olur?", "Hangimiz en çok takımının her maçını canlı izler?", "Hangimiz halı sahada en çok nefes nefese kalır?", "Hangimiz en çok sahte sakatlık numarası yapar?", "Hangimiz en çok golden sonra çılgınca kutlar?", "Hangimiz en çok maç bahsine girer?", "Hangimiz en çok \"VAR'a bakılsın\" der?", "Hangimiz en çok maç saatini unutur?", "Hangimiz en çok yurt dışı liglerini de takip eder?", "Hangimiz en çok halı saha organizasyonunu üstlenir?", "Hangimiz en çok forma koleksiyoncusu?", "Hangimiz en çok stadyuma gitmek ister ama hiç gitmez?", "Hangimiz en çok maç sırasında telefonla ilgilenir?", "Hangimiz en çok \"ben oynasam golü atardım\" der?", "Hangimiz en çok sakat olup yine de sahaya çıkar?", "Hangimiz en çok antrenmana geç kalır?", "Hangimiz en çok şutu auta atar?", "Hangimiz en çok maç sonrası analiz videosu izler?", "Hangimiz en çok halı sahada kaleci olmak ister?", "Hangimiz en çok \"bu sezon şampiyonuz\" der her sezon?", "Hangimiz en çok eski futbolcuları özler?", "Hangimiz en çok rakip takımı kızdıran laf eder?", "Hangimiz en çok maç biletine para harcar?", "Hangimiz en çok sahada kart görür?", "Hangimiz en çok maçta uyuklar?", "Hangimiz en çok \"bu pozisyon penaltı\" diye tartışır?", "Hangimiz en çok milli takım maçlarını asla kaçırmaz?", "Hangimiz en çok sahaya yanlış ayakkabıyla çıkar?", "Hangimiz en çok maç öncesi batıl inançlıdır?", "Hangimiz en çok takım kaptanlığına soyunur?", "Hangimiz en çok maç yorumunda abartır?", "Hangimiz en çok halı sahada sakatlık taklidi yapıp kimseyi kandıramaz?"]}, "okulis": {"label": "Okul / İş", "icon": "briefcase", "qs": ["Hangimiz en çok işe ya da okula geç kalır?", "Hangimiz en çok toplantıda uyuklar?", "Hangimiz en çok \"yarın yaparım\" der?", "Hangimiz en çok son dakikaya bırakır?", "Hangimiz en çok patronuna ya da hocasına yağ çeker?", "Hangimiz en çok izin ya da tatil ister?", "Hangimiz en çok mesai saatinde oyalanır?", "Hangimiz en çok e-postaları okumadan geçer?", "Hangimiz en çok sunumda panikler?", "Hangimiz en çok toplantıyı uzatır?", "Hangimiz en çok işten ya da okuldan kaytarır?", "Hangimiz en çok grup ödevinde hiçbir şey yapmaz?", "Hangimiz en çok grup ödevinde her şeyi tek başına yapar?", "Hangimiz en çok sınavdan önce panikler?", "Hangimiz en çok sınava hazırlıksız girip yine de geçer?", "Hangimiz en çok öğretmen ya da patron gözdesidir?", "Hangimiz en çok ders ya da iş sırasında uyur?", "Hangimiz en çok zam ya da terfi ister?", "Hangimiz en çok istifa etmeyi düşünür?", "Hangimiz en çok \"bugün izin alayım\" der?", "Hangimiz en çok mola süresini uzatır?", "Hangimiz en çok ofiste ya da okulda dedikodu yayar?", "Hangimiz en çok yöneticiyle tartışır?", "Hangimiz en çok fazla mesai yapar?", "Hangimiz en çok işe ya da okula pijamayla gitmek ister?", "Hangimiz en çok Pazartesi sendromu yaşar?", "Hangimiz en çok Cuma günü en mutlu olur?", "Hangimiz en çok iş ya da okul arkadaşlarıyla takılır?", "Hangimiz en çok hayalinde terfi alır?", "Hangimiz en çok rapor yazarken erteler?", "Hangimiz en çok sunumda espri yapmaya çalışır?", "Hangimiz en çok toplantıda telefonla oynar?", "Hangimiz en çok yeni iş fikirleri üretir?", "Hangimiz en çok şakayla işten kovulma tehlikesi atlatır?", "Hangimiz en çok çantasını okulda ya da işte unutur?", "Hangimiz en çok ödev ya da proje son gece biter?", "Hangimiz en çok kantin ya da ofis mutfağında vakit geçirir?", "Hangimiz en çok grup projesinde lider rolü üstlenir?", "Hangimiz en çok işe ya da okula yanlış gün gider?", "Hangimiz en çok derste ya da toplantıda soru sorar?", "Hangimiz en çok sınıfın ya da ofisin en çalışkanıdır?", "Hangimiz en çok tatil planı yaparken çalışmayı unutur?", "Hangimiz en çok maaşını ya da harçlığını hemen harcar?", "Hangimiz en çok \"emekli olunca...\" diye hayal kurar?", "Hangimiz en çok asansörde garip bir sessizlik yaşar?"]}, "cesaret": {"label": "Cesaret", "icon": "flame", "qs": ["Hangimiz en cesur?", "Hangimiz bir yabancıyla en kolay konuşur?", "Hangimiz yüksekten atlamaya en istekli?", "Hangimiz en çok tehlikeli spor yapmak ister?", "Hangimiz sahne almaktan en az korkar?", "Hangimiz karanlıkta en rahat?", "Hangimiz böcek ya da hayvan korkusuyla en az uğraşır?", "Hangimiz riskli bir yatırıma en çok girer?", "Hangimiz ilk adımı atmaktan en az çekinir?", "Hangimiz topluluk önünde konuşmaya en gönüllü?", "Hangimiz macera sporuna en çok atılır?", "Hangimiz bilinmeyen bir yemeği en kolay dener?", "Hangimiz yalnız seyahat etmeye en yatkın?", "Hangimiz zor bir yüzleşmeyi en çabuk başlatır?", "Hangimiz en kolay \"hayır\" diyebilir?", "Hangimiz haksızlığa en çabuk karşı çıkar?", "Hangimiz yeni bir şehre taşınmaya en istekli?", "Hangimiz sıfırdan bir iş kurmaya en cesur?", "Hangimiz halka açık yerde dans etmeye en istekli?", "Hangimiz bilinmeyen bir yolda en rahat araba kullanır?", "Hangimiz kötü bir haberi en rahat verir?", "Hangimiz zor bir özrü en kolay diler?", "Hangimiz fikrini değiştirmekten en az korkar?", "Hangimiz tartışmada ilk konuşmayı başlatır?", "Hangimiz en çok \"dalga geçerlerse geçsinler\" der ve yapar?", "Hangimiz paraşütle atlamayı en çok ister?", "Hangimiz bungee jumping'i en çok dener?", "Hangimiz yılan ya da örümcekle en rahat?", "Hangimiz bir yarışmaya en çabuk katılır?", "Hangimiz kalabalık önünde şarkı söylemeye en istekli?", "Hangimiz zor bir sınavı ya da mülakatı en soğukkanlı geçirir?", "Hangimiz çatışmadan en az kaçar?", "Hangimiz yeni bir dil öğrenmeye en çok cesaret eder?", "Hangimiz ilk kez denediği bir şeyde en az tereddüt eder?", "Hangimiz grup içinde en çok \"ben yaparım\" der?"]}, "aci": {"label": "Hafif Acı Gerçekler", "icon": "pepper", "qs": ["Hangimiz arkadaş grubunda en çok eleştirilir (şakayla)?", "Hangimiz grup planlarını en çok bozar?", "Hangimiz en çok \"yapıyorum\" deyip yapmaz?", "Hangimiz grup içinde en çok drama yaratır?", "Hangimiz en çok mesajları görür ama cevap vermez?", "Hangimiz en çok \"bana sormadınız\" diye küser?", "Hangimiz en çok abartarak anlatır?", "Hangimiz en çok grup parasını unutup ödemez?", "Hangimiz en çok geç haber verip plan iptal eder?", "Hangimiz en çok \"ben haklıyım\" diye ısrar eder?", "Hangimiz grup içinde en çok rekabetçi davranır?", "Hangimiz en çok başkasının lafını keser?", "Hangimiz en çok kendi hatasını kabul etmez?", "Hangimiz en çok \"o zaman ben gelmiyorum\" der?", "Hangimiz en çok sosyal medyada farklı, gerçekte farklı davranır?", "Hangimiz en çok grup içi şakalara alınır?", "Hangimiz en çok geç cevap verip \"görmedim\" der?", "Hangimiz en çok kendi fikrini herkese dayatır?", "Hangimiz en çok arkadaşının başarısını kıskanır (şakayla)?", "Hangimiz en çok kendini haklı çıkarmaya çalışır?", "Hangimiz en çok \"bu konuyu kapatalım\" der ama kapatmaz?", "Hangimiz en çok yalan mazeretler üretir?", "Hangimiz en çok para konusunda hassas davranır?", "Hangimiz en çok grup içinde pasif agresif davranır?", "Hangimiz en çok \"ben öyle demedim\" der halbuki demiştir?", "Hangimiz en çok espriyi ciddiye alır?", "Hangimiz en çok başkasının planını kendi fikriymiş gibi anlatır?", "Hangimiz en çok geç gelip özür dilemez?", "Hangimiz en çok grup fotoğrafında poz yapar ama katkı sağlamaz?", "Hangimiz en çok küçük bir şeyi büyütür?", "Hangimiz en çok beğenip yorum yapmaz?", "Hangimiz en çok sözünü tutmaz?", "Hangimiz en çok \"bu sefer farklı olacak\" der ama olmaz?", "Hangimiz en çok grup içinde favori oyunculuğu yapar?", "Hangimiz en çok eleştiriye en çabuk alınır?"]}}, "titles": ["Gece Bekçisi", "Uyku Şampiyonu", "Ateş Topu", "Geç Kalma Üstadı", "Mide Kurdu", "Göz Yaşı Rekortmeni", "Cüzdan Delen", "Yalan Ustası", "Unutkanlık Kralı", "Mesaj Bombardımanı", "Hayalet Arkadaş", "Dedikodu Bakanı", "Kolay Lokma", "İnatçılık Abidesi", "Espri Makinesi", "Sessiz Gözlemci", "Kahkaha Kralı", "Lüks Delisi", "Trafik Terörü", "Scroll Canavarı", "Kıskançlık Küpü", "Romantik Ruh", "Evlilik Adayı", "Sahte Özür Uzmanı", "Saf Kalpli", "Tatil Kaçağı", "Organizasyon Dahisi", "Sürpriz Bozan", "Erken Yatma Yalancısı", "Gece Kuşu", "Diyet Vazgeçeni", "Spor Salonu Hayaleti", "Cimri Beyefendi", "Cömertlik Timsali", "Borç Şampiyonu", "Mutfak Şefi", "Mutfak Afeti", "Yön Bulma Felaketi", "Karaoke Kabusu", "Karaoke Yıldızı", "Aşık Olma Rekortmeni", "Küslük Şampiyonu", "Grubun Ebeveyni", "Haklı Çıkma Bağımlısı", "Fotoğraf Manyağı", "Kayıp Kare", "Algoritmanın Gözdesi", "Gece Yarısı Avatarı", "Spoiler Canavarı", "Lag Bahaneci", "Toplantı Kaçkını"]};
+
+/* ======================================================================
+ * 3) SAF OYUN MANTIĞI (ağdan bağımsız, Node'da test edilebilir)
+ * ==================================================================== */
+const Logic = (() => {
+  function buildPool(categories, enabledKeys, customQs) {
+    const pool = [];
+    (enabledKeys || []).forEach(k => {
+      const cat = categories[k];
+      if (!cat) return;
+      cat.qs.forEach(q => pool.push({ q, cat: k, catLabel: cat.label }));
+    });
+    (customQs || []).forEach(q => pool.push({ q, cat: "custom", catLabel: "Özel" }));
+    return pool;
+  }
+  // usedSet: Set<string> (soru metinleri). Havuz tükenirse sıfırlanır.
+  function pickNextQuestion(pool, usedArr, rng) {
+    rng = rng || Math.random;
+    if (!pool.length) return null;
+    const used = new Set(usedArr || []);
+    let avail = pool.filter(p => !used.has(p.q));
+    let resetUsed = false;
+    if (!avail.length) { avail = pool.slice(); resetUsed = true; }
+    const idx = Math.floor(rng() * avail.length);
+    return { item: avail[idx], resetUsed };
+  }
+  function tally(votesByVoter, playerIds) {
+    const counts = {};
+    playerIds.forEach(id => counts[id] = 0);
+    Object.values(votesByVoter || {}).forEach(target => {
+      if (counts.hasOwnProperty(target)) counts[target]++;
+    });
+    return counts;
+  }
+  function pickWinner(counts, rng) {
+    rng = rng || Math.random;
+    const entries = Object.entries(counts);
+    if (!entries.length) return null;
+    const max = Math.max(...entries.map(e => e[1]));
+    const top = entries.filter(e => e[1] === max).map(e => e[0]);
+    if (max === 0) return { winnerId: null, maxCount: 0, tie: false };
+    const winnerId = top[Math.floor(rng() * top.length)];
+    return { winnerId, maxCount: max, tie: top.length > 1 };
+  }
+  function pickTitle(usedTitles, titles, rng) {
+    rng = rng || Math.random;
+    const used = new Set(usedTitles || []);
+    let avail = titles.filter(t => !used.has(t));
+    let resetUsed = false;
+    if (!avail.length) { avail = titles.slice(); resetUsed = true; }
+    const idx = Math.floor(rng() * avail.length);
+    return { title: avail[idx], resetUsed };
+  }
+  return { buildPool, pickNextQuestion, tally, pickWinner, pickTitle };
+})();
+if (typeof module !== "undefined" && module.exports) { module.exports = Logic; }
+
+/* ======================================================================
+ * 4) UYGULAMA (lobi, Net bağlama, oyun ekranları, botlar)
+ * ==================================================================== */
+(function appMain(){
+if (typeof window === "undefined") return;
+
+const hasNet = Net.init("hangimiz");
+const $ = id => document.getElementById(id);
+const show = id => { document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden")); $(id).classList.remove("hidden"); };
+const esc = s => {
+  const m = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+  return String(s == null ? "" : s).replace(/[&<>"']/g, ch => m[ch]);
+};
+const AV_COLORS = ["#ff5ec4","#7c3aed","#22d3ee","#ffd166","#2ec4b6","#ff8a3c","#a3e635","#f472b6","#60a5fa","#fb7185"];
+function avColor(id){ let h=0; const s=String(id); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))|0; return AV_COLORS[Math.abs(h)%AV_COLORS.length]; }
+
+/* ---------- ses ---------- */
+let muted = false;
+try { muted = localStorage.getItem("hangimiz_muted") === "1"; } catch (e) {}
+let actx = null;
+function ac() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return actx; }
+function beep(freq, dur, type, vol) {
+  if (muted) return;
+  const ctx = ac(); if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || "sine"; o.frequency.value = freq;
+  g.gain.value = (vol || 0.12);
+  o.connect(g); g.connect(ctx.destination);
+  const t = ctx.currentTime;
+  g.gain.setValueAtTime(g.gain.value, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.25));
+  o.start(t); o.stop(t + (dur || 0.25) + 0.02);
+}
+const snd = {
+  click: () => beep(520, 0.08, "triangle", 0.1),
+  vote: () => beep(660, 0.09, "sine", 0.1),
+  reveal: () => { [440,550,660,880].forEach((f,i)=>setTimeout(()=>beep(f,0.18,"triangle",0.12), i*90)); },
+  win: () => { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.25,"triangle",0.13), i*110)); },
+};
+function updateSoundBtn(){ $("btnSound").textContent = muted ? "🔇" : "🔊"; }
+$("btnSound").onclick = () => { muted = !muted; try{localStorage.setItem("hangimiz_muted", muted?"1":"0");}catch(e){} updateSoundBtn(); };
+updateSoundBtn();
+
+function toast(msg) {
+  const el = document.createElement("div"); el.className = "toast"; el.textContent = msg;
+  $("toastRoot").appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+function confetti() {
+  const root = document.createElement("div"); root.className = "confetti";
+  const colors = ["#ffd166","#ff5ec4","#7c3aed","#22d3ee","#2ec4b6"];
+  for (let i=0;i<46;i++){
+    const s = document.createElement("span");
+    s.style.left = (Math.random()*100)+"%";
+    s.style.background = colors[i%colors.length];
+    s.style.animationDuration = (2+Math.random()*1.6)+"s";
+    s.style.animationDelay = (Math.random()*0.4)+"s";
+    root.appendChild(s);
+  }
+  document.body.appendChild(root);
+  setTimeout(()=>root.remove(), 3600);
+}
+function wakeLock() { try { if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(()=>{}); } catch(e){} }
+
+function openRules() {
+  const root = $("modalRoot");
+  root.innerHTML = `<div class="modal-overlay" id="rulesOverlay"><div class="modal">
+    <h2>Nasıl Oynanır?</h2>
+    <ul>
+      <li>Her turda ekrana bir soru gelir (ör. "Hangimiz en çok uyur?").</li>
+      <li>Herkes gizlice <b>bir oyuncu</b> seçer. Seçimler kimseye gösterilmez, sadece ev sahibinde toplanır.</li>
+      <li>Herkes oy verince (ya da ev sahibi erken açınca) sonuçlar animasyonlu şekilde açılır.</li>
+      <li>En çok oy alan oyuncuya komik bir <b>unvan</b> verilir.</li>
+      <li>Oyun sonunda kim hangi unvanları kazandı, "Grubun Ödülleri" ekranında görülür.</li>
+    </ul>
+    <button class="btn btn-gold" id="btnCloseRules">Anladım</button>
+  </div></div>`;
+  $("btnCloseRules").onclick = () => root.innerHTML = "";
+  $("rulesOverlay").onclick = (e) => { if (e.target.id === "rulesOverlay") root.innerHTML = ""; };
+}
+$("btnRules").onclick = openRules;
+
+/* ---------- state ---------- */
+const L = Logic;
+let soloMode = false;
+let myName = "";
+try { myName = localStorage.getItem("hangimiz_name") || ""; } catch(e){}
+$("inpName").value = myName;
+
+let G = null;
+let myId = null;
+let votesByVoter = {}; // SADECE host RAM'inde — asla publish edilmez
+const BOT_NAMES = ["Kadir Abi","Deli Fikret","Zeliha Teyze","Sarhoş Mehmet","Kumarbaz Ali","Cingöz Veli","Tilki Nazan"];
+let botTimer = null;
+
+function amHost() { return soloMode ? true : Net.isHost(); }
+function state() { return soloMode ? G : Net.state(); }
+function myPeerId() { return soloMode ? "me" : Net.me(); }
+function pub(s) { if (soloMode) { G = s; render(); } else { Net.publish(s); } }
+function sendAct(obj) { if (soloMode) { applyAction(myPeerId(), obj); } else { Net.act(obj); } }
+
+/* ---------- lobi ---------- */
+$("tabHost").onclick = () => { $("tabHost").classList.add("active"); $("tabJoin").classList.remove("active"); $("paneHost").classList.remove("hidden"); $("paneJoin").classList.add("hidden"); };
+$("tabJoin").onclick = () => { $("tabJoin").classList.add("active"); $("tabHost").classList.remove("active"); $("paneJoin").classList.remove("hidden"); $("paneHost").classList.add("hidden"); };
+const urlCode = Net.codeFromUrl();
+if (urlCode) { $("tabJoin").click(); $("inpCode").value = urlCode; }
+function saveName() { myName = $("inpName").value.trim().slice(0,14); try{localStorage.setItem("hangimiz_name", myName);}catch(e){} }
+
+$("btnHost").onclick = async () => {
+  saveName();
+  $("lobiErr").textContent = ""; $("lobiLoading").classList.remove("hidden");
+  try {
+    if (!hasNet) throw new Error("Bağlantı kütüphanesi yüklenemedi, internetini kontrol et.");
+    const code = await Net.host(myName || "Ev Sahibi");
+    enterRoom(code);
+  } catch (e) { $("lobiErr").textContent = e.message || "Oda kurulamadı."; }
+  $("lobiLoading").classList.add("hidden");
+};
+$("btnJoin").onclick = async () => {
+  saveName();
+  const code = $("inpCode").value.trim();
+  $("lobiErr").textContent = ""; $("lobiLoading").classList.remove("hidden");
+  try {
+    if (!hasNet) throw new Error("Bağlantı kütüphanesi yüklenemedi, internetini kontrol et.");
+    await Net.join(code, myName || "Oyuncu");
+    enterRoom(Net.code());
+  } catch (e) { $("lobiErr").textContent = e.message || "Katılınamadı."; }
+  $("lobiLoading").classList.add("hidden");
+};
+$("btnSolo").onclick = () => { saveName(); startSolo(); };
+
+function enterRoom(code) {
+  soloMode = false;
+  $("odaKod").textContent = code;
+  $("inpInviteLink").value = Net.inviteLink(code);
+  show("scr-oda");
+  renderRoom();
+}
+$("btnCopyLink").onclick = () => {
+  const val = $("inpInviteLink").value;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(val).then(()=>toast("Link kopyalandı!")).catch(()=>fallbackCopy(val));
+  } else fallbackCopy(val);
+};
+function fallbackCopy(val) {
+  const i = $("inpInviteLink"); i.removeAttribute("readonly"); i.select();
+  try { document.execCommand("copy"); toast("Link kopyalandı!"); } catch(e){ toast("Kopyalanamadı, elle seç."); }
+  i.setAttribute("readonly","");
+}
+
+function renderRoom() {
+  const players = Net.players();
+  $("odaOyuncular").innerHTML = players.map(p =>
+    `<li><div class="avatar" style="background:${avColor(p.peer)}">${esc(p.name.slice(0,1)).toUpperCase()}</div><span>${esc(p.name)}</span>${p.isMe?" (sen)":""}${p.isHost?'<span class="crown">👑</span>':""}</li>`
+  ).join("");
+  const panel = $("odaHostPanel");
+  if (Net.isHost()) {
+    panel.innerHTML = `<button class="btn btn-gold" id="btnDevamSetup">Oyunu Ayarla &amp; Başlat →</button>`;
+    $("btnDevamSetup").onclick = () => showSetup();
+    $("odaBeklemeNotu").classList.add("hidden");
+  } else {
+    panel.innerHTML = "";
+    $("odaBeklemeNotu").classList.remove("hidden");
+  }
+  const st = Net.state();
+  if (st && st.screen && st.screen !== "lobi") { myId = Net.me(); render(); }
+}
+Net.onUpdate(() => {
+  if (soloMode) return;
+  const st = Net.state();
+  if (!st || st.screen === "lobi" || !st.screen) { renderRoom(); return; }
+  myId = Net.me(); render();
+});
+Net.onClose((reason) => {
+  if (botTimer) clearInterval(botTimer);
+  $("koptuMetin").textContent = reason || "Ev sahibi odadan ayrıldı.";
+  show("scr-koptu");
+});
+Net.onAction((peer, act) => {
+  if (!Net.isHost()) return;
+  if (act.t === "_join") { onPlayerJoin(peer); return; }
+  if (act.t === "_leave") { onPlayerLeave(peer); return; }
+  applyAction(peer, act);
+});
+$("btnKoptuGeri").onclick = () => location.reload();
+
+/* ---------- setup ---------- */
+let setupCats = new Set(Object.keys(GAME_DATA.categories));
+let setupRounds = 10;
+let setupBotCount = 3;
+let setupCustomQs = [];
+
+function showSetup() {
+  if (!soloMode && !Net.isHost()) { show("scr-bekleme-setup"); return; }
+  show("scr-kurulum");
+  renderSetup();
+}
+function renderSetup() {
+  document.querySelectorAll("#catChips .chip").forEach(ch => ch.classList.toggle("on", setupCats.has(ch.dataset.cat)));
+  $("turVal").textContent = setupRounds;
+  $("ayarBot").classList.toggle("hidden", !soloMode);
+  $("botVal").textContent = setupBotCount;
+  $("customList").innerHTML = setupCustomQs.map((q,i) => `<li><span>${esc(q)}</span><button class="x-btn" data-i="${i}">×</button></li>`).join("");
+  document.querySelectorAll("#customList .x-btn").forEach(b => b.onclick = () => { setupCustomQs.splice(+b.dataset.i,1); renderSetup(); });
+}
+document.querySelectorAll("#catChips .chip").forEach(ch => {
+  ch.onclick = () => {
+    const k = ch.dataset.cat;
+    if (setupCats.has(k)) { if (setupCats.size>1) setupCats.delete(k); } else setupCats.add(k);
+    renderSetup();
+  };
+});
+$("turMinus").onclick = () => { setupRounds = Math.max(3, setupRounds-1); renderSetup(); };
+$("turPlus").onclick = () => { setupRounds = Math.min(30, setupRounds+1); renderSetup(); };
+$("botMinus").onclick = () => { setupBotCount = Math.max(1, setupBotCount-1); renderSetup(); };
+$("botPlus").onclick = () => { setupBotCount = Math.min(7, setupBotCount+1); renderSetup(); };
+$("btnAddCustom").onclick = () => {
+  const v = $("inpCustomQ").value.trim();
+  if (!v) return;
+  setupCustomQs.push(v.length>140?v.slice(0,140):v);
+  $("inpCustomQ").value = "";
+  renderSetup();
+};
+$("btnKuralGorSetup").onclick = openRules;
+
+function basePlayersList() {
+  if (soloMode) {
+    const list = [{ id:"me", name: myName || "Sen" }];
+    for (let i=1;i<=setupBotCount;i++) list.push({ id:"bot"+i, name: BOT_NAMES[(i-1)%BOT_NAMES.length], isBot:true });
+    return list;
+  }
+  return Net.players().map(p => ({ id:p.peer, name:p.name }));
+}
+
+function startSolo() { soloMode = true; myId = "me"; showSetup(); }
+
+$("btnBaslat").onclick = () => {
+  wakeLock();
+  const players = basePlayersList().map(p => Object.assign({}, p, { score:0, titles:[] }));
+  const pool = L.buildPool(GAME_DATA.categories, Array.from(setupCats), setupCustomQs);
+  G = {
+    screen: "oyun", players, pool,
+    totalRounds: setupRounds, roundNum: 1,
+    usedQ: [], usedTitles: [],
+    votedIds: [], currentQ: null, currentCat: null,
+    tally: null, revealWinner: null, revealTitle: null
+  };
+  nextQuestion();
+  myId = soloMode ? "me" : Net.me();
+  pub(G);
+  startBotLoopIfNeeded();
+};
+
+function nextQuestion() {
+  const r = L.pickNextQuestion(G.pool, G.usedQ, Math.random);
+  if (!r) { G.currentQ = "(Soru havuzu boş)"; G.currentCat = ""; return; }
+  if (r.resetUsed) G.usedQ = [];
+  G.currentQ = r.item.q; G.currentCat = r.item.catLabel;
+  G.usedQ.push(r.item.q);
+  G.votedIds = [];
+  votesByVoter = {};
+  G.screen = "oyun"; G.tally = null;
+}
+
+function onPlayerJoin(peer) { /* oyun ortasında katılan sonraki tura dahil edilir (basitlik için otomatik) */ }
+function onPlayerLeave(peer) {
+  if (!G) return;
+  const idx = G.players.findIndex(p=>p.id===peer);
+  if (idx>=0) {
+    G.players.splice(idx,1);
+    delete votesByVoter[peer];
+    if (G.screen === "oyun") maybeReveal();
+    pub(G);
+  }
+}
+
+function applyAction(peer, act) {
+  if (!G) return;
+  if (act.t === "oy") {
+    if (G.screen !== "oyun") return;
+    if (!G.players.some(p=>p.id===peer)) return;
+    votesByVoter[peer] = act.target;
+    if (!G.votedIds.includes(peer)) G.votedIds.push(peer);
+    pub(G);
+    maybeReveal();
+  } else if (act.t === "erken_ac") {
+    if (peer !== myPeerId() && !soloMode) return; // sadece host tetikler (UI zaten sadece hostta gösteriliyor)
+    doReveal();
+  } else if (act.t === "sonraki_tur") {
+    if (G.roundNum >= G.totalRounds) { G.screen = "skor"; pub(G); return; }
+    G.roundNum++;
+    nextQuestion();
+    pub(G);
+    startBotLoopIfNeeded();
+  } else if (act.t === "tekrar") {
+    G.players.forEach(p => { p.score = 0; p.titles = []; });
+    G.roundNum = 1; G.usedQ = []; G.usedTitles = [];
+    nextQuestion();
+    pub(G);
+    startBotLoopIfNeeded();
+  }
+}
+function maybeReveal() {
+  if (G.votedIds.length >= G.players.length) doReveal();
+}
+function doReveal() {
+  if (botTimer) { clearInterval(botTimer); botTimer = null; }
+  const ids = G.players.map(p=>p.id);
+  const counts = L.tally(votesByVoter, ids);
+  const win = L.pickWinner(counts, Math.random);
+  G.tally = counts;
+  G.revealWinner = win && win.winnerId;
+  if (win && win.winnerId) {
+    const t = L.pickTitle(G.usedTitles, GAME_DATA.titles, Math.random);
+    if (t.resetUsed) G.usedTitles = [];
+    G.usedTitles.push(t.title);
+    G.revealTitle = t.title;
+    const pl = G.players.find(p=>p.id===win.winnerId);
+    if (pl) { pl.score++; pl.titles.push(t.title); }
+  } else {
+    G.revealTitle = "Kimse oy almadı!";
+  }
+  G.screen = "reveal";
+  pub(G);
+}
+
+/* ---------- botlar (solo mod) ---------- */
+function startBotLoopIfNeeded() {
+  if (!soloMode) return;
+  if (botTimer) clearInterval(botTimer);
+  const bots = G.players.filter(p=>p.isBot);
+  bots.forEach(b => {
+    const delay = 600 + Math.random()*2200;
+    setTimeout(() => {
+      if (!G || G.screen !== "oyun") return;
+      const others = G.players.filter(p=>p.id!==b.id);
+      if (!others.length) return;
+      const target = others[Math.floor(Math.random()*others.length)].id;
+      applyAction(b.id, { t:"oy", target });
+    }, delay);
+  });
+}
+
+/* ---------- render ---------- */
+function render() {
+  const st = state();
+  if (!st) return;
+  G = st;
+  if (G.screen === "oyun") renderOyun();
+  else if (G.screen === "reveal") renderReveal();
+  else if (G.screen === "skor") renderSkor();
+}
+
+function renderOyun() {
+  show("scr-oyun");
+  $("turNo").textContent = `Tur ${G.roundNum} / ${G.totalRounds}`;
+  $("catAdi").textContent = G.currentCat || "";
+  $("soruMetin").textContent = G.currentQ || "";
+  const myVote = votesByVoterLocal();
+  $("oyGrid").innerHTML = G.players.map(p => `
+    <div class="vote-card ${myVote===p.id?'sel':''}" data-id="${esc(p.id)}">
+      <div class="avatar" style="background:${avColor(p.id)}">${esc((p.name||"?").slice(0,1)).toUpperCase()}</div>
+      <span class="nm">${esc(p.name)}</span>
+    </div>`).join("");
+  document.querySelectorAll("#oyGrid .vote-card").forEach(c => {
+    c.onclick = () => { snd.vote(); sendAct({ t:"oy", target: c.dataset.id }); };
+  });
+  $("oyIlerleme").textContent = `${(G.votedIds||[]).length} / ${G.players.length} oy verdi`;
+  const hp = $("hostErkenAcPanel");
+  if (amHost()) {
+    hp.innerHTML = `<button class="btn btn-ghost" id="btnErkenAc">Herkesi Bekleme, Sonuçları Aç</button>`;
+    $("btnErkenAc").onclick = () => { if (amHost()) doReveal(); };
+  } else hp.innerHTML = "";
+}
+let lastVoteMine = null;
+function votesByVoterLocal() {
+  // bu cihazın kendi oyu: host ise votesByVoter'dan, değilse local hafızadan (basit takip)
+  if (amHost()) return votesByVoter[myPeerId()] || null;
+  return lastVoteMine;
+}
+const origSendAct = sendAct;
+
+function renderReveal() {
+  show("scr-reveal");
+  snd.reveal();
+  $("revTurNo").textContent = `Tur ${G.roundNum} / ${G.totalRounds}`;
+  $("revCatAdi").textContent = G.currentCat || "";
+  $("revSoru").textContent = G.currentQ || "";
+  const counts = G.tally || {};
+  const total = Object.values(counts).reduce((a,b)=>a+b,0) || 1;
+  const sorted = G.players.slice().sort((a,b)=>(counts[b.id]||0)-(counts[a.id]||0));
+  $("revListe").innerHTML = sorted.map(p => {
+    const c = counts[p.id]||0;
+    const pct = Math.round(c/total*100);
+    const isWin = p.id === G.revealWinner;
+    return `<li class="reveal-row ${isWin?'winner':''}">
+      <div class="avatar" style="background:${avColor(p.id)}; width:28px;height:28px;font-size:12px;">${esc((p.name||"?").slice(0,1)).toUpperCase()}</div>
+      <span style="min-width:70px; font-weight:700; font-size:12.5px;">${esc(p.name)}</span>
+      <div class="bar-wrap"><div class="bar" style="width:0%" data-pct="${pct}"></div></div>
+      <span class="cnt">${c}</span>
+    </li>`;
+  }).join("");
+  setTimeout(() => {
+    document.querySelectorAll("#revListe .bar").forEach(b => { b.style.width = b.dataset.pct+"%"; });
+  }, 60);
+  const winPlayer = G.players.find(p=>p.id===G.revealWinner);
+  if (winPlayer) {
+    $("revAvatar").style.background = avColor(winPlayer.id);
+    $("revAvatar").textContent = (winPlayer.name||"?").slice(0,1).toUpperCase();
+    $("revIsim").textContent = winPlayer.name;
+    $("revUnvan").textContent = "🏅 " + G.revealTitle;
+    setTimeout(() => { confetti(); snd.win(); }, 300);
+  } else {
+    $("revAvatar").textContent = "—";
+    $("revAvatar").style.background = "#555";
+    $("revIsim").textContent = "—";
+    $("revUnvan").textContent = G.revealTitle || "Kimse oy almadı";
+  }
+  const hp = $("revHostPanel");
+  if (amHost()) {
+    const lastRound = G.roundNum >= G.totalRounds;
+    hp.innerHTML = `<button class="btn btn-gold" id="btnSonrakiTur">${lastRound ? "Sonuçları Gör" : "Sıradaki Tur →"}</button>`;
+    $("btnSonrakiTur").onclick = () => sendAct({ t:"sonraki_tur" });
+  } else {
+    hp.innerHTML = `<div class="hint">Ev sahibinin devam etmesi bekleniyor…</div>`;
+  }
+}
+
+function renderSkor() {
+  show("scr-skor");
+  const sorted = G.players.slice().sort((a,b)=>b.score-a.score);
+  const top = sorted[0];
+  $("skorOzet").innerHTML = top && top.score>0
+    ? `<div style="font-size:15px;">👑 En çok unvanı kazanan:</div><div style="font-size:22px;font-weight:900;color:var(--gold);margin-top:4px;">${esc(top.name)} (${top.score} unvan)</div>`
+    : `<div>Bu oyunda net bir kazanan çıkmadı!</div>`;
+  $("skorListe").innerHTML = sorted.map((p,i) => `
+    <li class="${i===0 && p.score>0 ?'top':''}">
+      <div class="avatar" style="background:${avColor(p.id)}">${esc((p.name||"?").slice(0,1)).toUpperCase()}</div>
+      <div style="flex:1;">
+        <div>${esc(p.name)}</div>
+        <div class="titles">${p.titles.length ? p.titles.map(esc).join(", ") : "Hiç unvan kazanmadı"}</div>
+      </div>
+      <span class="pill">${p.score} 🏅</span>
+    </li>`).join("");
+  confetti();
+}
+$("btnTekrarOyna").onclick = () => { if (amHost()) { showSetup(); } };
+$("btnLobiyeDon").onclick = () => location.reload();
+
+/* vote feedback tracking for non-host clients */
+(function trackMyVote(){
+  const _applyAction = applyAction;
+  // (host tarafında zaten votesByVoter dolu; client tarafında kendi seçimini ayrı tutuyoruz)
+})();
+document.addEventListener("click", (e) => {
+  const card = e.target.closest(".vote-card");
+  if (card && !amHost()) lastVoteMine = card.dataset.id;
+  if (card && amHost()) { /* host kendi oyu applyAction üzerinden geçtiği için ayrıca izlemeye gerek yok */ }
+});
+
+})();
+</script>
+</body>
+</html>
