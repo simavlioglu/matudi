@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pişti — Online</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg0:#061a12; --bg1:#0a1222; --panel:rgba(24,36,32,.72); --panel2:rgba(30,44,40,.55);
+  --felt1:#0e5c3f; --felt2:#083d2a; --accent:#ffd166; --accent2:#ff5d8f; --ok:#35d88a; --bad:#ff4d4d;
+  --txt:#f1fff4; --muted:#a6c4b4; --glass-bd:rgba(255,255,255,.08);
+  --radius:18px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0; font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif; color:var(--txt);
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 0%, rgba(255,209,102,.10), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 85% 15%, rgba(255,93,143,.12), transparent 60%),
+    linear-gradient(160deg, var(--bg0), var(--bg1) 60%, #04060a);
+  min-height:100vh; overflow-x:hidden;
+}
+#app{position:relative; z-index:1; max-width:560px; margin:0 auto; padding:14px 10px 60px; min-height:100vh;}
+a.back{color:var(--muted); text-decoration:none; font-size:13px; display:inline-flex; align-items:center; gap:5px; margin-bottom:8px; width:fit-content;}
+a.back:hover{color:var(--accent);}
+.topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+.logo{display:flex; align-items:center; gap:10px; font-weight:900; font-size:26px; letter-spacing:.5px;
+  background:linear-gradient(90deg,#ffd166,#ff8fae); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.iconbtn{background:var(--panel2); border:1px solid var(--glass-bd); color:var(--txt); border-radius:12px; width:40px; height:40px;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;}
+.iconbtn:active{transform:scale(.92);}
+.card{background:var(--panel); border:1px solid var(--glass-bd); border-radius:var(--radius); padding:16px;
+  backdrop-filter:blur(14px); box-shadow:0 10px 40px rgba(0,0,0,.45); margin-bottom:12px;}
+h1,h2,h3{margin:0 0 10px;}
+h2{font-size:19px;}
+p{line-height:1.5; color:var(--muted); margin:6px 0;}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:14px; padding:14px 18px;
+  font-size:16px; font-weight:700; cursor:pointer; width:100%; color:#092017;
+  background:linear-gradient(135deg,#ffe29a,#ffd166); box-shadow:0 6px 18px rgba(255,209,102,.3); transition:transform .12s;}
+.btn:active{transform:scale(.97);}
+.btn.secondary{background:var(--panel2); color:var(--txt); border:1px solid var(--glass-bd); box-shadow:none;}
+.btn.danger{background:linear-gradient(135deg,#ff6b81,#ff3d6e); color:#2a0410;}
+.btn:disabled{opacity:.4; cursor:not-allowed;}
+.btn.small{padding:9px 12px; font-size:13px; width:auto;}
+input[type=text]{width:100%; padding:14px; border-radius:12px; border:1px solid var(--glass-bd); background:rgba(0,0,0,.3);
+  color:var(--txt); font-size:16px; outline:none;}
+.row{display:flex; gap:10px;}
+.row>*{flex:1;}
+.center{text-align:center;}
+.muted{color:var(--muted); font-size:13px;}
+.code{font-size:40px; font-weight:900; letter-spacing:10px; text-align:center; color:var(--accent); margin:8px 0;}
+.playerlist{list-style:none; margin:10px 0; padding:0; display:flex; flex-direction:column; gap:8px;}
+.plitem{display:flex; align-items:center; gap:10px; background:var(--panel2); border:1px solid var(--glass-bd); border-radius:12px; padding:9px 12px;}
+.avatar{width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px;
+  background:linear-gradient(135deg,#1c6b4d,#0e3d2a); color:#fff; flex-shrink:0;}
+.avatar.bot{background:linear-gradient(135deg,#6b4f1c,#3d2a0e);}
+.plname{flex:1; font-weight:600; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.crown{font-size:14px;}
+.modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.65); backdrop-filter:blur(4px); z-index:50; display:flex; align-items:flex-end; justify-content:center;}
+.modal{background:#0d1c16; border:1px solid var(--glass-bd); border-radius:20px 20px 0 0; padding:20px; width:100%; max-width:560px; max-height:85vh; overflow:auto;
+  animation:slideup .25s ease;}
+@keyframes slideup{from{transform:translateY(40px); opacity:0;} to{transform:translateY(0); opacity:1;}}
+.loading-dots::after{content:'...'; animation:dots 1.2s steps(4) infinite;}
+@keyframes dots{0%{content:'';}25%{content:'.';}50%{content:'..';}75%{content:'...';}100%{content:'';}}
+
+/* ---- Masa ---- */
+.table-wrap{background:radial-gradient(ellipse at center, var(--felt1), var(--felt2)); border-radius:20px; padding:16px;
+  box-shadow:0 14px 40px rgba(0,0,0,.5), inset 0 0 0 6px #052c1d; min-height:170px; position:relative;}
+.pileinfo{position:absolute; top:8px; left:12px; font-size:12px; color:#bfe8d4; background:rgba(0,0,0,.25); padding:3px 8px; border-radius:8px;}
+.pile{display:flex; align-items:center; justify-content:center; min-height:140px; position:relative;}
+.card-svg-wrap{position:relative; width:76px; height:106px;}
+.card-svg-wrap .stackcard{position:absolute; top:0; left:0;}
+.scorebar{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;}
+.pbadge{display:flex; align-items:center; gap:8px; background:var(--panel2); border:1px solid var(--glass-bd); border-radius:14px; padding:7px 10px; flex:1; min-width:110px;}
+.pbadge.turn{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset;}
+.pname2{font-weight:700; font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pmeta{font-size:10.5px; color:var(--muted);}
+
+.hand-wrap{display:flex; justify-content:center; gap:-10px; flex-wrap:wrap; margin-top:12px; min-height:116px;}
+.hand-card{cursor:pointer; transition:transform .15s; margin:0 -14px;}
+.hand-card:hover{transform:translateY(-10px);}
+.hand-card.disabled{cursor:default;}
+.handlabel{text-align:center; color:var(--muted); font-size:12px; margin:4px 0;}
+.toast{position:fixed; top:14px; left:50%; transform:translateX(-50%); background:#102a1e; border:1px solid var(--accent); color:#fff7dd;
+  padding:10px 16px; border-radius:12px; z-index:80; font-size:14px; max-width:90vw; animation:toastin .3s ease;}
+@keyframes toastin{from{opacity:0; transform:translate(-50%,-10px);} to{opacity:1; transform:translate(-50%,0);}}
+.winmodal h1{font-size:26px; background:linear-gradient(90deg,#ffd166,#ff8fae); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.scoretable{width:100%; border-collapse:collapse; margin-top:8px;}
+.scoretable td,.scoretable th{padding:6px 8px; text-align:left; border-bottom:1px solid var(--glass-bd); font-size:13px;}
+@keyframes popcard{from{transform:scale(.4) rotate(-15deg); opacity:0;} to{transform:scale(1) rotate(0); opacity:1;}}
+.popanim{animation:popcard .25s ease;}
+@keyframes sweepaway{to{transform:translateY(-120px) scale(.6); opacity:0;}}
+.sweeping{animation:sweepaway .4s ease forwards;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ===================== Net: PeerJS (WebRTC) oda sistemi ===================== */
+const Net = (() => {
+  let gid = "oyun", peer = null, hostConn = null, conns = {}, myId = null, hostId = null, roomCode = null;
+  let amHost = false, myName = "", mine = {}, roster = [], state = null, secretObj = null;
+  const L = { update: [], action: [], whisper: [], close: [], topics: {} };
+  const PREFIX = "dcoyun-v1-";
+  const clean = (s, n = 16) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, n);
+  const fire = (arr, ...a) => arr.forEach(fn => { try { fn(...a); } catch (e) { console.error(e); } });
+  const pid = code => PREFIX + gid + "-" + String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+  function init(gameId) { gid = String(gameId || "oyun").toLowerCase().replace(/[^a-z0-9]/g, ""); return typeof Peer !== "undefined"; }
+
+  function makePeer(id) {
+    return new Promise((res, rej) => {
+      if (typeof Peer === "undefined") return rej(new Error("Bağlantı kütüphanesi yüklenemedi. İnternetini kontrol et."));
+      const p = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 });
+      const t = setTimeout(() => { rej(new Error("Sunucuya bağlanılamadı, tekrar dene.")); try { p.destroy(); } catch (e) {} }, 15000);
+      p.on("open", i => { clearTimeout(t); res(p); });
+      p.on("error", e => { clearTimeout(t); rej(e); });
+    });
+  }
+
+  function rosterPublic() { return roster.map(r => ({ peer: r.peer, name: r.name, mine: r.mine || {} })); }
+  function broadcast(msg, except) { Object.entries(conns).forEach(([id, c]) => { if (id !== except && c.open) { try { c.send(msg); } catch (e) {} } }); }
+  function sendRoster() { broadcast({ k: "r", r: rosterPublic() }); fire(L.update); }
+
+  async function host(name, code) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = true;
+    let tries = code ? 1 : 6, last;
+    while (tries-- > 0) {
+      const c = code ? String(code).toUpperCase() : randomCode();
+      try { peer = await makePeer(pid(c)); roomCode = c; break; }
+      catch (e) { last = e; if (e && e.type === "unavailable-id") { if (code) throw new Error("Bu kodla zaten bir oda var."); continue; } throw new Error(e && e.message || "Oda kurulamadı"); }
+    }
+    if (!peer) throw last || new Error("Oda kurulamadı");
+    myId = peer.id; hostId = myId;
+    roster = [{ peer: myId, name: myName, mine }];
+    peer.on("connection", conn => {
+      conn.on("open", () => {
+        conn.on("data", d => onHostData(conn, d));
+      });
+      conn.on("close", () => dropPeer(conn.peer));
+      conn.on("error", () => dropPeer(conn.peer));
+    });
+    peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    fire(L.update);
+    return roomCode;
+  }
+  function dropPeer(id) {
+    if (!conns[id]) return;
+    delete conns[id]; roster = roster.filter(r => r.peer !== id);
+    fire(L.action, id, { t: "_leave" }); sendRoster();
+  }
+  function onHostData(conn, d) {
+    if (!d || typeof d !== "object") return;
+    const id = conn.peer;
+    if (d.k === "hello") {
+      if (roster.length >= 16) { try { conn.send({ k: "full" }); } catch (e) {} setTimeout(() => conn.close(), 300); return; }
+      conns[id] = conn;
+      let nm = clean(d.name) || "Oyuncu"; const base = nm; let i = 2;
+      while (roster.some(r => r.name === nm)) nm = base.slice(0, 13) + " " + (i++);
+      roster = roster.filter(r => r.peer !== id).concat([{ peer: id, name: nm, mine: {} }]);
+      conn.send({ k: "welcome", me: id, host: myId, r: rosterPublic(), s: state });
+      sendRoster(); fire(L.action, id, { t: "_join" });
+      return;
+    }
+    if (!conns[id]) return;
+    if (d.k === "a") fire(L.action, id, d.a || {});
+    else if (d.k === "m") { const r = roster.find(x => x.peer === id); if (r) { r.mine = Object.assign({}, r.mine, d.m || {}); sendRoster(); } }
+  }
+
+  async function join(code, name) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = false;
+    roomCode = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (roomCode.length < 3) throw new Error("Oda kodunu yaz.");
+    peer = await makePeer();
+    myId = peer.id;
+    return new Promise((res, rej) => {
+      let done = false;
+      const t = setTimeout(() => { if (!done) { done = true; rej(new Error("Oda bulunamadı ya da bağlantı kurulamadı.")); leave(); } }, 15000);
+      peer.on("error", e => { if (!done && e && e.type === "peer-unavailable") { done = true; clearTimeout(t); rej(new Error("Bu kodla oda yok.")); leave(); } });
+      const c = peer.connect(pid(roomCode), { reliable: true });
+      hostConn = c;
+      c.on("open", () => c.send({ k: "hello", name: myName }));
+      c.on("data", d => {
+        if (!d || typeof d !== "object") return;
+        if (d.k === "full") { if (!done) { done = true; clearTimeout(t); rej(new Error("Oda dolu.")); } return; }
+        if (d.k === "welcome") { hostId = d.host; roster = d.r || []; state = d.s; if (!done) { done = true; clearTimeout(t); res(true); } fire(L.update); return; }
+        if (d.k === "r") { roster = d.r || []; fire(L.update); }
+        else if (d.k === "s") { state = d.s; fire(L.update); }
+        else if (d.k === "e") { fire(L.topics[d.t] || [], d.d); }
+        else if (d.k === "w") { secretObj = d.w; fire(L.whisper, d.w); fire(L.update); }
+      });
+      c.on("close", () => { if (done) fire(L.close, "Ev sahibiyle bağlantı koptu."); });
+      peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    });
+  }
+
+  function leave() {
+    try { if (hostConn) hostConn.close(); } catch (e) {}
+    Object.values(conns).forEach(c => { try { c.close(); } catch (e) {} });
+    try { if (peer) peer.destroy(); } catch (e) {}
+    peer = null; hostConn = null; conns = {}; roster = []; state = null; secretObj = null; amHost = false; hostId = null; myId = null; mine = {};
+  }
+
+  function publish(s) { if (!amHost) return; state = s; broadcast({ k: "s", s }); fire(L.update); }
+  function emit(topic, data) { if (!amHost) return; broadcast({ k: "e", t: topic, d: data }); fire(L.topics[topic] || [], data); }
+  function act(obj) {
+    if (amHost) { queueMicrotask(() => fire(L.action, myId, obj || {})); return; }
+    if (hostConn && hostConn.open) { try { hostConn.send({ k: "a", a: obj }); } catch (e) {} }
+  }
+  function whisper(id, obj) {
+    if (!amHost) return;
+    if (id === myId) { secretObj = obj; fire(L.whisper, obj); fire(L.update); return; }
+    const c = conns[id]; if (c && c.open) { try { c.send({ k: "w", w: obj }); } catch (e) {} }
+  }
+  function setMine(patch) {
+    mine = Object.assign({}, mine, patch);
+    if (amHost) { const r = roster.find(x => x.peer === myId); if (r) r.mine = Object.assign({}, r.mine, patch); sendRoster(); }
+    else if (hostConn && hostConn.open) { try { hostConn.send({ k: "m", m: patch }); } catch (e) {} }
+  }
+  function players() { return roster.map(r => ({ peer: r.peer, name: clean(r.name), isMe: r.peer === myId, isHost: r.peer === hostId, mine: r.mine || {} })); }
+  function randomCode() { return Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPRSTUVYZ"[Math.floor(Math.random() * 21)]).join(""); }
+  function inviteLink(code) { const u = new URL(location.href); u.searchParams.set("oda", code || roomCode || ""); return u.toString(); }
+  function codeFromUrl() { try { return (new URL(location.href).searchParams.get("oda") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); } catch (e) { return ""; } }
+
+  return {
+    init, host, join, leave, publish, emit, act, whisper, setMine, players, randomCode, inviteLink, codeFromUrl,
+    isHost: () => amHost, me: () => myId, code: () => roomCode, connected: () => !!(amHost ? peer : (hostConn && hostConn.open)),
+    state: () => state, secret: () => secretObj,
+    onUpdate: f => L.update.push(f), onAction: f => L.action.push(f), onWhisper: f => L.whisper.push(f), onClose: f => L.close.push(f),
+    on: (t, f) => (L.topics[t] = L.topics[t] || []).push(f)
+  };
+})();
+/* =================== /Net =================== */
+
+/* ===================== Pişti oyun mantığı (saf fonksiyonlar, test edilmiş) ===================== */
+const SUITS = ["♠", "♥", "♦", "♣"];
+const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+function freshDeck() { const d = []; for (const s of SUITS) for (const r of RANKS) d.push({ r, s }); return d; }
+function pshuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function pNewGame(numPlayers, targetScore) {
+  return {
+    numPlayers, targetScore: targetScore || 101,
+    totals: Array.from({ length: numPlayers }, () => 0),
+    round: 0,
+    ...pStartRound(numPlayers)
+  };
+}
+function pStartRound(numPlayers) {
+  let deck = pshuffle(freshDeck());
+  const hands = Array.from({ length: numPlayers }, () => []);
+  for (let r = 0; r < 4; r++) for (let p = 0; p < numPlayers; p++) hands[p].push(deck.pop());
+  let table = [];
+  let tries = 0;
+  while (table.length < 4 && tries < 200) {
+    tries++;
+    const c = deck.pop();
+    if (!c) break;
+    if (c.r === "J") { deck.unshift(c); continue; }
+    table.push(c);
+  }
+  return {
+    deck, hands, table,
+    captured: Array.from({ length: numPlayers }, () => []),
+    lastCapturer: null, turn: 0,
+    pistiEvents: Array.from({ length: numPlayers }, () => 0),
+    phase: "play", lastAction: null,
+  };
+}
+function pCardsNeedRedeal(state) { return state.hands.every(h => h.length === 0); }
+function pPlayCard(state, playerIdx, cardIdx) {
+  if (state.phase !== "play") return { ok: false, reason: "tur bitti" };
+  if (playerIdx !== state.turn) return { ok: false, reason: "sıra sende değil" };
+  const hand = state.hands[playerIdx];
+  if (!hand || cardIdx < 0 || cardIdx >= hand.length) return { ok: false, reason: "geçersiz kart" };
+  const card = hand[cardIdx];
+  const tableTop = state.table.length ? state.table[state.table.length - 1] : null;
+  const tableWasSingle = state.table.length === 1;
+  const tableWasEmpty = state.table.length === 0;
+  hand.splice(cardIdx, 1);
+  let captured = null, pisti = false;
+  const matches = tableTop && tableTop.r === card.r;
+  const isJack = card.r === "J";
+  if (!tableWasEmpty && (matches || isJack)) {
+    captured = state.table.concat([card]);
+    state.table = [];
+    state.captured[playerIdx] = state.captured[playerIdx].concat(captured);
+    state.lastCapturer = playerIdx;
+    if (tableWasSingle && matches && !isJack) { pisti = true; state.pistiEvents[playerIdx]++; }
+  } else {
+    state.table.push(card);
+  }
+  state.lastAction = { playerIdx, card, captured, pisti };
+  state.turn = (playerIdx + 1) % state.numPlayers;
+  pMaybeRedealOrEnd(state);
+  return { ok: true, captured, pisti };
+}
+function pMaybeRedealOrEnd(state) {
+  if (!pCardsNeedRedeal(state)) return;
+  if (state.deck.length > 0) {
+    for (let r = 0; r < 4; r++) for (let p = 0; p < state.numPlayers; p++) { const c = state.deck.pop(); if (c) state.hands[p].push(c); }
+  } else {
+    if (state.table.length > 0 && state.lastCapturer !== null) {
+      state.captured[state.lastCapturer] = state.captured[state.lastCapturer].concat(state.table);
+      state.table = [];
+    }
+    state.phase = "roundOver";
+  }
+}
+const SCORES = { pisti: 10, mostCards: 3, twoClubs: 2, tenDiamonds: 3, ace: 1, jack: 1 };
+function pScoreRound(state) {
+  const n = state.numPlayers;
+  const cardCounts = state.captured.map(c => c.length);
+  const maxCount = Math.max(...cardCounts);
+  const maxHolders = cardCounts.map((c, i) => c === maxCount ? i : -1).filter(i => i >= 0);
+  const pts = Array.from({ length: n }, () => 0);
+  for (let p = 0; p < n; p++) {
+    for (const c of state.captured[p]) {
+      if (c.r === "2" && c.s === "♣") pts[p] += SCORES.twoClubs;
+      if (c.r === "10" && c.s === "♦") pts[p] += SCORES.tenDiamonds;
+      if (c.r === "A") pts[p] += SCORES.ace;
+      if (c.r === "J") pts[p] += SCORES.jack;
+    }
+    pts[p] += state.pistiEvents[p] * SCORES.pisti;
+  }
+  if (maxHolders.length === 1) pts[maxHolders[0]] += SCORES.mostCards;
+  return pts;
+}
+function pApplyRoundScoreToTotals(game) {
+  const pts = pScoreRound(game);
+  pts.forEach((p, i) => { game.totals[i] += p; });
+  return pts;
+}
+function pIsGameOver(game) { return game.totals.some(t => t >= game.targetScore); }
+function pNextRound(game) { game.round++; Object.assign(game, pStartRound(game.numPlayers)); }
+function pBotChooseCard(state, playerIdx) {
+  const hand = state.hands[playerIdx];
+  if (!hand.length) return -1;
+  const top = state.table.length ? state.table[state.table.length - 1] : null;
+  if (top) {
+    let matchIdx = hand.findIndex(c => c.r === top.r);
+    if (matchIdx >= 0) return matchIdx;
+    if (state.table.length >= 2) {
+      const jackIdx = hand.findIndex(c => c.r === "J");
+      if (jackIdx >= 0) return jackIdx;
+    }
+  }
+  let safe = hand.findIndex(c => !(c.r === "A" || c.r === "J" || (c.r === "2" && c.s === "♣") || (c.r === "10" && c.s === "♦")));
+  return safe >= 0 ? safe : 0;
+}
+if (typeof module !== "undefined") module.exports = {
+  SUITS, RANKS, freshDeck, pshuffle, pNewGame, pStartRound, pCardsNeedRedeal, pPlayCard, pMaybeRedealOrEnd,
+  pScoreRound, pApplyRoundScoreToTotals, pIsGameOver, pNextRound, pBotChooseCard, SCORES
+};
+
+/* ===================== Ses (Web Audio) ===================== */
+const Snd = (() => {
+  let ctx = null, muted = false;
+  try { muted = localStorage.getItem("pisti_muted") === "1"; } catch(e){}
+  function ac(){ if (!ctx) { try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return ctx; }
+  function tone(freq, dur, type, vol){
+    if (muted) return; const c = ac(); if (!c) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type||"sine"; o.frequency.value = freq;
+    g.gain.value = (vol!=null?vol:.08);
+    o.connect(g); g.connect(c.destination);
+    const t0 = c.currentTime;
+    g.gain.setValueAtTime(g.gain.value, t0);
+    g.gain.exponentialRampToValueAtTime(.001, t0+dur);
+    o.start(t0); o.stop(t0+dur+.02);
+  }
+  return {
+    deal(){ tone(500,.05,"triangle",.05); },
+    place(){ tone(320,.06,"square",.05); },
+    capture(){ tone(660,.09,"triangle"); setTimeout(()=>tone(880,.12,"triangle"),80); },
+    pisti(){ [660,880,1100,1320].forEach((f,i)=>setTimeout(()=>tone(f,.18,"triangle"),i*80)); },
+    win(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.25,"triangle"),i*90)); },
+    toggleMute(){ muted = !muted; try{ localStorage.setItem("pisti_muted", muted?"1":"0"); }catch(e){} return muted; },
+    isMuted(){ return muted; }
+  };
+})();
+
+/* ===================== Kart görseli (SVG) ===================== */
+const SUIT_COLOR = { "♠":"#1a1a1a", "♣":"#1a1a1a", "♥":"#d9304a", "♦":"#d9304a" };
+function cardSvg(card, w, h){
+  w = w||76; h = h||106;
+  const col = SUIT_COLOR[card.s];
+  return `<svg width="${w}" height="${h}" viewBox="0 0 76 106">
+    <rect x="1" y="1" width="74" height="104" rx="9" fill="#fffaf2" stroke="#d8cdb8" stroke-width="1.5"/>
+    <text x="8" y="22" font-size="16" font-weight="800" fill="${col}" font-family="Segoe UI, Arial">${card.r}</text>
+    <text x="8" y="36" font-size="14" fill="${col}" font-family="Arial">${card.s}</text>
+    <text x="38" y="62" font-size="30" fill="${col}" text-anchor="middle" font-family="Arial">${card.s}</text>
+    <text x="68" y="96" font-size="16" font-weight="800" fill="${col}" text-anchor="end" font-family="Segoe UI, Arial" transform="rotate(180 68 96) translate(8,-8)"></text>
+    <g transform="translate(76,106) rotate(180)">
+      <text x="8" y="22" font-size="16" font-weight="800" fill="${col}" font-family="Segoe UI, Arial">${card.r}</text>
+      <text x="8" y="36" font-size="14" fill="${col}" font-family="Arial">${card.s}</text>
+    </g>
+  </svg>`;
+}
+function cardBackSvg(w,h){
+  w = w||76; h = h||106;
+  return `<svg width="${w}" height="${h}" viewBox="0 0 76 106">
+    <rect x="1" y="1" width="74" height="104" rx="9" fill="#0e5c3f" stroke="#ffd166" stroke-width="2"/>
+    <rect x="9" y="9" width="58" height="88" rx="6" fill="none" stroke="#ffd166" stroke-width="1.5" opacity=".6"/>
+    <circle cx="38" cy="53" r="18" fill="none" stroke="#ffd166" stroke-width="1.5" opacity=".6"/>
+  </svg>`;
+}
+
+const ICO = {
+  back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  mute: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 5V4L8 9H4z"/></svg>',
+  unmute: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M16 9a5 5 0 010 6M19 6a9 9 0 010 12" stroke-linecap="round"/></svg>',
+  rules: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16l-7-3-7 3V4z"/></svg>',
+  crown: '<svg width="15" height="15" viewBox="0 0 24 24" fill="#ffd700"><path d="M3 18h18l-2-9-5 4-4-7-4 7-5-4z"/></svg>',
+  robot: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="9" width="14" height="10" rx="2"/><path d="M12 9V5M9 3h6" stroke-linecap="round"/><circle cx="9.5" cy="14" r="1.2" fill="currentColor"/><circle cx="14.5" cy="14" r="1.2" fill="currentColor"/></svg>'
+};
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+
+/* ===================== Uygulama durumu ===================== */
+let screen = "lobby"; // lobby | room | solo
+let joinCodeInput = Net.codeFromUrl();
+let myName = "";
+try { myName = localStorage.getItem("pisti_name") || ""; } catch(e){}
+let lastError = "";
+let busy = false;
+let rulesOpen = false;
+let toastMsg = "";
+let toastTimer = null;
+let soloGame = null;
+let soloNumPlayers = 2;
+let soloBusy = false;
+let soloScoreShown = false;
+
+function saveName(n){ try{ localStorage.setItem("pisti_name", n); }catch(e){} }
+function showToast(msg){ toastMsg = msg; render(); clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ toastMsg=""; render(); }, 1800); }
+
+/* ---------------- Host: oyun motoru (online) ---------------- */
+function hostInitialState(){
+  return { phase:"lobby", names:{}, order:[], bots:[], game:null, botCounter:0, targetScore:101 };
+}
+function hostPublishMerge(patch){
+  const s = Object.assign({}, Net.state() || hostInitialState(), patch);
+  Net.publish(s);
+}
+function allPlayersWithBots(){
+  const real = Net.players();
+  const bots = (Net.state() && Net.state().bots) || [];
+  return real.concat(bots.map(b => ({ peer: b.id, name: b.name, isMe:false, isHost:false, isBot:true, mine:{} })));
+}
+function hostAddBot(){
+  const s = Net.state() || hostInitialState();
+  if ((Net.players().length + s.bots.length) >= 4) return;
+  const nm = "Bot " + ["Ayşe","Mehmet","Zeynep","Can"][s.botCounter % 4] + (s.botCounter>3? " "+s.botCounter:"");
+  const bots = s.bots.concat([{ id:"bot_"+Date.now()+Math.random().toString(36).slice(2,5), name: nm }]);
+  hostPublishMerge({ bots, botCounter: s.botCounter+1 });
+}
+function hostRemoveBot(id){
+  const s = Net.state() || hostInitialState();
+  hostPublishMerge({ bots: s.bots.filter(b=>b.id!==id) });
+}
+function hostStartGame(){
+  const players = allPlayersWithBots();
+  if (players.length < 2 || players.length > 4) { lastError = "2-4 oyuncu gerekli (bot eklenebilir)."; render(); return; }
+  const order = players.map(p=>p.peer);
+  const names = {}; players.forEach(p=>names[p.peer]=p.name);
+  const game = pNewGame(players.length, Net.state().targetScore || 101);
+  hostPublishMerge({ phase:"game", order, names, game, bots: Net.state().bots||[] });
+  whisperHands(game, order);
+  scheduleBotPlay();
+}
+function whisperHands(game, order){
+  order.forEach((peerId, i) => {
+    if ((Net.state().bots||[]).some(b=>b.id===peerId)) return;
+    Net.whisper(peerId, { hand: game.hands[i] });
+  });
+}
+function hostPlay(peerId, cardIdx){
+  const s = Net.state(); if (!s || s.phase!=="game") return;
+  const g = s.game; if (g.phase!=="play") return;
+  const idx = s.order.indexOf(peerId);
+  if (idx !== g.turn) return;
+  const handLenBefore = g.hands.map(h=>h.length);
+  const r = pPlayCard(g, idx, cardIdx);
+  if (!r.ok) return;
+  hostPublishMerge({ game: g });
+  whisperHands(g, s.order);
+  if (g.phase === "roundOver") {
+    const pts = pApplyRoundScoreToTotals(g);
+    hostPublishMerge({ game: g, roundPts: pts });
+  } else {
+    scheduleBotPlay();
+  }
+}
+function hostNextRound(){
+  const s = Net.state(); if (!s) return;
+  const g = s.game;
+  if (pIsGameOver(g)) { hostPublishMerge({ game: g }); return; }
+  pNextRound(g);
+  hostPublishMerge({ game: g, roundPts: null });
+  whisperHands(g, s.order);
+  scheduleBotPlay();
+}
+function hostBackToLobby(){ hostPublishMerge({ phase:"lobby", game:null }); }
+
+function scheduleBotPlay(){
+  setTimeout(()=>{
+    const s = Net.state(); if (!s || s.phase!=="game" || !Net.isHost()) return;
+    const g = s.game; if (!g || g.phase!=="play") return;
+    const peerId = s.order[g.turn];
+    const isBot = (s.bots||[]).some(b=>b.id===peerId);
+    if (!isBot) return;
+    const cardIdx = pBotChooseCard(g, g.turn);
+    if (cardIdx >= 0) hostPlay(peerId, cardIdx);
+  }, 700 + Math.random()*700);
+}
+
+/* ---------------- Net event wiring (online mod) ---------------- */
+Net.onUpdate(render);
+Net.onAction((peer, act) => {
+  if (!Net.isHost()) return;
+  if (act.t === "_join" || act.t === "_leave") { render(); return; }
+  if (act.t === "add_bot") hostAddBot();
+  else if (act.t === "remove_bot") hostRemoveBot(act.id);
+  else if (act.t === "set_target") hostPublishMerge({ targetScore: act.value });
+  else if (act.t === "start_game") hostStartGame();
+  else if (act.t === "play") hostPlay(peer, act.cardIdx);
+  else if (act.t === "next_round") hostNextRound();
+  else if (act.t === "to_lobby") hostBackToLobby();
+});
+let myHand = [];
+Net.onWhisper(obj => { if (obj && obj.hand) myHand = obj.hand; render(); });
+Net.onClose(reason => { screen = "closed"; lastError = reason; render(); });
+
+/* ===================== Render ===================== */
+const app = document.getElementById("app");
+function render(){
+  try{ wakeLock(); }catch(e){}
+  app.innerHTML = "";
+  const back = document.createElement("a");
+  back.href = "../index.html"; back.className = "back"; back.innerHTML = ICO.back + "Oyunlar";
+  app.appendChild(back);
+
+  if (screen === "closed") return renderClosed();
+  if (screen === "lobby") return renderLobby();
+  if (screen === "solo") return renderSolo();
+  if (screen === "room") return renderRoom();
+  renderLobby();
+
+  if (toastMsg) { const t = document.createElement("div"); t.className="toast"; t.textContent = toastMsg; document.body.appendChild(t); }
+}
+function renderClosed(){
+  const c = document.createElement("div"); c.className="card center";
+  const h = document.createElement("h2"); h.textContent = "Bağlantı kesildi";
+  const p = document.createElement("p"); p.textContent = lastError || "Ev sahibi ayrıldı.";
+  const b = document.createElement("button"); b.className="btn"; b.textContent="Lobiye dön";
+  b.onclick = () => { screen="lobby"; render(); };
+  c.append(h,p,b); app.appendChild(c);
+}
+function topBarLogo(){
+  const bar = document.createElement("div"); bar.className="topbar";
+  const logo = document.createElement("div"); logo.className="logo"; logo.textContent = "🃏 PİŞTİ";
+  const right = document.createElement("div"); right.style.display="flex"; right.style.gap="8px";
+  const mute = document.createElement("div"); mute.className="iconbtn"; mute.innerHTML = Snd.isMuted()?ICO.mute:ICO.unmute;
+  mute.onclick = ()=>{ Snd.toggleMute(); render(); };
+  const rules = document.createElement("div"); rules.className="iconbtn"; rules.innerHTML = ICO.rules;
+  rules.onclick = ()=>{ rulesOpen = true; render(); };
+  right.append(mute, rules);
+  bar.append(logo, right);
+  app.appendChild(bar);
+  if (rulesOpen) renderRulesModal();
+}
+function renderRulesModal(){
+  const bg = document.createElement("div"); bg.className="modal-bg";
+  bg.onclick = (e)=>{ if (e.target===bg){ rulesOpen=false; render(); } };
+  const m = document.createElement("div"); m.className="modal";
+  m.innerHTML = `<h2>Nasıl Oynanır?</h2>
+  <p>Herkese 4'er kart dağıtılır, masaya da 4 kart açılır. Sırayla elindeki bir kartı masaya atarsın.</p>
+  <p>Masadaki üstteki kartla aynı değerdeyse (aynı sayı/resim, renk önemsiz) masayı toplarsın. <b>Vale (J)</b> her zaman masayı toplar (masa boş değilse).</p>
+  <p><b>Pişti:</b> Masada TEK kart varken aynı değerle (Vale hariç) yakalarsan bonus kazanırsın!</p>
+  <p>Eller bitince yeni kart dağıtılır (masaya yeni kart konmaz), deste bitene kadar devam eder. Son yakalayan, masada kalan kartları da alır.</p>
+  <p>Puanlama: 2♣ = 2 puan, 10♦ = 3 puan, her As = 1 puan, her Vale = 1 puan, en çok kart toplayana +3 bonus, her pişti 10 puan. Hedef puana ilk ulaşan kazanır!</p>`;
+  const close = document.createElement("button"); close.className="btn secondary"; close.style.marginTop="10px"; close.textContent="Kapat";
+  close.onclick = ()=>{ rulesOpen=false; render(); };
+  m.appendChild(close);
+  bg.appendChild(m); app.appendChild(bg);
+}
+
+/* ----- Lobi ----- */
+function renderLobby(){
+  topBarLogo();
+  const card = document.createElement("div"); card.className="card";
+  const h = document.createElement("h2"); h.textContent = "Pişti'ye hoş geldin";
+  const p = document.createElement("p"); p.textContent = "Bir oda kur, arkadaşının kodunu gir ya da tek başına botlarla dene.";
+  card.append(h,p);
+  const nameInput = document.createElement("input");
+  nameInput.type="text"; nameInput.placeholder="Adın"; nameInput.value = myName; nameInput.maxLength=16;
+  nameInput.style.marginBottom="10px";
+  nameInput.oninput = e => { myName = e.target.value; saveName(myName); };
+  card.appendChild(nameInput);
+  if (lastError){ const err=document.createElement("p"); err.style.color="var(--bad)"; err.textContent=lastError; card.appendChild(err); }
+
+  const row = document.createElement("div"); row.className="row"; row.style.marginBottom="10px";
+  const hostBtn = document.createElement("button"); hostBtn.className="btn"; hostBtn.textContent = busy? "Kuruluyor…" : "Oda kur"; hostBtn.disabled=busy;
+  hostBtn.onclick = async () => {
+    if (!myName.trim()) { lastError="Önce adını yaz."; render(); return; }
+    busy = true; lastError=""; render();
+    try {
+      if (!Net.init("pisti")) throw new Error("Bağlantı kütüphanesi yüklenemedi.");
+      await Net.host(myName.trim());
+      Net.publish(hostInitialState());
+      screen = "room"; busy=false; render();
+    } catch(e){ lastError = e.message || "Oda kurulamadı."; busy=false; render(); }
+  };
+  const joinBtn = document.createElement("button"); joinBtn.className="btn secondary"; joinBtn.textContent="Odaya katıl";
+  joinBtn.onclick = () => { screen = "joinform"; render(); };
+  row.append(hostBtn, joinBtn);
+  card.appendChild(row);
+
+  const soloBtn = document.createElement("button"); soloBtn.className="btn secondary"; soloBtn.textContent="🤖 Tek başına botla oyna";
+  soloBtn.onclick = () => { startSolo(2); };
+  card.appendChild(soloBtn);
+
+  app.appendChild(card);
+  if (screen === "joinform") renderJoinForm();
+}
+function renderJoinForm(){
+  const card = document.createElement("div"); card.className="card";
+  const h = document.createElement("h3"); h.textContent="Odaya Katıl";
+  const codeInput = document.createElement("input"); codeInput.type="text"; codeInput.placeholder="ODA KODU";
+  codeInput.value = joinCodeInput; codeInput.style.textTransform="uppercase"; codeInput.style.marginBottom="10px";
+  codeInput.oninput = e => joinCodeInput = e.target.value.toUpperCase();
+  const btn = document.createElement("button"); btn.className="btn"; btn.textContent = busy ? "Bağlanıyor…" : "Katıl"; btn.disabled=busy;
+  btn.onclick = async () => {
+    if (!myName.trim()) { lastError="Önce adını yaz."; render(); return; }
+    busy=true; lastError=""; render();
+    try {
+      if (!Net.init("pisti")) throw new Error("Bağlantı kütüphanesi yüklenemedi.");
+      await Net.join(joinCodeInput, myName.trim());
+      screen = "room"; busy=false; render();
+    } catch(e){ lastError = e.message || "Katılamadı."; busy=false; render(); }
+  };
+  card.append(h, codeInput, btn);
+  app.appendChild(card);
+}
+
+/* ----- Oda (online) ----- */
+function renderRoom(){
+  topBarLogo();
+  const s = Net.state();
+  if (!s || s.phase === "lobby") return renderRoomLobby(s || hostInitialState());
+  if (s.phase === "game") return renderGameScreen(s, false);
+  renderRoomLobby(s);
+}
+function renderRoomLobby(s){
+  const card = document.createElement("div"); card.className="card";
+  const codeLbl = document.createElement("div"); codeLbl.className="muted center"; codeLbl.textContent="Oda kodu";
+  const code = document.createElement("div"); code.className="code"; code.textContent = Net.code();
+  card.append(codeLbl, code);
+  const copyBtn = document.createElement("button"); copyBtn.className="btn secondary"; copyBtn.textContent="📋 Davet linkini kopyala";
+  copyBtn.onclick = async () => {
+    const link = Net.inviteLink();
+    try { await navigator.clipboard.writeText(link); copyBtn.textContent = "Kopyalandı ✓"; }
+    catch(e){ prompt("Linki kopyala:", link); }
+    setTimeout(()=>copyBtn.textContent="📋 Davet linkini kopyala", 1500);
+  };
+  card.appendChild(copyBtn);
+  app.appendChild(card);
+
+  const list = document.createElement("div"); list.className="card";
+  const total = Net.players().length + (s.bots||[]).length;
+  const title = document.createElement("h3"); title.textContent = "Oyuncular (" + total + "/4)";
+  list.appendChild(title);
+  const ul = document.createElement("ul"); ul.className="playerlist";
+  allPlayersWithBots().forEach(p=>{
+    const li = document.createElement("li"); li.className="plitem";
+    const av = document.createElement("div"); av.className="avatar"+(p.isBot?" bot":""); av.textContent=(p.name||"?").slice(0,1).toUpperCase();
+    const nm = document.createElement("div"); nm.className="plname"; nm.textContent = p.name + (p.isMe?" (sen)":"");
+    li.append(av, nm);
+    if (p.isHost){ const c=document.createElement("span"); c.className="crown"; c.innerHTML=ICO.crown; li.appendChild(c); }
+    if (p.isBot && Net.isHost()){
+      const rm = document.createElement("button"); rm.className="btn danger small"; rm.textContent="Çıkar";
+      rm.onclick = ()=> Net.act({t:"remove_bot", id:p.peer});
+      li.appendChild(rm);
+    }
+    ul.appendChild(li);
+  });
+  list.appendChild(ul);
+  app.appendChild(list);
+
+  if (Net.isHost()){
+    const actions = document.createElement("div"); actions.className="card";
+    if (total < 4){
+      const addBot = document.createElement("button"); addBot.className="btn secondary"; addBot.style.marginBottom="8px";
+      addBot.innerHTML = ICO.robot + " Bot ekle";
+      addBot.onclick = () => Net.act({t:"add_bot"});
+      actions.appendChild(addBot);
+    }
+    const start = document.createElement("button"); start.className="btn"; start.textContent="Oyunu Başlat";
+    start.disabled = total < 2;
+    start.onclick = () => Net.act({t:"start_game"});
+    actions.appendChild(start);
+    if (lastError){ const err=document.createElement("p"); err.style.color="var(--bad)"; err.textContent=lastError; actions.appendChild(err); }
+    app.appendChild(actions);
+  } else {
+    const c = document.createElement("div"); c.className="card center"; c.innerHTML="<p>Ev sahibinin oyunu başlatmasını bekliyorsun<span class='loading-dots'></span></p>";
+    app.appendChild(c);
+  }
+}
+
+/* ----- Tek başına (solo bot) mod ----- */
+function startSolo(numPlayers){
+  soloNumPlayers = numPlayers;
+  soloGame = pNewGame(numPlayers, 51);
+  soloScoreShown = false;
+  screen = "solo"; render();
+  setTimeout(soloAfterChange, 400);
+}
+function soloNames(){
+  const n = {}; n[0] = myName.trim() || "Sen";
+  for (let i=1;i<soloNumPlayers;i++) n[i] = "Bot " + i;
+  return n;
+}
+function soloAfterChange(){
+  if (soloBusy) return;
+  const g = soloGame;
+  if (!g || g.phase !== "play") { render(); return; }
+  if (g.turn === 0) { render(); return; }
+  soloBusy = true;
+  setTimeout(()=>{
+    const idx = pBotChooseCard(g, g.turn);
+    if (idx >= 0) {
+      const r = pPlayCard(g, g.turn, idx);
+      if (r.pisti) { Snd.pisti(); showToast("Pişti! Bot " + g.turn + " masayı topladı 🎉"); }
+      else if (r.captured) Snd.capture(); else Snd.place();
+    }
+    soloBusy = false;
+    if (g.phase === "roundOver") pApplyRoundScoreToTotals(g);
+    render();
+    if (g.phase === "play" && g.turn !== 0) setTimeout(soloAfterChange, 600);
+  }, 600 + Math.random()*500);
+}
+function renderSolo(){
+  topBarLogo();
+  renderGameScreen({ game: soloGame, names: soloNames(), order: Array.from({length:soloNumPlayers},(_,i)=>i) }, true);
+}
+
+/* ----- Ortak oyun ekranı (online + solo) ----- */
+function renderGameScreen(s, isSolo){
+  const g = s.game;
+  const names = s.names;
+  const myIdx = isSolo ? 0 : (s.order||[]).indexOf(Net.me());
+  const hand = isSolo ? g.hands[0] : myHand;
+
+  const scorebar = document.createElement("div"); scorebar.className="scorebar";
+  for (let i=0;i<g.numPlayers;i++){
+    const b = document.createElement("div"); b.className="pbadge"+(g.turn===i && g.phase==="play"?" turn":"");
+    const nm = document.createElement("div");
+    const n1 = document.createElement("div"); n1.className="pname2"; n1.textContent = esc(names[i] || names[s.order ? s.order[i] : i] || ("Oyuncu "+(i+1)));
+    const n2 = document.createElement("div"); n2.className="pmeta"; n2.textContent = "Toplam: " + (g.totals ? g.totals[i] : 0) + " · Kart: " + g.captured[i].length;
+    nm.append(n1, n2);
+    b.appendChild(nm);
+    scorebar.appendChild(b);
+  }
+  app.appendChild(scorebar);
+
+  const tableWrap = document.createElement("div"); tableWrap.className="table-wrap";
+  const pinfo = document.createElement("div"); pinfo.className="pileinfo"; pinfo.textContent = "Masa: " + g.table.length + " kart · Deste: " + g.deck.length;
+  tableWrap.appendChild(pinfo);
+  const pile = document.createElement("div"); pile.className="pile";
+  if (g.table.length === 0) {
+    const empty = document.createElement("div"); empty.className="muted"; empty.textContent = "Masa boş";
+    pile.appendChild(empty);
+  } else {
+    const shown = g.table.slice(-3);
+    const stackWrap = document.createElement("div"); stackWrap.className="card-svg-wrap popanim";
+    shown.forEach((c,i)=>{
+      const d = document.createElement("div"); d.className="stackcard"; d.style.transform = `translate(${i*4}px, ${-i*4}px) rotate(${(i-1)*4}deg)`;
+      d.innerHTML = cardSvg(c);
+      stackWrap.appendChild(d);
+    });
+    pile.appendChild(stackWrap);
+  }
+  tableWrap.appendChild(pile);
+  app.appendChild(tableWrap);
+
+  const turnP = document.createElement("p"); turnP.className="muted center";
+  if (g.phase === "play") {
+    turnP.textContent = (g.turn === myIdx) ? "Sıra sende! Bir kart oyna." : (esc(names[g.turn]||("Oyuncu "+(g.turn+1))) + " oynuyor…");
+  }
+  app.appendChild(turnP);
+
+  const label = document.createElement("div"); label.className="handlabel"; label.textContent = "Elin (" + hand.length + " kart)";
+  app.appendChild(label);
+  const handWrap = document.createElement("div"); handWrap.className="hand-wrap";
+  const canPlay = g.phase === "play" && g.turn === myIdx;
+  hand.forEach((c, i) => {
+    const d = document.createElement("div"); d.className="hand-card"+(canPlay?"":" disabled");
+    d.innerHTML = cardSvg(c);
+    if (canPlay) d.onclick = () => {
+      if (isSolo) {
+        const r = pPlayCard(g, 0, i);
+        if (r.ok) {
+          if (r.pisti) { Snd.pisti(); showToast("Pişti! Bonus kazandın 🎉"); }
+          else if (r.captured) Snd.capture(); else Snd.place();
+          if (g.phase === "roundOver") pApplyRoundScoreToTotals(g);
+          render();
+          if (g.phase === "play" && g.turn !== 0) setTimeout(soloAfterChange, 500);
+        }
+      } else {
+        Net.act({t:"play", cardIdx:i});
+      }
+    };
+    handWrap.appendChild(d);
+  });
+  app.appendChild(handWrap);
+
+  if (g.phase === "roundOver") renderRoundOverModal(g, names, s, isSolo);
+}
+
+function renderRoundOverModal(g, names, s, isSolo){
+  const bg = document.createElement("div"); bg.className="modal-bg";
+  const m = document.createElement("div"); m.className="modal winmodal";
+  const gameOver = pIsGameOver(g);
+  const pts = g.captured.map((c,i)=> 0); // puanlar zaten totals'a eklendi; round puanlarını ayrıca gösterelim
+  let roundPts = isSolo ? null : (s.roundPts || null);
+  if (isSolo && !soloScoreShown) { soloScoreShown = true; }
+  const title = gameOver ? "🏆 Oyun Bitti!" : "El Bitti";
+  m.innerHTML = `<h1>${title}</h1>`;
+  const table = document.createElement("table"); table.className="scoretable";
+  table.innerHTML = "<tr><th>Oyuncu</th><th>Bu el topladığı kart</th><th>Pişti</th><th>Toplam puan</th></tr>";
+  for (let i=0;i<g.numPlayers;i++){
+    const tr = document.createElement("tr");
+    const nameTd = document.createElement("td"); nameTd.textContent = names[i] ? names[i] : ("Oyuncu "+(i+1));
+    const cardsTd = document.createElement("td"); cardsTd.textContent = g.captured[i].length;
+    const pistiTd = document.createElement("td"); pistiTd.textContent = g.pistiEvents[i];
+    const totalTd = document.createElement("td"); totalTd.textContent = g.totals[i];
+    tr.append(nameTd, cardsTd, pistiTd, totalTd);
+    table.appendChild(tr);
+  }
+  m.appendChild(table);
+  if (gameOver) {
+    const maxScore = Math.max(...g.totals);
+    const winners = g.totals.map((t,i)=>t===maxScore?i:-1).filter(i=>i>=0);
+    const winP = document.createElement("p"); winP.style.marginTop="10px"; winP.style.fontWeight="700"; winP.style.color="var(--accent)";
+    winP.textContent = "Kazanan: " + winners.map(i=>names[i]||("Oyuncu "+(i+1))).join(", ");
+    m.appendChild(winP);
+    if (!window.__pistiWinSoundPlayed) { Snd.win(); window.__pistiWinSoundPlayed = true; setTimeout(()=>window.__pistiWinSoundPlayed=false, 2000); }
+    const again = document.createElement("button"); again.className="btn"; again.style.marginTop="12px"; again.textContent="Tekrar Oyna 🔄";
+    again.onclick = () => {
+      if (isSolo) { startSolo(soloNumPlayers); }
+      else Net.act({t:"to_lobby"});
+    };
+    const lobby = document.createElement("button"); lobby.className="btn secondary"; lobby.style.marginTop="8px"; lobby.textContent="Lobiye dön";
+    lobby.onclick = () => { if (isSolo) { screen="lobby"; render(); } else Net.act({t:"to_lobby"}); };
+    m.append(again, lobby);
+  } else {
+    const next = document.createElement("button"); next.className="btn"; next.style.marginTop="12px"; next.textContent="Sonraki El →";
+    next.onclick = () => {
+      if (isSolo) { pNextRound(g); render(); setTimeout(soloAfterChange, 400); }
+      else Net.act({t:"next_round"});
+    };
+    if (isSolo || (!isSolo && Net.isHost())) m.appendChild(next);
+    else { const w = document.createElement("p"); w.textContent="Ev sahibinin devam etmesi bekleniyor…"; m.appendChild(w); }
+  }
+  bg.appendChild(m); app.appendChild(bg);
+}
+
+/* Wake lock */
+let wakeLockObj = null;
+async function wakeLock(){
+  if (wakeLockObj || !("wakeLock" in navigator)) return;
+  try { wakeLockObj = await navigator.wakeLock.request("screen"); } catch(e){}
+}
+
+render();
+</script>
+</body>
+</html>
