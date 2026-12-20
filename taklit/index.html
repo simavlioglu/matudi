@@ -102,6 +102,12 @@
   @keyframes micpulse{0%,100%{filter:drop-shadow(0 0 4px rgba(255,61,110,.3));} 50%{filter:drop-shadow(0 0 20px rgba(255,61,110,.8));}}
   .wavebox{background:rgba(0,0,0,.35); border-radius:14px; padding:10px; margin:10px 0;}
   canvas.wavecanvas{width:100%; height:80px; display:block;}
+  .livescorewrap{width:100%; background:rgba(53,216,138,.08); border:1px dashed var(--ok); border-radius:14px; padding:10px 12px; margin:6px 0;}
+  .livescoretop{display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700; color:var(--ok); margin-bottom:6px;}
+  .livescorenum{font-weight:900;}
+  .livescorebar{width:100%; height:12px; border-radius:8px; background:rgba(255,255,255,.08); overflow:hidden;}
+  .livescorefill{height:100%; border-radius:8px; width:0%; background:linear-gradient(90deg,#35d88a,#ffd166,#ff3d6e); transition:width .15s linear;}
+  .livescorecomment{margin-top:7px; font-size:13px; color:var(--txt); min-height:18px;}
   .scenecard{text-align:center; padding:30px 14px;}
   .scenecard .num{font-size:52px; font-weight:900; color:var(--accent); text-shadow:0 0 24px rgba(255,209,102,.5);}
   .starrow{display:flex; justify-content:center; gap:10px; margin:14px 0;}
@@ -315,6 +321,89 @@ const TASKS = [
   "Spor bahis yorumcusu heyecanı","Final düdüğü ve stadyum çığlığı","Sabah evden çıkan uykulu baba","Telaşlı anne sabah koşuşturması",
   "Köpek balığı belgeseli anlatıcısı","Akvaryum rehberi anlatımı","Uzaylı istilası alarmı (ağızla)","Hayalet ev tur rehberi"
 ];
+/* ---- Viral & Komik Sesler/Replikler: jenerik, isimsiz, tarz/ses efekti taklitleri (gerçek/isimli kişi YOK) ---- */
+const VIRAL_TASKS = [
+  "Sosyal medya fenomeni gibi \"Aa dur dur dur!\" diye bağır","ASMR fısıltısıyla bir ürün tanıt",
+  "Sinirli bir trafik polisi gibi düdük çal ve bağır","Spor spikeri gibi çok heyecanlı gol anlat",
+  "Kızgın bir market kasiyeri gibi konuş","Reklam seslendirmeni gibi abartılı konuş",
+  "Mukbang yaparken abartılı yeme sesleri çıkar","Video blog sunucusu gibi \"Selam arkadaşlar, hoş geldiniz!\" diye abartılı giriş yap",
+  "Bir podcast sunucusu gibi derin sesle \"Bugün çok ilginç bir konuğumuz var\" de","Sinir bozucu bir reklam cıngılı uydur",
+  "Abartılı bir kutu açma (unboxing) heyecanı yap","Spor salonu motivasyon koçu gibi bağır",
+  "ASMR mukbang sesi çıkar (cips yeme sesi gibi)","Eski moda bir radyo spikeri gibi haber oku",
+  "Çılgın bir oyun yayıncısı gibi \"Yes yes yes!\" diye bağır","Bir spor bahis reklamı seslendirmesi yap",
+  "Dramatik bir \"plot twist\" anons sesi çıkar","Abartılı bir \"Hadi ama cidden mi?\" tepkisi ver",
+  "Fenomen gibi \"Yorumlara yazın\" çağrısı yap","Aşırı enerjik bir satış temsilcisi gibi ürün satmaya çalış",
+  "Gerçeküstü bir rüya anlatıcısı gibi fısılda","Bir e-spor yorumcusu gibi heyecanlı anons yap",
+  "Abartılı bir \"hooo\" şaşkınlık sesi çıkar","Bir reklam filmi final cümlesini abartarak söyle (\"Çünkü siz hak ediyorsunuz!\")",
+  "Çizgi film tanıtım fragmanı sesi yap","Bir podcast reklam arası gibi abartılı sponsor okuması yap",
+  "\"Bu videoyu beğenmeyi unutmayın\" cümlesini abartılı enerjiyle söyle","Stadyum anonsörü gibi uydurma bir oyuncu ismi duyur",
+  "Dramatik haber spikeri \"Son dakika!\" anonsu yap","Bir reality show günlük itirafı (itiraf odası) sesi ver",
+  "Kahvaltı reklamı seslendirmesi yap (abartılı mutluluk)","Gülme krizine giren bir podcast sunucusu gibi davran",
+  "Çılgın bir fenomen gibi \"Vayy be\" tepkisi ver","ASMR kulaklık mikrofon tıklaması taklidi yap (ağızla \"tık tık\" sesi)",
+  "Bir spor programı sunucusu gibi tartışmaya gir","Reklam öncesi \"Hemen dönüyoruz\" anonsu yap",
+  "Abartılı bir alışveriş kanalı sunucusu gibi ürün öv","Ağızla beatbox yap",
+  "Abartılı bir \"of be\" rahatlama sesi çıkar","Dramatik bir \"Hadi bakalım\" meydan okuma sesi yap",
+  "Bir eğlence programı sunucusu gibi reklam arası anonsu yap","Panik içinde \"Aaa tamam tamam\" diye tepki ver",
+  "Bir e-ticaret reklamı seslendirmesi yap (\"Hemen sepete ekle!\")","Aşırı iyimser bir motivasyon konuşmacısı gibi bağır",
+  "Bir belgesel anlatıcısı gibi doğa olayını anlat","Abartılı \"Günaydın millet!\" sabah yayını açılışı yap",
+  "Bir reklam spotunda telefon numarası okur gibi hızlı konuş","Dramatik \"Bir dakika, bir dakika\" şüphe sesi yap",
+  "Abartılı bir \"Yok artık\" şaşkınlık tepkisi ver","Bir stand-up'çı gibi sahneye çıkış selamı ver",
+  "Bir e-spor takımı tezahüratı yap","Abartılı bir spor yorumcusu \"Gollll!\" çığlığı at",
+  "Bir viral meme sesi gibi \"Nasıl yani?\" de","Bir reklam filmi gibi fısıltıyla \"Sır bu\" de",
+  "Abartılı bir telefon santrali anonsu yap (\"Aradığınız kişiye ulaşılamıyor\")","Bir yarışma programı sunucusu gibi \"Son cevabınız mı?\" sor",
+  "Dramatik bir final sahnesi müziği yap (ağızla)","Abartılı bir \"Çok klasik\" alaycı tepki ver",
+  "Bir yemek yarışması jürisi gibi yorum yap","Bir spor salonu reklamı seslendirmesi yap",
+  "Abartılı bir \"Bitti bu iş\" hayal kırıklığı tepkisi ver","Bir moda defilesi sunucusu gibi anons yap",
+  "Dramatik bir \"Işıklar sönsün\" sahne anonsu yap","Abartılı bir \"Tebrikler\" kutlama sesi çıkar",
+  "Bir radyo yarışması sunucusu gibi heyecanlı anons yap","Abartılı bir \"Çok tatlısın\" sevgi tepkisi ver",
+  "Bir reklam filminde çocuk sesiyle mutluluk ifade et","Dramatik gerilim müziği yap (ağızla)",
+  "Abartılı bir \"Vay canına\" hayranlık tepkisi ver","Bir e-ticaret kargo anonsu yap (\"Siparişiniz yola çıktı!\")",
+  "Abartılı bir gece yayını moderatör sesi yap","Bir TV alışveriş kanalı \"Son 3 adet kaldı!\" anonsu yap",
+  "Dramatik bir \"Kader anı\" anons sesi yap","Abartılı bir \"Hadi be\" inanmama tepkisi ver",
+  "Bir yarışma programı zil sesi yap (ağızla)","Abartılı bir \"Süper\" onay tepkisi ver",
+  "Bir spor programı analiz sesi yap (\"Taktik olarak çok iyiydi\")","Dramatik \"Saat işliyor\" gerilim anonsu yap",
+  "Abartılı bir \"Yapma ya\" şaşkınlık tepkisi ver","Bir açılış töreni sunucusu gibi konuşma yap",
+  "Abartılı bir \"Helal olsun\" takdir tepkisi ver","Bir trafik radyosu spikeri gibi yol durumu anlat",
+  "Dramatik bir \"Perde kapanıyor\" tiyatro anonsu yap","Abartılı bir \"Çok iyiydi\" övgü tepkisi ver",
+  "Bir spor bahisi canlı skor anonsu yap","Abartılı bir \"İnanmıyorum\" şok tepkisi ver",
+  "Bir müzik yarışması sunucusu gibi \"Hangi şarkıyı seçecek?\" heyecanı yarat","Abartılı bir fitness antrenörü \"Bir tekrar daha!\" bağırışı yap"
+];
+/* ---- Viral KALIP SÖZ/FORMAT taklitleri: tanıdık internet video formatları, jenerik/isimsiz (telifli replik/marka/gerçek isim YOK) ---- */
+const VIRAL_FORMAT_TASKS = [
+  "Abartılı bir \"vlog girişi\" yap: \"Selaaam arkadaşlar, bugün sizlere...\"",
+  "Kısa video trendi tarzı dramatik bir anons yap",
+  "Sahte bir reklam spikeri tonuyla absürt bir ürün sat",
+  "Bir podcast sunucusu gibi gereksiz uzun bir giriş yap",
+  "\"Yapma öyle deme ya\" tarzı abartılı bir itiraz repliği uydur",
+  "Bir \"storytime\" videosu anlatıcısı gibi merak uyandırarak başla",
+  "\"Bu videoyu izlemeden geçme\" tarzı dramatik bir tuzak cümle söyle",
+  "Bir meydan okuma (challenge) videosu sunucusu gibi heyecanlı konuş",
+  "Sahte bir kutu açma (unboxing) videosunda ASMR fısıltısıyla kutu aç",
+  "Abartılı bir atışma (diss) tarzında uydurma sözlerle ritmik konuş",
+  "Bir şaka (prank) videosu kurbanı gibi şaşkın tepki ver",
+  "Sahte bir magazin spikeri gibi gülünç bir başlık oku",
+  "Kısa video trendi tarzı bir \"POV\" senaryosu canlandır (ör. \"POV: Sabah erken kalktın\")",
+  "Bir hazırlanma (\"get ready with me\") videosu anlatıcısı gibi konuş",
+  "Abartılı bir \"bu neden bu kadar çok izlendi\" tepki videosu sunucusu gibi konuş",
+  "Sahte bir motivasyon konuşmacısı gibi abartılı nutuk at",
+  "Bir günlük vlog kapanışı yap (\"Görüşürüz bir sonraki videoda!\")",
+  "Kısa video trendi tarzı bir geçiş (transition) sesi çıkar (ağızla \"vınn!\")",
+  "Bir tepki videosu izleyicisi gibi abartılı şekilde şok ol",
+  "Sahte bir reklam cıngılıyla uydurma bir ürünü abartarak öv",
+  "Bir ASMR rol yapma karakteri gibi fısılda (ör. sahte berber)",
+  "Komik dublaj tarzı abartılı bir seslendirme yap",
+  "Ani ve abartılı bir tepki ver (\"Ne oluyor yaa?\")",
+  "Kısa video trendi tarzı \"bu ses de neyin nesi\" diye şaşkın şekilde sorgula"
+];
+Array.prototype.push.apply(TASKS, VIRAL_TASKS);
+Array.prototype.push.apply(TASKS, VIRAL_FORMAT_TASKS);
+/* ---- Gerçekten tanınan viral ses/replik kalıpları: SADECE yüksek güvenle genel kültüre mal olmuş, zararsız
+ * örnekler eklendi (kaynak KİŞİ asla adlandırılmaz, sadece "bilinen bir viral ses" olarak çerçevelenir).
+ * Emin olunamayan/güncelliği teyit edilemeyen iddialar kasıtlı olarak eklenmedi. */
+const VIRAL_KNOWN_SOUND_TASKS = [
+  "\"Doktor yok mu doktor!\" diye bilinen bir viral ses gibi panik içinde abartılı bağır"
+];
+Array.prototype.push.apply(TASKS, VIRAL_KNOWN_SOUND_TASKS);
 function randomTask(){ return TASKS[Math.floor(Math.random()*TASKS.length)]; }
 function sample3Tasks(){
   const idx = []; while(idx.length<3){ const i=Math.floor(Math.random()*TASKS.length); if(!idx.includes(i)) idx.push(i); }
@@ -410,8 +499,74 @@ function computeFinalPoints(avgStars, robotScore, robotWeightPercent, hasVoters)
   return Math.round(playerComponent*(1-rw) + robotComponent*rw);
 }
 
+/* ===================== Canlı YZ puanı (karaoke modundaki gibi) =====================
+ * Kayıt SIRASINDA (bitmeden) her animasyon karesinde zaman-domeni örneklerinden RMS ve
+ * işaret-değiştirme oranı (zcr) hesaplanır; bunlar 0-100 arası bir "canlı puan"a çevrilir.
+ * Bu gerçek bir yapay zeka çağrısı DEĞİLDİR, sadece basit bir ses seviyesi/hareketlilik
+ * heuristic'idir (arayüzde de böyle açıklanır). */
+function liveScoreFromMetrics(rms, zcr){
+  const r = Math.max(0, Number(rms) || 0);
+  const z = Math.max(0, Number(zcr) || 0);
+  const energy = Math.min(1, r*3.2);
+  const variety = Math.min(1, z*1.6);
+  const combined = energy*0.7 + variety*0.3;
+  return Math.max(0, Math.min(100, Math.round(combined*100)));
+}
+
+const LIVE_COMMENTS = {
+  silent: [
+    "çok sessiz kaldın, biraz sesini yükselt",
+    "mikrofon seni duyamıyor galiba 🤫",
+    "hadi biraz daha gürültü yap!"
+  ],
+  low: [
+    "biraz daha sesli ol",
+    "enerjini biraz daha aç",
+    "ısınıyorsun, devam et"
+  ],
+  mid: [
+    "fena gitmiyor, böyle devam",
+    "ritmi tut, iyi gidiyorsun",
+    "orta karar bir enerji, biraz daha abart"
+  ],
+  high: [
+    "harika gidiyor 🔥",
+    "süper taklit, bu enerjiyle devam!",
+    "çok canlısın, bayıldım"
+  ],
+  top: [
+    "efsane bir performans! 🔥🔥",
+    "zirvedesin, bu enerjiyi hiç düşürme!",
+    "robot jüri çıldırdı resmen!"
+  ]
+};
+function pickLiveComment(score, silenceStreak){
+  const s = Math.max(0, Math.min(100, Number(score) || 0));
+  let bucket;
+  if ((silenceStreak||0) >= 2 && s < 15) bucket = "silent";
+  else if (s < 25) bucket = "low";
+  else if (s < 50) bucket = "mid";
+  else if (s < 75) bucket = "high";
+  else bucket = "top";
+  const pool = LIVE_COMMENTS[bucket];
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+/* Kayıt bitince: kayıt SIRASINDAKİ canlı puan ortalaması (0-100, olabilir null) ile kayıt
+ * bittikten SONRAKİ "Robot Jüri" post-hoc analiz puanı (1-10) ağırlıklı olarak birleştirilir. */
+function combineRobotScore(postHocScore10, liveAvgPct){
+  const post = Math.max(1, Math.min(10, Number(postHocScore10) || 5));
+  if (liveAvgPct == null || isNaN(liveAvgPct)) return Math.round(post);
+  const live10 = Math.max(1, Math.min(10, (Math.max(0, Math.min(100, Number(liveAvgPct))))/10));
+  const blended = post*0.5 + live10*0.5;
+  return Math.max(1, Math.min(10, Math.round(blended)));
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { TASKS, randomTask, sample3Tasks, shuffleArr, chunkStr, joinChunks, analyzeAudioFeatures, robotJudge, computeFinalPoints };
+  module.exports = {
+    TASKS, randomTask, sample3Tasks, shuffleArr, chunkStr, joinChunks, analyzeAudioFeatures, robotJudge, computeFinalPoints,
+    liveScoreFromMetrics, pickLiveComment, combineRobotScore, LIVE_COMMENTS
+  };
 }
 </script>
 
@@ -515,7 +670,7 @@ function hostInitialState(){
 }
 
 /* H: host'a özel, publish edilmeyen round verisi */
-let H = { audio:{}, robot:{}, votes:{}, recvBuffers:{}, mapAnon:{}, clipBuffersAck:{} };
+let H = { audio:{}, robot:{}, votes:{}, recvBuffers:{}, mapAnon:{}, clipBuffersAck:{}, liveScore:{} };
 
 function hostPublishMerge(patch){
   const s = Object.assign({}, Net.state() || hostInitialState(), patch);
@@ -532,7 +687,7 @@ function hostInitStatus(){
 function hostStartGame(){
   const s = Net.state() || hostInitialState();
   const round = (s.round||0) + 1;
-  H = { audio:{}, robot:{}, votes:{}, recvBuffers:{}, mapAnon:{}, clipBuffersAck:{} };
+  H = { audio:{}, robot:{}, votes:{}, recvBuffers:{}, mapAnon:{}, clipBuffersAck:{}, liveScore:{} };
   const players = Net.players();
   const names = Object.assign({}, s.names); players.forEach(p=>names[p.peer]=p.name);
   if (s.settings.chooserMode === "player" && players.length > 0){
@@ -575,6 +730,7 @@ function hostRecDone(peer, act){
   const buf = H.recvBuffers[key];
   const b64 = buf ? joinChunks(buf.parts) : "";
   H.audio[peer] = b64;
+  H.liveScore[peer] = (typeof act.liveAvg === "number" && !isNaN(act.liveAvg)) ? Math.max(0, Math.min(100, act.liveAvg)) : null;
   delete H.recvBuffers[key];
   const s = Net.state(); if (!s) return;
   const recStatus = Object.assign({}, s.recStatus, { [peer]: "sent" });
@@ -605,6 +761,7 @@ function maybeAdvanceToCollecting(){
 }
 
 function analyzeForRobot(peer, b64){
+  const liveAvg = (H.liveScore && typeof H.liveScore[peer] === "number") ? H.liveScore[peer] : null;
   try{
     const bin = atob(b64);
     const buf = new ArrayBuffer(bin.length);
@@ -614,9 +771,11 @@ function analyzeForRobot(peer, b64){
     ctx.decodeAudioData(buf.slice(0), (audioBuf) => {
       const samples = audioBuf.getChannelData(0);
       const r = robotJudge(samples, audioBuf.duration);
-      H.robot[peer] = r;
-    }, () => { H.robot[peer] = { score: 5, comment: "Ses analiz edilemedi ama katılım için teşekkürler!" }; });
-  }catch(e){ H.robot[peer] = { score: 5, comment: "Ses analiz edilemedi ama katılım için teşekkürler!" }; }
+      // kayıt SIRASINDAKİ canlı YZ puanı ile kayıt SONRASI post-hoc Robot Jüri analizi birleştirilir
+      const combined = combineRobotScore(r.score, liveAvg);
+      H.robot[peer] = { score: combined, comment: r.comment, liveAvg, postHoc: r.score };
+    }, () => { H.robot[peer] = { score: combineRobotScore(5, liveAvg), comment: "Ses analiz edilemedi ama katılım için teşekkürler!", liveAvg, postHoc: 5 }; });
+  }catch(e){ H.robot[peer] = { score: combineRobotScore(5, liveAvg), comment: "Ses analiz edilemedi ama katılım için teşekkürler!", liveAvg, postHoc: 5 }; }
 }
 
 function hostBuildPlayback(){
@@ -667,13 +826,14 @@ function hostRevealCurrent(){
   const starVals = Object.values(votesObj);
   const hasVoters = starVals.length > 0;
   const avgStars = hasVoters ? (starVals.reduce((a,b)=>a+b,0)/starVals.length) : 0;
-  const robot = H.robot[performerPeer] || { score:5, comment:"Robot jüri hâlâ düşünüyor..." };
+  const robot = H.robot[performerPeer] || { score:5, comment:"Robot jüri hâlâ düşünüyor...", liveAvg:null };
   const finalPoints = computeFinalPoints(avgStars, robot.score, s.settings.robotWeight, hasVoters);
   const totals = Object.assign({}, s.totals);
   totals[performerPeer] = (totals[performerPeer]||0) + finalPoints;
   const entry = {
     peer: performerPeer, name: s.names[performerPeer] || "Oyuncu", anonId: cur.anonId,
-    avgStars: Math.round(avgStars*10)/10, hasVoters, robotScore: robot.score, robotComment: robot.comment, finalPoints
+    avgStars: Math.round(avgStars*10)/10, hasVoters, robotScore: robot.score, robotComment: robot.comment,
+    liveAvg: (robot.liveAvg != null ? Math.round(robot.liveAvg) : null), finalPoints
   };
   const roundResults = (s.roundResults||[]).concat([entry]);
   hostPublishMerge({ playSub:"revealed", roundResults, totals });
@@ -759,6 +919,13 @@ let recTimeLeftMs = 10000;
 let recTimerHandle = null;
 let recAnalyser = null, recAnalyserCtx = null, recAnalyserRaf = null;
 let recError = "";
+/* ---- Canlı YZ puanı (kayıt SIRASINDA güncellenir, karaoke modundaki gibi) ---- */
+let recLiveScore = 0;          // anlık, ekranda gösterilen 0-100 puan (yumuşatılmış)
+let recLiveScores = [];        // tur boyunca toplanan anlık puanlar (final ortalama için)
+let recLiveComment = "";       // periyodik Türkçe kısa yorum
+let recLiveSilenceStreak = 0;
+let recLiveCommentHandle = null;
+let recLiveAvgFinal = null;    // kayıt bitince hesaplanan ortalama (host'a gönderilir)
 
 function resetRecState(){
   stopRecAnalyser();
@@ -767,6 +934,7 @@ function resetRecState(){
   recState = "idle"; recStream=null; recRecorder=null; recChunks=[]; recBlob=null;
   if (recUrl) { try{ URL.revokeObjectURL(recUrl); }catch(e){} }
   recUrl=null; recRetryUsed=false; recCountdownN=3; recTimeLeftMs=10000; recError="";
+  recLiveScore=0; recLiveScores=[]; recLiveComment=""; recLiveSilenceStreak=0; recLiveAvgFinal=null; recLoopActive=false;
 }
 
 async function beginRecordingFlow(){
@@ -802,6 +970,7 @@ async function startActualRecording(){
   recRecorder.onstop = () => {
     recBlob = new Blob(recChunks, { type: recRecorder.mimeType || "audio/webm" });
     recUrl = URL.createObjectURL(recBlob);
+    recLiveAvgFinal = recLiveScores.length ? Math.round(recLiveScores.reduce((a,b)=>a+b,0)/recLiveScores.length) : null;
     stopRecAnalyser();
     recState = "preview"; render();
   };
@@ -826,33 +995,69 @@ function startRecAnalyser(stream){
     recAnalyserCtx = Snd.ac();
     const src = recAnalyserCtx.createMediaStreamSource(stream);
     recAnalyser = recAnalyserCtx.createAnalyser();
-    recAnalyser.fftSize = 256;
+    recAnalyser.fftSize = 512;
     src.connect(recAnalyser);
+    recLiveScore = 0; recLiveScores = []; recLiveSilenceStreak = 0;
+    recLiveComment = "Dinliyorum…";
     drawLiveLevels();
+    if (recLiveCommentHandle) clearInterval(recLiveCommentHandle);
+    recLiveCommentHandle = setInterval(updateLiveComment, 1700);
   }catch(e){}
 }
 function stopRecAnalyser(){
   if (recAnalyserRaf) { cancelAnimationFrame(recAnalyserRaf); recAnalyserRaf=null; }
-  recAnalyser = null;
+  if (recLiveCommentHandle) { clearInterval(recLiveCommentHandle); recLiveCommentHandle=null; }
+  recAnalyser = null; recLoopActive = false;
+}
+let recLoopActive = false; // aynı anda birden fazla çizim döngüsü başlamasını engeller (her render() yeniden deneyebilir)
+function updateLiveComment(){
+  if (!recAnalyser) return;
+  const silent = recLiveScore < 15;
+  recLiveSilenceStreak = silent ? (recLiveSilenceStreak+1) : 0;
+  recLiveComment = pickLiveComment(recLiveScore, recLiveSilenceStreak);
+  const el = document.getElementById("liveScoreComment");
+  if (el) el.textContent = recLiveComment;
 }
 function drawLiveLevels(){
   const cv = document.getElementById("liveWave");
-  if (!cv || !recAnalyser) return;
+  if (!cv || !recAnalyser || recLoopActive) return;
+  recLoopActive = true;
   const ctx2 = cv.getContext("2d");
-  const data = new Uint8Array(recAnalyser.frequencyBinCount);
+  const freqData = new Uint8Array(recAnalyser.frequencyBinCount);
+  const timeData = new Uint8Array(recAnalyser.fftSize);
   const w = cv.width, h = cv.height;
   function loop(){
-    if (!recAnalyser) return;
-    recAnalyser.getByteFrequencyData(data);
+    if (!recAnalyser) { recLoopActive = false; return; }
+    recAnalyser.getByteFrequencyData(freqData);
+    recAnalyser.getByteTimeDomainData(timeData);
     ctx2.clearRect(0,0,w,h);
-    const bars = 32, step = Math.floor(data.length/bars);
+    const bars = 32, step = Math.floor(freqData.length/bars);
     for (let i=0;i<bars;i++){
-      const v = data[i*step]/255;
+      const v = freqData[i*step]/255;
       const bw = w/bars;
       const bh = Math.max(3, v*h);
       ctx2.fillStyle = "#ffd166";
       ctx2.fillRect(i*bw+1, h-bh, bw-2, bh);
     }
+    // ---- canlı YZ puanı: zaman-domeni örneklerinden RMS + işaret-değiştirme oranı ----
+    let sumSq = 0, crossings = 0;
+    for (let i=0;i<timeData.length;i++){
+      const norm = (timeData[i]-128)/128;
+      sumSq += norm*norm;
+      if (i>0){
+        const prevNorm = (timeData[i-1]-128)/128;
+        if ((prevNorm>=0) !== (norm>=0)) crossings++;
+      }
+    }
+    const rms = Math.sqrt(sumSq/timeData.length);
+    const zcr = crossings/timeData.length;
+    const inst = liveScoreFromMetrics(rms, zcr);
+    recLiveScore = Math.round(recLiveScore*0.7 + inst*0.3);
+    recLiveScores.push(inst);
+    const barFill = document.getElementById("liveScoreBarFill");
+    const numEl = document.getElementById("liveScoreNum");
+    if (barFill) barFill.style.width = recLiveScore+"%";
+    if (numEl) numEl.textContent = recLiveScore+"/100";
     recAnalyserRaf = requestAnimationFrame(loop);
   }
   loop();
@@ -875,7 +1080,7 @@ function sendRecordingToHost(){
     const id = "r"+Date.now()+"_"+Math.floor(Math.random()*1e6);
     const chunks = chunkStr(b64, CHUNK_SIZE);
     chunks.forEach((c,i) => Net.act({ t:"rec_chunk", id, i, n: chunks.length, d:c }));
-    Net.act({ t:"rec_done", id });
+    Net.act({ t:"rec_done", id, liveAvg: recLiveAvgFinal });
     recState = "sent"; render();
   };
   reader.readAsDataURL(recBlob);
@@ -968,7 +1173,7 @@ function renderRulesModal(){
   const m = document.createElement("div"); m.className="modal";
   const h = document.createElement("h3"); h.textContent="Nasıl Oynanır?";
   const p = document.createElement("p");
-  p.textContent = "Her turda ekrana bir taklit görevi gelir (ör. \"sinirli taksici\"). Herkes mikrofonuna en fazla 10 saniye kaydeder (bir kez yeniden deneme hakkın var). Host tüm kayıtları topladıktan sonra, kimin kaydı olduğu gizli tutularak sırayla çalınır; her kayıttan sonra (kendi kaydına oy veremezsin) 1-5 yıldız verirsin. Ayrıca gerçek bir yapay zeka OLMAYAN, sadece ses dalgalarının seviyesine ve hareketliliğine bakan şakacı bir 'Robot Jüri' de kendi puanını verir. Host, oyuncu oylarının ve robot puanının toplam puana ne kadar etki edeceğini ayarlayabilir. En çok puanı toplayan podyuma çıkar!";
+  p.textContent = "Her turda ekrana bir taklit görevi gelir (ör. \"sinirli taksici\"), artık viral/komik ses ve tarz görevleri de var. Herkes mikrofonuna en fazla 10 saniye kaydeder (bir kez yeniden deneme hakkın var); kayıt SIRASINDA ekranda canlı güncellenen bir 'Canlı YZ Puanı' barı ve kısa Türkçe yorumlar belirir (gerçek yapay zeka değil, sadece ses seviyesi/hareketliliğine bakan şakacı bir heuristic). Host tüm kayıtları topladıktan sonra, kimin kaydı olduğu gizli tutularak sırayla çalınır; her kayıttan sonra (kendi kaydına oy veremezsin) 1-5 yıldız verirsin. Kayıt sırasındaki canlı puan ile kayıt bittikten SONRA yapılan 'Robot Jüri' ses dalgası analizi birleştirilerek robot puanı oluşturulur. Host, oyuncu oylarının ve robot puanının toplam puana ne kadar etki edeceğini ayarlayabilir. En çok puanı toplayan podyuma çıkar!";
   const close = document.createElement("button"); close.className="btn"; close.textContent="Anladım"; close.style.marginTop="12px";
   close.onclick = () => { rulesOpen=false; render(); };
   m.append(h,p,close); bg.appendChild(m); app.appendChild(bg);
@@ -1191,6 +1396,22 @@ function renderPerform(s){
     const wavebox = document.createElement("div"); wavebox.className="wavebox";
     const cv = document.createElement("canvas"); cv.id="liveWave"; cv.className="wavecanvas"; cv.width=300; cv.height=80;
     wavebox.appendChild(cv); wrap.appendChild(wavebox);
+
+    const scoreWrap = document.createElement("div"); scoreWrap.className="livescorewrap";
+    const scoreTop = document.createElement("div"); scoreTop.className="livescoretop";
+    const scoreLbl = document.createElement("span"); scoreLbl.textContent = "⚡ Canlı YZ Puanı";
+    const scoreNum = document.createElement("span"); scoreNum.id="liveScoreNum"; scoreNum.className="livescorenum"; scoreNum.textContent = recLiveScore+"/100";
+    scoreTop.append(scoreLbl, scoreNum);
+    const barOuter = document.createElement("div"); barOuter.className="livescorebar";
+    const barFill = document.createElement("div"); barFill.id="liveScoreBarFill"; barFill.className="livescorefill"; barFill.style.width = recLiveScore+"%";
+    barOuter.appendChild(barFill);
+    const commentEl = document.createElement("div"); commentEl.id="liveScoreComment"; commentEl.className="livescorecomment";
+    commentEl.textContent = recLiveComment || "Dinliyorum…";
+    const tagEl = document.createElement("div"); tagEl.className="muted"; tagEl.style.fontSize="11px"; tagEl.style.marginTop="2px";
+    tagEl.textContent = "Basit ses analizi — gerçek yapay zeka değil, eğlencelik";
+    scoreWrap.append(scoreTop, barOuter, commentEl, tagEl);
+    wrap.appendChild(scoreWrap);
+
     const stopBtn = document.createElement("button"); stopBtn.className="btn danger"; stopBtn.innerHTML = ICO.stop+" Durdur"; stopBtn.style.marginTop="10px";
     stopBtn.onclick = () => stopActualRecording();
     wrap.appendChild(stopBtn);
@@ -1305,7 +1526,8 @@ function renderPlayback(s){
         starsLine.textContent = res.hasVoters ? ("Oyuncu puanı: "+res.avgStars+" ★ (ortalama)") : "Oy veren yeterli oyuncu yoktu.";
         card.appendChild(starsLine);
         const robotBox = document.createElement("div"); robotBox.className="robotbox";
-        robotBox.innerHTML = "🤖 <b>Robot Jüri (gerçek yapay zeka değil, sadece ses dalgasına bakan şakacı bir fonksiyon):</b> "+res.robotScore+"/10<br>";
+        const liveTxt = (res.liveAvg != null) ? (" (canlı YZ puanı: "+res.liveAvg+"/100 ile birleştirildi)") : "";
+        robotBox.innerHTML = "🤖 <b>Robot Jüri (gerçek yapay zeka değil, kayıt sırasındaki canlı ses analizi + kayıt sonrası ses dalgası analizinin birleşimi, şakacı bir fonksiyon):</b> "+res.robotScore+"/10"+esc(liveTxt)+"<br>";
         const comment = document.createElement("i"); comment.textContent = res.robotComment;
         robotBox.appendChild(comment);
         card.appendChild(robotBox);
