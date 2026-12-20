@@ -132,6 +132,38 @@ input[type=text]:focus, textarea:focus{border-color:var(--pink);}
 .nowsinging .song{color:var(--txt-dim); font-size:13px;}
 .levelbar{height:8px; border-radius:6px; background:rgba(0,0,0,.3); overflow:hidden; margin-top:8px; max-width:220px;}
 .levelbar .fill{height:100%; width:0%; background:linear-gradient(90deg,var(--green),var(--gold),var(--pink)); transition:width .08s;}
+.levelbar.wide{max-width:none;}
+.levelbar.aibar{height:14px; margin-top:6px;}
+.levelbar.aibar .fill{transition:width .4s ease;}
+
+/* şarkı önerileri */
+.suggestcat{display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; margin-bottom:8px;}
+.suggestcat .catbtn{flex:0 0 auto; font-size:12px; font-weight:700; padding:6px 12px; border-radius:20px; background:var(--glass); border:1px solid var(--glass-b); color:var(--txt-dim); cursor:pointer; white-space:nowrap;}
+.suggestcat .catbtn.sel{background:linear-gradient(135deg,var(--pink),var(--purple)); color:#fff; border-color:transparent;}
+.chiprow{display:flex; flex-wrap:wrap; gap:8px; max-height:180px; overflow-y:auto; padding:2px;}
+.songchip{font-size:12.5px; font-weight:600; padding:8px 12px; border-radius:12px; background:rgba(0,0,0,.26); border:1px solid var(--glass-b); cursor:pointer; line-height:1.3;}
+.songchip:active{transform:scale(.96);}
+.songchip b{color:var(--gold); font-weight:800;}
+
+/* yz puanı */
+.aiscorewrap{margin-top:12px;}
+.aiscorehead{display:flex; justify-content:space-between; align-items:center; gap:8px;}
+.aiscorenum{font-weight:900; color:var(--gold); font-size:20px;}
+.aicomment{font-size:13px; color:var(--txt-dim); margin-top:6px; min-height:18px; font-style:italic;}
+
+/* ağırlık slider */
+.weightrow{display:flex; align-items:center; gap:10px; margin-top:10px;}
+.weightrow input[type=range]{flex:1;}
+.weightval{font-size:12px; font-weight:800; color:var(--gold); width:70px; text-align:right;}
+
+/* çift skor (arkadaş + yz) */
+.dualscore{display:flex; gap:18px; justify-content:center; margin-top:10px; flex-wrap:wrap;}
+.dualscore .box{text-align:center;}
+.dualscore .box .lbl{font-size:11px; color:var(--txt-dim); text-transform:uppercase; letter-spacing:.5px;}
+.dualscore .box .val{font-size:28px; font-weight:900;}
+.dualscore .box.peer .val{color:var(--cyan);}
+.dualscore .box.ai .val{color:var(--purple);}
+.dualscore .box.combo .val{color:var(--gold);}
 
 /* rating */
 .ratewrap{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:14px 0;}
@@ -254,6 +286,13 @@ input[type=text]:focus, textarea:focus{border-color:var(--pink);}
     <div class="card" id="hostStartCard">
       <h3>🚀 Hazır mısınız?</h3>
       <div class="hint">En az 2 oyuncu lazım (biri söyler, diğerleri oy verir). Sıra, oyuna katılma sırana göre belirlenir.</div>
+      <label>🤖 YZ Puanı Ağırlığı ("Gecenin Yıldızı" hesaplamasında)</label>
+      <div class="weightrow">
+        <span class="hint" style="margin:0;">👥 Arkadaş</span>
+        <input type="range" id="inpAiWeight" min="0" max="100" value="30">
+        <span class="hint" style="margin:0;">🤖 YZ</span>
+      </div>
+      <div class="center-txt"><span class="weightval" id="aiWeightLabel" style="width:auto;">%30 YZ</span></div>
       <button class="btn gold" id="btnStartNight">🎉 Geceyi Başlat</button>
       <div class="err" id="errStart" style="display:none"></div>
     </div>
@@ -268,12 +307,19 @@ input[type=text]:focus, textarea:focus{border-color:var(--pink);}
     <div class="lights"><span></span><span></span><span></span><span></span><span></span></div>
     <div class="logo"><h1 id="submitTitle">Sıra Sende!</h1><p id="submitSub">Bir karaoke videosu linki yapıştır</p></div>
 
+    <div class="card" id="submitSuggestCard">
+      <h3>💡 Popüler / Viral Öneriler</h3>
+      <div class="hint">Bir kategori seç, bir şarkıya dokun: YouTube'da "şarkı + sanatçı + karaoke sözleri" araması yeni sekmede açılır. Oradan gerçek bir karaoke/sözlü video bulup linkini kopyala.</div>
+      <div class="suggestcat" id="suggestCatRow"></div>
+      <div class="chiprow" id="suggestChipRow"></div>
+    </div>
+
     <div class="card" id="submitMyCard">
       <h3>🔎 Şarkı Bul</h3>
       <label>Şarkı adı (YouTube'da aramak için)</label>
       <input type="text" id="inpSearchQ" placeholder="ör. Sezen Aksu Kaç Yıl Geçti">
       <button class="btn cyan small" id="btnSearchYt">🔍 YouTube'da Karaoke Ara</button>
-      <div class="hint">Aradığın videoyu yeni sekmede bul, linkini kopyala, aşağıya yapıştır.</div>
+      <div class="hint">Aradığın videoyu yeni sekmede bul, linkini kopyala, aşağıya yapıştır. "Resmi karaoke / lyric video" araması sözlerin videoda görünme ihtimalini artırır.</div>
       <label>YouTube Linki</label>
       <input type="text" id="inpVideoUrl" placeholder="https://www.youtube.com/watch?v=...">
       <label>Şarkı Başlığı (opsiyonel, herkese gösterilir)</label>
@@ -306,10 +352,19 @@ input[type=text]:focus, textarea:focus{border-color:var(--pink);}
         <button class="btn gold small" id="btnRetrySong" style="display:none">↩️ Başka Link Dene</button>
       </div>
     </div>
+    <div class="hint center-txt">💬 Sözleri görmek için videonun altındaki/üstündeki CC ⚙️ altyazı simgesine bas (bazı videolarda otomatik açık gelir).</div>
     <div class="card" id="mySinglevl" style="display:none">
-      <div class="hint">🎙️ Kendi ses seviyeni görmek ister misin? (Sadece sende görünür, kimseye gönderilmez)</div>
-      <button class="btn secondary small" id="btnMicLevel">🎚️ Mikrofon Seviyesini Göster</button>
+      <div class="hint">🎙️🤖 Mikrofonunu aç: ses seviyeni ve eğlencelik bir "YZ Puanı"nı canlı gör. (Ham ses sadece sende işlenir, hiçbir yere gönderilmez — sadece sayısal puan şarkı bitince arkadaşlarınla paylaşılır)</div>
+      <button class="btn secondary small" id="btnMicLevel">🎚️ Mikrofonu Aç / YZ Puanlamayı Başlat</button>
       <div class="levelbar"><div class="fill" id="micFill"></div></div>
+      <div class="aiscorewrap" id="aiScoreWrap" style="display:none">
+        <div class="aiscorehead">
+          <span class="hint" style="margin:0;">🤖 Yapay Zeka Puanı (basit ses analizi, gerçek YZ değil, eğlencelik)</span>
+          <span class="aiscorenum" id="aiScoreNum">0</span>
+        </div>
+        <div class="levelbar aibar wide"><div class="fill" id="aiScoreFill"></div></div>
+        <div class="aicomment" id="aiLiveComment">-</div>
+      </div>
     </div>
     <div class="hint center-txt" id="playerHostHint" style="display:none">Video bittiğinde oylama otomatik başlayacak.</div>
   </div>
@@ -340,6 +395,11 @@ input[type=text]:focus, textarea:focus{border-color:var(--pink);}
       <div class="revealsong" id="revealSong">-</div>
       <div class="revealscore" id="revealScoreNum">-</div>
       <div class="revealstars" id="revealStars"></div>
+      <div class="dualscore">
+        <div class="box peer"><div class="lbl">👥 Arkadaş Oyu</div><div class="val" id="revealPeerVal">-</div></div>
+        <div class="box ai"><div class="lbl">🤖 YZ Puanı</div><div class="val" id="revealAiVal">-</div></div>
+        <div class="box combo"><div class="lbl">⭐ Karma Skor</div><div class="val" id="revealComboVal">-</div></div>
+      </div>
     </div>
     <button class="btn gold" id="btnRevealContinue" style="display:none">Devam Et →</button>
     <div class="hint center-txt" id="revealWaitHint" style="display:none">Ev sahibi devam edecek...</div>
@@ -382,7 +442,9 @@ input[type=text]:focus, textarea:focus{border-color:var(--pink);}
       <li>Video herkesin ekranında birlikte oynar, sözler videonun kendi ekranında görünür.</li>
       <li>Gerçek sesini Discord'dan arkadaşların duyar; bu site sadece videoyu ve sözleri gösterir.</li>
       <li>Şarkı bitince, söyleyen hariç herkes gizlice 1-10 arası puan verir. Ortalama puan dramatik şekilde açıklanır.</li>
-      <li>Gece boyunca puanlar toplanır, sonunda en yüksek ortalamaya sahip kişi "Gecenin Yıldızı" olur.</li>
+      <li>🤖 İstersen söylerken mikrofonunu aç: basit bir ses analiziyle (gerçek yapay zeka değil, eğlencelik) canlı bir "YZ Puanı" ve kısa yorumlar görürsün. Bu puan şarkı bitince "👥 Arkadaş Oyu" ile birleşip bir "Karma Skor" oluşturur.</li>
+      <li>Gece boyunca puanlar toplanır, sonunda en yüksek karma ortalamaya sahip kişi "Gecenin Yıldızı" olur. Ev sahibi lobide YZ'nin ağırlığını ayarlayabilir.</li>
+      <li>Sözleri görmek için videonun kendi CC/altyazı simgesine bas (oynatıcıda Türkçe altyazı varsayılan açık gelir, mümkünse).</li>
       <li>Video gömülemezse (bazı şarkı sahipleri izin vermez) başka bir link dene.</li>
     </ul>
     <button class="btn secondary closebtn" id="btnCloseRules">Kapat</button>
@@ -603,6 +665,90 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && !wakeLock && (Net.connected() || soloMode)) requestWakeLock();
 });
 
+/* ============================= YZ (basit ses heuristiği) =============================
+ * ÖNEMLİ: Bu GERÇEK bir yapay zeka / ML modeli DEĞİLDİR. Sadece ses seviyesi (RMS),
+ * sıfır geçiş oranı (ZCR - kaba bir "perde kararlılığı" göstergesi) ve sessizlik oranından
+ * basit bir heuristik puan ve rastgele seçilmiş önceden yazılmış yorum cümlesi üretir.
+ * Tüm fonksiyonlar saftır (DOM/mikrofon'a bağımlı değil) ki Node'da test edilebilsin. */
+function clamp01to100(n) { return Math.max(0, Math.min(100, n)); }
+function mean(arr) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0; }
+function stddev(arr) {
+  if (!arr.length) return 0;
+  const m = mean(arr);
+  return Math.sqrt(mean(arr.map(v => (v - m) * (v - m))));
+}
+
+/* Ham zaman-domaini örneklerinden (Uint8Array, 0-255, merkez 128) tek bir "kare" metriği çıkarır:
+ * rms (0..~1 normalize ses seviyesi) ve zcr (0..~1, sıfır geçiş oranı - kaba perde/titreşim göstergesi). */
+function computeFrameMetrics(timeDomainData) {
+  if (!timeDomainData || !timeDomainData.length) return { rms: 0, zcr: 0 };
+  let sumSquares = 0, crossings = 0, prev = timeDomainData[0] - 128;
+  for (let i = 1; i < timeDomainData.length; i++) {
+    const v = timeDomainData[i] - 128;
+    sumSquares += v * v;
+    if ((prev >= 0 && v < 0) || (prev < 0 && v >= 0)) crossings++;
+    prev = v;
+  }
+  sumSquares += (timeDomainData[0] - 128) * (timeDomainData[0] - 128);
+  const rms = Math.sqrt(sumSquares / timeDomainData.length) / 128;
+  const zcr = crossings / timeDomainData.length;
+  return { rms, zcr };
+}
+
+/* Bir pencere boyunca toplanan {rms,zcr} karelerinden özet metrik çıkarır. */
+function aggregateMetrics(frames) {
+  if (!frames || !frames.length) return { avgRms: 0, silenceRatio: 1, stability: 0 };
+  const rmsVals = frames.map(f => f.rms);
+  const zcrVals = frames.map(f => f.zcr);
+  const avgRms = mean(rmsVals);
+  const silenceRatio = rmsVals.filter(r => r < 0.04).length / rmsVals.length;
+  const zcrStd = stddev(zcrVals);
+  const stability = clamp01to100(100 - zcrStd * 400); // düşük ZCR dalgalanması = daha kararlı "perde"
+  return { avgRms, silenceRatio, stability };
+}
+
+/* Ana heuristik puan (0-100): seviye uygunluğu + az sessizlik + kararlılık.
+ * "activity" (sessiz olmayan oran) ile kararlılık payını ölçekleriz ki tam sessizlikte
+ * (ZCR varyansı da 0 olduğu için "kararlı" görünür) puan yanlışlıkla yüksek çıkmasın. */
+function aiScoreFromFrames(frames) {
+  const m = aggregateMetrics(frames);
+  const activity = clamp01to100((1 - m.silenceRatio) * 100) / 100;
+  const levelScore = clamp01to100(100 - Math.abs(m.avgRms - 0.22) * 320);
+  const silenceScore = clamp01to100(100 - m.silenceRatio * 140);
+  const stabilityScore = m.stability;
+  const raw = levelScore * 0.35 + silenceScore * 0.4 + stabilityScore * 0.25 * activity;
+  return Math.round(clamp01to100(raw));
+}
+
+/* Canlı yorum kategorisi seçimi (metriklere göre, LLM/AI çağrısı yok - şablon havuzundan seçim). */
+const AI_COMMENT_POOLS = {
+  silent: ["Seni duyamıyoruz, mikrofon açık mı? 🤔", "Sessizlik... hadi bas gaza! 🎤", "Biraz sessiz kaldın, konuş/söyle bakalım"],
+  quiet: ["Sesini biraz daha aç 🔊", "Daha gür söyleyebilirsin", "Biraz daha cesur ol, duyalım seni!"],
+  unstable: ["Nefes al biraz 😅", "Perdeyi biraz daha sabit tutmaya çalış", "İnişli çıkışlı gidiyor, toparlan"],
+  great: ["Harika gidiyor! 🔥", "Müthiş performans! 🎶", "Tok bir ses yakaladın 💪", "Sahne senin! ⭐"],
+  good: ["Fena değil, devam et 👍", "İyi gidiyor, böyle sürdür", "Kulağa hoş geliyor 🎵"]
+};
+function categorizeLiveMetrics(m) {
+  if (m.silenceRatio > 0.6) return "silent";
+  if (m.avgRms < 0.08) return "quiet";
+  if (m.stability < 40) return "unstable";
+  if (m.avgRms > 0.18 && m.stability > 70) return "great";
+  return "good";
+}
+function pickComment(category, rnd) {
+  const pool = AI_COMMENT_POOLS[category] || AI_COMMENT_POOLS.good;
+  const r = (typeof rnd === "number") ? rnd : Math.random();
+  const idx = Math.min(pool.length - 1, Math.max(0, Math.floor(r * pool.length)));
+  return pool[idx];
+}
+
+/* Arkadaş oyu (0-10) ile YZ puanını (0-100) host'un belirlediği ağırlıkla (0..1, 1=tamamen YZ) birleştirir. */
+function weightedFinalScore(peerAvg0to10, aiScore0to100, aiWeight) {
+  const w = Math.max(0, Math.min(1, typeof aiWeight === "number" ? aiWeight : 0.3));
+  const aiOn10 = aiScore0to100 / 10;
+  return Math.round((peerAvg0to10 * (1 - w) + aiOn10 * w) * 10) / 10;
+}
+
 /* ============================= YARDIMCI ============================= */
 function esc(s) { return String(s == null ? "" : s); }
 function showScreen(id) {
@@ -613,6 +759,107 @@ function openYoutubeSearch(q) {
   const query = (q || "").trim();
   const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent((query ? query + " " : "") + "karaoke");
   window.open(url, "_blank", "noopener");
+}
+
+/* ============================= ŞARKI ÖNERİLERİ ============================= */
+/* Gerçek, popüler/viral Türkçe şarkılar (başlık + sanatçı). Sahte video ID uydurulmaz:
+   tıklanınca sadece YouTube arama sekmesi açılır, kullanıcı oradan gerçek linki kopyalar. */
+const SONG_SUGGESTIONS = {
+  "Pop": [
+    ["Kuzu Kuzu","Tarkan"],["Şımarık","Tarkan"],["Dudu","Tarkan"],["Kış Güneşi","Tarkan"],["Adımı Kalbine Yaz","Tarkan"],
+    ["Kaç Yıl Geçti","Sezen Aksu"],["Gülümse","Sezen Aksu"],["Vazgeçtim","Sezen Aksu"],
+    ["Aşk","Sertab Erener"],["Everyway That I Can","Sertab Erener"],
+    ["Düm Tek Tek","Hadise"],["Evlenmeliyiz","Hadise"],
+    ["Aşk Sarhoşu","Murat Boz"],["Geri Dön","Murat Boz"],["Sen Olsan Bari","Murat Boz"],
+    ["Şans","Kenan Doğulu"],["Aşk Kadın Ruhudur","Kenan Doğulu"],
+    ["Bangır Bangır","Gülşen"],["Yalnız Çiçek","Gülşen"],
+    ["Nagehan","Demet Akalın"],["Bebeğim","Ebru Gündeş"],["Cevapsız Çınlama","Aleyna Tilki"],
+    ["Haydi Söyle","Simge"],["Islak Islak","Mabel Matiz"],["Her Nefeste","Mabel Matiz"],
+    ["Mükemmel Değilim","Edis"],["Kendimden Kaçar Gibi","Edis"],["Hop De","Ajda Pekkan"],
+    ["Belalım","Nilüfer"],["Yolun Açık Olsun","Yalın"],["Bu Akşam","Yalın"],
+    ["Bu Ara","Gökhan Özen"],["Delisin Sen","Levent Yüksel"],["Bu Akşam Ben Çıldırsam","İzel"]
+  ],
+  "Arabesk/Taverna": [
+    ["Mavi Mavi","İbrahim Tatlıses"],["Yalan Dünya","İbrahim Tatlıses"],
+    ["Nilüfer","Müslüm Gürses"],["Bir Gün Mutlaka","Müslüm Gürses"],
+    ["Bir Teselli Ver","Orhan Gencebay"],["Batsın Bu Dünya","Orhan Gencebay"],
+    ["Acı","Ferdi Tayfur"],["Sarıl Bana","Ferdi Tayfur"],
+    ["Vay Be","Bergen"],["Kahır Mektubu","Kibariye"],["Zalim","Azer Bülbül"],
+    ["Gidenler Mutlu Olsun","Mahsun Kırmızıgül"],["Sarı Sıcak","Mahsun Kırmızıgül"],
+    ["Sevemedim Gitti","Emrah"],["Haram Geceler","Yıldız Tilbe"],["Delikanlım","Yıldız Tilbe"],
+    ["Ben Gidersem","Volkan Konak"],["Çok Ayıp","Hakan Altun"],
+    ["Herkes Kendi Aşkını Yaşasın","Ferhat Göçer"],["Sazlı Sözlü","Zara"]
+  ],
+  "Rap": [
+    ["Suspus","Ceza"],["Holocaust","Ceza"],["Nerdesin","Sagopa Kajmer"],
+    ["Felaket","Ezhel"],["Geceler","Ezhel"],["Rüya","Ezhel"],
+    ["Yalnız Kurt","Şanışer"],["Sarmaşık","Norm Ender"],["Benden Selam Söyle","Allame"],
+    ["Olacak O Kadar","Gazapizm"],["Harbiden","Server Uraz"],["Sen Yoksan","Patron"],["Her An","Ben Fero"]
+  ],
+  "Rock": [
+    ["Eski Köprünün Altında","Duman"],["Her Şeyi Yak","Duman"],
+    ["Beni Benimle Bırak","maNga"],["Dünyaya Gel","maNga"],
+    ["Bir Derdim Var","Mor ve Ötesi"],["Cambaz","Mor ve Ötesi"],
+    ["Burçak Tarlası","Athena"],["Sakatatçı","Kıraç"],
+    ["Unutursun Elbet","Teoman"],["Her Şey Çok Güzel Olacak","Teoman"],
+    ["Sigara","Şebnem Ferah"],["Sen Türkülerini Söyle","Şebnem Ferah"],["Güzelim","Bulutsuzluk Özlemi"]
+  ],
+  "Nostalji (90lar-2000ler)": [
+    ["Araba","Mustafa Sandal"],["İsyan","Mustafa Sandal"],
+    ["Yaz Dedim","Rafet El Roman"],["Sor Kendine","Rafet El Roman"],
+    ["Gel Gel","Burak Kut"],["Hayat Bu İşte","Burak Kut"],
+    ["Yaparım Bildiğimi","Emre Altuğ"],["Aşk Rüzgarı","Emre Altuğ"],
+    ["Padişah Gibi","Sibel Can"],["Bodrum Bodrum","Sibel Can"],
+    ["Dönence","Ajda Pekkan"],["Hooop","Candan Erçetin"],["Aşk Bu Değil mi","Candan Erçetin"],
+    ["Dolunay","Kayahan"],["Nilgün","Kayahan"],["Unuttun mu Beni","Sezen Aksu"],
+    ["Abone","Yonca Evcimik"],["Deli Oğlan","Yonca Evcimik"],["Yaparım Bilirsin","Harun Kolçak"],
+    ["İsyankar","Bengü"],["Adaletsiz Düzen","Petek Dinçöz"],["Bitmeyen Sonbahar","Funda Arar"],
+    ["Sarsak","Funda Arar"],["Hipnoz","Hande Yener"]
+  ],
+  "Yeni Viral/TikTok": [
+    ["Nazar","Edis"],["Bir Derdim Var","Reynmen"],["Yalan","Reynmen"],
+    ["Haketmedim","Melike Şahin"],["Fikrimin İnce Gülü","Melike Şahin"],
+    ["Olmuyor","Semicenk"],["Yak","Zeynep Bastık"],["Sakıncasızdır","Zeynep Bastık"],
+    ["Beni Benden Alsan da","Güneş"],["Elimi Kolumu Bağlasalar","Güneş"],
+    ["Dibine Kadar","Mabel Matiz"],["Çakkıdı","Mabel Matiz"],
+    ["Sen Yoksun","Derya Uluğ"],["Haberin Olsun","Derya Uluğ"],["Belki","Emir Can İğrek"]
+  ]
+};
+SONG_SUGGESTIONS["Pop"].push(["Yalnızlık Senfonisi","Simge"]);
+let currentSuggestCat = "Pop";
+function renderSuggestCategories() {
+  const row = document.getElementById("suggestCatRow"); if (!row) return;
+  row.innerHTML = "";
+  Object.keys(SONG_SUGGESTIONS).forEach(cat => {
+    const b = document.createElement("div");
+    b.className = "catbtn" + (cat === currentSuggestCat ? " sel" : "");
+    b.textContent = cat;
+    b.onclick = () => { currentSuggestCat = cat; renderSuggestCategories(); renderSuggestChips(); };
+    row.appendChild(b);
+  });
+}
+function renderSuggestChips() {
+  const row = document.getElementById("suggestChipRow"); if (!row) return;
+  row.innerHTML = "";
+  (SONG_SUGGESTIONS[currentSuggestCat] || []).forEach(([title, artist]) => {
+    const c = document.createElement("div"); c.className = "songchip";
+    const bEl = document.createElement("b"); bEl.textContent = title;
+    c.appendChild(bEl); c.appendChild(document.createTextNode(" — " + artist));
+    c.onclick = () => pickSuggestedSong(title, artist);
+    row.appendChild(c);
+  });
+}
+function openYoutubeSearchForSong(title, artist) {
+  const q = title + " " + artist + " karaoke sözleri";
+  const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+  window.open(url, "_blank", "noopener");
+}
+function pickSuggestedSong(title, artist) {
+  sndClick();
+  const q = title + " " + artist;
+  const inpQ = document.getElementById("inpSearchQ"); if (inpQ) inpQ.value = q;
+  const inpTitle = document.getElementById("inpSongTitle"); if (inpTitle && !inpTitle.value) inpTitle.value = title + " - " + artist;
+  openYoutubeSearchForSong(title, artist);
 }
 
 /* YouTube link'ten video ID çıkarma. Test edilebilir saf fonksiyon. */
@@ -687,17 +934,21 @@ let localVideoErr = false; // bu cihazda yerel gömme hatası (global akışı d
 let myVoteThisRound = null;
 
 /* host-only çalışma durumu (S = publish edilen ortak durum) */
-let S = null; // { phase, order, turnIdx, singerPeer, singerName, songTitle, videoId, playError, voteCount, voteTotal, revealScore, revealSinger, revealSong, scores:{peer:{name,total,songs}}, history:[] }
+let S = null; // { phase, order, turnIdx, singerPeer, singerName, songTitle, videoId, playError, voteCount, voteTotal,
+              //   revealScore, revealAiScore, revealCombined, revealSinger, revealSong, aiWeight,
+              //   scores:{peer:{name,total,songs,aiTotal,aiSongs,combinedTotal,combinedSongs}}, history:[] }
 let hostVotes = {}; // sadece hostta: {peer: score}
+let pendingAiScore = null; // sadece hostta: bu turun YZ puanı (0-100), şarkıcının cihazından yerel heuristikle hesaplanıp gönderilir (ham ses asla gönderilmez)
 
 function freshState() {
   return { phase: "lobby", order: [], turnIdx: 0, singerPeer: null, singerName: "", songTitle: "", videoId: null,
-    playError: false, voteCount: 0, voteTotal: 0, revealScore: null, revealSinger: "", revealSong: "",
+    playError: false, voteCount: 0, voteTotal: 0, revealScore: null, revealAiScore: null, revealCombined: null,
+    revealSinger: "", revealSong: "", aiWeight: 0.3,
     scores: {}, history: [] };
 }
 
 function ensureScore(st, peer, name) {
-  if (!st.scores[peer]) st.scores[peer] = { name, total: 0, songs: 0 };
+  if (!st.scores[peer]) st.scores[peer] = { name, total: 0, songs: 0, aiTotal: 0, aiSongs: 0, combinedTotal: 0, combinedSongs: 0 };
   st.scores[peer].name = name;
   return st.scores[peer];
 }
@@ -777,6 +1028,13 @@ document.getElementById("btnCopyLink").onclick = async () => {
   try { await navigator.clipboard.writeText(link); } catch (e) { try { prompt("Kopyala:", link); } catch (e2) {} }
 };
 
+/* ---------- lobi: YZ ağırlık slider'ı (sadece ev sahibi ayarlar) ---------- */
+document.getElementById("inpAiWeight").oninput = (e) => {
+  const pct = Number(e.target.value) || 0;
+  document.getElementById("aiWeightLabel").textContent = "%" + pct + " YZ";
+  if (S) { S.aiWeight = pct / 100; if (Net.isHost() || soloMode) hostPublish(); }
+};
+
 /* ---------- lobi: geceyi başlat ---------- */
 document.getElementById("btnStartNight").onclick = () => {
   const n = soloMode ? S.order.length : Net.players().length;
@@ -835,6 +1093,7 @@ Net.onAction((peer, act) => {
     return;
   }
   if (act.t === "song_ended" && peer === S.singerPeer && S.phase === "player") {
+    pendingAiScore = (typeof act.aiScore === "number" && isFinite(act.aiScore)) ? Math.max(0, Math.min(100, Math.round(act.aiScore))) : null;
     goToVoting();
     return;
   }
@@ -897,12 +1156,20 @@ function simulateSoloVotes() {
 function doReveal() {
   const vals = Object.values(hostVotes);
   const avg = vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : 0;
-  S.revealScore = avg; S.revealSinger = S.singerName; S.revealSong = S.songTitle;
-  if (vals.length) {
+  const aiScore = pendingAiScore; // 0-100 ya da null (mikrofon hiç açılmadıysa)
+  const weight = (typeof S.aiWeight === "number") ? S.aiWeight : 0.3;
+  const combined = (vals.length && aiScore != null) ? weightedFinalScore(avg, aiScore, weight)
+    : (aiScore != null ? Math.round((aiScore / 10) * 10) / 10 : avg);
+  S.revealScore = avg; S.revealAiScore = aiScore; S.revealCombined = combined;
+  S.revealSinger = S.singerName; S.revealSong = S.songTitle;
+  if (vals.length || aiScore != null) {
     const sc = ensureScore(S, S.singerPeer, S.singerName);
-    sc.total = Math.round((sc.total + avg) * 10) / 10; sc.songs += 1;
-    S.history.push({ name: S.singerName, title: S.songTitle, score: avg });
+    if (vals.length) { sc.total = Math.round((sc.total + avg) * 10) / 10; sc.songs += 1; }
+    if (aiScore != null) { sc.aiTotal = Math.round((sc.aiTotal + aiScore) * 10) / 10; sc.aiSongs += 1; }
+    sc.combinedTotal = Math.round((sc.combinedTotal + combined) * 10) / 10; sc.combinedSongs += 1;
+    S.history.push({ name: S.singerName, title: S.songTitle, score: avg, aiScore, combined });
   }
+  pendingAiScore = null;
   S.phase = "reveal";
   hostPublish();
 }
@@ -950,6 +1217,9 @@ Net.onWhisper(obj => {
   if (obj && obj.t === "submit_error") showErr("errSubmit", obj.msg);
 });
 
+renderSuggestCategories();
+renderSuggestChips();
+
 /* ---------- oy butonları ---------- */
 (function buildRateButtons() {
   const wrap = document.getElementById("rateButtons");
@@ -989,7 +1259,7 @@ function maybeCreatePlayer() {
     ytPlayer = new YT.Player("ytplayer", {
       videoId: S.videoId,
       host: "https://www.youtube-nocookie.com",
-      playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, cc_load_policy: 1, cc_lang_pref: "tr", hl: "tr" },
       events: {
         onReady: () => { try { ytPlayer.playVideo(); } catch (e) {} },
         onStateChange: onPlayerStateChange,
@@ -1002,7 +1272,8 @@ function onPlayerStateChange(e) {
   if (!S || S.phase !== "player") return;
   if (e.data === YT.PlayerState.ENDED) {
     if (singerIsMe()) {
-      if (soloMode) goToVoting(); else Net.act({ t: "song_ended" });
+      const aiScore = finalizeAiScoreAndStopMic(); // mikrofon hiç açılmadıysa null döner
+      if (soloMode) { pendingAiScore = aiScore; goToVoting(); } else Net.act({ t: "song_ended", aiScore });
     }
   }
 }
@@ -1048,8 +1319,9 @@ Net.on("synctick", data => {
   } catch (e) {}
 });
 
-/* ---------- mikrofon seviyesi (opsiyonel, yerel) ---------- */
-let micStream = null, micAnalyser = null, micRaf = null;
+/* ---------- mikrofon seviyesi + canlı YZ puanı (opsiyonel, tamamen yerel) ---------- */
+let micStream = null, micAnalyser = null, micRaf = null, micTimeData = null;
+let aiFrameBuf = [], aiFrameLastPush = 0, aiCommentTimer = null, lastAiScore = 0, aiScoreAnimTarget = 0, aiScoreAnimRaf = null;
 document.getElementById("btnMicLevel").onclick = async () => {
   if (micStream) { stopMic(); return; }
   try {
@@ -1058,23 +1330,81 @@ document.getElementById("btnMicLevel").onclick = async () => {
     const src = c.createMediaStreamSource(micStream);
     micAnalyser = c.createAnalyser(); micAnalyser.fftSize = 256;
     src.connect(micAnalyser);
-    const data = new Uint8Array(micAnalyser.frequencyBinCount);
+    const freqData = new Uint8Array(micAnalyser.frequencyBinCount);
+    micTimeData = new Uint8Array(micAnalyser.fftSize);
+    aiFrameBuf = []; aiFrameLastPush = 0; lastAiScore = 0; aiScoreAnimTarget = 0;
+    document.getElementById("aiScoreWrap").style.display = "block";
     const tick = () => {
-      micAnalyser.getByteFrequencyData(data);
-      const avg = data.reduce((a, b) => a + b, 0) / data.length;
+      micAnalyser.getByteFrequencyData(freqData);
+      const avg = freqData.reduce((a, b) => a + b, 0) / freqData.length;
       document.getElementById("micFill").style.width = Math.min(100, (avg / 128) * 100) + "%";
+      // zaman-domaini örneğini ~150ms'de bir tampona ekle (çok sık örnek almaktan kaçın)
+      const now = performance.now();
+      if (now - aiFrameLastPush > 150) {
+        aiFrameLastPush = now;
+        micAnalyser.getByteTimeDomainData(micTimeData);
+        aiFrameBuf.push(computeFrameMetrics(micTimeData));
+        if (aiFrameBuf.length > 40) aiFrameBuf.shift(); // ~son 6 saniyelik pencere
+      }
       micRaf = requestAnimationFrame(tick);
     };
     tick();
-    document.getElementById("btnMicLevel").textContent = "🛑 Seviyeyi Kapat";
-  } catch (e) { showErr && document.getElementById("mySinglevl").querySelector(".hint") && null; }
+    scheduleAiCommentUpdate();
+    document.getElementById("btnMicLevel").textContent = "🛑 Mikrofonu / YZ Puanlamayı Kapat";
+  } catch (e) {
+    const hintEl = document.getElementById("mySinglevl").querySelector(".hint");
+    if (hintEl) hintEl.textContent = "Mikrofona erişim verilmedi ya da desteklenmiyor. YZ puanı olmadan devam edebilirsin.";
+  }
 };
+function scheduleAiCommentUpdate() {
+  if (aiCommentTimer) clearTimeout(aiCommentTimer);
+  const delay = 3000 + Math.random() * 2000; // her 3-5 saniyede bir
+  aiCommentTimer = setTimeout(() => {
+    if (!micStream) return;
+    updateLiveAiScoreAndComment();
+    scheduleAiCommentUpdate();
+  }, delay);
+}
+function updateLiveAiScoreAndComment() {
+  if (!aiFrameBuf.length) return;
+  const score = aiScoreFromFrames(aiFrameBuf);
+  lastAiScore = score;
+  animateAiScoreTo(score);
+  const m = aggregateMetrics(aiFrameBuf);
+  const cat = categorizeLiveMetrics(m);
+  const comment = pickComment(cat);
+  const el = document.getElementById("aiLiveComment"); if (el) el.textContent = comment;
+}
+function animateAiScoreTo(target) {
+  aiScoreAnimTarget = target;
+  if (aiScoreAnimRaf) return;
+  const step = () => {
+    const fill = document.getElementById("aiScoreFill"), num = document.getElementById("aiScoreNum");
+    const cur = fill ? parseFloat(fill.dataset.cur || "0") : 0;
+    const next = cur + (aiScoreAnimTarget - cur) * 0.15;
+    if (fill) { fill.style.width = Math.max(0, Math.min(100, next)) + "%"; fill.dataset.cur = String(next); }
+    if (num) num.textContent = String(Math.round(next));
+    if (Math.abs(aiScoreAnimTarget - next) > 0.5) { aiScoreAnimRaf = requestAnimationFrame(step); }
+    else { aiScoreAnimRaf = null; }
+  };
+  aiScoreAnimRaf = requestAnimationFrame(step);
+}
 function stopMic() {
   if (micRaf) cancelAnimationFrame(micRaf);
+  if (aiCommentTimer) clearTimeout(aiCommentTimer);
+  if (aiScoreAnimRaf) cancelAnimationFrame(aiScoreAnimRaf);
   if (micStream) micStream.getTracks().forEach(t => t.stop());
-  micStream = null; micRaf = null;
+  micStream = null; micRaf = null; aiCommentTimer = null; aiScoreAnimRaf = null;
   document.getElementById("micFill").style.width = "0%";
-  document.getElementById("btnMicLevel").textContent = "🎚️ Mikrofon Seviyesini Göster";
+  document.getElementById("btnMicLevel").textContent = "🎚️ Mikrofonu Aç / YZ Puanlamayı Başlat";
+}
+/* şarkı/tur bitiminde (ENDED ya da ayrılma) çağrılır: son hesaplanan YZ puanını döndürür, mikrofonu kapatır */
+function finalizeAiScoreAndStopMic() {
+  if (aiFrameBuf.length) { lastAiScore = aiScoreFromFrames(aiFrameBuf); }
+  const had = !!micStream;
+  stopMic();
+  document.getElementById("aiScoreWrap").style.display = "none";
+  return had ? lastAiScore : null;
 }
 
 /* ============================= RENDER ============================= */
@@ -1107,6 +1437,12 @@ function render() {
     const amHost = soloMode || Net.isHost();
     document.getElementById("hostStartCard").style.display = amHost ? "block" : "none";
     document.getElementById("waitStartCard").style.display = amHost ? "none" : "block";
+    if (amHost && S) {
+      const pct = Math.round((typeof S.aiWeight === "number" ? S.aiWeight : 0.3) * 100);
+      const slider = document.getElementById("inpAiWeight");
+      if (document.activeElement !== slider) slider.value = String(pct);
+      document.getElementById("aiWeightLabel").textContent = "%" + pct + " YZ";
+    }
   }
 
   if (!S || S.phase === "lobby") return;
@@ -1119,6 +1455,7 @@ function render() {
     showScreen("scr-submit");
     const isMe = S.singerPeer === myPeer;
     document.getElementById("submitMyCard").style.display = isMe ? "block" : "none";
+    document.getElementById("submitSuggestCard").style.display = isMe ? "block" : "none";
     document.getElementById("submitWaitCard").style.display = isMe ? "none" : "block";
     document.getElementById("submitTitle").textContent = isMe ? "Sıra Sende!" : (S.singerName + " şarkı seçiyor");
     document.getElementById("waitSingerName").textContent = S.singerName + " şarkısını seçiyor...";
@@ -1165,8 +1502,12 @@ function render() {
     sndReveal();
     document.getElementById("revealName").textContent = S.revealSinger;
     document.getElementById("revealSong").textContent = S.revealSong;
-    document.getElementById("revealScoreNum").textContent = S.revealScore;
-    document.getElementById("revealStars").textContent = starsFor(S.revealScore);
+    const shownScore = (S.revealCombined != null) ? S.revealCombined : S.revealScore;
+    document.getElementById("revealScoreNum").textContent = shownScore;
+    document.getElementById("revealStars").textContent = starsFor(shownScore);
+    document.getElementById("revealPeerVal").textContent = S.voteTotal > 0 ? S.revealScore : "—";
+    document.getElementById("revealAiVal").textContent = (S.revealAiScore != null) ? S.revealAiScore : "—";
+    document.getElementById("revealComboVal").textContent = (S.revealCombined != null) ? S.revealCombined : "—";
     document.getElementById("btnRevealContinue").style.display = amHost ? "inline-flex" : "none";
     document.getElementById("revealWaitHint").style.display = amHost ? "none" : "block";
   } else if (S.phase === "scoreboard") {
@@ -1183,12 +1524,13 @@ function render() {
   } else if (S.phase === "end") {
     showScreen("scr-end");
     renderScoreTable("finalScoreTable", S.scores);
-    const arr = Object.values(S.scores).filter(s => s.songs > 0);
+    const arr = Object.values(S.scores).filter(s => s.combinedSongs > 0 || s.songs > 0);
     if (arr.length) {
-      arr.sort((a, b) => (b.total / b.songs) - (a.total / a.songs));
+      const avgOf = s => s.combinedSongs ? (s.combinedTotal / s.combinedSongs) : (s.songs ? (s.total / s.songs) : 0);
+      arr.sort((a, b) => avgOf(b) - avgOf(a));
       const champ = arr[0];
       document.getElementById("champName").textContent = champ.name;
-      document.getElementById("champSub").textContent = "Ortalama " + (Math.round((champ.total / champ.songs) * 10) / 10) + " puan, " + champ.songs + " şarkı";
+      document.getElementById("champSub").textContent = "Karma ortalama " + (Math.round(avgOf(champ) * 10) / 10) + " puan, " + (champ.songs || champ.combinedSongs) + " şarkı";
     } else {
       document.getElementById("champName").textContent = "-";
       document.getElementById("champSub").textContent = "Kimse şarkı söylemedi";
@@ -1203,17 +1545,29 @@ function render() {
 }
 
 function renderScoreTable(id, scores) {
-  const arr = Object.entries(scores).map(([peer, s]) => ({ peer, name: s.name, total: Math.round(s.total * 10) / 10, songs: s.songs }));
-  arr.sort((a, b) => b.total - a.total);
+  const arr = Object.entries(scores).map(([peer, s]) => ({
+    peer, name: s.name, total: Math.round(s.total * 10) / 10, songs: s.songs,
+    aiTotal: Math.round((s.aiTotal || 0) * 10) / 10, aiSongs: s.aiSongs || 0,
+    combinedTotal: Math.round((s.combinedTotal || 0) * 10) / 10, combinedSongs: s.combinedSongs || 0
+  }));
+  const comboAvg = s => s.combinedSongs ? (s.combinedTotal / s.combinedSongs) : (s.songs ? (s.total / s.songs) : 0);
+  arr.sort((a, b) => comboAvg(b) - comboAvg(a));
   const box = document.getElementById(id); box.innerHTML = "";
   arr.forEach((s, i) => {
-    const row = document.createElement("div"); row.className = "score-row" + (i === 0 && s.total > 0 ? " top1" : "");
+    const hasAny = s.songs > 0 || s.combinedSongs > 0;
+    const row = document.createElement("div"); row.className = "score-row" + (i === 0 && hasAny ? " top1" : "");
     const rank = document.createElement("div"); rank.className = "rank"; rank.textContent = (i + 1) + ".";
     const av = document.createElement("div"); av.className = "avatar"; av.style.background = avatarColor(s.name); av.textContent = initials(s.name);
     const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = s.name;
     const pts = document.createElement("div");
-    const ptsNum = document.createElement("div"); ptsNum.className = "pts"; ptsNum.textContent = s.total + " p";
-    const ptsAvg = document.createElement("div"); ptsAvg.className = "avg"; ptsAvg.textContent = s.songs ? ("Ort " + (Math.round((s.total / s.songs) * 10) / 10) + " · " + s.songs + " şarkı") : "henüz söylemedi";
+    const ptsNum = document.createElement("div"); ptsNum.className = "pts"; ptsNum.textContent = (s.combinedSongs ? s.combinedTotal : s.total) + " p";
+    const ptsAvg = document.createElement("div"); ptsAvg.className = "avg";
+    if (hasAny) {
+      let line = "Karma Ort " + (Math.round(comboAvg(s) * 10) / 10) + " · " + (s.songs || s.combinedSongs) + " şarkı";
+      if (s.songs) line += " · 👥 " + (Math.round((s.total / s.songs) * 10) / 10);
+      if (s.aiSongs) line += " · 🤖 " + (Math.round((s.aiTotal / s.aiSongs) * 10) / 10);
+      ptsAvg.textContent = line;
+    } else { ptsAvg.textContent = "henüz söylemedi"; }
     pts.appendChild(ptsNum); pts.appendChild(ptsAvg);
     row.appendChild(rank); row.appendChild(av); row.appendChild(nm); row.appendChild(pts);
     box.appendChild(row);
