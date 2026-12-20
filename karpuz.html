@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Karpuz Birleştir — Babavance</title>
+<style>
+:root{
+  --bg1:#2b1347; --bg2:#140924; --glass:rgba(255,255,255,.1); --line:rgba(255,255,255,.16);
+  --gold:#fbbf24; --ink:#fff; --muted:#cbd5e1;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 50% 0%,#4c1d95 0%,#140924 72%);color:var(--ink)}
+.app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.pbtn{background:var(--glass);border:1px solid var(--line);color:#fff;padding:7px 11px;border-radius:12px;font-weight:800;font-size:12px;text-decoration:none;cursor:pointer;backdrop-filter:blur(6px)}
+.pbtn:active{transform:scale(.95)}
+.scores{display:flex;align-items:center;gap:6px}
+.sc-box{background:rgba(15,23,42,.65);border:1px solid var(--line);border-radius:12px;padding:4px 10px;text-align:center;min-width:74px}
+.sc-box small{display:block;font-size:9.5px;font-weight:800;color:var(--muted);letter-spacing:.4px}
+.sc-box b{font-size:15px;font-weight:900;color:#fde047}
+.next-pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:11px;font-weight:800}
+.next-em{font-size:20px;line-height:1}
+
+.stage-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+canvas{display:block;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(15,10,30,.55));border:3px solid rgba(251,191,36,.45);box-shadow:0 18px 46px rgba(0,0,0,.55),inset 0 0 30px rgba(255,255,255,.06);touch-action:none}
+.combo-pop{position:absolute;top:24%;left:50%;transform:translate(-50%,-50%) scale(.7);font-size:26px;font-weight:900;color:#fde047;text-shadow:0 4px 18px rgba(0,0,0,.8);pointer-events:none;opacity:0;transition:all .22s}
+.combo-pop.show{opacity:1;transform:translate(-50%,-50%) scale(1.1)}
+
+.powers{display:flex;gap:8px;justify-content:center}
+.pw{flex:1;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1.5px solid var(--line);color:#fff;padding:9px 8px;border-radius:14px;font-weight:800;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:transform .1s}
+.pw:active:not(:disabled){transform:scale(.95)}
+.pw:disabled{opacity:.35;cursor:not-allowed}
+.evo{display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:5px 8px;font-size:15px}
+.evo span{opacity:.88}
+
+.ov{position:fixed;inset:0;z-index:40;background:rgba(12,6,24,.84);backdrop-filter:blur(8px);display:none;place-items:center;padding:16px}
+.ov.show{display:grid}
+.ov-card{background:linear-gradient(180deg,#2e1065,#140924);border:1.5px solid rgba(251,191,36,.5);border-radius:24px;padding:24px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.ov-card h2{font-size:24px;font-weight:900;color:#fde047;margin:6px 0}
+.ov-card p{font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:16px}
+.btn-play{width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#111827;font-weight:900;font-size:15px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <a class="pbtn" href="index.html">← Babavance</a>
+    <div class="scores">
+      <div class="sc-box"><small>SKOR</small><b id="scVal">0</b></div>
+      <div class="sc-box"><small>REKOR</small><b id="bestVal">0</b></div>
+    </div>
+    <div class="next-pill"><span>Sıradaki</span><span class="next-em" id="nextEm">🍒</span></div>
+  </div>
+
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="cv"></canvas>
+    <div class="combo-pop" id="comboPop">🔥 KOMBO x2!</div>
+  </div>
+
+  <div class="powers">
+    <button class="pw" id="pwShake" type="button">🌪️ Kutuyu Salla (<span id="shCnt">2</span>)</button>
+    <button class="pw" id="pwPop" type="button">✨ Küçükleri Temizle (<span id="popCnt">1</span>)</button>
+    <button class="pbtn" id="btnSfx" type="button" style="padding:9px 12px">🔊</button>
+  </div>
+
+  <div class="evo" title="Birleşme Sırası">
+    <span>🍒</span><span>🍓</span><span>🍇</span><span>🍊</span><span>🍋</span><span>🍎</span><span>🍐</span><span>🍑</span><span>🍍</span><span>🍈</span><span>🍉</span>
+  </div>
+</div>
+
+<div class="ov show" id="startOv">
+  <div class="ov-card">
+    <div style="font-size:48px">🍉</div>
+    <h2>Karpuz Birleştir!</h2>
+    <p>Parmağınla sağa-sola kaydır ve bırak! Aynı iki meyve çarpışınca bir üst meyveye dönüşür. Hedef: <b>Dev Karpuz 🍉</b> yapmak!</p>
+    <button class="btn-play" id="btnStart" type="button">🎮 Oyuna Başla</button>
+  </div>
+</div>
+
+<div class="ov" id="endOv">
+  <div class="ov-card">
+    <div style="font-size:48px" id="endEm">🍉</div>
+    <h2 id="endTitle">Kutu Doldu!</h2>
+    <p id="endSub">Skorun: 0</p>
+    <button class="btn-play" id="btnReplay" type="button">🔄 Tekrar Oyna</button>
+  </div>
+</div>
+
+<script>
+const FRUITS = [
+  {em:'🍒', r:16, c1:'#fb7185', c2:'#be123c', pts:2},
+  {em:'🍓', r:21, c1:'#f43f5e', c2:'#9f1239', pts:4},
+  {em:'🍇', r:27, c1:'#c084fc', c2:'#6b21a8', pts:8},
+  {em:'🍊', r:33, c1:'#fb923c', c2:'#c2410c', pts:14},
+  {em:'🍋', r:39, c1:'#fde047', c2:'#ca8a04', pts:22},
+  {em:'🍎', r:46, c1:'#ef4444', c2:'#991b1b', pts:34},
+  {em:'🍐', r:53, c1:'#a3e635', c2:'#4d7c0f', pts:48},
+  {em:'🍑', r:60, c1:'#fdba74', c2:'#ea580c', pts:66},
+  {em:'🍍', r:68, c1:'#facc15', c2:'#a16207', pts:90},
+  {em:'🍈', r:77, c1:'#86efac', c2:'#15803d', pts:120},
+  {em:'🍉', r:88, c1:'#4ade80', c2:'#166534', pts:200}
+];
+
+let AC = null, sfxOn = true;
+function beep(f, d=.09, t='sine', v=.08){
+  if(!sfxOn) return;
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = t; o.frequency.value = f;
+    g.gain.setValueAtTime(v, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime + d);
+  }catch(_){}
+}
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 360, H = 500, DPR = Math.min(window.devicePixelRatio || 1, 2);
+const DANGER_Y = 76;
+
+function resize(){
+  const wrap = document.getElementById('stageWrap');
+  const aw = Math.min(420, wrap.clientWidth - 4);
+  const ah = Math.min(600, wrap.clientHeight - 4);
+  const ratio = 0.72;
+  if(aw / ah > ratio){ H = Math.max(360, ah); W = Math.round(H * ratio); }
+  else { W = Math.max(280, aw); H = Math.round(W / ratio); }
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resize);
+
+let balls = [], parts = [], floaters = [], score = 0, best = 0;
+let curTier = 0, nextTier = 1, aimX = 180, canDrop = true, running = false, overTimer = 0;
+let shakesLeft = 2, popsLeft = 1, shakeAmt = 0, comboCnt = 0, lastMergeT = 0, madeWatermelon = false;
+
+try{ best = parseInt(localStorage.getItem('bv_karpuz_best') || '0', 10) || 0; }catch(_){}
+document.getElementById('bestVal').textContent = best.toLocaleString('tr-TR');
+
+function randDropTier(){ return Math.floor(Math.random() * 5); }
+function updateHUD(){
+  document.getElementById('scVal').textContent = score.toLocaleString('tr-TR');
+  if(score > best){
+    best = score;
+    try{ localStorage.setItem('bv_karpuz_best', String(best)); }catch(_){}
+  }
+  document.getElementById('bestVal').textContent = best.toLocaleString('tr-TR');
+  document.getElementById('nextEm').textContent = FRUITS[nextTier].em;
+  document.getElementById('shCnt').textContent = shakesLeft;
+  document.getElementById('popCnt').textContent = popsLeft;
+  document.getElementById('pwShake').disabled = !running || shakesLeft <= 0;
+  document.getElementById('pwPop').disabled = !running || popsLeft <= 0;
+}
+
+function showCombo(txt){
+  const el = document.getElementById('comboPop');
+  el.textContent = txt; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 850);
+}
+
+function burst(x, y, col, cnt=14){
+  for(let i=0;i<cnt;i++){
+    const a = Math.random()*Math.PI*2, sp = 1.6 + Math.random()*4.2;
+    parts.push({x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 1.2, r:3+Math.random()*4, col, life:1});
+  }
+}
+
+function startGame(){
+  resize();
+  balls = []; parts = []; floaters = []; score = 0; overTimer = 0; shakesLeft = 2; popsLeft = 1;
+  comboCnt = 0; madeWatermelon = false; canDrop = true; running = true;
+  curTier = randDropTier(); nextTier = randDropTier(); aimX = W / 2;
+  document.getElementById('startOv').classList.remove('show');
+  document.getElementById('endOv').classList.remove('show');
+  updateHUD();
+}
+
+function dropFruit(){
+  if(!running || !canDrop) return;
+  const f = FRUITS[curTier];
+  const r = f.r * (W / 360);
+  const x = Math.max(r + 4, Math.min(W - r - 4, aimX));
+  balls.push({x, y:36, vx:(Math.random()-.5)*0.6, vy:0.5, r, tier:curTier, born:performance.now(), rot:0, vrot:0});
+  beep(300 + curTier*40, .06, 'sine', .05);
+  canDrop = false;
+  curTier = nextTier;
+  nextTier = randDropTier();
+  updateHUD();
+  setTimeout(() => { canDrop = true; }, 380);
+}
+
+// Pointer controls (smooth one-thumb drag + release to drop)
+let dragging = false;
+function setAimFromEvent(e){
+  const rect = cv.getBoundingClientRect();
+  const cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+  const r = FRUITS[curTier].r * (W / 360);
+  aimX = Math.max(r + 6, Math.min(W - r - 6, cx));
+}
+cv.addEventListener('pointerdown', e => {
+  if(!running) return;
+  dragging = true; setAimFromEvent(e);
+});
+cv.addEventListener('pointermove', e => {
+  if(!running || !dragging) return;
+  setAimFromEvent(e);
+});
+window.addEventListener('pointerup', () => {
+  if(dragging){ dragging = false; dropFruit(); }
+});
+
+// Power-ups
+document.getElementById('pwShake').onclick = () => {
+  if(!running || shakesLeft <= 0) return;
+  shakesLeft--; shakeAmt = 12;
+  balls.forEach(b => { b.vx += (Math.random()-.5)*7; b.vy -= 3.5 + Math.random()*3; });
+  beep(180, .18, 'triangle', .09);
+  updateHUD();
+};
+document.getElementById('pwPop').onclick = () => {
+  if(!running || popsLeft <= 0) return;
+  const targets = balls.filter(b => b.tier <= 1);
+  if(!targets.length){ showCombo('Küçük meyve yok!'); return; }
+  popsLeft--;
+  targets.forEach(b => burst(b.x, b.y, FRUITS[b.tier].c1, 10));
+  balls = balls.filter(b => b.tier > 1);
+  beep(680, .14, 'triangle', .08);
+  showCombo(`✨ ${targets.length} Meyve Temizlendi!`);
+  updateHUD();
+};
+document.getElementById('btnSfx').onclick = function(){ sfxOn = !sfxOn; this.textContent = sfxOn ? '🔊' : '🔇'; };
+document.getElementById('btnStart').onclick = startGame;
+document.getElementById('btnReplay').onclick = startGame;
+
+function endGame(){
+  running = false;
+  beep(190, .35, 'sawtooth', .08);
+  document.getElementById('endEm').textContent = madeWatermelon ? '🍉👑' : '🏆';
+  document.getElementById('endTitle').textContent = madeWatermelon ? 'KARPUZ USTASI!' : 'Kutu Doldu!';
+  document.getElementById('endSub').textContent = `Skorun: ${score.toLocaleString('tr-TR')} · Rekor: ${best.toLocaleString('tr-TR')}`;
+  document.getElementById('endOv').classList.add('show');
+  updateHUD();
+  try{
+    if(window.parent && window.parent !== window){
+      const bbPts = Math.min(360, Math.max(80, Math.round(score / 4)));
+      window.parent.postMessage({type:'bv_finish', game:'Karpuz Birleştir', score:bbPts, win:madeWatermelon || score >= 450}, '*');
+    }
+  }catch(_){}
+}
+
+// Physics & Render Loop
+function stepPhysics(){
+  const grav = 0.44 * (H / 500);
+  for(const b of balls){
+    b.vy += grav;
+    b.x += b.vx; b.y += b.vy;
+    b.vx *= 0.992; b.vy *= 0.995;
+    b.rot += b.vx * 0.015;
+    // Walls & floor
+    if(b.x - b.r < 0){ b.x = b.r; b.vx = Math.abs(b.vx) * 0.35; }
+    if(b.x + b.r > W){ b.x = W - b.r; b.vx = -Math.abs(b.vx) * 0.35; }
+    if(b.y + b.r > H){ b.y = H - b.r; b.vy = -Math.abs(b.vy) * 0.22; b.vx *= 0.9; }
+  }
+
+  // Circle collisions & merges (4 sub-iterations for rock-solid stacking)
+  const toRemove = new Set(), toAdd = [];
+  for(let iter=0; iter<4; iter++){
+    for(let i=0; i<balls.length; i++){
+      if(toRemove.has(i)) continue;
+      for(let j=i+1; j<balls.length; j++){
+        if(toRemove.has(j)) continue;
+        const a = balls[i], b = balls[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 0.001;
+        const minD = a.r + b.r;
+        if(dist < minD){
+          if(iter === 0 && a.tier === b.tier && a.tier < FRUITS.length - 1){
+            toRemove.add(i); toRemove.add(j);
+            const nt = a.tier + 1;
+            const nf = FRUITS[nt];
+            const nr = nf.r * (W / 360);
+            const mx = Math.max(nr+2, Math.min(W-nr-2, (a.x + b.x) / 2));
+            const my = Math.min(H - nr - 2, (a.y + b.y) / 2);
+            toAdd.push({x:mx, y:my, vx:(a.vx+b.vx)*0.3, vy:-2.2, r:nr, tier:nt, born:performance.now(), rot:0});
+            const now = performance.now();
+            comboCnt = (now - lastMergeT < 900) ? comboCnt + 1 : 1;
+            lastMergeT = now;
+            const gained = nf.pts * Math.min(4, comboCnt); score += gained; floaters.push({x:mx, y:my, txt:`+${gained}`, life:1});
+            burst(mx, my, nf.c1, 14 + nt*2);
+            beep(340 + nt * 55 + comboCnt * 30, .11, 'triangle', .08);
+            if(nt === FRUITS.length - 1){ madeWatermelon = true; showCombo('🍉 DEV KARPUZ!! +200'); }
+            else if(comboCnt >= 2) showCombo(`🔥 KOMBO x${comboCnt}!`);
+            updateHUD();
+            continue;
+          }
+          const nx = dx / dist, ny = dy / dist;
+          const overlap = (minD - dist) * 0.52;
+          a.x -= nx * overlap; a.y -= ny * overlap;
+          b.x += nx * overlap; b.y += ny * overlap;
+          const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+          const vn = rvx * nx + rvy * ny;
+          if(vn < 0){
+            const imp = -vn * 0.58;
+            a.vx -= imp * nx; a.vy -= imp * ny;
+            b.vx += imp * nx; b.vy += imp * ny;
+          }
+        }
+      }
+    }
+  }
+  if(toRemove.size){
+    balls = balls.filter((_, idx) => !toRemove.has(idx)).concat(toAdd);
+  }
+
+  // Overflow check (ball older than 1.2s above DANGER_Y)
+  const now = performance.now();
+  const inDanger = balls.some(b => (now - b.born > 1200) && (b.y - b.r < DANGER_Y));
+  if(inDanger){
+    overTimer += 1/60;
+    if(overTimer > 2.0) endGame();
+  } else {
+    overTimer = Math.max(0, overTimer - 0.05);
+  }
+}
+
+function drawFruit(x, y, r, tier, rot=0){
+  const f = FRUITS[tier];
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  const g = ctx.createRadialGradient(-r*0.32, -r*0.32, r*0.1, 0, 0, r);
+  g.addColorStop(0, f.c1); g.addColorStop(1, f.c2);
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.stroke();
+  // Specular shine
+  ctx.fillStyle = 'rgba(255,255,255,.32)';
+  ctx.beginPath(); ctx.ellipse(-r*0.3, -r*0.36, r*0.26, r*0.14, -0.5, 0, Math.PI*2); ctx.fill();
+  // Crisp emoji icon centered
+  ctx.font = `${Math.round(r * 1.15)}px system-ui`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(f.em, 0, 2);
+  ctx.restore();
+}
+
+function loop(){
+  requestAnimationFrame(loop);
+  if(running) stepPhysics();
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.save();
+  if(shakeAmt > 0.2){
+    ctx.translate((Math.random()-.5)*shakeAmt, (Math.random()-.5)*shakeAmt);
+    shakeAmt *= 0.86;
+  }
+
+  // Danger line
+  ctx.setLineDash([7, 6]);
+  ctx.strokeStyle = overTimer > 0.2 ? `rgba(239,68,68,${0.45 + Math.sin(performance.now()/80)*0.4})` : 'rgba(255,255,255,.2)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, DANGER_Y); ctx.lineTo(W, DANGER_Y); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Aim guide & hovering fruit
+  if(running && canDrop){
+    const r = FRUITS[curTier].r * (W / 360);
+    ctx.strokeStyle = 'rgba(253,224,71,.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(aimX, 36); ctx.lineTo(aimX, H); ctx.stroke();
+    drawFruit(aimX, 36, r, curTier, 0);
+  }
+
+  for(const b of balls) drawFruit(b.x, b.y, b.r, b.tier, b.rot);
+
+  // Particles
+  for(let i=parts.length-1; i>=0; i--){
+    const p = parts[i];
+    p.x += p.vx; p.y += p.vy; p.vy += 0.14; p.life -= 0.032;
+    if(p.life <= 0){ parts.splice(i,1); continue; }
+    ctx.globalAlpha = p.life;
+    ctx.fillStyle = p.col;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+  }
+  for(let i=floaters.length-1; i>=0; i--){
+    const fl = floaters[i]; fl.y -= 1.2; fl.life -= 0.025;
+    if(fl.life <= 0){ floaters.splice(i,1); continue; }
+    ctx.globalAlpha = fl.life; ctx.fillStyle = "#fde047"; ctx.font = "900 18px system-ui"; ctx.textAlign = "center";
+    ctx.fillText(fl.txt, fl.x, fl.y);
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+resize();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

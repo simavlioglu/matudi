@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>3D Bowling — Babavance</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
+<style>
+:root{
+  --bg:#0b0c18; --card:#15182b; --line:rgba(255,255,255,.1);
+  --txt:#f8fafc; --muted:#94a3b8;
+  --pink:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --green:#22c55e;
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; user-select:none;}
+html,body{height:100%; background:var(--bg); color:var(--txt); font-family:'Segoe UI',system-ui,-apple-system,sans-serif; overflow:hidden;}
+
+.topbar{
+  position:fixed; top:0; left:0; right:0; z-index:30;
+  padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  background:linear-gradient(180deg, rgba(11,12,24,.92), rgba(11,12,24,0));
+}
+.back{
+  text-decoration:none; color:var(--txt); background:rgba(21,24,43,.86);
+  border:1px solid var(--line); padding:7px 12px; border-radius:12px; font-size:13px; font-weight:700;
+}
+.top-mid{
+  background:rgba(21,24,43,.88); border:1px solid var(--line);
+  padding:6px 13px; border-radius:999px; font-size:12.5px; font-weight:800;
+}
+.ibtn{
+  width:34px; height:34px; border-radius:11px; border:1px solid var(--line);
+  background:rgba(21,24,43,.88); color:#fff; font-size:14px; font-weight:800;
+  display:grid; place-items:center; cursor:pointer;
+}
+
+#canvas3d{position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none;}
+
+.hud{
+  position:fixed; top:calc(52px + env(safe-area-inset-top)); left:12px; right:12px; z-index:20;
+  display:none; justify-content:space-between; gap:8px; pointer-events:none;
+}
+.pbox{
+  background:rgba(21,24,43,.86); border:1.5px solid var(--line); border-radius:14px;
+  padding:8px 12px; min-width:130px; backdrop-filter:blur(8px);
+}
+.pbox.active{border-color:var(--cyan); box-shadow:0 0 18px rgba(56,189,248,.28);}
+.pbox .pn{font-size:11.5px; font-weight:700; color:var(--muted);}
+.pbox .ps{font-size:24px; font-weight:900; line-height:1.1;}
+
+.toast{
+  position:fixed; top:calc(126px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+  z-index:25; background:rgba(15,23,42,.94); border:1.5px solid rgba(56,189,248,.5);
+  color:#bae6fd; padding:8px 18px; border-radius:999px; font-size:14px; font-weight:900;
+  opacity:0; transition:opacity .22s; pointer-events:none; white-space:nowrap;
+}
+.toast.show{opacity:1;}
+
+.ctrl{
+  position:fixed; left:0; right:0; bottom:0; z-index:25;
+  padding:10px 14px calc(15px + env(safe-area-inset-bottom));
+  background:linear-gradient(0deg, rgba(11,12,24,.96) 60%, rgba(11,12,24,0));
+  max-width:460px; margin:0 auto; display:none; flex-direction:column; gap:8px;
+}
+.sl-row{
+  display:flex; align-items:center; gap:9px;
+  background:rgba(21,24,43,.9); border:1px solid var(--line); border-radius:14px; padding:7px 12px;
+}
+.sl-row label{font-size:11.5px; font-weight:800; color:var(--muted); width:52px;}
+.sl-row input{flex:1; accent-color:var(--cyan);}
+.sl-row span{font-size:12px; font-weight:800; color:var(--cyan); width:38px; text-align:right;}
+.btn{
+  width:100%; border:none; border-radius:15px; padding:13px; font-size:15px; font-weight:900;
+  cursor:pointer; font-family:inherit; transition:transform .08s, opacity .15s;
+}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.42; cursor:not-allowed;}
+.btn-pink{background:linear-gradient(135deg,#f43f5e,#e11d48); color:#fff; box-shadow:0 4px 0 #9f1239;}
+.btn-green{background:linear-gradient(135deg,#22c55e,#16a34a); color:#052010; box-shadow:0 4px 0 #15803d;}
+.btn-blue{background:linear-gradient(135deg,#38bdf8,#2563eb); color:#fff; box-shadow:0 4px 0 #1d4ed8;}
+.btn-sec{background:rgba(255,255,255,.1); color:#fff; border:1px solid var(--line);}
+
+.overlay{
+  position:fixed; inset:0; z-index:60; background:rgba(8,10,20,.88); backdrop-filter:blur(10px);
+  display:none; place-items:center; padding:16px;
+}
+.overlay.open{display:grid;}
+.box{
+  width:100%; max-width:390px; background:var(--card); border:1px solid var(--line);
+  border-radius:24px; padding:22px; box-shadow:0 24px 60px rgba(0,0,0,.6);
+}
+.box h1{font-size:24px; font-weight:900; text-align:center; margin-bottom:4px;}
+.box .sub{font-size:13px; color:var(--muted); text-align:center; margin-bottom:14px;}
+.fld{margin-bottom:10px;}
+.fld label{display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:5px;}
+.fld input{
+  width:100%; background:rgba(0,0,0,.32); border:1px solid var(--line); color:#fff;
+  padding:11px 13px; border-radius:12px; font-size:14px; font-weight:600; outline:none;
+}
+.modes{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;}
+.mbtn{
+  background:rgba(255,255,255,.06); border:1.5px solid var(--line); color:var(--muted);
+  padding:10px; border-radius:12px; font-size:12.5px; font-weight:800; cursor:pointer;
+}
+.mbtn.on{background:rgba(56,189,248,.16); border-color:var(--cyan); color:var(--cyan);}
+.stack{display:flex; flex-direction:column; gap:8px;}
+.code-pill{
+  text-align:center; font-size:28px; font-weight:900; letter-spacing:6px; color:var(--gold);
+  background:rgba(0,0,0,.35); border:1px dashed var(--gold); border-radius:14px; padding:10px; margin:10px 0;
+}
+.err{color:#fca5a5; font-size:12.5px; text-align:center; margin-top:6px; min-height:16px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a class="back" href="index.html">← Oyunlar</a>
+  <div class="top-mid" id="topMid">3D Bowling</div>
+  <div style="display:flex;gap:6px;">
+    <button class="ibtn" id="btnMute" type="button">🔊</button>
+    <button class="ibtn" id="btnRules" type="button">?</button>
+  </div>
+</div>
+
+<div class="hud" id="hud">
+  <div class="pbox" id="p0box">
+    <div class="pn" id="p0name">Oyuncu</div>
+    <div class="ps" id="p0score">0</div>
+  </div>
+  <div class="pbox" id="p1box">
+    <div class="pn" id="p1name">Bot</div>
+    <div class="ps" id="p1score">0</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="canvas3d"></canvas>
+
+<div class="ctrl" id="ctrl">
+  <div class="sl-row">
+    <label for="posRng">KONUM</label>
+    <input id="posRng" type="range" min="-55" max="55" value="0">
+    <span id="posVal">Orta</span>
+  </div>
+  <div class="sl-row">
+    <label for="spinRng">FALSO</label>
+    <input id="spinRng" type="range" min="-40" max="40" value="0">
+    <span id="spinVal">0°</span>
+  </div>
+  <div class="sl-row">
+    <label for="pwrRng">HIZ</label>
+    <input id="pwrRng" type="range" min="45" max="100" value="78">
+    <span id="pwrVal">78%</span>
+  </div>
+  <button class="btn btn-pink" id="btnBowl" type="button">🎳 TOPU FIRLAT</button>
+</div>
+
+<!-- Lobby -->
+<div class="overlay open" id="lobbyOv">
+  <div class="box">
+    <h1>3D Bowling</h1>
+    <p class="sub">Neon bowling pisti, falso ayarı, Strike &amp; Spare heyecanı</p>
+    <div class="fld">
+      <label for="inpName">Oyuncu Adın</label>
+      <input id="inpName" type="text" maxlength="16" placeholder="Adını yaz...">
+    </div>
+    <div class="modes">
+      <button class="mbtn on" id="m5" type="button">Hızlı 5 Tur</button>
+      <button class="mbtn" id="m10" type="button">Klasik 10 Tur</button>
+    </div>
+    <div class="stack">
+      <button class="btn btn-green" id="btnBot" type="button">Bot'a Karşı Oyna</button>
+      <button class="btn btn-pink" id="btnSolo" type="button">Tek Kişilik Oyna</button>
+      <button class="btn btn-blue" id="btnHost" type="button">Online Oda Kur (1v1)</button>
+      <div style="display:flex;gap:8px;">
+        <input id="inpCode" type="text" maxlength="4" placeholder="Kod" style="flex:1;text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:3px;background:rgba(0,0,0,.32);border:1px solid var(--line);color:#fff;border-radius:12px;padding:10px;">
+        <button class="btn btn-sec" id="btnJoin" type="button" style="width:auto;padding:10px 16px;">Katıl</button>
+      </div>
+    </div>
+    <div id="hostWait" style="display:none;">
+      <div class="code-pill" id="roomCodeTxt">----</div>
+      <div style="text-align:center;font-size:12px;color:var(--muted);">Kodu arkadaşına gönder, bağlanınca oyun başlar!</div>
+    </div>
+    <div class="err" id="lobbyErr"></div>
+  </div>
+</div>
+
+<!-- End -->
+<div class="overlay" id="endOv">
+  <div class="box" style="text-align:center;">
+    <h1 id="endTitle">Oyun Bitti!</h1>
+    <p class="sub" id="endSub"></p>
+    <div class="stack">
+      <button class="btn btn-green" id="btnRematch" type="button">Tekrar Oyna</button>
+      <button class="btn btn-sec" id="btnMenu" type="button">Ana Menü</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rules -->
+<div class="overlay" id="rulesOv">
+  <div class="box">
+    <h1>Nasıl Oynanır?</h1>
+    <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:14px;">
+      • Konum, Falso (kavis) ve Hız ayarlarını yapıp <b>TOPU FIRLAT</b>'a bas (veya ekranda sağa-sola sürükleyerek topu konumlandır).<br>
+      • İlk atışta 10 lobutu birden devirirsen <b>STRIKE (+15 bonus)</b>, 2 atışta hepsini devirirsen <b>SPARE (+5 bonus)</b> kazanırsın.<br>
+      • Top pistin kenarından çıkarsa oluğa düşer!
+    </p>
+    <button class="btn btn-pink" id="btnCloseRules" type="button">Anladım</button>
+  </div>
+</div>
+
+<script>
+let muted = false, actx = null;
+function initAudio() { if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); } if (actx && actx.state === "suspended") actx.resume(); }
+function playCrash(count) {
+  if (muted) return;
+  try {
+    initAudio(); if (!actx) return;
+    for (let i = 0; i < Math.min(4, Math.max(1, count)); i++) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = "triangle";
+      o.frequency.setValueAtTime(520 + Math.random() * 480, actx.currentTime + i * 0.03);
+      o.frequency.exponentialRampToValueAtTime(90, actx.currentTime + i * 0.03 + 0.14);
+      g.gain.setValueAtTime(0.28, actx.currentTime + i * 0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + i * 0.03 + 0.16);
+      o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + i * 0.03); o.stop(actx.currentTime + i * 0.03 + 0.17);
+    }
+  } catch(e) {}
+}
+(async () => { try { if ("wakeLock" in navigator) await navigator.wakeLock.request("screen"); } catch(e) {} })();
+
+/* ---------- Three.js Neon Bowling Alley ---------- */
+const canvas = document.getElementById("canvas3d");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0c18);
+scene.fog = new THREE.Fog(0x0b0c18, 9, 26);
+
+const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 40);
+scene.add(new THREE.AmbientLight(0xdbeafe, 0.58));
+const light1 = new THREE.DirectionalLight(0xfffbeb, 1.0);
+light1.position.set(1.5, 6, 4); scene.add(light1);
+const neonL = new THREE.PointLight(0xf43f5e, 1.4, 14); neonL.position.set(-1.6, 1.5, -5); scene.add(neonL);
+const neonR = new THREE.PointLight(0x38bdf8, 1.4, 14); neonR.position.set(1.6, 1.5, -9); scene.add(neonR);
+
+const LANE_W = 1.45, LANE_LEN = 16;
+const lane = new THREE.Mesh(
+  new THREE.BoxGeometry(LANE_W, 0.1, LANE_LEN),
+  new THREE.MeshStandardMaterial({ color:0xc69358, roughness:0.22, metalness:0.12 })
+);
+lane.position.set(0, -0.05, -LANE_LEN/2 + 2);
+scene.add(lane);
+
+// Neon gutters
+const gutterMat = new THREE.MeshStandardMaterial({ color:0x111526, roughness:0.6 });
+const gL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, LANE_LEN), gutterMat); gL.position.set(-LANE_W/2 - 0.12, -0.08, -LANE_LEN/2 + 2);
+const gR = gL.clone(); gR.position.x = LANE_W/2 + 0.12;
+const stripMatL = new THREE.MeshBasicMaterial({ color:0xf43f5e });
+const stripMatR = new THREE.MeshBasicMaterial({ color:0x38bdf8 });
+const sL = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, LANE_LEN), stripMatL); sL.position.set(-LANE_W/2 - 0.25, 0.02, -LANE_LEN/2 + 2);
+const sR = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, LANE_LEN), stripMatR); sR.position.set(LANE_W/2 + 0.25, 0.02, -LANE_LEN/2 + 2);
+scene.add(gL, gR, sL, sR);
+
+// Back wall
+const backWall = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 0.2), new THREE.MeshStandardMaterial({ color:0x141628, roughness:0.8 }));
+backWall.position.set(0, 1.0, -14.2);
+scene.add(backWall);
+
+// Ball
+const BALL_R = 0.145;
+const ballMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(BALL_R, 28, 28),
+  new THREE.MeshStandardMaterial({ color:0xf43f5e, roughness:0.15, metalness:0.35 })
+);
+scene.add(ballMesh);
+
+// Pins
+const pinsGroup = new THREE.Group();
+scene.add(pinsGroup);
+let pins = [];
+
+function makePinMesh() {
+  const g = new THREE.Group();
+  const whiteMat = new THREE.MeshStandardMaterial({ color:0xf8fafc, roughness:0.25 });
+  const redMat = new THREE.MeshStandardMaterial({ color:0xef4444, roughness:0.3 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.056, 0.26, 12), whiteMat); body.position.y = 0.13;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.036, 0.08, 12), redMat); neck.position.y = 0.28;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 12), whiteMat); head.position.y = 0.34;
+  g.add(body, neck, head);
+  return g;
+}
+
+function resetPins(onlyStanding = false) {
+  if (!onlyStanding) {
+    while (pinsGroup.children.length) pinsGroup.remove(pinsGroup.children[0]);
+    pins = [];
+    const baseZ = -11.5, dz = 0.34, dx = 0.24;
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c <= r; c++) {
+        const x = (c - r / 2) * dx;
+        const z = baseZ - r * dz;
+        const mesh = makePinMesh();
+        mesh.position.set(x, 0, z);
+        pinsGroup.add(mesh);
+        pins.push({ x, z, vx:0, vz:0, down:false, fall:0, fallAxis:0, mesh });
+      }
+    }
+  } else {
+    pins.forEach(p => { if (p.down) p.mesh.visible = false; });
+  }
+}
+
+/* ---------- Game State ---------- */
+let mode = "bot", maxFrames = 5, mySeat = 0;
+let players = [{ name:"Oyuncu", score:0 }, { name:"Bot", score:0 }];
+let turn = 0, frame = 1, rollInFrame = 1;
+let phase = "lobby"; // lobby | aim | rolling | settle | end
+let ball = { x:0, z:1.4, vx:0, vz:0, spin:0 };
+let knockedBefore = 0, settleT = 0, hitPlayed = false;
+let toastT = null;
+
+let peer = null, conn = null;
+function genCode() { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i=0;i<4;i++) s += c[Math.floor(Math.random()*c.length)]; return s; }
+function sendNet(m) { if (conn && conn.open) try { conn.send(m); } catch(e) {} }
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2200);
+}
+function canControl() {
+  return phase === "aim" && (mode === "solo" || (mode === "bot" && turn === 0) || (mode === "online" && turn === mySeat));
+}
+
+function updateHUD() {
+  document.getElementById("p0name").textContent = players[0].name;
+  document.getElementById("p1name").textContent = players[1].name;
+  document.getElementById("p0score").textContent = players[0].score;
+  document.getElementById("p1score").textContent = players[1].score;
+  document.getElementById("p0box").classList.toggle("active", turn === 0);
+  document.getElementById("p1box").classList.toggle("active", turn === 1);
+  document.getElementById("topMid").textContent = "Tur " + frame + "/" + maxFrames + " · Atış " + rollInFrame;
+  document.getElementById("btnBowl").disabled = !canControl();
+}
+
+function prepBall() {
+  ball.x = Number(document.getElementById("posRng").value) / 100;
+  ball.z = 1.4; ball.vx = 0; ball.vz = 0; ball.spin = 0;
+  ballMesh.position.set(ball.x, BALL_R, ball.z);
+  ballMesh.material.color.setHex(turn === 0 ? 0xf43f5e : 0x38bdf8);
+}
+
+function startMatch() {
+  players[0].score = 0; players[1].score = 0;
+  turn = 0; frame = 1; rollInFrame = 1;
+  resetPins(false);
+  prepBall();
+  phase = "aim";
+  document.getElementById("lobbyOv").classList.remove("open");
+  document.getElementById("endOv").classList.remove("open");
+  document.getElementById("hud").style.display = "flex";
+  document.getElementById("ctrl").style.display = "flex";
+  updateHUD();
+}
+
+function bowl(posX, spinVal, pwrVal, fromNet = false) {
+  if (phase !== "aim") return;
+  if (!fromNet && mode === "online") sendNet({ t:"bowl", posX, spinVal, pwrVal });
+  knockedBefore = pins.filter(p => p.down).length;
+  hitPlayed = false;
+  ball.x = posX; ball.z = 1.4;
+  ball.vx = spinVal * 0.004;
+  ball.vz = -(7.5 + pwrVal * 0.075);
+  ball.spin = spinVal * 0.018;
+  phase = "rolling";
+  if (navigator.vibrate) navigator.vibrate(15);
+  updateHUD();
+}
+
+function finishRoll() {
+  const totalDown = pins.filter(p => p.down).length;
+  const gained = totalDown - knockedBefore;
+  let bonus = 0;
+  if (rollInFrame === 1 && totalDown === 10) {
+    bonus = 15;
+    showToast("STRIKE!! 10/10 (+15 Bonus!)");
+  } else if (rollInFrame === 2 && totalDown === 10) {
+    bonus = 5;
+    showToast("SPARE!! (+5 Bonus!)");
+  } else if (gained === 0) {
+    showToast("Oluk! 0 lobut");
+  } else {
+    showToast(gained + " lobut devrildi!");
+  }
+  players[turn].score += gained + bonus;
+
+  const endTurn = (totalDown === 10 || rollInFrame === 2);
+  if (!endTurn) {
+    rollInFrame = 2;
+    resetPins(true);
+    prepBall();
+    phase = "aim";
+    updateHUD();
+    if (mode === "bot" && turn === 1) botBowl();
+  } else {
+    rollInFrame = 1;
+    if (mode === "solo") {
+      frame++;
+      if (frame > maxFrames) { endMatch(); return; }
+    } else {
+      if (turn === 1) {
+        frame++;
+        if (frame > maxFrames) { endMatch(); return; }
+      }
+      turn = 1 - turn;
+    }
+    resetPins(false);
+    prepBall();
+    phase = "aim";
+    updateHUD();
+    if (mode === "bot" && turn === 1) botBowl();
+  }
+}
+
+function botBowl() {
+  if (phase !== "aim" || mode !== "bot" || turn !== 1) return;
+  const posX = (Math.random() - 0.5) * 0.34;
+  const spinVal = -posX * 40 + (Math.random() - 0.5) * 12;
+  const pwrVal = 72 + Math.random() * 24;
+  setTimeout(() => { if (phase === "aim" && turn === 1) bowl(posX, spinVal, pwrVal); }, 700);
+}
+
+function endMatch() {
+  phase = "end";
+  const w = mode === "solo" ? 0 : (players[0].score >= players[1].score ? 0 : 1);
+  try{ if(window.parent!==window) window.parent.postMessage({type:"bv_finish", game:"3D Bowling", score:Math.max(110, players[0].score||180), win:mode==="solo"?(players[0].score>=70):(players[0].score>=players[1].score)}, "*"); }catch(_){}
+  document.getElementById("endTitle").textContent = mode === "solo" ? ("Skorun: " + players[0].score) : (players[w].name + " Kazandı!");
+  document.getElementById("endSub").textContent = mode === "solo" ? "Harika bowling serisi!" : (players[0].name + " " + players[0].score + " - " + players[1].score + " " + players[1].name);
+  document.getElementById("endOv").classList.add("open");
+  updateHUD();
+}
+
+/* ---------- Sliders & Drag ---------- */
+const posRng = document.getElementById("posRng");
+const spinRng = document.getElementById("spinRng");
+const pwrRng = document.getElementById("pwrRng");
+posRng.oninput = () => {
+  const v = Number(posRng.value);
+  document.getElementById("posVal").textContent = v === 0 ? "Orta" : (v < 0 ? "Sol" : "Sağ");
+  if (phase === "aim") { ball.x = v / 100; ballMesh.position.x = ball.x; }
+};
+spinRng.oninput = () => { document.getElementById("spinVal").textContent = spinRng.value + "°"; };
+pwrRng.oninput = () => { document.getElementById("pwrVal").textContent = pwrRng.value + "%"; };
+document.getElementById("btnBowl").onclick = () => {
+  if (!canControl()) return;
+  bowl(Number(posRng.value) / 100, Number(spinRng.value), Number(pwrRng.value));
+};
+
+let drag = false, lx = 0;
+canvas.addEventListener("pointerdown", e => { if (canControl()) { drag = true; lx = e.clientX; } });
+canvas.addEventListener("pointermove", e => {
+  if (!drag || !canControl()) return;
+  const next = Math.max(-55, Math.min(55, Number(posRng.value) + (e.clientX - lx) * 0.45));
+  lx = e.clientX;
+  posRng.value = Math.round(next);
+  posRng.oninput();
+});
+canvas.addEventListener("pointerup", () => { drag = false; });
+
+/* ---------- Lobby Wiring ---------- */
+const inpName = document.getElementById("inpName");
+try { inpName.value = localStorage.getItem("dc_name") || ""; } catch(e) {}
+function saveNick() {
+  const n = (inpName.value || "").trim().slice(0, 16) || "Oyuncu";
+  try { localStorage.setItem("dc_name", n); } catch(e) {}
+  return n;
+}
+document.getElementById("m5").onclick = () => { maxFrames = 5; document.getElementById("m5").classList.add("on"); document.getElementById("m10").classList.remove("on"); };
+document.getElementById("m10").onclick = () => { maxFrames = 10; document.getElementById("m10").classList.add("on"); document.getElementById("m5").classList.remove("on"); };
+
+document.getElementById("btnBot").onclick = () => { initAudio(); mode = "bot"; mySeat = 0; players = [{ name:saveNick(), score:0 }, { name:"Bowling Bot", score:0 }]; startMatch(); };
+document.getElementById("btnSolo").onclick = () => { initAudio(); mode = "solo"; mySeat = 0; players = [{ name:saveNick(), score:0 }, { name:"Antrenman", score:0 }]; startMatch(); };
+document.getElementById("btnHost").onclick = () => {
+  initAudio(); const nick = saveNick(); const code = genCode();
+  document.getElementById("lobbyErr").textContent = "";
+  document.getElementById("hostWait").style.display = "block";
+  document.getElementById("roomCodeTxt").textContent = code;
+  if (peer) try { peer.destroy(); } catch(e) {}
+  peer = new Peer("bv-bowl-" + code);
+  peer.on("connection", c => { conn = c; conn.on("data", handleNet); conn.on("open", () => { mode = "online"; mySeat = 0; players[0].name = nick; }); });
+  peer.on("error", () => { document.getElementById("lobbyErr").textContent = "Bağlantı hatası."; });
+};
+document.getElementById("btnJoin").onclick = () => {
+  initAudio(); const nick = saveNick();
+  const code = (document.getElementById("inpCode").value || "").trim().toUpperCase();
+  if (code.length < 4) { document.getElementById("lobbyErr").textContent = "4 haneli kodu yaz."; return; }
+  if (peer) try { peer.destroy(); } catch(e) {}
+  peer = new Peer();
+  peer.on("open", () => {
+    conn = peer.connect("bv-bowl-" + code);
+    conn.on("data", handleNet);
+    conn.on("open", () => { mode = "online"; mySeat = 1; sendNet({ t:"join", name:nick }); });
+  });
+  peer.on("error", () => { document.getElementById("lobbyErr").textContent = "Oda bulunamadı."; });
+};
+function handleNet(d) {
+  if (!d) return;
+  if (d.t === "join" && mySeat === 0) {
+    players[1].name = String(d.name || "Rakip").slice(0, 16);
+    sendNet({ t:"start", p0:players[0].name, p1:players[1].name, maxFrames });
+    startMatch();
+  } else if (d.t === "start") {
+    maxFrames = d.maxFrames || 5;
+    players = [{ name:d.p0, score:0 }, { name:d.p1, score:0 }];
+    startMatch();
+  } else if (d.t === "bowl") {
+    bowl(d.posX, d.spinVal, d.pwrVal, true);
+  } else if (d.t === "rematch") {
+    startMatch();
+  }
+}
+
+document.getElementById("btnRematch").onclick = () => { if (mode === "online") sendNet({ t:"rematch" }); startMatch(); };
+document.getElementById("btnMenu").onclick = () => {
+  document.getElementById("endOv").classList.remove("open");
+  document.getElementById("lobbyOv").classList.add("open");
+  document.getElementById("hud").style.display = "none";
+  document.getElementById("ctrl").style.display = "none";
+  phase = "lobby";
+};
+document.getElementById("btnMute").onclick = () => { muted = !muted; document.getElementById("btnMute").textContent = muted ? "🔇" : "🔊"; };
+document.getElementById("btnRules").onclick = () => document.getElementById("rulesOv").classList.add("open");
+document.getElementById("btnCloseRules").onclick = () => document.getElementById("rulesOv").classList.remove("open");
+
+function onResize() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+window.addEventListener("resize", onResize);
+onResize();
+
+let lastT = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.04, (now - lastT) / 1000);
+  lastT = now;
+
+  if (phase === "rolling") {
+    // Curve slightly with spin unless in gutter
+    const inGutter = Math.abs(ball.x) > LANE_W / 2 - 0.05;
+    if (!inGutter) ball.vx += ball.spin * dt * 0.45;
+    else ball.vx = 0;
+
+    ball.x += ball.vx * dt;
+    ball.z += ball.vz * dt;
+    if (Math.abs(ball.x) > LANE_W / 2 + 0.08) ball.x = Math.sign(ball.x) * (LANE_W / 2 + 0.08);
+    ballMesh.position.set(ball.x, inGutter ? BALL_R - 0.05 : BALL_R, ball.z);
+    ballMesh.rotation.x += ball.vz * dt * 4.5;
+
+    // Pin collisions
+    let newlyDown = 0;
+    pins.forEach(p => {
+      if (p.down) return;
+      if (Math.hypot(ball.x - p.x, ball.z - p.z) < BALL_R + 0.11) {
+        p.down = true; newlyDown++;
+        const ang = Math.atan2(p.z - ball.z, p.x - ball.x);
+        p.vx = Math.cos(ang) * (2.5 + Math.random() * 2.2);
+        p.vz = Math.sin(ang) * (2.5 + Math.random() * 2.5) - 1.8;
+        p.fallAxis = (Math.random() - 0.5) * 4;
+      }
+    });
+    // Pin-to-pin chain reaction
+    for (let i = 0; i < pins.length; i++) {
+      const a = pins[i]; if (!a.down) continue;
+      for (let j = 0; j < pins.length; j++) {
+        const b = pins[j]; if (b.down) continue;
+        if (Math.hypot(a.x - b.x, a.z - b.z) < 0.25) {
+          b.down = true; newlyDown++;
+          b.vx = a.vx * 0.75 + (Math.random() - 0.5) * 1.4;
+          b.vz = a.vz * 0.75 - 0.8;
+          b.fallAxis = (Math.random() - 0.5) * 4;
+        }
+      }
+    }
+    if (newlyDown > 0 && !hitPlayed) { hitPlayed = true; playCrash(newlyDown); }
+    if (ball.z < -13.6) { phase = "settle"; settleT = 0; }
+  }
+
+  // Animate falling pins
+  pins.forEach(p => {
+    if (!p.down || !p.mesh.visible) return;
+    p.x += p.vx * dt; p.z += p.vz * dt;
+    p.vx *= 0.94; p.vz *= 0.94;
+    p.fall = Math.min(Math.PI / 2, p.fall + dt * 5.2);
+    p.mesh.position.set(p.x, 0.04, p.z);
+    p.mesh.rotation.x = -p.fall;
+    p.mesh.rotation.z = p.fallAxis * (p.fall / (Math.PI / 2)) * 0.4;
+  });
+
+  if (phase === "settle") {
+    settleT += dt;
+    if (settleT > 1.15) finishRoll();
+  }
+
+  // Smooth camera follow
+  const camZ = phase === "rolling" ? Math.max(-7.2, ball.z + 3.2) : 3.8;
+  camera.position.lerp(new THREE.Vector3(ball.x * 0.35, 1.35, camZ), 0.1);
+  camera.lookAt(0, 0.25, -10.5);
+
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

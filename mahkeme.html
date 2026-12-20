@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Grup Mahkemesi — Babavance</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#161124; --card:#221b38; --card2:#2c2347; --line:rgba(255,255,255,.1);
+  --txt:#ffffff; --muted:#afa8cf;
+  --gold:#ffcf40; --red:#ff4d6d; --green:#2ed573; --cyan:#38bdf8;
+}
+*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+html,body{min-height:100%; background:radial-gradient(ellipse 95% 42% at 50% 0%, #341d4e, var(--bg) 70%); background-color:var(--bg); color:var(--txt); font-family:'Plus Jakarta Sans', system-ui, sans-serif;}
+.app{max-width:460px; margin:0 auto; min-height:100dvh; padding:calc(12px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));}
+
+.top{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;}
+.back{text-decoration:none; color:#fff; background:var(--card); border:1.5px solid var(--line); padding:8px 13px; border-radius:14px; font-size:13px; font-weight:700;}
+.title{font-family:'Fredoka', sans-serif; font-size:19px; font-weight:700;}
+.ibtn{width:36px; height:36px; border-radius:12px; background:var(--card); border:1.5px solid var(--line); color:#fff; font-weight:800; cursor:pointer;}
+
+.card{background:var(--card); border:1.5px solid var(--line); border-radius:22px; padding:16px; margin-bottom:12px; box-shadow:0 10px 26px rgba(0,0,0,.3);}
+.card h2{font-family:'Fredoka', sans-serif; font-size:17.5px; color:var(--gold); margin-bottom:8px;}
+label{display:block; font-size:12px; font-weight:700; color:var(--muted); margin:8px 0 5px;}
+input[type=text], textarea{
+  width:100%; background:rgba(0,0,0,.28); border:1.5px solid var(--line); color:#fff;
+  border-radius:14px; padding:11px 13px; font-size:14px; font-weight:600; font-family:inherit; outline:none;
+}
+input:focus, textarea:focus{border-color:var(--gold);}
+textarea{min-height:76px; resize:vertical;}
+
+.btn{
+  width:100%; border:none; border-radius:16px; padding:13px 16px;
+  font-family:'Fredoka', sans-serif; font-size:15.5px; font-weight:700;
+  cursor:pointer; margin-top:8px; transition:transform .08s;
+}
+.btn:active{transform:translateY(2px);}
+.btn-gold{background:#ffcf40; color:#1c1404; box-shadow:0 4px 0 #c7940a;}
+.btn-red{background:linear-gradient(145deg,#ff5c7a,#e11d48); color:#fff; box-shadow:0 4px 0 #9f1239;}
+.btn-green{background:linear-gradient(145deg,#34d399,#10b981); color:#052216; box-shadow:0 4px 0 #047857;}
+.btn-sec{background:var(--card2); color:#fff; border:1.5px solid var(--line); box-shadow:0 3px 0 #100c1e;}
+.row{display:flex; gap:8px;}
+.row > *{flex:1;}
+
+.dava-box{
+  background:linear-gradient(145deg, rgba(255,207,64,.14), rgba(255,77,109,.12));
+  border:1.5px solid rgba(255,207,64,.4); border-radius:18px; padding:16px; margin-bottom:12px; text-align:center;
+}
+.dava-no{font-size:11px; font-weight:800; letter-spacing:.08em; color:var(--gold); text-transform:uppercase;}
+.dava-txt{font-family:'Fredoka', sans-serif; font-size:19px; line-height:1.3; margin-top:6px;}
+.role-pill{
+  display:inline-block; margin-top:10px; padding:5px 12px; border-radius:999px;
+  background:rgba(0,0,0,.35); font-size:12px; font-weight:800; color:var(--cyan);
+}
+
+.quick-defs{display:flex; flex-direction:column; gap:7px; margin:10px 0;}
+.qdef{
+  text-align:left; background:rgba(0,0,0,.26); border:1.5px solid var(--line); color:#fff;
+  padding:10px 12px; border-radius:13px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit;
+}
+.qdef:hover{border-color:var(--gold);}
+
+.verdict-banner{
+  text-align:center; padding:16px; border-radius:18px; margin-bottom:12px;
+  font-family:'Fredoka', sans-serif; font-size:28px; font-weight:700;
+}
+.verdict-banner.guilty{background:rgba(255,77,109,.2); border:2px solid var(--red); color:#ff8fa3;}
+.verdict-banner.free{background:rgba(46,213,115,.2); border:2px solid var(--green); color:#6ee7b7;}
+
+.jury-list{display:flex; flex-direction:column; gap:7px; margin:10px 0;}
+.j-row{
+  background:rgba(0,0,0,.24); border:1px solid var(--line); border-radius:13px;
+  padding:9px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px;
+}
+.ceza-box{
+  background:rgba(255,207,64,.14); border:1.5px dashed var(--gold); border-radius:16px;
+  padding:12px; font-size:13.5px; font-weight:700; color:#fde68a; text-align:center; margin-top:10px;
+}
+.screen{display:none;}
+.screen.active{display:block;}
+.code-box{
+  text-align:center; font-size:28px; font-weight:900; letter-spacing:6px; color:var(--gold);
+  background:rgba(0,0,0,.3); border:1.5px dashed var(--gold); border-radius:14px; padding:10px; margin:8px 0;
+}
+.err{color:#fca5a5; font-size:12px; text-align:center; margin-top:6px; min-height:16px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="back" href="index.html">← Oyunlar</a>
+    <span class="title">⚖️ Grup Mahkemesi</span>
+    <button class="ibtn" id="btnMute" type="button">🔊</button>
+  </header>
+
+  <!-- LOBBY -->
+  <section class="screen active" id="scrLobby">
+    <div class="card">
+      <h2>Duruşma Başlasın!</h2>
+      <p style="font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:10px;">
+        Türk arkadaş gruplarının bitmeyen davaları burada yargılanıyor! Savunmanı yap, jüri <b>SUÇLU</b> ya da <b>BERAAT</b> kararı versin.
+      </p>
+      <label for="inpNick">Adın</label>
+      <input id="inpNick" type="text" maxlength="16" placeholder="Adını yaz...">
+      <button class="btn btn-gold" id="btnStartBot" type="button">⚖️ Hızlı Duruşma (Bot Jüri)</button>
+    </div>
+
+    <div class="card">
+      <h2>Arkadaşlarla Mahkeme (Online)</h2>
+      <div class="row">
+        <button class="btn btn-green" id="btnHost" type="button" style="margin-top:0;">Oda Kur</button>
+        <input id="inpCode" type="text" maxlength="4" placeholder="Kod" style="text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:3px;">
+        <button class="btn btn-sec" id="btnJoin" type="button" style="width:auto;padding:10px 14px;margin-top:0;">Katıl</button>
+      </div>
+      <div id="roomBox" style="display:none;margin-top:10px;">
+        <div class="code-box" id="roomCodeTxt">----</div>
+        <div style="font-size:12.5px;color:var(--muted);text-align:center;margin-bottom:8px;" id="roomPlayers">Oyuncular: 1</div>
+        <button class="btn btn-gold" id="btnHostStart" type="button" style="display:none;">Duruşmayı Başlat</button>
+      </div>
+      <div class="err" id="lobbyErr"></div>
+    </div>
+  </section>
+
+  <!-- DEFENSE -->
+  <section class="screen" id="scrDefense">
+    <div class="dava-box">
+      <div class="dava-no" id="davaNo">DOSYA #1</div>
+      <div class="dava-txt" id="davaTxt"></div>
+      <div class="role-pill" id="sanikBadge">Sanık: Oyuncu</div>
+    </div>
+
+    <div class="card" id="defFormCard">
+      <h2>Savunmanı Yap!</h2>
+      <div class="quick-defs" id="quickDefs"></div>
+      <label for="inpDef">Veya kendi bahaneni / savunmanı yaz:</label>
+      <textarea id="inpDef" maxlength="180" placeholder="Hakim bey yemin ederim öyle olmadı..."></textarea>
+      <button class="btn btn-gold" id="btnSubmitDef" type="button">Savunmayı Sun</button>
+    </div>
+
+    <div class="card" id="waitDefCard" style="display:none;text-align:center;">
+      <h2>Sanık Savunma Hazırlıyor...</h2>
+      <p style="font-size:13px;color:var(--muted);">Birazdan jüri oylaması açılacak.</p>
+    </div>
+  </section>
+
+  <!-- VOTING -->
+  <section class="screen" id="scrVote">
+    <div class="dava-box">
+      <div class="dava-no" id="vDavaNo">JÜRİ KARARI</div>
+      <div class="dava-txt" id="vDavaTxt"></div>
+    </div>
+    <div class="card">
+      <h2>Sanığın Savunması</h2>
+      <p id="vDefTxt" style="font-size:15px;font-weight:700;line-height:1.45;background:rgba(0,0,0,.26);padding:12px;border-radius:14px;margin-bottom:12px;"></p>
+      <div class="row" id="voteBtns">
+        <button class="btn btn-red" id="btnGuilty" type="button">🔨 SUÇLU!</button>
+        <button class="btn btn-green" id="btnFree" type="button">🕊️ BERAAT</button>
+      </div>
+      <div id="voteWait" style="display:none;text-align:center;font-size:13px;color:var(--muted);margin-top:10px;">Oyun alındı, diğer jüri üyeleri bekleniyor...</div>
+    </div>
+  </section>
+
+  <!-- VERDICT -->
+  <section class="screen" id="scrVerdict">
+    <div class="verdict-banner" id="verdictBanner">SUÇLU!</div>
+    <div class="card">
+      <h2>Jüri Oyları</h2>
+      <div class="jury-list" id="juryList"></div>
+      <div class="ceza-box" id="cezaBox" style="display:none;"></div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn btn-gold" id="btnNextCase" type="button">Sonraki Dava →</button>
+        <button class="btn btn-sec" id="btnExit" type="button" style="flex:0 0 auto;padding:13px 16px;">Menü</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const CASES = [
+  { q:"Hesap tam masaya geldiğinde 'ben bir lavaboya gideyim' diye ortadan kaybolmak", defs:["Mide krampı tuttu hakim bey, tesadüf!","Garsona kartımı önden vermeye gittim!","Cüzdanı arabada unutmuştum, almaya çıktım!"] },
+  { q:"Gruba '5 dk'ya çıkıyorum' yazıp 40 dakika sonra hâlâ duşta olmak", defs:["Trafik değil, su ısınmadı hakim bey!","Türk saatiyle 5 dk zaten 45 dakikadır!","Saçımı kuruturken zaman kavramını yitirdim!"] },
+  { q:"Herkesin izlediği diziden spoiler verip 'zaten 2 hafta oldu' diye kendini savunmak", defs:["Ben izlediysem ülkecek izlenmiştir sandım!","Asıl suçlu hâlâ izlemeyenlerdir!","Ağzımdan kaçtı, heyecanıma yenildim!"] },
+  { q:"WhatsApp mesajına 3 gün dönmeyip o arada 14 tane Instagram Story atmak", defs:["Story atmak 2 saniye, mesaja uzun cevap lazımdı!","Bildirimi görmedim, algoritma suçlu!","Kafamda cevap verdim, göndermeyi unutmuşum!"] },
+  { q:"Halı sahada bomboş arkadaşına pas vermeyip her topu tribüne dikmek", defs:["Kaleciyi önde gördüm, vizyonum geniş!","Ayağım kaydı, zemin ıslaktı!","Pas atsam da kaçıracaktı, sorumluluk aldım!"] },
+  { q:"'Ben aç değilim ya' deyip arkadaşının patatesinin yarısını yemek", defs:["Sadece tadına bakacaktım, lezzetli çıktı!","Kilo almasın diye iyiliğine yardım ettim!","İlk başta gerçekten aç değildim!"] },
+  { q:"Discord'da 'son el, yatıyorum' deyip sabah ezanına kadar oyunda kalmak", defs:["O el çok kötü bitti, moralli yatamazdım!","Takım beni bırakmadı, esir alındım!","Uyku düzenim zaten bozuktu hakim bey!"] },
+  { q:"Arkadaşının telefonundan çekilen fotoğrafta sadece kendi güzel çıktığı kareyi paylaşmak", defs:["Diğerleri de gayet doğal çıkmıştı bence!","Işık bana dönüktü, suç ışığın!","Fark etmedim bile, hızlıca attım!"] },
+  { q:"Ortak Spotify listesine herkesin modunu bozan damar arabesk eklemek", defs:["Gece 2'den sonra o şarkı zorunludur!","Müziğin ruhu çeşitliliktir hakim bey!","Yanlışlıkla sıraya eklemişim!"] },
+  { q:"'Sana bir şey anlatacağım ama kimseye deme' deyip 10 dakikada tüm gruba yaymak", defs:["Sadece en yakın 4 kişiye söyledim!","İçimde tutsam çatlayacaktım!","Benden duymuş olmasınlar diye uyardım!"] },
+  { q:"Sesli sohbette mikrofonu açık unutup cips yiyerek herkesin kulağını patlatmak", defs:["Push-to-talk açık sanıyordum!","ASMR keyfi yaşattım, teşekkür beklerdim!","Çok acıkmıştım, elimde değildi!"] },
+  { q:"Gruba anket açıp çıkan sonuca uymayıp yine kendi istediğini yapmak", defs:["Demokrasi güzel ama benim fikrim daha iyiydi!","Ankette hile şüphesi vardı!","Çoğunluk yanılabilir hakim bey!"] }
+];
+
+const CEZALAR = [
+  "HÜKÜM: 1 tur boyunca herkesin cümlesini 'haklısın üstadım' diye onaylayacaksın!",
+  "HÜKÜM: Gruba şimdi en son çektiğin galeri fotoğrafını anlatacaksın!",
+  "HÜKÜM: Bir sonraki buluşmada ilk çaylar senden!",
+  "HÜKÜM: 2 dakika boyunca sesli sohbette spiker gibi konuşacaksın!",
+  "HÜKÜM: En sevdiğin arkadaşını 15 saniye boyunca aşırı abartılı öveceksin!",
+  "HÜKÜM: Tüm jüriye 'bir daha yapmayacağım hakim bey' diye yemin edeceksin!"
+];
+
+const BOTS = [
+  { name:"Savcı Kerem", strict:0.65 },
+  { name:"Jüri Ece", strict:0.5 },
+  { name:"Avukat Mert", strict:0.35 },
+  { name:"Hakim Zerrin", strict:0.55 }
+];
+
+let muted = false, actx = null;
+function playGavel() {
+  if (muted) return;
+  try {
+    if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); }
+    if (!actx) return;
+    [0, 0.14].forEach(d => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = "triangle"; o.frequency.setValueAtTime(190, actx.currentTime + d);
+      o.frequency.exponentialRampToValueAtTime(55, actx.currentTime + d + 0.1);
+      g.gain.setValueAtTime(0.45, actx.currentTime + d);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d + 0.11);
+      o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + d); o.stop(actx.currentTime + d + 0.12);
+    });
+  } catch(e) {}
+}
+
+let mode = "bot"; // bot | online
+let caseIdx = 0;
+let curCase = null;
+let myName = "Oyuncu";
+let peer = null, conns = [], isHost = false, players = [], defendantIdx = 0, votes = {};
+
+const inpNick = document.getElementById("inpNick");
+try { inpNick.value = localStorage.getItem("dc_name") || ""; } catch(e) {}
+function getNick() {
+  myName = (inpNick.value || "").trim().slice(0, 16) || "Oyuncu";
+  try { localStorage.setItem("dc_name", myName); } catch(e) {}
+  return myName;
+}
+function showScr(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+function startRound() {
+  curCase = CASES[Math.floor(Math.random() * CASES.length)];
+  caseIdx++;
+  votes = {};
+  const defName = mode === "bot" ? myName : players[defendantIdx % players.length];
+  const isMeDef = mode === "bot" || defName === myName;
+
+  document.getElementById("davaNo").textContent = "DOSYA #" + caseIdx;
+  document.getElementById("davaTxt").textContent = curCase.q;
+  document.getElementById("sanikBadge").textContent = "Sanık: " + defName;
+  document.getElementById("inpDef").value = "";
+
+  const qd = document.getElementById("quickDefs");
+  qd.innerHTML = "";
+  curCase.defs.forEach(d => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "qdef"; b.textContent = "“" + d + "”";
+    b.onclick = () => { document.getElementById("inpDef").value = d; };
+    qd.appendChild(b);
+  });
+
+  document.getElementById("defFormCard").style.display = isMeDef ? "block" : "none";
+  document.getElementById("waitDefCard").style.display = isMeDef ? "none" : "block";
+  showScr("scrDefense");
+}
+
+function openVoting(defText) {
+  document.getElementById("vDavaNo").textContent = "DOSYA #" + caseIdx + " · JÜRİ KARARI";
+  document.getElementById("vDavaTxt").textContent = curCase.q;
+  document.getElementById("vDefTxt").textContent = "“" + defText + "”";
+  document.getElementById("voteBtns").style.display = "flex";
+  document.getElementById("voteWait").style.display = "none";
+
+  if (mode === "bot") {
+    // Bot jury evaluates defense length + wit + randomness
+    const bonus = defText.length > 25 ? -0.1 : 0.1;
+    const juryRes = BOTS.map(b => {
+      const guilty = Math.random() < (b.strict + bonus);
+      return { name: b.name, guilty };
+    });
+    showVerdict(juryRes);
+  } else {
+    showScr("scrVote");
+  }
+}
+
+function showVerdict(juryRes) {
+  playGavel();
+  const gCount = juryRes.filter(x => x.guilty).length;
+  const fCount = juryRes.length - gCount;
+  const isGuilty = gCount >= fCount;
+
+  const ban = document.getElementById("verdictBanner");
+  ban.className = "verdict-banner " + (isGuilty ? "guilty" : "free");
+  ban.textContent = isGuilty ? "🔨 SUÇLU BULUNDU!" : "🕊️ BERAAT ETTİ!";
+
+  const jl = document.getElementById("juryList");
+  jl.innerHTML = "";
+  juryRes.forEach(x => {
+    const r = document.createElement("div");
+    r.className = "j-row";
+    const nm = document.createElement("strong"); nm.textContent = x.name;
+    const st = document.createElement("span");
+    st.style.fontWeight = "800";
+    st.style.color = x.guilty ? "#ff8fa3" : "#6ee7b7";
+    st.textContent = x.guilty ? "SUÇLU" : "BERAAT";
+    r.append(nm, st);
+    jl.appendChild(r);
+  });
+
+  const cb = document.getElementById("cezaBox");
+  if (isGuilty) {
+    cb.style.display = "block";
+    cb.textContent = CEZALAR[Math.floor(Math.random() * CEZALAR.length)];
+  } else {
+    cb.style.display = "none";
+  }
+  showScr("scrVerdict");
+}
+
+document.getElementById("btnStartBot").onclick = () => { getNick(); mode = "bot"; startRound(); };
+document.getElementById("btnSubmitDef").onclick = () => {
+  const txt = (document.getElementById("inpDef").value || "").trim() || curCase.defs[0];
+  if (mode === "bot") openVoting(txt);
+  else {
+    broadcast({ t:"def", text:txt });
+    openVoting(txt);
+  }
+};
+document.getElementById("btnGuilty").onclick = () => castVote(true);
+document.getElementById("btnFree").onclick = () => castVote(false);
+
+function castVote(guilty) {
+  votes[myName] = guilty;
+  document.getElementById("voteBtns").style.display = "none";
+  document.getElementById("voteWait").style.display = "block";
+  broadcast({ t:"vote", name:myName, guilty });
+  checkAllVotes();
+}
+function checkAllVotes() {
+  if (Object.keys(votes).length >= players.length) {
+    const res = Object.entries(votes).map(([name, guilty]) => ({ name, guilty }));
+    showVerdict(res);
+  }
+}
+
+document.getElementById("btnNextCase").onclick = () => {
+  defendantIdx++;
+  if (mode === "online" && isHost) broadcast({ t:"next", defendantIdx, caseIdx });
+  startRound();
+};
+document.getElementById("btnExit").onclick = () => showScr("scrLobby");
+document.getElementById("btnMute").onclick = () => { muted = !muted; document.getElementById("btnMute").textContent = muted ? "🔇" : "🔊"; };
+
+/* ---------- PeerJS ---------- */
+function genCode() { const c = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i=0;i<4;i++) s += c[Math.floor(Math.random()*c.length)]; return s; }
+function broadcast(m) { conns.forEach(c => { if (c.open) try { c.send(m); } catch(e) {} }); }
+
+document.getElementById("btnHost").onclick = () => {
+  getNick(); mode = "online"; isHost = true; players = [myName];
+  const code = genCode();
+  document.getElementById("lobbyErr").textContent = "";
+  document.getElementById("roomBox").style.display = "block";
+  document.getElementById("roomCodeTxt").textContent = code;
+  document.getElementById("roomPlayers").textContent = "Oyuncular: " + players.join(", ");
+  document.getElementById("btnHostStart").style.display = "block";
+  if (peer) try { peer.destroy(); } catch(e) {}
+  peer = new Peer("bv-mahkeme-" + code);
+  peer.on("connection", c => {
+    conns.push(c);
+    c.on("data", d => handleNet(d));
+  });
+  peer.on("error", () => { document.getElementById("lobbyErr").textContent = "Bağlantı hatası."; });
+};
+document.getElementById("btnJoin").onclick = () => {
+  getNick(); mode = "online"; isHost = false;
+  const code = (document.getElementById("inpCode").value || "").trim().toUpperCase();
+  if (code.length < 4) { document.getElementById("lobbyErr").textContent = "4 haneli kodu yaz."; return; }
+  if (peer) try { peer.destroy(); } catch(e) {}
+  peer = new Peer();
+  peer.on("open", () => {
+    const c = peer.connect("bv-mahkeme-" + code);
+    conns = [c];
+    c.on("data", handleNet);
+    c.on("open", () => {
+      document.getElementById("roomBox").style.display = "block";
+      document.getElementById("roomCodeTxt").textContent = code;
+      c.send({ t:"join", name:myName });
+    });
+  });
+  peer.on("error", () => { document.getElementById("lobbyErr").textContent = "Oda bulunamadı."; });
+};
+document.getElementById("btnHostStart").onclick = () => {
+  const cIdx = Math.floor(Math.random() * CASES.length);
+  broadcast({ t:"start", players, defendantIdx:0, cIdx });
+  curCase = CASES[cIdx]; startRound();
+};
+function handleNet(d) {
+  if (!d) return;
+  if (d.t === "join" && isHost) {
+    const nm = String(d.name || "Oyuncu").slice(0, 16);
+    if (!players.includes(nm)) players.push(nm);
+    document.getElementById("roomPlayers").textContent = "Oyuncular: " + players.join(", ");
+    broadcast({ t:"roster", players });
+  } else if (d.t === "roster") {
+    players = d.players || [];
+    document.getElementById("roomPlayers").textContent = "Oyuncular: " + players.join(", ");
+  } else if (d.t === "start") {
+    players = d.players || []; defendantIdx = d.defendantIdx || 0;
+    startRound();
+  } else if (d.t === "def") {
+    openVoting(d.text);
+  } else if (d.t === "vote") {
+    votes[d.name] = d.guilty;
+    checkAllVotes();
+  } else if (d.t === "next") {
+    defendantIdx = d.defendantIdx; startRound();
+  }
+}
+</script>
+</body>
+</html>

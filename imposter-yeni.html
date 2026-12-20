@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>İmposter — Gizli Kelime</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root{
+    --bg0:#0a0a12; --bg1:#120a1a; --panel:rgba(30,22,46,.72); --panel2:rgba(40,28,58,.55);
+    --accent:#ffb020; --accent2:#ff3d6e; --ok:#35d88a; --bad:#ff4d4d; --txt:#f1e9ff; --muted:#a79bc4;
+    --glass-bd:rgba(255,255,255,.08);
+    --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0; font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif; color:var(--txt);
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 0%, rgba(255,176,32,.12), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 85% 15%, rgba(255,61,110,.14), transparent 60%),
+      radial-gradient(ellipse 90% 70% at 50% 100%, rgba(90,40,160,.18), transparent 60%),
+      linear-gradient(160deg, var(--bg0), var(--bg1) 60%, #06060a);
+    min-height:100vh; overflow-x:hidden;
+  }
+  #spot{position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:radial-gradient(circle 420px at var(--sx,50%) var(--sy,20%), rgba(255,255,255,.05), transparent 70%);
+    animation:spotmove 14s ease-in-out infinite;}
+  @keyframes spotmove{0%{--sx:20%;--sy:10%;}25%{--sx:80%;--sy:20%;}50%{--sx:60%;--sy:70%;}75%{--sx:25%;--sy:60%;}100%{--sx:20%;--sy:10%;}}
+  #app{position:relative; z-index:1; max-width:520px; margin:0 auto; padding:14px 14px 40px; min-height:100vh; display:flex; flex-direction:column;}
+  a.back{color:var(--muted); text-decoration:none; font-size:13px; display:inline-flex; align-items:center; gap:5px; margin-bottom:8px; width:fit-content;}
+  a.back:hover{color:var(--accent);}
+  .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .logo{display:flex; align-items:center; gap:10px; font-weight:800; font-size:26px; letter-spacing:.5px;
+    background:linear-gradient(90deg,#ffd27a,#ff8fae); -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 30px rgba(255,160,80,.25); filter:drop-shadow(0 2px 8px rgba(0,0,0,.4));}
+  .iconbtn{background:var(--panel2); border:1px solid var(--glass-bd); color:var(--txt); border-radius:12px; width:40px; height:40px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(8px);}
+  .iconbtn:active{transform:scale(.92);}
+  .card{background:var(--panel); border:1px solid var(--glass-bd); border-radius:var(--radius); padding:18px;
+    backdrop-filter:blur(14px); box-shadow:0 10px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06); margin-bottom:14px;}
+  h1,h2,h3{margin:0 0 10px;}
+  h2{font-size:19px;}
+  p{line-height:1.5; color:var(--muted); margin:6px 0;}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:14px; padding:14px 18px;
+    font-size:16px; font-weight:700; cursor:pointer; width:100%; color:#1a1208;
+    background:linear-gradient(135deg,#ffd27a,#ffb020); box-shadow:0 6px 18px rgba(255,176,32,.35), inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .12s;}
+  .btn:active{transform:scale(.97);}
+  .btn.secondary{background:var(--panel2); color:var(--txt); border:1px solid var(--glass-bd); box-shadow:none;}
+  .btn.danger{background:linear-gradient(135deg,#ff6b81,#ff3d6e); color:#2a0410;}
+  .btn.ghost{background:transparent; color:var(--muted); border:1px solid var(--glass-bd); box-shadow:none;}
+  .btn:disabled{opacity:.4; cursor:not-allowed;}
+  .btn.small{padding:9px 12px; font-size:13px; width:auto;}
+  input[type=text]{width:100%; padding:14px; border-radius:12px; border:1px solid var(--glass-bd); background:rgba(0,0,0,.3);
+    color:var(--txt); font-size:16px; outline:none;}
+  input[type=text]:focus{border-color:var(--accent);}
+  .row{display:flex; gap:10px;}
+  .row>*{flex:1;}
+  .center{text-align:center;}
+  .muted{color:var(--muted); font-size:13px;}
+  .code{font-size:40px; font-weight:900; letter-spacing:10px; text-align:center; color:var(--accent); text-shadow:0 0 24px rgba(255,176,32,.5); margin:8px 0;}
+  .playerlist{list-style:none; margin:10px 0; padding:0; display:flex; flex-direction:column; gap:8px;}
+  .plitem{display:flex; align-items:center; gap:10px; background:var(--panel2); border:1px solid var(--glass-bd); border-radius:12px; padding:9px 12px;}
+  .avatar{width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px;
+    background:linear-gradient(135deg,#6b5ca5,#3a2d66); color:#fff; flex-shrink:0;}
+  .avatar.bot{background:linear-gradient(135deg,#3c6e71,#284b4d);}
+  .plname{flex:1; font-weight:600; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .crown{font-size:14px;}
+  .tag{font-size:11px; background:rgba(255,255,255,.08); padding:3px 7px; border-radius:8px; color:var(--muted);}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+  .chip{background:var(--panel2); border:1px solid var(--glass-bd); border-radius:12px; padding:10px 8px; text-align:center; cursor:pointer; font-size:13px; font-weight:600; color:var(--muted); user-select:none;}
+  .chip.sel{border-color:var(--accent); color:var(--accent); background:rgba(255,176,32,.12); box-shadow:0 0 0 1px var(--accent) inset;}
+  .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.65); backdrop-filter:blur(4px); z-index:50; display:flex; align-items:flex-end; justify-content:center;}
+  .modal{background:#17101f; border:1px solid var(--glass-bd); border-radius:20px 20px 0 0; padding:20px; width:100%; max-width:520px; max-height:85vh; overflow:auto;
+    animation:slideup .25s ease;}
+  @keyframes slideup{from{transform:translateY(40px); opacity:0;} to{transform:translateY(0); opacity:1;}}
+  .rolecard{perspective:1000px; margin:20px auto; width:230px; height:320px;}
+  .rolecard-inner{position:relative; width:100%; height:100%; transition:transform .7s cubic-bezier(.4,.2,.2,1); transform-style:preserve-3d; cursor:pointer;}
+  .rolecard.flipped .rolecard-inner{transform:rotateY(180deg);}
+  .rc-face{position:absolute; inset:0; backface-visibility:hidden; border-radius:20px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    box-shadow:0 20px 50px rgba(0,0,0,.6); padding:18px; text-align:center;}
+  .rc-front{background:linear-gradient(160deg,#2b2140,#17101f); border:2px solid rgba(255,176,32,.35);}
+  .rc-back{background:linear-gradient(160deg,#3a2d4f,#1b1428); border:2px solid var(--accent); transform:rotateY(180deg);}
+  .rc-back.imp{background:linear-gradient(160deg,#4a1530,#1b0a14); border-color:var(--accent2);}
+  .pulse{animation:pulse 2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:.6;}50%{opacity:1;}}
+  .turnbanner{display:flex; align-items:center; gap:10px; background:linear-gradient(90deg, rgba(255,176,32,.18), rgba(255,61,110,.1)); border:1px solid rgba(255,176,32,.3);
+    border-radius:14px; padding:12px; margin-bottom:12px;}
+  .timerwrap{text-align:center; margin:14px 0;}
+  .timerring{font-size:46px; font-weight:900; color:var(--accent); text-shadow:0 0 20px rgba(255,176,32,.5);}
+  .shake{animation:shake .4s;}
+  @keyframes shake{10%,90%{transform:translate3d(-1px,0,0);}20%,80%{transform:translate3d(2px,0,0);}30%,50%,70%{transform:translate3d(-4px,0,0);}40%,60%{transform:translate3d(4px,0,0);}}
+  .confetti{position:fixed; top:-10px; z-index:60; border-radius:2px; pointer-events:none;}
+  .vote-target{display:flex; align-items:center; gap:10px; background:var(--panel2); border:1px solid var(--glass-bd); border-radius:12px; padding:12px; cursor:pointer; margin-bottom:8px;}
+  .vote-target.chosen{border-color:var(--accent); background:rgba(255,176,32,.14);}
+  .vote-target.disabled{opacity:.4; pointer-events:none;}
+  .barwrap{background:rgba(0,0,0,.3); border-radius:8px; overflow:hidden; height:10px; margin-top:4px;}
+  .bar{height:100%; background:linear-gradient(90deg,var(--accent2),var(--accent)); transition:width .6s ease;}
+  .toast{position:fixed; top:14px; left:50%; transform:translateX(-50%); background:#2a0410; border:1px solid var(--bad); color:#ffd9df;
+    padding:10px 16px; border-radius:12px; z-index:80; font-size:14px; max-width:90vw;}
+  .loading-dots::after{content:'...'; animation:dots 1.2s steps(4) infinite;}
+  @keyframes dots{0%{content:'';}25%{content:'.';}50%{content:'..';}75%{content:'...';}100%{content:'';}}
+  .footer-links{display:flex; gap:8px; margin-top:10px;}
+  svg{display:block;}
+  .scoreline{display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed var(--glass-bd);}
+  .scoreline:last-child{border-bottom:none;}
+  .badge-win{background:linear-gradient(135deg,#35d88a,#1a9e63); color:#06220f; font-size:11px; font-weight:800; padding:2px 8px; border-radius:8px;}
+</style>
+</head>
+<body>
+<div id="spot"></div>
+<div id="app"></div>
+
+<script>
+/* ===================== Net: PeerJS (WebRTC) oda sistemi ===================== */
+const Net = (() => {
+  let gid = "oyun", peer = null, hostConn = null, conns = {}, myId = null, hostId = null, roomCode = null;
+  let amHost = false, myName = "", mine = {}, roster = [], state = null, secretObj = null;
+  const L = { update: [], action: [], whisper: [], close: [], topics: {} };
+  const PREFIX = "dcoyun-v1-";
+  const clean = (s, n = 16) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, n);
+  const fire = (arr, ...a) => arr.forEach(fn => { try { fn(...a); } catch (e) { console.error(e); } });
+  const pid = code => PREFIX + gid + "-" + String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+  function init(gameId) { gid = String(gameId || "oyun").toLowerCase().replace(/[^a-z0-9]/g, ""); return typeof Peer !== "undefined"; }
+
+  function makePeer(id) {
+    return new Promise((res, rej) => {
+      if (typeof Peer === "undefined") return rej(new Error("Bağlantı kütüphanesi yüklenemedi. İnternetini kontrol et."));
+      const p = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 });
+      const t = setTimeout(() => { rej(new Error("Sunucuya bağlanılamadı, tekrar dene.")); try { p.destroy(); } catch (e) {} }, 15000);
+      p.on("open", i => { clearTimeout(t); res(p); });
+      p.on("error", e => { clearTimeout(t); rej(e); });
+    });
+  }
+
+  function rosterPublic() { return roster.map(r => ({ peer: r.peer, name: r.name, mine: r.mine || {} })); }
+  function broadcast(msg, except) { Object.entries(conns).forEach(([id, c]) => { if (id !== except && c.open) { try { c.send(msg); } catch (e) {} } }); }
+  function sendRoster() { broadcast({ k: "r", r: rosterPublic() }); fire(L.update); }
+
+  async function host(name, code) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = true;
+    let tries = code ? 1 : 6, last;
+    while (tries-- > 0) {
+      const c = code ? String(code).toUpperCase() : randomCode();
+      try { peer = await makePeer(pid(c)); roomCode = c; break; }
+      catch (e) { last = e; if (e && e.type === "unavailable-id") { if (code) throw new Error("Bu kodla zaten bir oda var."); continue; } throw new Error(e && e.message || "Oda kurulamadı"); }
+    }
+    if (!peer) throw last || new Error("Oda kurulamadı");
+    myId = peer.id; hostId = myId;
+    roster = [{ peer: myId, name: myName, mine }];
+    peer.on("connection", conn => {
+      conn.on("open", () => {
+        conn.on("data", d => onHostData(conn, d));
+      });
+      conn.on("close", () => dropPeer(conn.peer));
+      conn.on("error", () => dropPeer(conn.peer));
+    });
+    peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    fire(L.update);
+    return roomCode;
+  }
+  function dropPeer(id) {
+    if (!conns[id]) return;
+    delete conns[id]; roster = roster.filter(r => r.peer !== id);
+    fire(L.action, id, { t: "_leave" }); sendRoster();
+  }
+  function onHostData(conn, d) {
+    if (!d || typeof d !== "object") return;
+    const id = conn.peer;
+    if (d.k === "hello") {
+      if (roster.length >= 16) { try { conn.send({ k: "full" }); } catch (e) {} setTimeout(() => conn.close(), 300); return; }
+      conns[id] = conn;
+      let nm = clean(d.name) || "Oyuncu"; const base = nm; let i = 2;
+      while (roster.some(r => r.name === nm)) nm = base.slice(0, 13) + " " + (i++);
+      roster = roster.filter(r => r.peer !== id).concat([{ peer: id, name: nm, mine: {} }]);
+      conn.send({ k: "welcome", me: id, host: myId, r: rosterPublic(), s: state });
+      sendRoster(); fire(L.action, id, { t: "_join" });
+      return;
+    }
+    if (!conns[id]) return;
+    if (d.k === "a") fire(L.action, id, d.a || {});
+    else if (d.k === "m") { const r = roster.find(x => x.peer === id); if (r) { r.mine = Object.assign({}, r.mine, d.m || {}); sendRoster(); } }
+  }
+
+  async function join(code, name) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = false;
+    roomCode = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (roomCode.length < 3) throw new Error("Oda kodunu yaz.");
+    peer = await makePeer();
+    myId = peer.id;
+    return new Promise((res, rej) => {
+      let done = false;
+      const t = setTimeout(() => { if (!done) { done = true; rej(new Error("Oda bulunamadı ya da bağlantı kurulamadı.")); leave(); } }, 15000);
+      peer.on("error", e => { if (!done && e && e.type === "peer-unavailable") { done = true; clearTimeout(t); rej(new Error("Bu kodla oda yok.")); leave(); } });
+      const c = peer.connect(pid(roomCode), { reliable: true });
+      hostConn = c;
+      c.on("open", () => c.send({ k: "hello", name: myName }));
+      c.on("data", d => {
+        if (!d || typeof d !== "object") return;
+        if (d.k === "full") { if (!done) { done = true; clearTimeout(t); rej(new Error("Oda dolu.")); } return; }
+        if (d.k === "welcome") { hostId = d.host; roster = d.r || []; state = d.s; if (!done) { done = true; clearTimeout(t); res(true); } fire(L.update); return; }
+        if (d.k === "r") { roster = d.r || []; fire(L.update); }
+        else if (d.k === "s") { state = d.s; fire(L.update); }
+        else if (d.k === "e") { fire(L.topics[d.t] || [], d.d); }
+        else if (d.k === "w") { secretObj = d.w; fire(L.whisper, d.w); fire(L.update); }
+      });
+      c.on("close", () => { if (done) fire(L.close, "Ev sahibiyle bağlantı koptu."); });
+      peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    });
+  }
+
+  function leave() {
+    try { if (hostConn) hostConn.close(); } catch (e) {}
+    Object.values(conns).forEach(c => { try { c.close(); } catch (e) {} });
+    try { if (peer) peer.destroy(); } catch (e) {}
+    peer = null; hostConn = null; conns = {}; roster = []; state = null; secretObj = null; amHost = false; hostId = null; myId = null; mine = {};
+  }
+
+  function publish(s) { if (!amHost) return; state = s; broadcast({ k: "s", s }); fire(L.update); }
+  function emit(topic, data) { if (!amHost) return; broadcast({ k: "e", t: topic, d: data }); fire(L.topics[topic] || [], data); }
+  function act(obj) {
+    if (amHost) { queueMicrotask(() => fire(L.action, myId, obj || {})); return; }
+    if (hostConn && hostConn.open) { try { hostConn.send({ k: "a", a: obj }); } catch (e) {} }
+  }
+  function whisper(id, obj) {
+    if (!amHost) return;
+    if (id === myId) { secretObj = obj; fire(L.whisper, obj); fire(L.update); return; }
+    const c = conns[id]; if (c && c.open) { try { c.send({ k: "w", w: obj }); } catch (e) {} }
+  }
+  function setMine(patch) {
+    mine = Object.assign({}, mine, patch);
+    if (amHost) { const r = roster.find(x => x.peer === myId); if (r) r.mine = Object.assign({}, r.mine, patch); sendRoster(); }
+    else if (hostConn && hostConn.open) { try { hostConn.send({ k: "m", m: patch }); } catch (e) {} }
+  }
+  function players() { return roster.map(r => ({ peer: r.peer, name: clean(r.name), isMe: r.peer === myId, isHost: r.peer === hostId, mine: r.mine || {} })); }
+  function randomCode() { return Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPRSTUVYZ"[Math.floor(Math.random() * 21)]).join(""); }
+  function inviteLink(code) { const u = new URL(location.href); u.searchParams.set("oda", code || roomCode || ""); return u.toString(); }
+  function codeFromUrl() { try { return (new URL(location.href).searchParams.get("oda") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); } catch (e) { return ""; } }
+
+  return {
+    init, host, join, leave, publish, emit, act, whisper, setMine, players, randomCode, inviteLink, codeFromUrl,
+    isHost: () => amHost, me: () => myId, code: () => roomCode, connected: () => !!(amHost ? peer : (hostConn && hostConn.open)),
+    state: () => state, secret: () => secretObj,
+    onUpdate: f => L.update.push(f), onAction: f => L.action.push(f), onWhisper: f => L.whisper.push(f), onClose: f => L.close.push(f),
+    on: (t, f) => (L.topics[t] = L.topics[t] || []).push(f)
+  };
+})();
+/* =================== /Net =================== */
+
+/* ===================== Kelime kategorileri ===================== */
+const CATS = {
+  "Yiyecek": ["Pizza","Lahmacun","Mantı","Baklava","Künefe","Döner","Kebap","Simit","Çiğ köfte","Mercimek çorbası","Pide","Börek","Köfte","Suşi","Hamburger","Makarna","Pilav","Menemen","Omlet","Kumpir","Lahana sarması","Humus","Falafel","Tiramisu","Waffle","Churro","Dondurma","Mevsim salata","Izgara tavuk","Balık ekmek","Midye dolma","Kokoreç","Tantuni","İskender","Adana kebap","Karnıyarık","İmam bayıldı","Mücver","Gözleme","Kuru fasulye","Nohut","Tavuk şiş","Pirzola","Cheeseburger","Taco"],
+  "Meslek": ["Doktor","Mühendis","Öğretmen","Avukat","Polis","İtfaiyeci","Aşçı","Berber","Terzi","Eczacı","Hemşire","Pilot","Kaptan","Şoför","Garson","Elektrikçi","Tesisatçı","Marangoz","Mimar","Ressam","Fotoğrafçı","Müzisyen","Yazar","Gazeteci","Dedektif","Bankacı","Muhasebeci","Diş hekimi","Veteriner","Psikolog","Çiftçi","Balıkçı","Kuaför","Yazılımcı","Grafik tasarımcı","Pazarlamacı","Satış temsilcisi","Öğrenci","Araştırmacı","Antrenör","Hakem","Diplomat","Asker","Dağcı rehberi","Barista"],
+  "Ünlü": ["Cristiano Ronaldo","Lionel Messi","Taylor Swift","Beyoncé","Adele","Rihanna","Elon Musk","Bill Gates","Albert Einstein","Leonardo da Vinci","Michael Jackson","Elvis Presley","Will Smith","Tom Cruise","Brad Pitt","Angelina Jolie","Scarlett Johansson","Johnny Depp","Keanu Reeves","Dwayne Johnson","Shakira","Drake","Ed Sheeran","Billie Eilish","Kim Kardashian","Selena Gomez","Ariana Grande","Mahatma Gandhi","Nelson Mandela","Napolyon","Atatürk","Cem Yılmaz","Tarkan","Sezen Aksu","Barış Manço","Kemal Sunal","Şahan Gökbakar","Acun Ilıcalı","Demet Akalın","Hadise","Mustafa Sandal","Ajda Pekkan","Zeki Müren","Kıvanç Tatlıtuğ","Haluk Levent"],
+  "Film/Dizi": ["Matrix","Titanic","Inception","Avatar","Yüzüklerin Efendisi","Harry Potter","Star Wars","Joker","Yeşil Yol","Baba","Esaretin Bedeli","Gladyatör","Parazit","Interstellar","Kara Şövalye","Çılgın Dersane","Kurtlar Vadisi","Behzat Ç","Diriliş Ertuğrul","Aşk-ı Memnu","Yaprak Dökümü","Friends","Breaking Bad","Game of Thrones","Stranger Things","The Office","Money Heist","Peaky Blinders","Sherlock","Squid Game","Vikings","Dark","The Crown","Rick and Morty","Simpsonlar","SpongeBob","Tom ve Jerry","Shrek","Kung Fu Panda","Buz Devri","Toy Story","Çukur","Ezel","Kaçak","Arka Sokaklar"],
+  "Futbol": ["Cristiano Ronaldo","Lionel Messi","Neymar","Kylian Mbappé","Erling Haaland","Mohamed Salah","Kevin De Bruyne","Luka Modrić","Arda Güler","Hakan Çalhanoğlu","Burak Yılmaz","Arda Turan","Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor","Real Madrid","Barcelona","Manchester United","Manchester City","Liverpool","Chelsea","Arsenal","Bayern Münih","Borussia Dortmund","Paris Saint-Germain","Juventus","AC Milan","Inter","Atletico Madrid","Ajax","Benfica","Porto","Zinedine Zidane","Pelé","Diego Maradona","Ronaldinho","Kaka","Didier Drogba","Thierry Henry","Wayne Rooney","David Beckham","Sergio Ramos","Gianluigi Buffon","Andrés Iniesta"],
+  "Hayvan": ["Aslan","Kaplan","Fil","Zürafa","Maymun","Panda","Koala","Kanguru","Timsah","Yılan","Kertenkele","Kaplumbağa","Köpek","Kedi","Tavşan","Fare","Sincap","Kirpi","Ayı","Kurt","Tilki","Geyik","Keçi","Koyun","İnek","At","Eşek","Deve","Penguen","Flamingo","Papağan","Baykuş","Kartal","Şahin","Güvercin","Balina","Yunus","Köpekbalığı","Ahtapot","Yengeç","Karides","Arı","Kelebek","Örümcek","Karınca"],
+  "Eşya": ["Masa","Sandalye","Koltuk","Yatak","Dolap","Ayna","Lamba","Televizyon","Buzdolabı","Çamaşır makinesi","Bulaşık makinesi","Fırın","Mikrodalga","Süpürge","Ütü","Telefon","Bilgisayar","Klavye","Fare (bilgisayar)","Kulaklık","Saat","Gözlük","Şemsiye","Çanta","Cüzdan","Anahtar","Kitap","Defter","Kalem","Makas","Bardak","Tabak","Çatal","Kaşık","Bıçak","Tencere","Tava","Halı","Perde","Yastık","Battaniye","Ayakkabı","Çizme","Şapka","Eldiven"],
+  "Şehir": ["İstanbul","Ankara","İzmir","Antalya","Bursa","Adana","Trabzon","Konya","Mersin","Eskişehir","Paris","Londra","Roma","Berlin","Madrid","Amsterdam","Viyana","Prag","Atina","Moskova","New York","Los Angeles","Miami","Tokyo","Kyoto","Pekin","Şangay","Dubai","Kahire","Marakeş","Barselona","Münih","Napoli","Venedik","Lizbon","Budapeşte","Varşova","Dublin","Oslo","Stockholm","Helsinki","Brüksel","Zürih","Bangkok","Singapur"],
+  "Türk Şaka & Sosyal Medya": [
+    "BİM Aktüel","Aile WhatsApp Grubu","Görüldü Atmak","Halı Saha Messi'si","Koltuk Teknik Direktörü",
+    "İnce Belli Çay","Kargocu Evde Yoktunuz","Tuzlu Kahve","Story'den Laf Sokmak","IBAN Atayım Mı",
+    "Berber Uçlarından Al","Düğün Halay Başı","Gece 03:00 Kokoreç","Üst Komşu Süpürgesi","Kredi Kartı Ekstresi",
+    "Son El Atıp Yatıyoruz","Yakın Arkadaşlar Listesi","Taksici Oraya Gitmiyorum","Pazartesi Diyete Başlamak",
+    "Eski Sevgili 2019 Beğenisi","Çiğ Köfte Nar Ekşisi","Güllü Günaydın Mesajı","Kantin Çayı","Otobüs Son Durak",
+    "Dönerci Az Acılı","Kurye Haritası İzlemek","Discord Mikrofon Açık","YKS Son 10 Gün Planı",
+    "Stalk Yapmak","Linç Yemek","Ghostlamak","Kanka 2 Dakika Geliyorum"
+  ],
+  "Spor": ["Futbol","Basketbol","Voleybol","Tenis","Yüzme","Koşu","Güreş","Boks","Judo","Karate","Taekwondo","Golf","Bisiklet","Kayak","Snowboard","Buz pateni","Atletizm","Halter","Okçuluk","Eskrim","Badminton","Masa tenisi","Bowling","Bilardo","Satranç","Dart","Ragbi","Amerikan futbolu","Beyzbol","Kriket","Formula 1","Motosiklet yarışı","Yelken","Sörf","Dalış","Triatlon","Maraton","Jimnastik","Artistik patinaj","Su topu","Hentbol","Curling","Okey","Dağcılık","Yamaç paraşütü"]
+};
+const CAT_NAMES = Object.keys(CATS);
+const BOT_NAMES = ["Bot Ayşe","Bot Mehmet","Bot Zeynep","Bot Can","Bot Elif","Bot Burak","Bot Deniz","Bot Ece","Bot Kaan","Bot Su"];
+
+/* ===================== Saf oyun mantığı (test edilebilir) ===================== */
+function pickCategoryAndWord(selectedCats, rnd){
+  rnd = rnd || Math.random;
+  const pool = (selectedCats && selectedCats.length) ? selectedCats : CAT_NAMES;
+  const cat = pool[Math.floor(rnd()*pool.length)];
+  const words = CATS[cat];
+  const word = words[Math.floor(rnd()*words.length)];
+  return { cat, word };
+}
+function pickImposters(playerIds, count, rnd){
+  rnd = rnd || Math.random;
+  const ids = playerIds.slice();
+  for (let i = ids.length-1; i>0; i--){ const j = Math.floor(rnd()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
+  return ids.slice(0, Math.min(count, Math.max(0, ids.length-1)));
+}
+function tallyVotes(votes){ // votes: {voterId: targetId|null}
+  const counts = {};
+  Object.values(votes).forEach(t => { if (t) counts[t] = (counts[t]||0)+1; });
+  let max = -1, winners = [];
+  Object.entries(counts).forEach(([id,c]) => { if (c>max){max=c; winners=[id];} else if (c===max){winners.push(id);} });
+  if (winners.length !== 1) return { ejected:null, counts, tie: winners.length>1 };
+  return { ejected: winners[0], counts, tie:false };
+}
+function judgeRound(ejectedIsImposter, imposterGuessCorrect){
+  if (!ejectedIsImposter) return "imposter"; // bulunamadı
+  if (imposterGuessCorrect) return "imposter"; // bulundu ama kelimeyi bildi
+  return "dürüst";
+}
+if (typeof module !== "undefined") module.exports = { pickCategoryAndWord, pickImposters, tallyVotes, judgeRound, CATS, CAT_NAMES };
+
+/* ===================== Ses (Web Audio) ===================== */
+const Snd = (() => {
+  let ctx = null, muted = false;
+  try { muted = localStorage.getItem("imp_muted") === "1"; } catch(e){}
+  function ac(){ if (!ctx) { try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return ctx; }
+  function tone(freq, dur, type, vol){
+    if (muted) return; const c = ac(); if (!c) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type||"sine"; o.frequency.value = freq;
+    g.gain.value = (vol!=null?vol:.08);
+    o.connect(g); g.connect(c.destination);
+    const t0 = c.currentTime;
+    g.gain.setValueAtTime(g.gain.value, t0);
+    g.gain.exponentialRampToValueAtTime(.001, t0+dur);
+    o.start(t0); o.stop(t0+dur+.02);
+  }
+  return {
+    flip(){ tone(520,.09,"triangle"); setTimeout(()=>tone(760,.12,"triangle"),70); },
+    tap(){ tone(340,.06,"square",.05); },
+    tick(){ tone(1100,.04,"square",.04); },
+    whoosh(){ tone(200,.3,"sawtooth",.05); },
+    success(){ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.25,"triangle"),i*90)); },
+    fail(){ tone(220,.4,"sawtooth",.07); setTimeout(()=>tone(140,.5,"sawtooth",.07),120); },
+    vote(){ tone(880,.08,"sine"); },
+    toggleMute(){ muted = !muted; try{ localStorage.setItem("imp_muted", muted?"1":"0"); }catch(e){} return muted; },
+    isMuted(){ return muted; }
+  };
+})();
+
+/* ===================== SVG ikonlar ===================== */
+const ICO = {
+  back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  mask: '<svg width="44" height="44" viewBox="0 0 64 64" fill="none"><path d="M6 24c0-4 4-8 10-8 7 0 10 4 16 4s9-4 16-4c6 0 10 4 10 8 0 14-10 28-26 28S6 38 6 24z" fill="url(#g1)" stroke="#ffb020" stroke-width="2"/><ellipse cx="20" cy="26" rx="5" ry="6" fill="#0a0a12"/><ellipse cx="44" cy="26" rx="5" ry="6" fill="#0a0a12"/><path d="M24 40q8 6 16 0" stroke="#0a0a12" stroke-width="2" fill="none" stroke-linecap="round"/><defs><linearGradient id="g1" x1="0" y1="0" x2="64" y2="64"><stop offset="0" stop-color="#3a2d4f"/><stop offset="1" stop-color="#1b1428"/></linearGradient></defs></svg>',
+  magnify: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="2.3"/><path d="M20 20l-5-5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>',
+  crown: '<svg width="15" height="15" viewBox="0 0 24 24" fill="#ffd700"><path d="M3 18h18l-2-9-5 4-4-7-4 7-5-4z"/></svg>',
+  mute: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 5V4L8 9H4z"/></svg>',
+  unmute: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M16 9a5 5 0 010 6M19 6a9 9 0 010 12" stroke-linecap="round"/></svg>',
+  rules: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16l-7-3-7 3V4z"/></svg>',
+  robot: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="9" width="14" height="10" rx="2"/><path d="M12 9V5M9 3h6" stroke-linecap="round"/><circle cx="9.5" cy="14" r="1.2" fill="currentColor"/><circle cx="14.5" cy="14" r="1.2" fill="currentColor"/></svg>',
+  spotlight: '<svg width="120" height="80" viewBox="0 0 120 80"><path d="M50 0h20l25 80H25z" fill="url(#sp)"/><defs><radialGradient id="sp" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs></svg>',
+  check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l6 6L20 6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+/* ===================== Uygulama durumu ===================== */
+let screen = "lobby"; // lobby | room | game
+let joinCodeInput = Net.codeFromUrl();
+let myName = "";
+try { myName = localStorage.getItem("imp_name") || ""; } catch(e){}
+let lastError = "";
+let busy = false;
+let rulesOpen = false;
+let revealFlipped = false;
+let voteChoice = null;
+let guessText = "";
+let tickTimer = null, discussTimer = null;
+let botCounter = 0;
+let prevPhaseForSound = null;
+
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+
+function saveName(n){ try{ localStorage.setItem("imp_name", n); }catch(e){} }
+
+function allPlayersWithBots(){
+  const real = Net.players();
+  const bots = (Net.state() && Net.state().bots) || [];
+  return real.concat(bots.map(b => ({ peer: b.id, name: b.name, isMe:false, isHost:false, isBot:true, mine:{} })));
+}
+
+/* ---------------- Host: oyun motoru ---------------- */
+function hostInitialState(){
+  return {
+    phase: "lobby", // lobby, reveal, clues, discuss, vote, results, guess, scores
+    bots: [],
+    settings: { impCount: 1, cats: CAT_NAMES.slice(), duration: 90 },
+    round: 0,
+    scores: {}, // id -> points
+    names: {}, // id -> last known name (for scoring display after leave)
+  };
+}
+let H = null; // host-only round-local data (word, imposters, order, votes, endsAt etc.) kept inside state but word is NOT published in clear except inside per-field needed; we store minimal public info.
+
+function hostPublishMerge(patch){
+  const s = Object.assign({}, Net.state() || hostInitialState(), patch);
+  Net.publish(s);
+}
+
+function hostAddBot(){
+  const s = Net.state() || hostInitialState();
+  if ((Net.players().length + s.bots.length) >= 10) return;
+  botCounter++;
+  const nm = BOT_NAMES[(s.bots.length) % BOT_NAMES.length] + (botCounter>BOT_NAMES.length? " "+botCounter : "");
+  const bots = s.bots.concat([{ id: "bot_"+Date.now()+"_"+botCounter, name: nm }]);
+  hostPublishMerge({ bots });
+}
+function hostRemoveBot(id){
+  const s = Net.state() || hostInitialState();
+  hostPublishMerge({ bots: s.bots.filter(b=>b.id!==id) });
+}
+
+function hostStartRound(){
+  const s = Net.state();
+  const players = allPlayersWithBots();
+  if (players.length < 3) { lastError = "En az 3 oyuncu gerekli (bot eklenebilir)."; render(); return; }
+  const { cat, word } = pickCategoryAndWord(s.settings.cats);
+  const ids = players.map(p=>p.peer);
+  const impCount = Math.min(s.settings.impCount, Math.max(1, Math.floor((ids.length-1)/2)) );
+  const imposters = pickImposters(ids, impCount);
+  // sıra: shuffle
+  const order = ids.slice();
+  for (let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+  const names = {}; players.forEach(p=>names[p.peer]=p.name);
+  H = { word, cat, imposters, order };
+  // whisper roller
+  players.forEach(p=>{
+    const isImp = imposters.includes(p.peer);
+    const payload = isImp ? { role:"imposter", cat } : { role:"innocent", cat, word };
+    if (p.isBot) { /* botlar whisper almaz, host zaten H'yi biliyor */ }
+    else Net.whisper(p.peer, payload);
+  });
+  hostPublishMerge({
+    phase:"reveal", round:(s.round||0)+1, names,
+    order, turnIndex:0, imposterCountPublic: imposters.length,
+    votes:{}, ejected:null, endsAt:null, clueAcks:{}, guesses:{}
+  });
+  scheduleBotTimers();
+}
+
+function scheduleBotTimers(){
+  // botlar: reveal'ı hemen "gördü" sayılır; sıra geldiğinde otomatik ipucu geçer; oylama ve tahminde otomatik davranır.
+  setTimeout(()=>botAdvanceIfNeeded(), 1500);
+}
+function botAdvanceIfNeeded(){
+  const s = Net.state(); if (!s || !H) return;
+  if (s.phase === "clues"){
+    const curId = s.order[s.turnIndex];
+    const bots = s.bots||[];
+    if (bots.some(b=>b.id===curId)){
+      setTimeout(()=>{ const s2=Net.state(); if (s2 && s2.phase==="clues" && s2.order[s2.turnIndex]===curId) hostAdvanceClue(curId); }, 900+Math.random()*900);
+    }
+  } else if (s.phase === "vote"){
+    (s.bots||[]).forEach(b=>{
+      if (s.votes[b.id]) return;
+      setTimeout(()=>{
+        const s2 = Net.state(); if (!s2 || s2.phase!=="vote" || s2.votes[b.id]) return;
+        const candidates = s2.order.filter(id=>id!==b.id);
+        const t = candidates[Math.floor(Math.random()*candidates.length)];
+        hostRegisterVote(b.id, t);
+      }, 1200+Math.random()*4000);
+    });
+  } else if (s.phase === "guess"){
+    const guesser = s.ejected;
+    if ((s.bots||[]).some(b=>b.id===guesser) && !s.guesses[guesser]){
+      setTimeout(()=>{
+        const s2=Net.state(); if (!s2||s2.phase!=="guess") return;
+        const guess = Math.random()<0.25 ? H.word : "bilmiyorum";
+        hostRegisterGuess(guesser, guess);
+      }, 1500+Math.random()*2000);
+    }
+  }
+}
+
+function hostAdvanceClue(fromId){
+  const s = Net.state(); if (!s || s.phase!=="clues") return;
+  if (s.order[s.turnIndex] !== fromId) return; // sırası değilse yoksay
+  const nextIndex = s.turnIndex+1;
+  if (nextIndex >= s.order.length){
+    const endsAt = Date.now() + s.settings.duration*1000;
+    hostPublishMerge({ phase:"discuss", endsAt });
+    startDiscussWatcher();
+  } else {
+    hostPublishMerge({ turnIndex: nextIndex });
+    setTimeout(botAdvanceIfNeeded, 400);
+  }
+}
+
+function startDiscussWatcher(){
+  clearInterval(discussTimer);
+  discussTimer = setInterval(()=>{
+    const s = Net.state();
+    if (!s || s.phase!=="discuss") { clearInterval(discussTimer); return; }
+    if (Date.now() >= s.endsAt) { clearInterval(discussTimer); hostGoToVote(); }
+  }, 500);
+}
+function hostGoToVote(){
+  hostPublishMerge({ phase:"vote", votes:{} });
+  setTimeout(botAdvanceIfNeeded, 300);
+}
+function hostRegisterVote(voterId, targetId){
+  const s = Net.state(); if (!s || s.phase!=="vote") return;
+  const votes = Object.assign({}, s.votes, { [voterId]: targetId });
+  const everyone = s.order;
+  const allVoted = everyone.every(id => votes[id]);
+  hostPublishMerge({ votes });
+  if (allVoted) setTimeout(hostFinishVote, 400);
+}
+function hostFinishVote(){
+  const s = Net.state(); if (!s || s.phase!=="vote") return;
+  const result = tallyVotes(s.votes);
+  const ejected = result.ejected;
+  const ejectedIsImp = ejected ? H.imposters.includes(ejected) : false;
+  if (ejected && ejectedIsImp){
+    hostPublishMerge({ phase:"guess", ejected, voteCounts: result.counts, ejectedIsImp:true, tie:result.tie });
+    setTimeout(botAdvanceIfNeeded, 300);
+  } else {
+    finalizeRound(ejected, ejectedIsImp, false, null);
+  }
+}
+function hostRegisterGuess(guesserId, text){
+  const s = Net.state(); if (!s || s.phase!=="guess") return;
+  const guesses = Object.assign({}, s.guesses, { [guesserId]: text });
+  hostPublishMerge({ guesses });
+  const norm = x => String(x||"").trim().toLocaleLowerCase("tr");
+  const correct = norm(text) === norm(H.word);
+  finalizeRound(s.ejected, true, correct, text);
+}
+function finalizeRound(ejected, ejectedIsImp, guessCorrect, guessText){
+  const s = Net.state();
+  const winner = judgeRound(ejectedIsImp, guessCorrect); // "dürüst" | "imposter"
+  const scores = Object.assign({}, s.scores);
+  const players = allPlayersWithBots();
+  players.forEach(p=>{
+    const isImp = H.imposters.includes(p.peer);
+    let pts = 0;
+    if (winner === "dürüst" && !isImp) pts = 10;
+    if (winner === "imposter" && isImp) pts = 15;
+    if (winner === "dürüst" && isImp === false && p.peer === ejected) pts += 0;
+    scores[p.peer] = (scores[p.peer]||0) + pts;
+  });
+  hostPublishMerge({
+    phase:"results", winner, ejected, ejectedIsImp, guessCorrect, guessGiven:guessText||null,
+    revealWord:H.word, revealCat:H.cat, revealImposters:H.imposters, scores
+  });
+}
+function hostBackToLobby(){
+  const s = Net.state();
+  hostPublishMerge({ phase:"lobby" });
+}
+
+/* ---------------- Net event wiring ---------------- */
+Net.onUpdate(render);
+Net.onAction((peer, act) => {
+  if (!Net.isHost()) return;
+  if (act.t === "_join" || act.t === "_leave") { render(); return; }
+  if (act.t === "add_bot") hostAddBot();
+  else if (act.t === "remove_bot") hostRemoveBot(act.id);
+  else if (act.t === "set_settings") {
+    const s = Net.state() || hostInitialState();
+    hostPublishMerge({ settings: Object.assign({}, s.settings, act.settings) });
+  }
+  else if (act.t === "start_round") hostStartRound();
+  else if (act.t === "clue_done") hostAdvanceClue(peer);
+  else if (act.t === "skip_discuss") { const s=Net.state(); if (s && s.phase==="discuss") { clearInterval(discussTimer); hostGoToVote(); } }
+  else if (act.t === "vote") hostRegisterVote(peer, act.target);
+  else if (act.t === "guess") hostRegisterGuess(peer, act.text);
+  else if (act.t === "play_again") hostStartRound();
+  else if (act.t === "to_lobby") hostBackToLobby();
+});
+Net.onWhisper(obj => { mySecretRole = obj; render(); });
+Net.onClose(reason => { screen = "closed"; lastError = reason; render(); });
+
+let mySecretRole = null;
+
+/* ===================== Render ===================== */
+const app = document.getElementById("app");
+function render(){
+  try{ wakeLock(); }catch(e){}
+  app.innerHTML = "";
+  const back = document.createElement("a");
+  back.href = "index.html"; back.className = "back"; back.innerHTML = ICO.back + "Oyunlar";
+  app.appendChild(back);
+
+  if (screen === "closed") return renderClosed();
+  if (screen === "lobby") return renderLobby();
+  if (screen === "room") return renderRoom();
+  renderRoom();
+}
+
+function renderClosed(){
+  const c = document.createElement("div"); c.className="card center";
+  const h = document.createElement("h2"); h.textContent = "Bağlantı kesildi";
+  const p = document.createElement("p"); p.textContent = lastError || "Ev sahibi ayrıldı.";
+  const b = document.createElement("button"); b.className="btn"; b.textContent="Lobiye dön";
+  b.onclick = () => { screen="lobby"; render(); };
+  c.append(h,p,b); app.appendChild(c);
+}
+
+function topBarLogo(){
+  const bar = document.createElement("div"); bar.className="topbar";
+  const logo = document.createElement("div"); logo.className="logo";
+  logo.innerHTML = ICO.mask + "İMPOSTER";
+  const right = document.createElement("div"); right.style.display="flex"; right.style.gap="8px";
+  const mute = document.createElement("div"); mute.className="iconbtn"; mute.innerHTML = Snd.isMuted()?ICO.mute:ICO.unmute;
+  mute.onclick = ()=>{ Snd.toggleMute(); render(); };
+  const rules = document.createElement("div"); rules.className="iconbtn"; rules.innerHTML = ICO.rules;
+  rules.onclick = ()=>{ rulesOpen = true; render(); };
+  right.append(mute, rules);
+  bar.append(logo, right);
+  app.appendChild(bar);
+  if (rulesOpen) renderRulesModal();
+}
+
+function renderRulesModal(){
+  const bg = document.createElement("div"); bg.className="modal-bg";
+  bg.onclick = (e)=>{ if (e.target===bg){ rulesOpen=false; render(); } };
+  const m = document.createElement("div"); m.className="modal";
+  m.innerHTML = `<h2>Nasıl Oynanır?</h2>
+  <p>Ev sahibi oyunu başlatır. Oyunculardan 1-3 tanesi gizlice <b>imposter</b> seçilir, diğerlerine ortak bir kelime fısıldanır. İmposter kelimeyi bilmez, sadece kategoriyi bilir.</p>
+  <p>Sırayla herkes kelimeyle ilgili sesli bir ipucu söyler (mikrofonla). Kendi sıranız gelince "ipucumu söyledim" düğmesine basıp sırayı geçirin.</p>
+  <p>Herkes ipucunu verdikten sonra tartışma süresi başlar; kim şüpheli konuşuluyor. Süre bitince gizli oylama yapılır.</p>
+  <p>En çok oy alan oyuncu açığa çıkar. İmposter bulunursa dürüstler kazanır — ama imposter kelimeyi doğru tahmin ederse yine de kazanır! İmposter bulunamazsa imposter(lar) kazanır.</p>
+  <p>Puanlar turlar boyunca birikir, skor tablosundan takip edin.</p>`;
+  const close = document.createElement("button"); close.className="btn secondary"; close.style.marginTop="10px"; close.textContent="Kapat";
+  close.onclick = ()=>{ rulesOpen=false; render(); };
+  m.appendChild(close);
+  bg.appendChild(m); app.appendChild(bg);
+}
+
+/* ----- Lobi (isim + host/join) ----- */
+function renderLobby(){
+  topBarLogo();
+  const card = document.createElement("div"); card.className="card";
+  const h = document.createElement("h2"); h.textContent = "Hoş geldin, dedektif";
+  const p = document.createElement("p"); p.textContent = "Bir oda kur ya da arkadaşının kodunu gir.";
+  card.append(h,p);
+
+  const nameInput = document.createElement("input");
+  nameInput.type="text"; nameInput.placeholder="Adın"; nameInput.value = myName; nameInput.maxLength=16;
+  nameInput.style.marginBottom="10px";
+  nameInput.oninput = e => { myName = e.target.value; saveName(myName); };
+  card.appendChild(nameInput);
+
+  if (lastError){ const err=document.createElement("p"); err.style.color="var(--bad)"; err.textContent=lastError; card.appendChild(err); }
+
+  const row = document.createElement("div"); row.className="row"; row.style.marginBottom="10px";
+  const hostBtn = document.createElement("button"); hostBtn.className="btn"; hostBtn.textContent = busy? "Kuruluyor…" : "Oda kur"; hostBtn.disabled=busy;
+  hostBtn.onclick = async () => {
+    if (!myName.trim()) { lastError="Önce adını yaz."; render(); return; }
+    busy = true; lastError=""; render();
+    try {
+      if (!Net.init("imposter")) throw new Error("Bağlantı kütüphanesi yüklenemedi.");
+      await Net.host(myName.trim());
+      Net.publish(hostInitialState());
+      screen = "room"; busy=false; render();
+    } catch(e){ lastError = e.message || "Oda kurulamadı."; busy=false; render(); }
+  };
+  const joinBtn = document.createElement("button"); joinBtn.className="btn secondary"; joinBtn.textContent="Odaya katıl";
+  joinBtn.onclick = () => { screen = "joinform"; render(); };
+  row.append(hostBtn, joinBtn);
+  card.appendChild(row);
+  app.appendChild(card);
+
+  if (screen === "joinform") renderJoinForm();
+}
+function renderJoinForm(){
+  const card = document.createElement("div"); card.className="card";
+  const h = document.createElement("h3"); h.textContent="Odaya Katıl";
+  const codeInput = document.createElement("input"); codeInput.type="text"; codeInput.placeholder="ODA KODU";
+  codeInput.value = joinCodeInput; codeInput.style.textTransform="uppercase"; codeInput.style.marginBottom="10px";
+  codeInput.oninput = e => joinCodeInput = e.target.value.toUpperCase();
+  const btn = document.createElement("button"); btn.className="btn"; btn.textContent = busy ? "Bağlanıyor…" : "Katıl"; btn.disabled=busy;
+  btn.onclick = async () => {
+    if (!myName.trim()) { lastError="Önce adını yaz."; render(); return; }
+    busy=true; lastError=""; render();
+    try {
+      if (!Net.init("imposter")) throw new Error("Bağlantı kütüphanesi yüklenemedi.");
+      await Net.join(joinCodeInput, myName.trim());
+      screen = "room"; busy=false; render();
+    } catch(e){ lastError = e.message || "Katılamadı."; busy=false; render(); }
+  };
+  card.append(h, codeInput, btn);
+  app.appendChild(card);
+}
+
+/* ----- Oda / Oyun akışı ----- */
+function renderRoom(){
+  topBarLogo();
+  const s = Net.state();
+  if (!s || s.phase === "lobby") return renderRoomLobby(s || hostInitialState());
+  if (s.phase === "reveal") return renderReveal(s);
+  if (s.phase === "clues") return renderClues(s);
+  if (s.phase === "discuss") return renderDiscuss(s);
+  if (s.phase === "vote") return renderVote(s);
+  if (s.phase === "guess") return renderGuess(s);
+  if (s.phase === "results") return renderResults(s);
+  renderRoomLobby(s);
+}
+
+function playerListCard(s){
+  const card = document.createElement("div"); card.className="card";
+  const codeRow = document.createElement("div");
+  const codeLbl = document.createElement("div"); codeLbl.className="muted center"; codeLbl.textContent="Oda kodu";
+  const code = document.createElement("div"); code.className="code"; code.textContent = Net.code();
+  codeRow.append(codeLbl, code);
+  card.appendChild(codeRow);
+  const copyBtn = document.createElement("button"); copyBtn.className="btn secondary"; copyBtn.textContent="📋 Davet linkini kopyala";
+  copyBtn.onclick = async () => {
+    const link = Net.inviteLink();
+    try { await navigator.clipboard.writeText(link); copyBtn.textContent = "Kopyalandı ✓"; }
+    catch(e){ prompt("Linki kopyala:", link); }
+    setTimeout(()=>copyBtn.textContent="📋 Davet linkini kopyala", 1500);
+  };
+  card.appendChild(copyBtn);
+  app.appendChild(card);
+
+  const list = document.createElement("div"); list.className="card";
+  const title = document.createElement("h3"); title.textContent = "Oyuncular ("+ (Net.players().length + ((s.bots||[]).length)) +")";
+  list.appendChild(title);
+  const ul = document.createElement("ul"); ul.className="playerlist";
+  allPlayersWithBots().forEach(p => {
+    const li = document.createElement("li"); li.className="plitem";
+    const av = document.createElement("div"); av.className="avatar"+(p.isBot?" bot":""); av.textContent = (p.name||"?").slice(0,1).toUpperCase();
+    const nm = document.createElement("div"); nm.className="plname"; nm.textContent = p.name + (p.isMe?" (sen)":"");
+    li.append(av, nm);
+    if (p.isHost) { const cr=document.createElement("span"); cr.innerHTML=ICO.crown; li.appendChild(cr); }
+    if (p.isBot) { const tag=document.createElement("span"); tag.className="tag"; tag.innerHTML=ICO.robot; li.appendChild(tag); }
+    if (p.isBot && Net.isHost()){
+      const rm = document.createElement("button"); rm.className="btn ghost small"; rm.textContent="Çıkar";
+      rm.onclick = ()=>{ if (Net.isHost()) hostRemoveBot(p.peer); else Net.act({t:"remove_bot", id:p.peer}); };
+      li.appendChild(rm);
+    }
+    ul.appendChild(li);
+  });
+  list.appendChild(ul);
+  app.appendChild(list);
+}
+
+function renderRoomLobby(s){
+  playerListCard(s);
+  const total = Net.players().length + (s.bots||[]).length;
+
+  if (Net.isHost()){
+    const setCard = document.createElement("div"); setCard.className="card";
+    const h = document.createElement("h3"); h.textContent="Ayarlar";
+    setCard.appendChild(h);
+
+    const catLbl = document.createElement("p"); catLbl.textContent="Kategoriler (en az 1 seç):";
+    setCard.appendChild(catLbl);
+    const catGrid = document.createElement("div"); catGrid.className="grid3";
+    CAT_NAMES.forEach(cn => {
+      const chip = document.createElement("div"); chip.className="chip"+(s.settings.cats.includes(cn)?" sel":"");
+      chip.textContent = cn;
+      chip.onclick = () => {
+        let cats = s.settings.cats.slice();
+        if (cats.includes(cn)) { if (cats.length>1) cats = cats.filter(x=>x!==cn); }
+        else cats.push(cn);
+        hostPublishMerge({ settings: Object.assign({}, s.settings, {cats}) });
+      };
+      catGrid.appendChild(chip);
+    });
+    setCard.appendChild(catGrid);
+
+    const impLbl = document.createElement("p"); impLbl.style.marginTop="12px"; impLbl.textContent="İmposter sayısı:";
+    setCard.appendChild(impLbl);
+    const impGrid = document.createElement("div"); impGrid.className="grid3";
+    [1,2,3].forEach(n => {
+      const chip = document.createElement("div"); chip.className="chip"+(s.settings.impCount===n?" sel":"");
+      chip.textContent = n+" kişi";
+      chip.onclick = () => hostPublishMerge({ settings: Object.assign({}, s.settings, {impCount:n}) });
+      impGrid.appendChild(chip);
+    });
+    setCard.appendChild(impGrid);
+
+    const durLbl = document.createElement("p"); durLbl.style.marginTop="12px"; durLbl.textContent="Tartışma süresi:";
+    setCard.appendChild(durLbl);
+    const durGrid = document.createElement("div"); durGrid.className="grid3";
+    [60,90,120].forEach(n => {
+      const chip = document.createElement("div"); chip.className="chip"+(s.settings.duration===n?" sel":"");
+      chip.textContent = n+" sn";
+      chip.onclick = () => hostPublishMerge({ settings: Object.assign({}, s.settings, {duration:n}) });
+      durGrid.appendChild(chip);
+    });
+    setCard.appendChild(durGrid);
+    app.appendChild(setCard);
+
+    const actCard = document.createElement("div"); actCard.className="card";
+    const botBtn = document.createElement("button"); botBtn.className="btn secondary"; botBtn.innerHTML = ICO.robot+" Bot ekle (tek başına denemek için)";
+    botBtn.style.marginBottom="10px";
+    botBtn.onclick = () => hostAddBot();
+    actCard.appendChild(botBtn);
+    const startBtn = document.createElement("button"); startBtn.className="btn"; startBtn.textContent = total<3 ? "En az 3 oyuncu gerekli" : "Oyunu Başlat ▶";
+    startBtn.disabled = total < 3;
+    startBtn.onclick = () => hostStartRound();
+    actCard.appendChild(startBtn);
+    if (lastError){ const e=document.createElement("p"); e.style.color="var(--bad)"; e.textContent=lastError; actCard.appendChild(e); }
+    app.appendChild(actCard);
+
+    if (Object.keys(s.scores||{}).length) renderScoreCard(s);
+  } else {
+    const wait = document.createElement("div"); card: {}
+    const c = document.createElement("div"); c.className="card center";
+    c.innerHTML = `<p>Ev sahibinin oyunu başlatmasını bekliyorsun<span class="loading-dots"></span></p>`;
+    app.appendChild(c);
+    if (Object.keys(s.scores||{}).length) renderScoreCard(s);
+  }
+}
+
+function renderScoreCard(s){
+  const c = document.createElement("div"); c.className="card";
+  const h = document.createElement("h3"); h.textContent="Skor Tablosu"; c.appendChild(h);
+  const names = s.names || {};
+  const entries = Object.entries(s.scores||{}).sort((a,b)=>b[1]-a[1]);
+  entries.forEach(([id,pts],i)=>{
+    const row = document.createElement("div"); row.className="scoreline";
+    const nm = document.createElement("div"); nm.textContent = (i===0?"🏆 ":"")+(names[id]||"?");
+    const pt = document.createElement("div"); pt.textContent = pts+" p";
+    row.append(nm,pt); c.appendChild(row);
+  });
+  app.appendChild(c);
+}
+
+function renderReveal(s){
+  const myId = Net.me();
+  const secret = Net.isHost() ? (mySecretRole || Net.secret()) : Net.secret();
+  const banner = document.createElement("div"); banner.className="turnbanner";
+  banner.innerHTML = `${ICO.spotlight}<div><b>Tur ${s.round}</b><br><span class="muted">Herkes rolünü gördü mü diye kontrol et, sonra ipuçlarına geç.</span></div>`;
+  app.appendChild(banner);
+
+  const rc = document.createElement("div"); rc.className="rolecard"+(revealFlipped?" flipped":"");
+  const inner = document.createElement("div"); inner.className="rolecard-inner";
+  const front = document.createElement("div"); front.className="rc-face rc-front";
+  front.innerHTML = `${ICO.mask}<p style="margin-top:14px">Rolünü görmek için dokun</p>`;
+  const back = document.createElement("div"); back.className="rc-face rc-back"+(secret && secret.role==="imposter" ? " imp":"");
+  if (secret){
+    if (secret.role === "imposter"){
+      back.innerHTML = `<h2 style="color:#ff6b81">😈 İMPOSTER'SİN</h2><p>Kelimeyi bilmiyorsun. Kategori: <b>${secret.cat}</b></p><p class="muted">Belli etme, ipucu uydur!</p>`;
+    } else {
+      back.innerHTML = `<h2 style="color:#ffd27a">✅ DÜRÜSTSÜN</h2><p>Kategori: ${secret.cat}</p><h1 style="font-size:28px;margin-top:6px">${secret.word}</h1>`;
+    }
+  } else {
+    back.innerHTML = `<p>Rol bekleniyor…</p>`;
+  }
+  inner.append(front, back); rc.appendChild(inner);
+  rc.onclick = () => { if (!revealFlipped) Snd.flip(); revealFlipped = !revealFlipped; render(); };
+  app.appendChild(rc);
+
+  const cont = document.createElement("div"); cont.className="card center";
+  const btn = document.createElement("button"); btn.className="btn"; btn.textContent="Gördüm, devam et";
+  btn.onclick = () => { Net.act({t:"clue_done_ack"}); readyMap[myId]=true; proceedFromReveal(); };
+  cont.appendChild(btn);
+  app.appendChild(cont);
+}
+let readyMap = {};
+function proceedFromReveal(){
+  // basit: host butonu ile herkes görünce ilerler; otomasyon kolaylığı için host "ipuçlarına geç" ayrı düğme sunar
+  render();
+  if (Net.isHost()){
+    hostPublishMerge({ phase:"clues", turnIndex:0 });
+    setTimeout(botAdvanceIfNeeded, 400);
+  }
+}
+
+function renderClues(s){
+  const myId = Net.me();
+  const curId = s.order[s.turnIndex];
+  const curName = (s.names && s.names[curId]) || "?";
+  const myTurn = curId === myId;
+  const banner = document.createElement("div"); banner.className="turnbanner";
+  banner.innerHTML = `${ICO.magnify}<div><b>İpucu Sırası</b><br><span class="muted">${s.turnIndex+1} / ${s.order.length}</span></div>`;
+  app.appendChild(banner);
+
+  const card = document.createElement("div"); card.className="card center";
+  if (myTurn){
+    card.innerHTML = `<h2 class="pulse">🎤 Sıra sende!</h2><p>Kelimeyle ilgili sesli bir ipucu söyle, sonra devam et.</p>`;
+    const btn = document.createElement("button"); btn.className="btn"; btn.textContent="İpucumu söyledim →";
+    btn.onclick = () => { Snd.tap(); Net.act({t:"clue_done"}); };
+    card.appendChild(btn);
+  } else {
+    card.innerHTML = `<h3>${escName(curName)} konuşuyor…</h3><p class="muted">Sırası geldiğinde sen de ipucunu söyleyeceksin.</p>`;
+  }
+  app.appendChild(card);
+
+  const order = document.createElement("div"); order.className="card";
+  s.order.forEach((id,i)=>{
+    const row = document.createElement("div"); row.className="plitem"; row.style.opacity = i<s.turnIndex?0.45:1;
+    const av = document.createElement("div"); av.className="avatar"; av.textContent = (i+1);
+    if (i===s.turnIndex) av.style.background="linear-gradient(135deg,#ffb020,#ff3d6e)";
+    const nm = document.createElement("div"); nm.className="plname"; nm.textContent = s.names[id]||"?";
+    row.append(av,nm);
+    if (i<s.turnIndex){ const ok=document.createElement("span"); ok.innerHTML=ICO.check; ok.style.color="var(--ok)"; row.appendChild(ok); }
+    order.appendChild(row);
+  });
+  app.appendChild(order);
+}
+function escName(n){ return esc(n); }
+
+function renderDiscuss(s){
+  const banner = document.createElement("div"); banner.className="turnbanner";
+  banner.innerHTML = `💬 <div><b>Tartışma zamanı</b><br><span class="muted">Kim şüpheli, konuşun!</span></div>`;
+  app.appendChild(banner);
+  const card = document.createElement("div"); card.className="card center timerwrap";
+  const ring = document.createElement("div"); ring.className="timerring"; ring.id="timering";
+  card.appendChild(ring); app.appendChild(card);
+  updateTimerRing(s.endsAt);
+  clearInterval(tickTimer);
+  tickTimer = setInterval(()=>{
+    const el = document.getElementById("timering");
+    if (!el) { clearInterval(tickTimer); return; }
+    const left = Math.max(0, Math.round((s.endsAt - Date.now())/1000));
+    el.textContent = left+"s";
+    if (left<=10 && left>0 && left%1===0) Snd.tick();
+    if (Date.now() >= s.endsAt) clearInterval(tickTimer);
+  }, 1000);
+
+  if (Net.isHost()){
+    const b = document.createElement("div"); b.className="card center";
+    const btn = document.createElement("button"); btn.className="btn secondary"; btn.textContent="Oylamaya geç →";
+    btn.onclick = () => Net.act({t:"skip_discuss"});
+    b.appendChild(btn); app.appendChild(b);
+  }
+}
+function updateTimerRing(endsAt){
+  requestAnimationFrame(()=>{ const el=document.getElementById("timering"); if (el) el.textContent = Math.max(0,Math.round((endsAt-Date.now())/1000))+"s"; });
+}
+
+function renderVote(s){
+  const myId = Net.me();
+  const already = s.votes[myId];
+  const banner = document.createElement("div"); banner.className="turnbanner";
+  banner.innerHTML = `🗳️ <div><b>Gizli Oylama</b><br><span class="muted">Sence imposter kim?</span></div>`;
+  app.appendChild(banner);
+  const card = document.createElement("div"); card.className="card";
+  s.order.filter(id=>id!==myId).forEach(id=>{
+    const row = document.createElement("div"); row.className="vote-target"+(voteChoice===id?" chosen":"")+(already?" disabled":"");
+    const av = document.createElement("div"); av.className="avatar"; av.textContent = (s.names[id]||"?").slice(0,1).toUpperCase();
+    const nm = document.createElement("div"); nm.className="plname"; nm.textContent = s.names[id]||"?";
+    row.append(av,nm);
+    row.onclick = () => { if (already) return; voteChoice = id; render(); };
+    card.appendChild(row);
+  });
+  app.appendChild(card);
+  const act = document.createElement("div"); act.className="card center";
+  if (already){
+    act.innerHTML = `<p>Oyun verildi, diğer oyuncular bekleniyor<span class="loading-dots"></span></p>`;
+  } else {
+    const btn = document.createElement("button"); btn.className="btn"; btn.textContent="Oyu Ver"; btn.disabled = !voteChoice;
+    btn.onclick = () => { Snd.vote(); Net.act({t:"vote", target:voteChoice}); };
+    act.appendChild(btn);
+  }
+  const votedCount = Object.keys(s.votes||{}).length;
+  const info = document.createElement("p"); info.className="muted center"; info.textContent = votedCount+" / "+s.order.length+" oy verdi";
+  act.appendChild(info);
+  app.appendChild(act);
+}
+
+function renderGuess(s){
+  const myId = Net.me();
+  const isGuesser = s.ejected === myId;
+  const banner = document.createElement("div"); banner.className="turnbanner";
+  banner.innerHTML = `${ICO.mask}<div><b>${esc(s.names[s.ejected])} imposter çıktı!</b><br><span class="muted">Son şans: kelimeyi tahmin ederse yine kazanabilir</span></div>`;
+  app.appendChild(banner);
+  const card = document.createElement("div"); card.className="card center";
+  if (isGuesser){
+    const inp = document.createElement("input"); inp.type="text"; inp.placeholder="Kelimeyi tahmin et"; inp.maxLength=24;
+    inp.style.marginBottom="10px";
+    inp.oninput = e => guessText = e.target.value;
+    const btn = document.createElement("button"); btn.className="btn"; btn.textContent="Tahmin Et";
+    btn.onclick = () => Net.act({t:"guess", text:guessText});
+    card.append(inp, btn);
+  } else {
+    card.innerHTML = `<p>${esc(s.names[s.ejected])} kelimeyi tahmin etmeye çalışıyor<span class="loading-dots"></span></p>`;
+  }
+  app.appendChild(card);
+}
+
+function renderResults(s){
+  if (prevPhaseForSound !== "results"){ (s.winner==="dürüst"?Snd.success:Snd.fail)(); prevPhaseForSound="results"; confettiBurst(s.winner==="dürüst"); }
+  const won = s.winner === "dürüst";
+  const banner = document.createElement("div"); banner.className="card center";
+  banner.innerHTML = `<h2 style="color:${won?'var(--ok)':'var(--accent2)'}">${won?"Dürüstler Kazandı! 🎉":"İmposter Kazandı! 😈"}</h2>
+    <p>Kelime: <b>${s.revealWord}</b> (${s.revealCat})</p>
+    <p>İmposter(lar): <b>${s.revealImposters.map(id=>esc(s.names[id])).join(", ")}</b></p>
+    ${s.ejectedIsImp ? `<p>${esc(s.names[s.ejected])} oylamayla bulundu${s.guessGiven!=null? (s.guessCorrect? " ama kelimeyi doğru tahmin etti!" : ", kelimeyi bilemedi."):"."}</p>` : (s.ejected? `<p>${esc(s.names[s.ejected])} atıldı ama imposter değildi.</p>`:`<p>Oylama berabere bitti, kimse atılmadı.</p>`)}`;
+  app.appendChild(banner);
+  renderScoreCard(s);
+  if (Net.isHost()){
+    const row = document.createElement("div"); row.className="row";
+    const again = document.createElement("button"); again.className="btn"; again.textContent="Tekrar Oyna 🔄";
+    again.onclick = () => { prevPhaseForSound=null; Net.act({t:"play_again"}); };
+    const lobby = document.createElement("button"); lobby.className="btn secondary"; lobby.textContent="Lobiye Dön";
+    lobby.onclick = () => { prevPhaseForSound=null; Net.act({t:"to_lobby"}); };
+    row.append(again, lobby); app.appendChild(row);
+  } else {
+    const c = document.createElement("div"); c.className="card center"; c.innerHTML="<p>Ev sahibinin kararını bekliyorsun…</p>"; app.appendChild(c);
+  }
+}
+function confettiBurst(good){
+  const colors = good? ["#35d88a","#ffd27a","#ffb020"] : ["#ff3d6e","#ff6b81","#aa3355"];
+  for (let i=0;i<24;i++){
+    const d = document.createElement("div"); d.className="confetti";
+    d.style.left = Math.random()*100+"vw";
+    d.style.width = d.style.height = (4+Math.random()*6)+"px";
+    d.style.background = colors[Math.floor(Math.random()*colors.length)];
+    d.style.animation = `fall ${1.2+Math.random()*1.4}s linear forwards`;
+    d.style.transform = `rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(), 2800);
+  }
+  if (!document.getElementById("fallkeyf")){
+    const st = document.createElement("style"); st.id="fallkeyf";
+    st.textContent = "@keyframes fall{to{transform:translateY(100vh) rotate(360deg); opacity:.2;}}";
+    document.head.appendChild(st);
+  }
+}
+
+/* Wake lock */
+let wakeLockObj = null;
+async function wakeLock(){
+  if (wakeLockObj || !("wakeLock" in navigator)) return;
+  try { wakeLockObj = await navigator.wakeLock.request("screen"); } catch(e){}
+}
+
+render();
+</script>
+</body>
+</html>

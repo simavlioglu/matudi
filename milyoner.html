@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bilgi Merdiveni — Babavance</title>
+<style>
+:root{
+  --bg:#060919; --bg2:#0d1433; --card:#111a42; --line:rgba(255,255,255,.14);
+  --gold:#fbbf24; --gold2:#f59e0b; --cyan:#38bdf8; --ok:#22c55e; --bad:#ef4444;
+  --ink:#f8fafc; --muted:#94a3b8;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 50% 0%,#1a2560 0%,#060919 72%);color:var(--ink);overflow-x:hidden}
+.wrap{max-width:980px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:12px 14px 20px;gap:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.back{background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff;padding:7px 12px;border-radius:12px;font-weight:800;font-size:12.5px;text-decoration:none;cursor:pointer}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;letter-spacing:.2px}
+.brand span{background:linear-gradient(135deg,#fde047,#f59e0b);-webkit-background-clip:text;color:transparent}
+.pill{background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.4);color:#fde68a;padding:6px 11px;border-radius:999px;font-weight:900;font-size:12.5px}
+.main{display:grid;grid-template-columns:1fr 240px;gap:14px;flex:1;align-items:start}
+@media(max-width:780px){.main{grid-template-columns:1fr}}
+.stage{background:rgba(13,20,51,.85);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 18px 44px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:14px}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qmeta{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--cyan)}
+.qbadge{background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.35);padding:4px 10px;border-radius:999px}
+.timer{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.timer.low{color:#fca5a5;border-color:rgba(239,68,68,.55);background:rgba(239,68,68,.15);animation:pulse .7s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.lifelines{display:flex;gap:8px;flex-wrap:wrap}
+.ll{flex:1;min-width:92px;background:linear-gradient(180deg,#1e2b6b,#131b47);border:1.5px solid rgba(56,189,248,.45);color:#e0f2fe;padding:9px 10px;border-radius:14px;font-weight:800;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
+.ll:hover:not(:disabled){transform:translateY(-1px);border-color:var(--gold);color:#fef08a}
+.ll:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(1)}
+.qbox{background:linear-gradient(180deg,#162259,#0c1336);border:2px solid rgba(251,191,36,.45);border-radius:20px;padding:22px 18px;text-align:center;min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:8px;box-shadow:inset 0 0 28px rgba(56,189,248,.12)}
+.qcat{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--gold)}
+.qtxt{font-size:18px;font-weight:800;line-height:1.4;color:#fff}
+@media(max-width:520px){.qtxt{font-size:16px}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:540px){.opts{grid-template-columns:1fr}}
+.opt{background:linear-gradient(180deg,#172357,#0f173d);border:1.5px solid rgba(148,163,184,.35);border-radius:16px;padding:13px 14px;color:#fff;font-size:14.5px;font-weight:700;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;transition:.16s}
+.opt:hover:not(:disabled){border-color:var(--gold);background:linear-gradient(180deg,#22337a,#162254);transform:translateY(-1px)}
+.opt .ltr{width:28px;height:28px;border-radius:9px;background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.5);color:var(--gold);display:grid;place-items:center;font-weight:900;font-size:13px;flex-shrink:0}
+.opt.lock{border-color:#fbbf24;background:linear-gradient(180deg,#b45309,#78350f);box-shadow:0 0 18px rgba(251,191,36,.4)}
+.opt.ok{border-color:#22c55e;background:linear-gradient(180deg,#15803d,#14532d);box-shadow:0 0 22px rgba(34,197,94,.45)}
+.opt.bad{border-color:#ef4444;background:linear-gradient(180deg,#b91c1c,#7f1d1d)}
+.opt.elim{opacity:.16;pointer-events:none;transform:scale(.97)}
+.helper-box{display:none;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.45}
+.helper-box.show{display:block}
+.aud-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;align-items:end;height:86px}
+.aud-col{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.aud-fill{width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#38bdf8,#2563eb);transition:height .5s ease}
+.aud-pct{font-size:11px;font-weight:900;color:#bae6fd}
+.aud-lbl{font-size:11px;font-weight:800;color:var(--gold)}
+.foot-acts{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--line)}
+.btn-walk{background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.45);color:#fde68a;padding:9px 14px;border-radius:12px;font-weight:800;font-size:12.5px;cursor:pointer}
+.btn-walk:disabled{opacity:.35;cursor:not-allowed}
+.ladder{background:rgba(13,20,51,.85);border:1px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column-reverse;gap:4px}
+.step{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:800;color:var(--muted)}
+.step.safe{color:#fef08a}
+.step.done{color:#86efac;background:rgba(34,197,94,.12)}
+.step.cur{background:linear-gradient(90deg,#f59e0b,#d97706);color:#0f172a;box-shadow:0 4px 14px rgba(245,158,11,.35)}
+.overlay{position:fixed;inset:0;background:rgba(4,6,18,.86);backdrop-filter:blur(8px);display:none;place-items:center;padding:16px;z-index:50}
+.overlay.show{display:grid}
+.card-end{background:linear-gradient(180deg,#152052,#0b112e);border:1.5px solid rgba(251,191,36,.45);border-radius:24px;padding:24px 20px;max-width:400px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.card-end h2{font-size:22px;font-weight:900;margin-bottom:6px}
+.big-prize{font-size:30px;font-weight:900;background:linear-gradient(135deg,#fde047,#f59e0b);-webkit-background-clip:text;color:transparent;margin:10px 0}
+.sub-end{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px}
+.btn-go{width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#0f172a;font-weight:900;font-size:15px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="index.html">← Babavance</a>
+    <div class="brand">💎 <span>BİLGİ MERDİVENİ</span></div>
+    <div class="pill" id="safePill">🛡️ Baraj: 0 🪙</div>
+  </div>
+
+  <div class="main">
+    <div class="stage">
+      <div class="hud">
+        <div class="qmeta">
+          <span class="qbadge" id="qNum">SORU 1 / 12</span>
+          <span id="qVal" style="color:#fde047">500 Puan</span>
+        </div>
+        <div class="timer" id="timerBox">⏱️ <span id="tVal">30</span>s</div>
+      </div>
+
+      <div class="lifelines">
+        <button class="ll" id="ll50" type="button">✂️ 50:50</button>
+        <button class="ll" id="llAud" type="button">👥 Seyirci</button>
+        <button class="ll" id="llCall" type="button">📞 Discord Ara</button>
+      </div>
+
+      <div class="qbox">
+        <div class="qcat" id="qCat">GENEL KÜLTÜR</div>
+        <div class="qtxt" id="qTxt">Yükleniyor...</div>
+      </div>
+
+      <div class="helper-box" id="helperBox"></div>
+
+      <div class="opts" id="optsGrid"></div>
+
+      <div class="foot-acts">
+        <span style="font-size:12px;color:var(--muted)" id="statusMsg">Doğru cevabı seç!</span>
+        <button class="btn-walk" id="btnWalk" type="button" disabled>💰 Çekil & Puanı Al</button>
+      </div>
+    </div>
+
+    <div class="ladder" id="ladder"></div>
+  </div>
+</div>
+
+<div class="overlay show" id="startOv">
+  <div class="card-end">
+    <div style="font-size:44px;margin-bottom:6px">💎</div>
+    <h2>Bilgi Merdiveni</h2>
+    <p class="sub-end">12 soruluk efsane bilgi & Türk internet kültürü merdiveni! 3 joker hakkın var: <b>50:50</b>, <b>Seyirci</b> ve <b>Discord Arkadaşını Ara</b>. 2. ve 7. sorular barajdır.</p>
+    <button class="btn-go" id="btnStart" type="button">🎬 Yarışmaya Başla</button>
+  </div>
+</div>
+
+<div class="overlay" id="endOv">
+  <div class="card-end">
+    <div style="font-size:44px;margin-bottom:4px" id="endEm">🏆</div>
+    <h2 id="endTitle">Tebrikler!</h2>
+    <div class="big-prize" id="endPrize">0 Puan</div>
+    <p class="sub-end" id="endDesc"></p>
+    <button class="btn-go" id="btnReplay" type="button">🔄 Tekrar Yarış</button>
+  </div>
+</div>
+
+<script>
+const PRIZES = [500, 1000, 2000, 3000, 5000, 7500, 15000, 30000, 60000, 125000, 250000, 1000000];
+const SAFE_IDXS = [1, 6]; // Q2 (1.000) & Q7 (15.000)
+
+const BANK = {
+  easy: [
+    {cat:"TÜRK KÜLTÜRÜ", q:"Kahvehanede okey oynarken masadaki gösterge taşının bir üstüne ne ad verilir?", o:["Sahte Okey","Okey","Çifte","Per"], a:1},
+    {cat:"İNTERNET & MEME", q:"'Gibi' dizisinde Yılmaz'ın sürekli laf soktuğu ve 'İlkkan!' diye seslendiği arkadaşı kimdir?", o:["Ersoy","İlkkan","Kuki","Eraslan"], a:1},
+    {cat:"COĞRAFYA", q:"Türkiye'nin yüzölçümü bakımından en büyük ili hangisidir?", o:["Ankara","Sivas","Konya","Erzurum"], a:2},
+    {cat:"POP KÜLTÜR", q:"2003 Eurovision Şarkı Yarışması'nda Türkiye'ye birincilik getiren sanatçı kimdir?", o:["Tarkan","maNga","Sertab Erener","Hadise"], a:2},
+    {cat:"TEKNOLOJİ", q:"Discord'da bir sesli kanalda sesini tamamen kapatıp kimseyi de duymamak için hangi buton kullanılır?", o:["Sustur (Mute)","Sağırlaştır (Deafen)","Yayın Aç","Ayrıl"], a:1},
+    {cat:"YEMEK", q:"İskender kebap hangi ilimizle özdeşleşmiştir?", o:["Gaziantep","Bursa","Adana","Hatay"], a:1},
+    {cat:"SPOR", q:"Futbolda bir oyuncunun aynı maçta 3 gol atmasına ne denir?", o:["Röveşata","Hat-trick","Panenka","Asist"], a:1},
+    {cat:"İNTERNET", q:"Sosyal medyada gerçekçi olmayan aşırı iyimser hayaller kuranlar için 2025-2026'da popülerleşen argo kelime nedir?", o:["Delulu","NPC","AFK","GG"], a:0},
+    {cat:"GÜNLÜK YAŞAM", q:"Türk çayının geleneksel olarak servis edildiği cam bardağa ne ad verilir?", o:["Kupa","İnce belli","Fincan","Kadeh"], a:1},
+    {cat:"MÜZİK", q:"'Gülpembe' ve 'Dağlar Dağlar' gibi ölümsüz şarkıların sahibi sanatçı kimdir?", o:["Cem Karaca","Barış Manço","Erkin Koray","Neşet Ertaş"], a:1},
+    {cat:"OYUN", q:"Dünyanın en büyük okyanusu hangisidir?", o:["Atlas Okyanusu","Büyük (Pasifik) Okyanus","Hint Okyanusu","Arktik Okyanus"], a:1},
+    {cat:"BİLİM", q:"Güneş Sistemi'nde Dünya'ya en yakın gezegen (ortalama olarak değil, komşu yörünge olarak en sıcak) hangisidir?", o:["Mars","Venüs","Jüpiter","Satürn"], a:1}
+  ],
+  med: [
+    {cat:"TARİH", q:"İstanbul'un fethinde Osmanlı donanmasının gemileri hangi semtten Haliç'e karadan yürütülmüştür?", o:["Beşiktaş - Kasımpaşa","Kadıköy - Üsküdar","Bakırköy - Eminönü","Sarıyer - Tarabya"], a:0},
+    {cat:"SİNEMA", q:"'Hababam Sınıfı' romanının yazarı kimdir?", o:["Aziz Nesin","Rıfat Ilgaz","Orhan Kemal","Yaşar Kemal"], a:1},
+    {cat:"BİLİM", q:"Periyodik tabloda 'Au' sembolü hangi elementi temsil eder?", o:["Gümüş","Bakır","Altın","Alüminyum"], a:2},
+    {cat:"OYUN & E-SPOR", q:"Türkiye'nin ilk yerli otomobil markası hangisidir?", o:["Anadol","Togg","Devrim","Kartal"], a:1},
+    {cat:"COĞRAFYA", q:"Türkiye'nin en uzun nehri olan Kızılırmak hangi denize dökülür?", o:["Ege Denizi","Akdeniz","Karadeniz","Marmara Denizi"], a:2},
+    {cat:"MÜZİK", q:"maNga grubu 2010 Eurovision'da hangi şarkıyla ikinci olmuştur?", o:["Bir Kadın Çizeceksin","We Could Be The Same","Cevapsız Sorular","Dursun Zaman"], a:1},
+    {cat:"TEKNOLOJİ", q:"HTTP durum kodlarından '404' ne anlama gelir?", o:["Sunucu Çöktü","Yetkisiz Erişim","Sayfa Bulunamadı","Başarılı İstek"], a:2},
+    {cat:"GENEL KÜLTÜR", q:"Standart bir satranç tahtasında toplam kaç kare bulunur?", o:["48","56","64","72"], a:2},
+    {cat:"SPOR", q:"NBA tarihinde en çok sayı atan oyuncu (tüm zamanlar lideri) kimdir?", o:["Michael Jordan","Kobe Bryant","LeBron James","Kareem Abdul-Jabbar"], a:2},
+    {cat:"TÜRKÇE", q:"Aşağıdaki kelimelerden hangisinin yazımı TDK'ye göre DOĞRUDUR?", o:["Herkez","Yalnız","Yanlız","Şarz"], a:1},
+    {cat:"BİLİM", q:"İnsan vücudundaki en büyük iç organ hangisidir?", o:["Kalp","Mide","Karaciğer","Böbrek"], a:2},
+    {cat:"SİNEMA", q:"Christopher Nolan'ın yönettiği 'Inception' (Başlangıç) filminde rüyadan uyanmak için kullanılan dönen nesne nedir?", o:["Kum saati","Topaç (Totem)","Pusula","Zar"], a:1}
+  ],
+  hard: [
+    {cat:"BİLİM", q:"Işık boşlukta saniyede yaklaşık kaç kilometre yol alır?", o:["150.000 km","300.000 km","450.000 km","1.000.000 km"], a:1},
+    {cat:"TARİH", q:"Nobel Kimya Ödülü'nü 2015 yılında DNA onarımı çalışmalarıyla kazanan Türk bilim insanı kimdir?", o:["Oktay Sinanoğlu","Aziz Sancar","Cahit Arf","Gazi Yaşargil"], a:1},
+    {cat:"COĞRAFYA", q:"Dünya üzerinde hem Asya hem Avrupa kıtasında toprağı bulunan ve başkenti bu iki kıtada olmayan ülke hangisidir?", o:["Kazakistan","Türkiye","Rusya","Hepsi"], a:3},
+    {cat:"EDEBİYAT", q:"'Tutunamayanlar' romanıyla Türk edebiyatında postmodernizmin öncülerinden sayılan yazar kimdir?", o:["Yusuf Atılgan","Oğuz Atay","Ahmet Hamdi Tanpınar","Sabahattin Ali"], a:1},
+    {cat:"MATEMATİK", q:"Euler özdeşliği olan e^(i·π) + 1 işleminin sonucu kaçtır?", o:["-1","0","1","2"], a:1},
+    {cat:"TEKNOLOJİ", q:"İlk ticari web tarayıcılarından biri olup 1993'te web'i popülerleştiren tarayıcı hangisidir?", o:["Mosaic","Safari","Opera","Edge"], a:0},
+    {cat:"MÜZİK & SANAT", q:"'Yıldızlı Gece' (The Starry Night) tablosunu 1889'da yapan ressam kimdir?", o:["Claude Monet","Pablo Picasso","Vincent van Gogh","Salvador Dalí"], a:2},
+    {cat:"TARİH", q:"Göbeklitepe arkeolojik alanı Türkiye'nin hangi ilinde bulunmaktadır?", o:["Mardin","Şanlıurfa","Adıyaman","Diyarbakır"], a:1},
+    {cat:"BİLİM", q:"Ses dalgaları aşağıdaki ortamlardan hangisinde yayılamaz?", o:["Çelik","Su","Hava","Uzay boşluğu"], a:3},
+    {cat:"GENEL KÜLTÜR", q:"Olimpiyat bayrağındaki 5 halka sırasıyla hangi renklerden oluşur?", o:["Mavi, Sarı, Siyah, Yeşil, Kırmızı","Mavi, Beyaz, Siyah, Yeşil, Kırmızı","Mor, Sarı, Siyah, Yeşil, Kırmızı","Mavi, Sarı, Turuncu, Yeşil, Kırmızı"], a:0},
+    {cat:"UZAY", q:"Ay'a ilk ayak basan insan olan Neil Armstrong bunu hangi yıl gerçekleştirmiştir?", o:["1965","1967","1969","1971"], a:2},
+    {cat:"FELSEFE", q:"'Düşünüyorum, öyleyse varım' (Cogito, ergo sum) sözü hangi filozofa aittir?", o:["Platon","René Descartes","Immanuel Kant","Friedrich Nietzsche"], a:1}
+  ]
+};
+
+let AC = null;
+function beep(freq, dur, type='sine', vol=.08){
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime + dur);
+  }catch(_){}
+}
+
+let deck = [], idx = 0, locked = false, timer = null, timeLeft = 30;
+let used50 = false, usedAud = false, usedCall = false, elimSet = new Set();
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function buildLadder(){
+  const el = document.getElementById('ladder');
+  el.innerHTML = '';
+  PRIZES.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'step' + (SAFE_IDXS.includes(i) ? ' safe' : '') + (i < idx ? ' done' : '') + (i === idx ? ' cur' : '');
+    d.innerHTML = `<span>${i+1}${SAFE_IDXS.includes(i)?' 🛡️':''}</span><span>${p.toLocaleString('tr-TR')}</span>`;
+    el.appendChild(d);
+  });
+  const safeVal = idx > 6 ? PRIZES[6] : (idx > 1 ? PRIZES[1] : 0);
+  document.getElementById('safePill').textContent = `🛡️ Baraj: ${safeVal.toLocaleString('tr-TR')}`;
+}
+
+function startGame(){
+  deck = [...shuffle(BANK.easy).slice(0,4), ...shuffle(BANK.med).slice(0,4), ...shuffle(BANK.hard).slice(0,4)];
+  idx = 0; locked = false; used50 = usedAud = usedCall = false;
+  ['ll50','llAud','llCall'].forEach(id => document.getElementById(id).disabled = false);
+  document.getElementById('startOv').classList.remove('show');
+  document.getElementById('endOv').classList.remove('show');
+  renderQ();
+}
+
+function renderQ(){
+  clearInterval(timer);
+  elimSet.clear();
+  locked = false;
+  const q = deck[idx];
+  buildLadder();
+  document.getElementById('qNum').textContent = `SORU ${idx+1} / 12`;
+  document.getElementById('qVal').textContent = `${PRIZES[idx].toLocaleString('tr-TR')} Puan`;
+  document.getElementById('qCat').textContent = q.cat;
+  document.getElementById('qTxt').textContent = q.q;
+  document.getElementById('statusMsg').textContent = idx >= 7 ? 'Süre sınırı yok, iyi düşün!' : 'Doğru cevabı seç!';
+  const hb = document.getElementById('helperBox');
+  hb.classList.remove('show'); hb.innerHTML = '';
+  document.getElementById('btnWalk').disabled = idx === 0;
+  document.getElementById('btnWalk').textContent = idx > 0 ? `💰 Çekil (${PRIZES[idx-1].toLocaleString('tr-TR')})` : '💰 Çekil & Puanı Al';
+
+  const grid = document.getElementById('optsGrid');
+  grid.innerHTML = '';
+  const letters = ['A','B','C','D'];
+  q.o.forEach((txt, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt'; b.type = 'button'; b.dataset.i = i;
+    b.innerHTML = `<span class="ltr">${letters[i]}</span><span></span>`;
+    b.querySelector('span:last-child').textContent = txt;
+    b.onclick = () => pickAnswer(i, b);
+    grid.appendChild(b);
+  });
+
+  const tb = document.getElementById('timerBox');
+  if(idx < 7){
+    timeLeft = idx < 4 ? 30 : 45;
+    document.getElementById('tVal').textContent = timeLeft;
+    tb.style.visibility = 'visible'; tb.classList.remove('low');
+    timer = setInterval(() => {
+      timeLeft--;
+      document.getElementById('tVal').textContent = timeLeft;
+      if(timeLeft <= 7){ tb.classList.add('low'); beep(660, .06, 'triangle', .04); }
+      if(timeLeft <= 0){ clearInterval(timer); finishGame(false, 'Süre doldu!'); }
+    }, 1000);
+  } else {
+    tb.style.visibility = 'hidden';
+  }
+}
+
+function pickAnswer(choice, btn){
+  if(locked || elimSet.has(choice)) return;
+  locked = true;
+  clearInterval(timer);
+  const q = deck[idx];
+  btn.classList.add('lock');
+  document.getElementById('statusMsg').textContent = 'Son kararın... Kontrol ediliyor...';
+  beep(440, .14, 'sine', .07);
+
+  setTimeout(() => {
+    const all = [...document.querySelectorAll('.opt')];
+    if(choice === q.a){
+      btn.classList.remove('lock'); btn.classList.add('ok');
+      beep(587, .12, 'triangle', .09); setTimeout(()=>beep(880, .2, 'triangle', .09), 120);
+      document.getElementById('statusMsg').textContent = `✅ Doğru! ${PRIZES[idx].toLocaleString('tr-TR')} puan cepte!`;
+      setTimeout(() => {
+        idx++;
+        if(idx >= 12) finishGame(true, '🎉 İNANILMAZ! 12/12 yaparak Bilgi Merdiveni şampiyonu oldun!');
+        else renderQ();
+      }, 1050);
+    } else {
+      btn.classList.remove('lock'); btn.classList.add('bad');
+      if(all[q.a]) all[q.a].classList.add('ok');
+      beep(200, .35, 'sawtooth', .08);
+      document.getElementById('statusMsg').textContent = `❌ Yanlış! Doğru cevap: ${['A','B','C','D'][q.a]}`;
+      setTimeout(() => finishGame(false, `Doğru cevap "${q.o[q.a]}" olacaktı.`), 1300);
+    }
+  }, 650);
+}
+
+function finishGame(wonAll, reason, walked=false){
+  clearInterval(timer);
+  locked = true;
+  let finalPts = 0;
+  if(wonAll) finalPts = PRIZES[11];
+  else if(walked) finalPts = idx > 0 ? PRIZES[idx-1] : 0;
+  else finalPts = idx > 6 ? PRIZES[6] : (idx > 1 ? PRIZES[1] : 0);
+
+  const winFlag = wonAll || walked || idx >= 4;
+  const bbScore = Math.min(500, Math.max(60, Math.round(60 + idx * 36)));
+
+  document.getElementById('endEm').textContent = wonAll ? '👑' : (walked ? '💰' : (finalPts > 0 ? '👏' : '😅'));
+  document.getElementById('endTitle').textContent = wonAll ? 'ZİRVEYE ULAŞTIN!' : (walked ? 'Akıllıca Çekildin!' : 'Yarışma Bitti');
+  document.getElementById('endPrize').textContent = `${finalPts.toLocaleString('tr-TR')} Puan`;
+  document.getElementById('endDesc').textContent = `${reason} (${idx}/12 soru tamamlandı)`;
+  document.getElementById('endOv').classList.add('show');
+
+  try{
+    if(window.parent && window.parent !== window){
+      window.parent.postMessage({type:'bv_finish', game:'Bilgi Merdiveni', score:bbScore, win:winFlag}, '*');
+    }
+  }catch(_){}
+}
+
+// Lifelines
+document.getElementById('ll50').onclick = function(){
+  if(used50 || locked) return;
+  used50 = true; this.disabled = true;
+  const q = deck[idx];
+  const wrongs = shuffle([0,1,2,3].filter(i => i !== q.a)).slice(0,2);
+  const all = document.querySelectorAll('.opt');
+  wrongs.forEach(w => { elimSet.add(w); if(all[w]) all[w].classList.add('elim'); });
+  beep(720, .1, 'sine', .06);
+};
+
+document.getElementById('llAud').onclick = function(){
+  if(usedAud || locked) return;
+  usedAud = true; this.disabled = true;
+  const q = deck[idx];
+  const pcts = [0,0,0,0];
+  const active = [0,1,2,3].filter(i => !elimSet.has(i));
+  let rem = 100;
+  const mainPct = Math.max(46, Math.min(78, 74 - idx * 2 + Math.floor(Math.random()*12)));
+  pcts[q.a] = mainPct; rem -= mainPct;
+  const others = active.filter(i => i !== q.a);
+  others.forEach((o, k) => {
+    const v = k === others.length - 1 ? rem : Math.floor(Math.random() * (rem + 1));
+    pcts[o] = v; rem -= v;
+  });
+  const hb = document.getElementById('helperBox');
+  const letters = ['A','B','C','D'];
+  hb.innerHTML = `<b>👥 Seyirci Oylaması Sonucu:</b><div class="aud-bars">${
+    [0,1,2,3].map(i => `<div class="aud-col"><div class="aud-pct">%${pcts[i]}</div><div class="aud-fill" style="height:${Math.max(4, pcts[i])}%"></div><div class="aud-lbl">${letters[i]}</div></div>`).join('')
+  }</div>`;
+  hb.classList.add('show');
+  beep(520, .12, 'triangle', .06);
+};
+
+document.getElementById('llCall').onclick = function(){
+  if(usedCall || locked) return;
+  usedCall = true; this.disabled = true;
+  const q = deck[idx];
+  const letters = ['A','B','C','D'];
+  const sure = Math.random() < (idx < 8 ? 0.85 : 0.68);
+  const active = [0,1,2,3].filter(i => !elimSet.has(i));
+  const guess = sure ? q.a : active[Math.floor(Math.random()*active.length)];
+  const friends = ['Kaan (Discord #genel)', 'Merve (Gece 03:00 Tayfa)', 'Emre (Bilgi Küpü)', 'Selin (Trivia Uzmanı)'];
+  const fr = friends[Math.floor(Math.random()*friends.length)];
+  const hb = document.getElementById('helperBox');
+  hb.innerHTML = `<b>📞 ${fr} bağlandı:</b><br>"Kanka mikrofondan zor duydum ama bence <b>${letters[guess]} (${q.o[guess]})</b> şıkkı! ${sure ? 'Yüzde 90 eminim bas gitsin!' : 'Çok emin değilim ama içimden o geçiyor.'}"`;
+  hb.classList.add('show');
+  beep(620, .14, 'sine', .06);
+};
+
+document.getElementById('btnWalk').onclick = () => {
+  if(locked || idx === 0) return;
+  finishGame(false, 'Risk almayıp puanını garantiye aldın!', true);
+};
+document.getElementById('btnStart').onclick = startGame;
+document.getElementById('btnReplay').onclick = startGame;
+</script>
+</body>
+</html>

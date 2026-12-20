@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Keşfet Kaydır — Babavance Keşfet Kaosu</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06060b; --surface:#13131f; --border:rgba(255,255,255,.14);
+  --text:#fff; --muted:#cbd5e1; --pink:#fe2c55; --cyan:#25f4ee; --gold:#fbbf24; --green:#22c55e;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif}
+
+/* Center Phone-Ratio Reels Shell on Desktop, Fullscreen on Mobile */
+.shell{
+  position:relative;height:100dvh;width:100%;max-width:460px;margin:0 auto;
+  background:#000;overflow:hidden;box-shadow:0 0 60px rgba(0,0,0,.85);
+}
+
+/* Floating Top Overlay Bar */
+.top-bar{
+  position:absolute;top:0;left:0;right:0;z-index:25;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));
+  background:linear-gradient(180deg,rgba(0,0,0,.78),transparent);
+  pointer-events:none;
+}
+.top-bar > *{pointer-events:auto}
+.tbtn{
+  height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);
+  background:rgba(0,0,0,.48);backdrop-filter:blur(8px);color:#fff;font-family:inherit;
+  font-size:12px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;
+}
+.tbtn.aura{border-color:rgba(251,191,36,.55);color:var(--gold)}
+.fyp-tabs{display:flex;gap:12px;font-family:'Fredoka',sans-serif;font-size:16px}
+.fyp-tabs span{opacity:.55;cursor:pointer}
+.fyp-tabs span.on{opacity:1;border-bottom:2.5px solid #fff;padding-bottom:2px}
+
+/* Vertical Scroll-Snap Reels Feed */
+.feed{
+  height:100%;width:100%;overflow-y:scroll;scroll-snap-type:y mandatory;
+  scrollbar-width:none;scroll-behavior:smooth;
+}
+.feed::-webkit-scrollbar{display:none}
+
+.reel{
+  position:relative;height:100dvh;width:100%;scroll-snap-align:start;scroll-snap-stop:always;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:74px 72px 92px 18px;overflow:hidden;
+}
+
+/* Animated Ambient Background Blobs */
+.reel::before{
+  content:'';position:absolute;width:320px;height:320px;border-radius:50%;
+  background:rgba(255,255,255,.12);filter:blur(60px);top:-80px;right:-80px;pointer-events:none;
+}
+.reel::after{
+  content:'';position:absolute;width:280px;height:280px;border-radius:50%;
+  background:rgba(0,0,0,.28);filter:blur(50px);bottom:-60px;left:-60px;pointer-events:none;
+}
+
+/* Main Viral Card Inside Reel */
+.card-stage{
+  position:relative;z-index:3;width:100%;display:flex;flex-direction:column;gap:12px;
+}
+.pov-badge{
+  align-self:flex-start;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.45);
+  border:1px solid rgba(255,255,255,.25);font-size:11px;font-weight:800;letter-spacing:.4px;
+}
+.big-em{font-size:66px;line-height:1;filter:drop-shadow(0 8px 18px rgba(0,0,0,.35))}
+.pov-title{
+  font-family:'Fredoka',sans-serif;font-size:26px;line-height:1.18;
+  text-shadow:0 3px 12px rgba(0,0,0,.38);
+}
+.pov-body{
+  font-size:14.5px;line-height:1.5;font-weight:600;color:rgba(255,255,255,.94);
+  background:rgba(0,0,0,.32);backdrop-filter:blur(6px);padding:13px 15px;border-radius:18px;
+  border:1px solid rgba(255,255,255,.16);
+}
+
+/* Interactive Reaction / Vote Strip inside Reel */
+.react-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.rbtn{
+  padding:11px 10px;border-radius:14px;border:1.5px solid rgba(255,255,255,.24);
+  background:rgba(0,0,0,.38);color:#fff;font-family:inherit;font-size:12.5px;font-weight:800;
+  cursor:pointer;transition:.16s;
+}
+.rbtn:active{transform:scale(.95)}
+.rbtn.picked{background:#fff;color:#111827;border-color:#fff}
+.react-res{font-size:12px;font-weight:800;color:#fde047;min-height:18px}
+
+/* Bottom Creator Caption & Audio Bar */
+.caption-bar{
+  position:absolute;left:16px;right:74px;bottom:max(18px,env(safe-area-inset-bottom));z-index:6;
+}
+.creator{font-weight:800;font-size:14px;margin-bottom:3px;display:flex;align-items:center;gap:6px}
+.follow-tag{
+  font-size:10px;padding:2px 7px;border-radius:6px;border:1px solid rgba(255,255,255,.5);font-weight:800;
+}
+.tags{font-size:12px;opacity:.9;line-height:1.35;margin-bottom:6px}
+.audio-line{font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:6px;opacity:.9}
+
+/* Right Keşfet Action Stack */
+.side-stack{
+  position:absolute;right:10px;bottom:max(22px,env(safe-area-inset-bottom));z-index:10;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+}
+.act-btn{
+  display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;
+  color:#fff;cursor:pointer;font-family:inherit;
+}
+.act-ico{
+  width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.44);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font-size:21px;transition:.16s;
+}
+.act-btn:active .act-ico{transform:scale(.88)}
+.act-btn.liked .act-ico{background:var(--pink);border-color:var(--pink)}
+.act-btn.cringed .act-ico{background:#7c3aed;border-color:#7c3aed}
+.act-cnt{font-size:11px;font-weight:800;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+
+.disc{
+  width:42px;height:42px;border-radius:50%;background:conic-gradient(#111,#333,#111,#444,#111);
+  border:6px solid #18181b;display:grid;place-items:center;font-size:14px;
+  animation:spin 4s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Desktop Quick Scroll Arrows */
+.nav-arrows{
+  position:absolute;right:12px;top:64px;z-index:20;display:flex;flex-direction:column;gap:6px;
+}
+.arr-btn{
+  width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.22);
+  color:#fff;font-size:14px;cursor:pointer;display:grid;place-items:center;
+}
+
+/* Comments Drawer */
+.drawer-bg{
+  position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.6);display:none;align-items:flex-end;
+}
+.drawer-bg.open{display:flex}
+.drawer{
+  width:100%;max-height:66%;background:#13131f;border-radius:24px 24px 0 0;
+  border-top:1px solid var(--border);display:flex;flex-direction:column;padding:14px 16px;
+}
+.d-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:800;font-size:14px}
+.d-close{background:none;border:none;color:#fff;font-size:18px;cursor:pointer}
+.c-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.c-item{background:rgba(255,255,255,.06);padding:9px 12px;border-radius:14px;font-size:12.5px;line-height:1.4}
+.c-user{font-weight:800;color:var(--cyan);font-size:11.5px;margin-bottom:2px}
+.c-form{display:flex;gap:8px}
+.c-inp{
+  flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:#090912;
+  color:#fff;font-family:inherit;font-size:13px;
+}
+.c-send{
+  padding:10px 14px;border-radius:12px;border:none;background:var(--pink);color:#fff;font-weight:800;cursor:pointer;
+}
+
+/* FYP Algorithm Report Modal */
+.modal-bg{
+  position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.84);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.modal-bg.open{display:flex}
+.modal{
+  width:100%;max-width:360px;background:#161626;border:1.5px solid var(--gold);
+  border-radius:24px;padding:22px;text-align:center;
+}
+.modal h2{font-family:'Fredoka',sans-serif;font-size:24px;color:var(--gold);margin-bottom:6px}
+.modal p{font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:14px}
+.m-btn{
+  width:100%;padding:12px;border-radius:14px;border:none;background:linear-gradient(135deg,#fe2c55,#f97316);
+  color:#fff;font-family:'Fredoka',sans-serif;font-size:16px;font-weight:700;cursor:pointer;
+}
+
+/* Floating Heart Burst */
+.toast{
+  position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:35;
+  padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.85);border:1px solid var(--gold);
+  color:var(--gold);font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap;
+}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top-bar">
+    <a class="tbtn" href="index.html">← Geri</a>
+    <div class="fyp-tabs">
+      <span class="on" id="tabFyp">Keşfet</span>
+      <span id="tabReport">Raporum</span>
+    </div>
+    <button class="tbtn aura" id="auraPill">✨ Aura: 0</button>
+  </div>
+
+  <div class="nav-arrows">
+    <button class="arr-btn" id="btnUp" title="Önceki">▲</button>
+    <button class="arr-btn" id="btnDown" title="Sonraki">▼</button>
+  </div>
+
+  <div class="toast" id="toast">Link kopyalandı!</div>
+
+  <div class="feed" id="feed"></div>
+
+  <!-- Comments Drawer -->
+  <div class="drawer-bg" id="drawerBg">
+    <div class="drawer">
+      <div class="d-head">
+        <span id="dTitle">💬 Yorumlar</span>
+        <button class="d-close" id="dClose">✕</button>
+      </div>
+      <div class="c-list" id="cList"></div>
+      <form class="c-form" id="cForm">
+        <input class="c-inp" id="cInp" placeholder="Türkçe yorum patlat..." autocomplete="off">
+        <button class="c-send" type="submit">At</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FYP Personality Modal -->
+  <div class="modal-bg" id="repModal">
+    <div class="modal">
+      <div style="font-size:52px;margin-bottom:6px" id="repEm">🧠</div>
+      <h2 id="repTitle">Keşfet Algoritman</h2>
+      <p id="repDesc"></p>
+      <button class="m-btn" id="btnCloseRep">Kaydırmaya Devam Et 🔥</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  const REELS = [
+    {
+      cat:'Delulu', grad:'linear-gradient(155deg,#be123c,#4c1d95)', em:'💅',
+      tag:'POV · DELULU IS THE SOLULU',
+      title:'"Bugün biraz dramatik davrandıysam özür dilerim"',
+      body:'Arkadaşına bunu yazarsın, karşıdan 0.2 saniyede "Sorun değil alışkınım" cevabı gelir. Telefonu bırakıp duvara 15 dakika bakma anı.',
+      q:['💔 Aşırı Haklıyım (+200 Aura)', '🤡 Alışmışlar Harbi (-100 Aura)'],
+      res:['Delulu seviyen %100 ama özgüven tavan! 👑', 'Kendi kendini yakalamak olgunluktur 😂'],
+      creator:'@gece03delulu', tags:'#delulu #türkmizah #pov #reels', audio:'Orijinal Ses — Dramatik Keman (Slowed)',
+      likes:42800,
+      comments:[
+        {u:'@elif_k', t:'Kanka bunu dün gruba attım 3 kişi aynı anda "alıştık" yazdı 💀'},
+        {u:'@mert06', t:'Benimki görüldü atıp devam etti daha kötü'},
+        {u:'@zeynep.tr', t:'Delulu is the solulu diye diye 2026 bitti'}
+      ]
+    },
+    {
+      cat:'Anadolu', grad:'linear-gradient(155deg,#0f766e,#1e3a8a)', em:'🚌',
+      tag:'POV · METROBÜS SAVAŞÇISI',
+      title:'Boş koltuğa 0.1 saniye farkla oturan teyzeyle göz göze gelme',
+      body:'İkiniz de kapı açılmadan önce yerinizi aldınız. Teyze pazar arabasını kalkan gibi kullanarak sağ kulvardan sıfıra inip koltuğu kaptı.',
+      q:['🫡 Saygı Duyarım (Aura +300)', '😤 Bir Sonraki Durak Benim'],
+      res:['Teyzenin refleksleri e-spor seviyesinde, saygı şart!', 'Söğütlüçeşme’ye kadar ayakta kaldın kral...'],
+      creator:'@istanbul_npc', tags:'#metrobüs #istanbul #anadolumizah #npc', audio:'Orijinal Ses — Akbil Yetersiz Bakiye Remix',
+      likes:91400,
+      comments:[
+        {u:'@kadikoylu', t:'Pazar arabasıyla drift atıp koltuğu kapıyorlar imkansız yenmek'},
+        {u:'@baran_34', t:'Bir de oturunca "evladım şu poşeti tut" diyorlar 😂'},
+        {u:'@selin_m', t:'Aura -5000 anı, akbil basarken yetersiz bakiye çalmasıdır'}
+      ]
+    },
+    {
+      cat:'Discord', grad:'linear-gradient(155deg,#4338ca,#0f172a)', em:'🎧',
+      tag:'POV · GECE 02:45 DİSCORD',
+      title:'"Kanka son el atıp yatıyorum yarın 08:00 iş var"',
+      body:'Saat 05:18. Üst üste 4 maç kaybedilmiş. Herkesin sesi kısık, biri mikrofona cips yiyor, diğeri "bu sefer harbi son win alıp çıkalım" diyor.',
+      q:['🔥 Win Almadan Çıkılmaz', '🛌 Ben Çoktan AFK Kaldım'],
+      res:['Sabah 08:00’de 3 Türk kahvesiyle hayatta kalmaya çalışacaksın ☕', 'En zeki sensin ama sabah grupta linç yiyeceksin!'],
+      creator:'@agalar_sesli', tags:'#discord #ranked #gece03 #oyuncu', audio:'Orijinal Ses — Mekanik Klavye & Cips Sesi',
+      likes:67200,
+      comments:[
+        {u:'@emre_gg', t:'"Win alıp çıkalım" cümlesi Türk tarihinin en büyük yalanı'},
+        {u:'@kerem_fps', t:'O cips yiyen elemanı mutelemeden uyku yok'},
+        {u:'@tuna.exe', t:'Sabah alarm çalınca gelen pişmanlık seviyesi: 10/10'}
+      ]
+    },
+    {
+      cat:'Sokak', grad:'linear-gradient(155deg,#b45309,#7c2d12)', em:'🎤',
+      tag:'YAPAY ZEKA SOKAK RÖPORTAJI',
+      title:'"Abi 1 milyon dolar mı yoksa 2012’deki arkadaş ortamın mı?"',
+      body:'Mikrofon uzatılan dayı 2 saniye durur, gözlükleri indirir: "Yeğenim 1 milyonu ver ben o arkadaşları zaten yeni arabayla toplarım."',
+      q:['💸 Dayı 100% Haklı (+500 Aura)', '🥹 Eski Ortam Paha Biçilemez'],
+      res:['Dayının finansal okuryazarlığı Harvard’da ders olur!', 'Duygusal adamın hali başka, çaylar senden!'],
+      creator:'@sokak_ai_tr', tags:'#sokakröportajı #ai #dayı #viral', audio:'Orijinal Ses — Anadolu Funk Beat',
+      likes:118500,
+      comments:[
+        {u:'@yusuf_ank', t:'Dayı 3 saniyede hayatın bug’ını buldu'},
+        {u:'@melis_99', t:'AI röportajlar gerçeklerden daha gerçekçi oldu artık 😭'},
+        {u:'@caner_b', t:'O eski ortamı 1 milyona bile toplayamazsın herkes evlendi'}
+      ]
+    },
+    {
+      cat:'Gibi', grad:'linear-gradient(155deg,#1e293b,#334155)', em:'🛋️',
+      tag:'GİBİ EVRENİ · İLKKAN ANLARI',
+      title:'Grupta mantıklı bir şey söylemeye çalışırken 3 kişinin seni linçlemesi',
+      body:'Sen: "Arkadaşlar saat 20:00’de buluşalım dedik şu an 21:15." — Grup: "Kanka sen de ne gerginsin ya ne bu kurumsal tavırlar?"',
+      q:['😤 Yılmaz Gibi Patlarım', '😐 İlkkan Gibi Susarım'],
+      res:['"Benim sinirlerimi zıplatmayın!" moduna geçtin, haklısın!', 'İçinden sövüp yine de hesabı bölen o kibar insan...'],
+      creator:'@ilkkancilar', tags:'#gibi #yılmaz #ilkkan #arkadaşgrubu', audio:'Orijinal Ses — Gergin Kahvehane Sessizliği',
+      likes:84300,
+      comments:[
+        {u:'@ozan_ist', t:'Her arkadaş grubunda mutlaka 1 tane İlkkan var, yoksa o sensin'},
+        {u:'@doga_s', t:'"Yola çıktım" = daha duşa girmedim'},
+        {u:'@alp_k', t:'Bu sahne birebir dün akşam yaşandı'}
+      ]
+    },
+    {
+      cat:'Delulu', grad:'linear-gradient(155deg,#7e22ce,#db2777)', em:'🐦',
+      tag:'TİKTOK AKIMI · KUŞ TEORİSİ',
+      title:'Sevgiline / arkadaşına "Bugün çok tatlı bir kuş gördüm" testi',
+      body:'Eğer "Nasıl bir kuştu, fotoğrafını çektin mi?" derse yeşil bayrak 💚. Eğer "Eee bana ne kanka" derse direkt KIRMIZI BAYRAK 🚩.',
+      q:['💚 Fotoğrafını İsterim', '🚩 "Kuş İşte Kanka" Derim'],
+      res:['Green Flag kralı! İlişki gurusu Aura +400 💚', 'En azından dürüstsün ama Keşfet jürisi seni yaktı 😂'],
+      creator:'@kusteorisi_tr', tags:'#kuşteorisi #redflag #tiktokakım #ilişki', audio:'Orijinal Ses — Lo-Fi Kuş Cıvıltısı',
+      likes:53900,
+      comments:[
+        {u:'@irem.x', t:'Denedim "martıysa simit atsaydın" dedi geçer not mu?'},
+        {u:'@berke_t', t:'Her hafta yeni test çıkıyor sınava girer gibi mesajlaşıyoruz'},
+        {u:'@nazli_c', t:'Benimki güvercin fotoğrafı attı direkt evlenmelik'}
+      ]
+    },
+    {
+      cat:'Anadolu', grad:'linear-gradient(155deg,#047857,#064e3b)', em:'🍵',
+      tag:'FOODTOK · MATCHA vs ÇAY',
+      title:'320 ₺’lik Buzlu Yulaf Sütlü Matcha vs 20 ₺’lik İnce Belli Çay',
+      body:'Bir yanda "Clean Girl Aesthetic" story’si, diğer yanda kıtlama şekerle hararet alan, 4 saat sohbet çeviren milli yakıtımız.',
+      q:['🫖 İnce Belli Çay Forever', '🍵 Buzlu Matcha Vibe’ı'],
+      res:['Anadolu’nun sarsılmaz iradesi! İki tane de simit söyledik.', 'Estetik story hazır, cüzdan biraz ağlıyor ama değdi 💅'],
+      creator:'@cayocagi_ceo', tags:'#foodtok #matcha #çay #cleangirl', audio:'Orijinal Ses — Kaşık Şıngırtısı ASMR',
+      likes:76100,
+      comments:[
+        {u:'@burak_tr', t:'Matcha içince çim yemiş gibi oluyorum çaydan şaşmam'},
+        {u:'@defne_l', t:'İkisini de seviyorum beni linçlemeyin 🥺'},
+        {u:'@kaan_35', t:'320 liraya 16 çay içip mahalleyle dost olursun'}
+      ]
+    },
+    {
+      cat:'Delulu', grad:'linear-gradient(155deg,#1d4ed8,#0284c7)', em:'📝',
+      tag:'GECE 03:00 · VİSİON BOARD GAZI',
+      title:'Gece 03:00’te hayatı sıfırlama planı yapıp sabah 11:30’da uyanmak',
+      body:'Gece: "06:00 kalkış, soğuk duş, 5 km koşu, 2 dil öğrenme, sıfır şeker." — Sabah 06:00 alarmı çalınca: "Yarın başlarım ya bugün hava kapalı."',
+      q:['🔥 Bu Pazartesi Kesin Başlıyorum', '😴 Öğlen 12’de Kahveyle Barıştım'],
+      res:['"One day or day one" diyerek 47. Pazartesiye girdik kral!', 'Gerçekçi insanın uykusu tatlı olur ☕'],
+      creator:'@pazartesi_sporu', tags:'#visionboard #onedayordayone #sabah', audio:'Orijinal Ses — iPhone Radar Alarmı (Kabus)',
+      likes:102400,
+      comments:[
+        {u:'@sinem_a', t:'Gece 3’teki ben ile sabah 7’deki ben iki tamamen farklı insan'},
+        {u:'@furkan_01', t:'Soğuk duş kararını kombi bozulunca istemeden uyguladım'},
+        {u:'@ece_k', t:'Vision board’a sadece uyku koydum hedefe ulaştım'}
+      ]
+    },
+    {
+      cat:'Discord', grad:'linear-gradient(155deg,#9333ea,#be185d)', em:'⚽',
+      tag:'POV · HALI SAHA 23:00',
+      title:'"Kanka 1 kişi eksiğiz 10 dakikaya gel kaleye geçmezsin söz"',
+      body:'Sahaya girersin, 2 dakika sonra herkes "kanka sen biraz uzun gibisin ilk yarı kaleye geçsene" der. Maç sonu baklava da sana kalır.',
+      q:['🧤 Mecbur Kaleye Geçtim (-300 Aura)', '🏃 Direkt Forvete Koştum'],
+      res:['Kaleci eldivenini taktığın an o kaderden kaçış yok kral...', 'Defansa hiç dönmeyen o efsane forvet sensin!'],
+      creator:'@halisaha_magduru', tags:'#halısaha #futbol #agalar #baklava', audio:'Orijinal Ses — Hakem Düdüğü & Tribün',
+      likes:64800,
+      comments:[
+        {u:'@umut_gs', t:'"Kaleye geçmezsin" sözü tarihteki en büyük tuzaktır'},
+        {u:'@serkan_fb', t:'Bir de 150 liralık kramponla Şampiyonlar Ligi finali gibi kayıyorlar'},
+        {u:'@arda_bjk', t:'Maç sonu soda-limon her şeyi unutturur'}
+      ]
+    },
+    {
+      cat:'Anadolu', grad:'linear-gradient(155deg,#dc2626,#991b1b)', em:'💸',
+      tag:'POV · KAFE HESABI GELİNCE',
+      title:'6 kişilik masada hesabın tam ortaya konduğu o 5 saniyelik sessizlik',
+      body:'Kimse elini cebine atmadan önce gökyüzünü inceler. Biri "Ben sadece su içtim" der, diğeri "Kanka sen IBAN at ben eve gidince yollayayım" diyerek kaçar.',
+      q:['💳 Kartı Vurup Geçerim (+1000 Aura)', '🧮 Kuruşuna Kadar Alman Usulü'],
+      res:['Masada saygı duruşu! Aura +1000 ama ay sonu makarna 🍝', 'En temizi Alman usulü, kimse kimseye borçlu kalmaz!'],
+      creator:'@iban_at_kanka', tags:'#hesap #kafe #almanusulü #iban', audio:'Orijinal Ses — POS Cihazı Bip Sesi',
+      likes:88900,
+      comments:[
+        {u:'@tugce_y', t:'"Eve gidince atarım" deyip 2024’ten beri atmayan arkadaşım var'},
+        {u:'@onur_m', t:'Sadece su içtim diyen adam herkesin patatesinden yedi'},
+        {u:'@gokhan_d', t:'Temassız çekmeyince gelen o soğuk ter...'}
+      ]
+    }
+  ];
+
+  let aura = 0;
+  let likedSet = new Set();
+  let cringedSet = new Set();
+  let catScores = {Delulu:0, Anadolu:0, Discord:0, Sokak:0, Gibi:0};
+  let activeReelIdx = 0;
+
+  const feed = document.getElementById('feed');
+  const drawerBg = document.getElementById('drawerBg');
+  const cList = document.getElementById('cList');
+  const toastEl = document.getElementById('toast');
+
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(() => toastEl.classList.remove('show'), 1700);
+  }
+
+  function addAura(delta, cat){
+    aura += delta;
+    if(cat && catScores[cat] !== undefined) catScores[cat] += 1;
+    document.getElementById('auraPill').textContent = `✨ Aura: ${aura >= 0 ? '+' + aura : aura}`;
+  }
+
+  function fmtNum(n){
+    return n >= 1000 ? (n / 1000).toFixed(1).replace('.0','') + 'B' : String(n);
+  }
+
+  function buildFeed(){
+    feed.innerHTML = '';
+    REELS.forEach((r, idx) => {
+      const sec = document.createElement('section');
+      sec.className = 'reel';
+      sec.style.background = r.grad;
+      sec.dataset.idx = idx;
+
+      sec.innerHTML = `
+        <div class="card-stage">
+          <div class="pov-badge">${r.tag}</div>
+          <div class="big-em">${r.em}</div>
+          <div class="pov-title">${r.title}</div>
+          <div class="pov-body">${r.body}</div>
+          <div class="react-row">
+            <button class="rbtn" data-opt="0">${r.q[0]}</button>
+            <button class="rbtn" data-opt="1">${r.q[1]}</button>
+          </div>
+          <div class="react-res" id="res_${idx}"></div>
+        </div>
+
+        <div class="caption-bar">
+          <div class="creator">${r.creator} <span class="follow-tag">Takip Et</span></div>
+          <div class="tags">${r.tags}</div>
+          <div class="audio-line">♬ ${r.audio}</div>
+        </div>
+
+        <div class="side-stack">
+          <button class="act-btn" data-act="like">
+            <div class="act-ico">❤️</div>
+            <span class="act-cnt" id="lc_${idx}">${fmtNum(r.likes)}</span>
+          </button>
+          <button class="act-btn" data-act="cringe">
+            <div class="act-ico">💀</div>
+            <span class="act-cnt">Cringe</span>
+          </button>
+          <button class="act-btn" data-act="comment">
+            <div class="act-ico">💬</div>
+            <span class="act-cnt" id="cc_${idx}">${r.comments.length}</span>
+          </button>
+          <button class="act-btn" data-act="share">
+            <div class="act-ico">🚀</div>
+            <span class="act-cnt">Gruba At</span>
+          </button>
+          <div class="disc">🎵</div>
+        </div>
+      `;
+
+      // Interactive option buttons
+      sec.querySelectorAll('.rbtn').forEach(btn => {
+        btn.onclick = () => {
+          sec.querySelectorAll('.rbtn').forEach(b => b.classList.remove('picked'));
+          btn.classList.add('picked');
+          const opt = Number(btn.dataset.opt);
+          document.getElementById(`res_${idx}`).textContent = r.res[opt];
+          addAura(opt === 0 ? 200 : 100, r.cat);
+        };
+      });
+
+      // Side action buttons
+      sec.querySelector('[data-act="like"]').onclick = e => {
+        const b = e.currentTarget;
+        if(likedSet.has(idx)){
+          likedSet.delete(idx); b.classList.remove('liked'); r.likes--;
+        } else {
+          likedSet.add(idx); b.classList.add('liked'); r.likes++;
+          addAura(150, r.cat);
+        }
+        document.getElementById(`lc_${idx}`).textContent = fmtNum(r.likes);
+      };
+
+      sec.querySelector('[data-act="cringe"]').onclick = e => {
+        const b = e.currentTarget;
+        if(cringedSet.has(idx)){ cringedSet.delete(idx); b.classList.remove('cringed'); }
+        else { cringedSet.add(idx); b.classList.add('cringed'); addAura(-50, r.cat); showToast('💀 Cringe damgası basıldı!'); }
+      };
+
+      sec.querySelector('[data-act="comment"]').onclick = () => openComments(idx);
+      sec.querySelector('[data-act="share"]').onclick = () => {
+        const txt = `${r.title} — ${r.body} (Babavance Reels Kaosu)`;
+        if(navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
+        showToast('🚀 Şaka kopyalandı, Discord grubuna yapıştır!');
+      };
+
+      feed.appendChild(sec);
+    });
+  }
+
+  function openComments(idx){
+    activeReelIdx = idx;
+    const r = REELS[idx];
+    document.getElementById('dTitle').textContent = `💬 ${r.comments.length} Yorum`;
+    cList.innerHTML = '';
+    r.comments.forEach(c => {
+      const d = document.createElement('div');
+      d.className = 'c-item';
+      d.innerHTML = `<div class="c-user"></div><div></div>`;
+      d.children[0].textContent = c.u;
+      d.children[1].textContent = c.t;
+      cList.appendChild(d);
+    });
+    drawerBg.classList.add('open');
+  }
+
+  document.getElementById('cForm').onsubmit = e => {
+    e.preventDefault();
+    const inp = document.getElementById('cInp');
+    const txt = inp.value.trim();
+    if(!txt) return;
+    REELS[activeReelIdx].comments.unshift({u:'@sen', t:txt});
+    document.getElementById(`cc_${activeReelIdx}`).textContent = REELS[activeReelIdx].comments.length;
+    inp.value = '';
+    openComments(activeReelIdx);
+    addAura(100, REELS[activeReelIdx].cat);
+  };
+  document.getElementById('dClose').onclick = () => drawerBg.classList.remove('open');
+  drawerBg.onclick = e => { if(e.target === drawerBg) drawerBg.classList.remove('open'); };
+
+  // Report Modal
+  function openReport(){
+    const topCat = Object.entries(catScores).sort((a,b) => b[1] - a[1])[0][0];
+    const profiles = {
+      Delulu:  ['💅', 'Gece 03:00 Delulu Gurusu', 'Algoritman tamamen ilişki testleri, Kuş Teorisi ve Vision Board videolarıyla dolu!'],
+      Anadolu: ['🫖', 'Anadolu Mizah Lordu', 'Metrobüs, ince belli çay ve kafe hesabı mizahı tam senin kalemin!'],
+      Discord: ['🎧', 'Chronically Online Discord Kaptanı', '"Son el atıp yatıyorum" deyip sabahı gören efsane tayfa sensin!'],
+      Sokak:   ['🎤', 'AI Sokak Röportajı Uzmanı', 'Dayıların beklenmedik cevapları ve kaotik sokak mizahı favorin!'],
+      Gibi:    ['🛋️', 'Gibi Evreni Filozofu', 'Arkadaş grubundaki tüm gergin anları Yılmaz & İlkkan gözüyle izliyorsun!']
+    };
+    const [em, title, desc] = profiles[topCat] || profiles.Anadolu;
+    document.getElementById('repEm').textContent = em;
+    document.getElementById('repTitle').textContent = title;
+    document.getElementById('repDesc').textContent = `${desc} Toplam Aura Puanın: ${aura >= 0 ? '+'+aura : aura} · Beğenilen Reels: ${likedSet.size}`;
+    document.getElementById('repModal').classList.add('open');
+  }
+
+  document.getElementById('tabReport').onclick = openReport;
+  document.getElementById('auraPill').onclick = openReport;
+  document.getElementById('btnCloseRep').onclick = () => document.getElementById('repModal').classList.remove('open');
+
+  // Keyboard & Arrow Scrolling
+  function scrollByReel(dir){
+    feed.scrollBy({top: dir * feed.clientHeight, behavior:'smooth'});
+  }
+  document.getElementById('btnUp').onclick = () => scrollByReel(-1);
+  document.getElementById('btnDown').onclick = () => scrollByReel(1);
+  window.addEventListener('keydown', e => {
+    if(document.activeElement.tagName === 'INPUT') return;
+    if(e.key === 'ArrowDown') scrollByReel(1);
+    if(e.key === 'ArrowUp') scrollByReel(-1);
+  });
+
+  buildFeed();
+})();
+</script>
+</body>
+</html>
