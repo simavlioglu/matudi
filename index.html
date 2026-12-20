@@ -91,6 +91,7 @@ body{
     <div class="badge">🎮 Hesapsız · Link ile Katıl · Discord Arkadaş Grubu</div>
     <h1>Discord Oyun Salonu</h1>
     <p>Sesli sohbet açıkken telefonunuzdan birlikte oynayın. Link paylaş, kod gir, başla.</p>
+    <button id="randomBtn" type="button" style="margin-top:18px; border:none; cursor:pointer; font-family:inherit; font-weight:800; font-size:15px; color:#1a0a2e; padding:13px 26px; border-radius:30px; background:linear-gradient(90deg,var(--gold),var(--accent)); box-shadow:0 8px 22px rgba(255,107,157,.4); transition:transform .15s;" onmousedown="this.style.transform='scale(.96)'" onmouseup="this.style.transform='scale(1)'">🎲 Bana Bir Oyun Seç</button>
   </div>
 
   <div class="cat-title">
@@ -207,6 +208,19 @@ renderGrid("bilgi", "grid-bilgi", "cnt-bilgi");
       if (title) title.style.display = "none";
       grid.style.display = "none";
     }
+  });
+})();
+
+// Rastgele hazır bir oyuna götür
+(function setupRandomBtn(){
+  const btn = document.getElementById("randomBtn");
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    const all = Object.values(GAMES).flat().filter(g => g.ready);
+    if (all.length === 0) return;
+    const pick = all[Math.floor(Math.random() * all.length)];
+    btn.textContent = "🎲 " + pick.title + "!";
+    setTimeout(() => { location.href = pick.href; }, 550);
   });
 })();
 </script>
