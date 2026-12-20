@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Futbol Bilgi Yarışması</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root{
+    --bg0:#031608; --bg1:#042711; --panel:rgba(6,32,16,.72); --panel2:rgba(10,48,24,.55);
+    --accent:#9bff57; --accent2:#ffd166; --ok:#35d88a; --bad:#ff5a5a; --txt:#eafff0; --muted:#a9d9bb;
+    --glass-bd:rgba(155,255,87,.16);
+    --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0; font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif; color:var(--txt);
+    background:
+      radial-gradient(ellipse 70% 40% at 15% 0%, rgba(155,255,87,.10), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 90% 10%, rgba(255,209,102,.10), transparent 60%),
+      repeating-linear-gradient(180deg, rgba(255,255,255,.015) 0 40px, rgba(0,0,0,.03) 40px 80px),
+      linear-gradient(170deg, var(--bg0), var(--bg1) 55%, #010b04);
+    min-height:100vh; overflow-x:hidden;
+  }
+  #lights{position:fixed; inset:0; pointer-events:none; z-index:0;}
+  .beam{position:absolute; top:-10%; width:40vw; height:140vh; opacity:.10;
+    background:conic-gradient(from 90deg at 50% 0%, transparent, #eaffea, transparent 18%);
+    filter:blur(2px); animation:sway 9s ease-in-out infinite;}
+  .beam.l{left:-10%; transform:rotate(18deg);}
+  .beam.r{right:-10%; transform:rotate(-18deg); animation-delay:-4s;}
+  @keyframes sway{0%,100%{opacity:.06;}50%{opacity:.16;}}
+  #app{position:relative; z-index:1; max-width:520px; margin:0 auto; padding:14px 14px 40px; min-height:100vh; display:flex; flex-direction:column;}
+  a.back{color:var(--muted); text-decoration:none; font-size:13px; display:inline-flex; align-items:center; gap:5px; margin-bottom:8px; width:fit-content;}
+  a.back:hover{color:var(--accent);}
+  .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .logo{display:flex; align-items:center; gap:10px; font-weight:800; font-size:23px; letter-spacing:.3px;
+    background:linear-gradient(90deg,#9bff57,#ffd166); -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 30px rgba(155,255,87,.25); filter:drop-shadow(0 2px 8px rgba(0,0,0,.4));}
+  .iconbtn{background:var(--panel2); border:1px solid var(--glass-bd); color:var(--txt); border-radius:12px; width:40px; height:40px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(8px);}
+  .iconbtn:active{transform:scale(.92);}
+  .topicons{display:flex; gap:8px;}
+  .card{background:var(--panel); border:1px solid var(--glass-bd); border-radius:var(--radius); padding:18px;
+    backdrop-filter:blur(14px); box-shadow:0 10px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05); margin-bottom:14px;}
+  h1,h2,h3{margin:0 0 10px;}
+  h2{font-size:19px;} h3{font-size:16px;}
+  p{line-height:1.5; color:var(--muted); margin:6px 0;}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:14px; padding:14px 18px;
+    font-size:16px; font-weight:700; cursor:pointer; width:100%; color:#06220f;
+    background:linear-gradient(135deg,#c6ff9e,#9bff57); box-shadow:0 6px 18px rgba(155,255,87,.3), inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .12s;}
+  .btn:active{transform:scale(.97);}
+  .btn.secondary{background:var(--panel2); color:var(--txt); border:1px solid var(--glass-bd); box-shadow:none;}
+  .btn.danger{background:linear-gradient(135deg,#ff7a7a,#ff5a5a); color:#2a0606;}
+  .btn.ghost{background:transparent; color:var(--muted); border:1px solid var(--glass-bd); box-shadow:none;}
+  .btn:disabled{opacity:.4; cursor:not-allowed;}
+  .btn.small{padding:9px 12px; font-size:13px; width:auto;}
+  input[type=text]{width:100%; padding:14px; border-radius:12px; border:1px solid var(--glass-bd); background:rgba(0,0,0,.3);
+    color:var(--txt); font-size:16px; outline:none;}
+  input[type=text]:focus{border-color:var(--accent);}
+  input[type=range]{width:100%; accent-color:var(--accent);}
+  .row{display:flex; gap:10px;}
+  .row>*{flex:1;}
+  .center{text-align:center;}
+  .muted{color:var(--muted); font-size:13px;}
+  .code{font-size:40px; font-weight:900; letter-spacing:10px; text-align:center; color:var(--accent); text-shadow:0 0 24px rgba(155,255,87,.5); margin:8px 0;}
+  .playerlist{list-style:none; margin:10px 0; padding:0; display:flex; flex-direction:column; gap:8px;}
+  .plitem{display:flex; align-items:center; gap:10px; background:var(--panel2); border:1px solid var(--glass-bd); border-radius:12px; padding:9px 12px;}
+  .avatar{width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:14px;
+    background:linear-gradient(135deg,#2f8f52,#0c3a1d); color:#fff; flex-shrink:0;}
+  .plname{flex:1; font-weight:600; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .crown{font-size:14px;}
+  .tag{font-size:11px; background:rgba(255,255,255,.08); padding:3px 7px; border-radius:8px; color:var(--muted);}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .grid3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;}
+  .chip{background:var(--panel2); border:1px solid var(--glass-bd); border-radius:12px; padding:10px 8px; text-align:center; cursor:pointer; font-size:13px; font-weight:600; color:var(--muted); user-select:none;}
+  .chip.sel{border-color:var(--accent); color:var(--accent); background:rgba(155,255,87,.14); box-shadow:0 0 0 1px var(--accent) inset;}
+  .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.65); backdrop-filter:blur(4px); z-index:50; display:flex; align-items:flex-end; justify-content:center;}
+  .modal{background:#02160a; border:1px solid var(--glass-bd); border-radius:20px 20px 0 0; padding:20px; width:100%; max-width:520px; max-height:85vh; overflow:auto;
+    animation:slideup .25s ease;}
+  @keyframes slideup{from{transform:translateY(40px); opacity:0;} to{transform:translateY(0); opacity:1;}}
+  .toast{position:fixed; top:14px; left:50%; transform:translateX(-50%); background:#2a0606; border:1px solid var(--bad); color:#ffdada;
+    padding:10px 16px; border-radius:12px; z-index:80; font-size:14px; max-width:90vw;}
+  .confetti{position:fixed; top:-10px; z-index:60; border-radius:2px; pointer-events:none;}
+  .footer-links{display:flex; gap:8px; margin-top:10px;}
+  svg{display:block;}
+  .scoreline{display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed var(--glass-bd); gap:8px;}
+  .scoreline:last-child{border-bottom:none;}
+  .badge-win{background:linear-gradient(135deg,#35d88a,#1a9e63); color:#06220f; font-size:11px; font-weight:800; padding:2px 8px; border-radius:8px;}
+
+  /* ---- futbol-specific ---- */
+  .pitchline{height:3px; background:linear-gradient(90deg, transparent, var(--accent), transparent); margin:4px 0 14px; opacity:.5;}
+  .vsrow{display:flex; align-items:center; justify-content:center; gap:10px; margin:6px 0 16px;}
+  .clubcard{flex:1; background:linear-gradient(160deg,#0d3a1c,#02160a); border:2px solid var(--accent); border-radius:18px; padding:18px 10px;
+    text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.5); min-height:90px; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+  .clubcard .nm{font-size:16px; font-weight:800; color:var(--txt); line-height:1.25;}
+  .vsbadge{font-weight:900; font-size:20px; color:var(--accent2); text-shadow:0 0 14px rgba(255,209,102,.6); flex-shrink:0;}
+  .timerwrap{display:flex; flex-direction:column; align-items:center; gap:6px; margin:8px 0 14px;}
+  .timerbar{width:100%; height:10px; border-radius:6px; background:rgba(255,255,255,.08); overflow:hidden; border:1px solid var(--glass-bd);}
+  .timerfill{height:100%; background:linear-gradient(90deg,#9bff57,#ffd166); border-radius:6px; transition:width .2s linear;}
+  .timerfill.warn{background:linear-gradient(90deg,#ffd166,#ff5a5a);}
+  .guessrow{display:flex; gap:8px;}
+  .guessrow input{flex:1;}
+  .scorefeed{display:flex; flex-direction:column; gap:6px; margin-top:10px;}
+  .feeditem{display:flex; align-items:center; gap:8px; background:rgba(155,255,87,.1); border:1px solid var(--glass-bd); border-radius:10px; padding:8px 10px; font-size:13px;
+    animation:popin .25s ease;}
+  @keyframes popin{from{transform:scale(.8); opacity:0;} to{transform:scale(1); opacity:1;}}
+  .feeditem .pts{margin-left:auto; font-weight:900; color:var(--accent);}
+  .hintlist{display:flex; flex-direction:column; gap:8px; margin:10px 0;}
+  .hintrow{display:flex; align-items:center; gap:10px; background:var(--panel2); border:1px solid var(--glass-bd); border-radius:12px; padding:10px 12px; min-height:44px;}
+  .hintrow .ico{width:26px; height:26px; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:var(--accent);}
+  .hintrow.locked{opacity:.35;}
+  .hintrow .val{font-weight:700; font-size:14px;}
+  .hintrow .lbl{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; width:68px; flex-shrink:0;}
+  .clubchips{display:flex; flex-wrap:wrap; gap:6px;}
+  .clubchip{background:rgba(255,255,255,.08); border-radius:8px; padding:4px 9px; font-size:12px; font-weight:600;}
+  .resultrow{display:flex; align-items:center; gap:10px; background:var(--panel2); border:1px solid var(--glass-bd); border-radius:12px; padding:10px 12px; margin-bottom:8px;}
+  .resultrow .pts{font-weight:900; font-size:18px; color:var(--accent);}
+  .answerbox{background:linear-gradient(160deg,#0d3a1c,#02160a); border:2px solid var(--accent2); border-radius:16px; padding:14px; text-align:center; margin-bottom:12px;}
+  .answerbox .big{font-size:22px; font-weight:900; color:var(--accent2);}
+  .podium{display:flex; align-items:flex-end; justify-content:center; gap:10px; margin:20px 0 10px;}
+  .podstep{flex:1; max-width:110px; text-align:center; border-radius:12px 12px 0 0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:8px 4px;
+    box-shadow:inset 0 2px 0 rgba(255,255,255,.2);}
+  .pod1{height:140px; background:linear-gradient(160deg,#ffe29a,#ffb020);}
+  .pod2{height:105px; background:linear-gradient(160deg,#d8d8e0,#9a9aa8);}
+  .pod3{height:80px; background:linear-gradient(160deg,#e0a56a,#a9622f);}
+  .podname{font-weight:800; font-size:13px; color:#06220f; margin-bottom:2px;}
+  .podpts{font-size:12px; color:#06220f;}
+  .ballspin{animation:ballspin 2.4s linear infinite;}
+  @keyframes ballspin{to{transform:rotate(360deg);}}
+  .netshake{animation:shake .5s ease;}
+  @keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-6px);}40%{transform:translateX(6px);}60%{transform:translateX(-4px);}80%{transform:translateX(4px);}}
+</style>
+</head>
+<body>
+<div id="lights"><div class="beam l"></div><div class="beam r"></div></div>
+<div id="app"></div>
+
+<script>
+/* ===================== Net: PeerJS (WebRTC) oda sistemi =====================
+ * Hesap gerekmez. Ev sahibi "Oda kur" der, 4 harfli kod çıkar; diğerleri kodla
+ * ya da davet linkiyle (?oda=KOD) katılır. Telefonlar WebRTC ile doğrudan bağlanır;
+ * eşleştirme için PeerJS'in ücretsiz herkese açık sunucusu kullanılır.
+ *
+ * Sayfada ÖNCE peerjs@1.5.4/dist/peerjs.min.js (cdn.jsdelivr.net) bir <script src="..."> etiketiyle
+ * yüklenmiş olmalı (head içinde). NOT: bu dosyayı bir HTML <script> bloğunun İÇİNE kopyalarken bu
+ * yorumdaki örneği ASLA "<" + "script" + " src=...>" + "<" + "/script>" şeklinde tam yazma — literal
+ * "<" + "/script>" metni (yorum içinde bile olsa) tarayıcının HTML ayrıştırıcısını kandırıp script bloğunu
+ * ORADA keser ve geri kalan tüm kodu çalıştırmaz. Bu satır bilerek kırık/parçalı yazıldı.
+ *
+ * Topoloji: yıldız. Bütün doğru oyun durumu ev sahibinde (host) hesaplanır.
+ *
+ * API:
+ *   Net.init(gameId)                 // oyun kimliği, ör. "poker" (aynı kodlar oyunlar arasında çakışmasın)
+ *   await Net.host(name, code?)      // oda kur. code verilmezse rastgele. Hata: kod doluysa
+ *   await Net.join(code, name)       // odaya katıl. Hata: oda yoksa / bağlanamazsa
+ *   Net.leave()
+ *   Net.isHost(), Net.me(), Net.code(), Net.connected()
+ *   Net.players()  -> [{peer, name, isMe, isHost, mine}]  (sıralı, host ilk)
+ *   Net.setMine(patch)               // kendi herkese açık küçük alanların (ör. {ready:true})
+ *   Net.onUpdate(fn)                 // oyuncu listesi ya da durum değişince
+ *
+ *   // host -> herkes
+ *   Net.publish(state)               // ortak oyun durumu (herkes görür)
+ *   Net.state()                      // son yayınlanan durum (host dahil)
+ *   Net.emit(topic, data) / Net.on(topic, fn(data))   // anlık olaylar (ör. çizgi, efekt)
+ *
+ *   // oyuncu -> host
+ *   Net.act(obj)                     // hamle; host'ta Net.onAction(fn(peer, obj)) tetiklenir (host'un kendi hamlesi dahil)
+ *
+ *   // host -> tek oyuncu (gizli: kartlar, kelime, rol). Bağlantı şifreli (DTLS), sadece o kişiye gider.
+ *   Net.whisper(peer, obj)           // host kendine de gönderebilir
+ *   Net.secret()                     // bu cihaza gelen son gizli nesne
+ *   Net.onWhisper(fn(obj))
+ *
+ *   Net.onClose(fn(reason))          // bağlantı koptu / host ayrıldı
+ *   Net.randomCode(), Net.inviteLink(code), Net.codeFromUrl()
+ * ============================================================================ */
+const Net = (() => {
+  let gid = "oyun", peer = null, hostConn = null, conns = {}, myId = null, hostId = null, roomCode = null;
+  let amHost = false, myName = "", mine = {}, roster = [], state = null, secretObj = null;
+  const L = { update: [], action: [], whisper: [], close: [], topics: {} };
+  const PREFIX = "dcoyun-v1-";
+  const clean = (s, n = 16) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, n);
+  const fire = (arr, ...a) => arr.forEach(fn => { try { fn(...a); } catch (e) { console.error(e); } });
+  const pid = code => PREFIX + gid + "-" + String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+  function init(gameId) { gid = String(gameId || "oyun").toLowerCase().replace(/[^a-z0-9]/g, ""); return typeof Peer !== "undefined"; }
+
+  function makePeer(id) {
+    return new Promise((res, rej) => {
+      if (typeof Peer === "undefined") return rej(new Error("Bağlantı kütüphanesi yüklenemedi. İnternetini kontrol et."));
+      const p = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 });
+      const t = setTimeout(() => { rej(new Error("Sunucuya bağlanılamadı, tekrar dene.")); try { p.destroy(); } catch (e) {} }, 15000);
+      p.on("open", i => { clearTimeout(t); res(p); });
+      p.on("error", e => { clearTimeout(t); rej(e); });
+    });
+  }
+
+  /* ---------- host ---------- */
+  function rosterPublic() { return roster.map(r => ({ peer: r.peer, name: r.name, mine: r.mine || {} })); }
+  function broadcast(msg, except) { Object.entries(conns).forEach(([id, c]) => { if (id !== except && c.open) { try { c.send(msg); } catch (e) {} } }); }
+  function sendRoster() { broadcast({ k: "r", r: rosterPublic() }); fire(L.update); }
+
+  async function host(name, code) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = true;
+    let tries = code ? 1 : 6, last;
+    while (tries-- > 0) {
+      const c = code ? String(code).toUpperCase() : randomCode();
+      try { peer = await makePeer(pid(c)); roomCode = c; break; }
+      catch (e) { last = e; if (e && e.type === "unavailable-id") { if (code) throw new Error("Bu kodla zaten bir oda var."); continue; } throw new Error(e && e.message || "Oda kurulamadı"); }
+    }
+    if (!peer) throw last || new Error("Oda kurulamadı");
+    myId = peer.id; hostId = myId;
+    roster = [{ peer: myId, name: myName, mine }];
+    peer.on("connection", conn => {
+      conn.on("open", () => {
+        conn.on("data", d => onHostData(conn, d));
+      });
+      conn.on("close", () => dropPeer(conn.peer));
+      conn.on("error", () => dropPeer(conn.peer));
+    });
+    peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    fire(L.update);
+    return roomCode;
+  }
+  function dropPeer(id) {
+    if (!conns[id]) return;
+    delete conns[id]; roster = roster.filter(r => r.peer !== id);
+    fire(L.action, id, { t: "_leave" }); sendRoster();
+  }
+  function onHostData(conn, d) {
+    if (!d || typeof d !== "object") return;
+    const id = conn.peer;
+    if (d.k === "hello") {
+      if (roster.length >= 16) { try { conn.send({ k: "full" }); } catch (e) {} setTimeout(() => conn.close(), 300); return; }
+      conns[id] = conn;
+      let nm = clean(d.name) || "Oyuncu"; const base = nm; let i = 2;
+      while (roster.some(r => r.name === nm)) nm = base.slice(0, 13) + " " + (i++);
+      roster = roster.filter(r => r.peer !== id).concat([{ peer: id, name: nm, mine: {} }]);
+      conn.send({ k: "welcome", me: id, host: myId, r: rosterPublic(), s: state });
+      sendRoster(); fire(L.action, id, { t: "_join" });
+      return;
+    }
+    if (!conns[id]) return;
+    if (d.k === "a") fire(L.action, id, d.a || {});
+    else if (d.k === "m") { const r = roster.find(x => x.peer === id); if (r) { r.mine = Object.assign({}, r.mine, d.m || {}); sendRoster(); } }
+  }
+
+  /* ---------- client ---------- */
+  async function join(code, name) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = false;
+    roomCode = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (roomCode.length < 3) throw new Error("Oda kodunu yaz.");
+    peer = await makePeer();
+    myId = peer.id;
+    return new Promise((res, rej) => {
+      let done = false;
+      const t = setTimeout(() => { if (!done) { done = true; rej(new Error("Oda bulunamadı ya da bağlantı kurulamadı.")); leave(); } }, 15000);
+      peer.on("error", e => { if (!done && e && e.type === "peer-unavailable") { done = true; clearTimeout(t); rej(new Error("Bu kodla oda yok.")); leave(); } });
+      const c = peer.connect(pid(roomCode), { reliable: true });
+      hostConn = c;
+      c.on("open", () => c.send({ k: "hello", name: myName }));
+      c.on("data", d => {
+        if (!d || typeof d !== "object") return;
+        if (d.k === "full") { if (!done) { done = true; clearTimeout(t); rej(new Error("Oda dolu.")); } return; }
+        if (d.k === "welcome") { hostId = d.host; roster = d.r || []; state = d.s; if (!done) { done = true; clearTimeout(t); res(true); } fire(L.update); return; }
+        if (d.k === "r") { roster = d.r || []; fire(L.update); }
+        else if (d.k === "s") { state = d.s; fire(L.update); }
+        else if (d.k === "e") { fire(L.topics[d.t] || [], d.d); }
+        else if (d.k === "w") { secretObj = d.w; fire(L.whisper, d.w); fire(L.update); }
+      });
+      c.on("close", () => { if (done) fire(L.close, "Ev sahibiyle bağlantı koptu."); });
+      peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    });
+  }
+
+  function leave() {
+    try { if (hostConn) hostConn.close(); } catch (e) {}
+    Object.values(conns).forEach(c => { try { c.close(); } catch (e) {} });
+    try { if (peer) peer.destroy(); } catch (e) {}
+    peer = null; hostConn = null; conns = {}; roster = []; state = null; secretObj = null; amHost = false; hostId = null; myId = null; mine = {};
+  }
+
+  /* ---------- ortak ---------- */
+  function publish(s) { if (!amHost) return; state = s; broadcast({ k: "s", s }); fire(L.update); }
+  function emit(topic, data) { if (!amHost) return; broadcast({ k: "e", t: topic, d: data }); fire(L.topics[topic] || [], data); }
+  function act(obj) {
+    if (amHost) { queueMicrotask(() => fire(L.action, myId, obj || {})); return; }
+    if (hostConn && hostConn.open) { try { hostConn.send({ k: "a", a: obj }); } catch (e) {} }
+  }
+  function whisper(id, obj) {
+    if (!amHost) return;
+    if (id === myId) { secretObj = obj; fire(L.whisper, obj); fire(L.update); return; }
+    const c = conns[id]; if (c && c.open) { try { c.send({ k: "w", w: obj }); } catch (e) {} }
+  }
+  function setMine(patch) {
+    mine = Object.assign({}, mine, patch);
+    if (amHost) { const r = roster.find(x => x.peer === myId); if (r) r.mine = Object.assign({}, r.mine, patch); sendRoster(); }
+    else if (hostConn && hostConn.open) { try { hostConn.send({ k: "m", m: patch }); } catch (e) {} }
+  }
+  function players() { return roster.map(r => ({ peer: r.peer, name: clean(r.name), isMe: r.peer === myId, isHost: r.peer === hostId, mine: r.mine || {} })); }
+  function randomCode() { return Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPRSTUVYZ"[Math.floor(Math.random() * 21)]).join(""); }
+  function inviteLink(code) { const u = new URL(location.href); u.searchParams.set("oda", code || roomCode || ""); return u.toString(); }
+  function codeFromUrl() { try { return (new URL(location.href).searchParams.get("oda") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); } catch (e) { return ""; } }
+
+  return {
+    init, host, join, leave, publish, emit, act, whisper, setMine, players, randomCode, inviteLink, codeFromUrl,
+    isHost: () => amHost, me: () => myId, code: () => roomCode, connected: () => !!(amHost ? peer : (hostConn && hostConn.open)),
+    state: () => state, secret: () => secretObj,
+    onUpdate: f => L.update.push(f), onAction: f => L.action.push(f), onWhisper: f => L.whisper.push(f), onClose: f => L.close.push(f),
+    on: (t, f) => (L.topics[t] = L.topics[t] || []).push(f)
+  };
+})();
+/* =================== /Net =================== */
+</script>
+<script>
+if (typeof module === "undefined") {
+/* ===================== Ses (Web Audio) ===================== */
+const Snd = (() => {
+  let ctx = null, muted = false;
+  try { muted = localStorage.getItem("fbl_muted") === "1"; } catch(e){}
+  function ac(){ if (!ctx) { try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return ctx; }
+  function tone(freq, dur, type, vol, delay){
+    if (muted) return; const c = ac(); if (!c) return;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type||"sine"; o.frequency.value = freq;
+    g.gain.value = (vol!=null?vol:.08);
+    o.connect(g); g.connect(c.destination);
+    const t0 = c.currentTime + (delay||0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(g.gain.value, t0+.01);
+    g.gain.exponentialRampToValueAtTime(.001, t0+dur);
+    o.start(t0); o.stop(t0+dur+.02);
+  }
+  return {
+    tap(){ tone(340,.06,"square",.05); },
+    tick(){ tone(1100,.04,"square",.04); },
+    go(){ tone(880,.15,"triangle",.07); },
+    correct(){ [523,659,784,1046].forEach((f,i)=>tone(f,.22,"triangle",.07,i*0.09)); },
+    wrong(){ tone(220,.3,"sawtooth",.06); tone(140,.4,"sawtooth",.06,.12); },
+    goal(){ tone(523,.1,"square",.08); tone(784,.1,"square",.08,.09); tone(1046,.3,"square",.09,.18); },
+    whistle(){ tone(1800,.5,"sine",.05); },
+    toggleMute(){ muted = !muted; try{ localStorage.setItem("fbl_muted", muted?"1":"0"); }catch(e){} return muted; },
+    isMuted(){ return muted; }
+  };
+})();
+
+/* ===================== SVG ikonlar ===================== */
+const ICO = {
+  back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ball: '<svg width="46" height="46" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#eafff0" stroke="#0c3a1d" stroke-width="1.2"/><path d="M12 7.2l3.2 2.3-1.2 3.8h-4l-1.2-3.8L12 7.2z" fill="#0c3a1d"/><path d="M12 2v5.2M3.3 9l3.5 2.5M20.7 9l-3.5 2.5M6 20l2.2-6.4M18 20l-2.2-6.4" stroke="#0c3a1d" stroke-width="1" stroke-linecap="round"/></svg>',
+  ballSmall: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#eafff0" stroke="#0c3a1d" stroke-width="1.2"/><path d="M12 7.2l3.2 2.3-1.2 3.8h-4l-1.2-3.8L12 7.2z" fill="#0c3a1d"/></svg>',
+  trophy: '<svg width="18" height="18" viewBox="0 0 24 24" fill="#ffd700"><path d="M6 3h12v3a6 6 0 01-5 5.92V15h2v2H9v-2h2v-3.08A6 6 0 016 6V3z"/><path d="M4 4h2v3a3 3 0 01-2-2.82V4zM20 4h-2v3a3 3 0 002-2.82V4z" fill="#e0b000"/><rect x="8" y="19" width="8" height="2" rx="1" fill="#e0b000"/></svg>',
+  mute: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 5V4L8 9H4z"/></svg>',
+  unmute: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M16 9a5 5 0 010 6M19 6a9 9 0 010 12" stroke-linecap="round"/></svg>',
+  rules: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16l-7-3-7 3V4z"/></svg>',
+  robot: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="9" width="14" height="10" rx="2"/><path d="M12 9V5M9 3h6" stroke-linecap="round"/><circle cx="9.5" cy="14" r="1.2" fill="currentColor"/><circle cx="14.5" cy="14" r="1.2" fill="currentColor"/></svg>',
+  check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l6 6L20 6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  flag: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V4M5 4h13l-3 4 3 4H5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  shirt: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3L3 7l2 3 2-1v12h10V9l2 1 2-3-5-4-2 2h-2L8 3z" stroke-linejoin="round"/></svg>',
+  cal: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke-linecap="round"/></svg>',
+  num: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 8v8M15 8v8M9 12h6" stroke-linecap="round"/></svg>',
+  star: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7-6.2-3.8L6 21.1l1.6-7L2.2 9.3l7.1-.7L12 2z"/></svg>'
+};
+
+function confettiBurst(){
+  const colors = ["#9bff57","#ffd166","#eafff0","#35d88a"];
+  for (let i=0;i<30;i++){
+    const d = document.createElement("div"); d.className="confetti";
+    d.style.left = Math.random()*100+"vw";
+    d.style.width = d.style.height = (4+Math.random()*6)+"px";
+    d.style.background = colors[Math.floor(Math.random()*colors.length)];
+    d.style.animation = "fall "+(1.2+Math.random()*1.4)+"s linear forwards";
+    d.style.transform = "rotate("+(Math.random()*360)+"deg)";
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(), 2800);
+  }
+  if (!document.getElementById("fallkeyf")){
+    const st = document.createElement("style"); st.id="fallkeyf";
+    st.textContent = "@keyframes fall{to{transform:translateY(100vh) rotate(360deg); opacity:.2;}}";
+    document.head.appendChild(st);
+  }
+}
+
+let wakeLockObj = null;
+async function wakeLock(){
+  if (wakeLockObj || !("wakeLock" in navigator)) return;
+  try { wakeLockObj = await navigator.wakeLock.request("screen"); } catch(e){}
+}
+
+/* ===================== Eşleştirme: Türkçe normalize + Levenshtein ===================== */
+function normalizeTR(s){
+  s = String(s==null?"":s).toLowerCase();
+  const map = {"ı":"i","i̇":"i","ş":"s","ç":"c","ğ":"g","ü":"u","ö":"o","â":"a","î":"i","û":"u"};
+  s = s.replace(/[ışçğüöâîû]/g, ch => map[ch] || ch);
+  try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g,""); } catch(e){}
+  s = s.replace(/[^a-z0-9]/g,"");
+  return s;
+}
+function levenshtein(a,b){
+  const m=a.length,n=b.length;
+  if (!m) return n; if (!n) return m;
+  let prev = new Array(n+1);
+  for (let j=0;j<=n;j++) prev[j]=j;
+  for (let i=1;i<=m;i++){
+    const cur=[i];
+    for (let j=1;j<=n;j++){
+      const cost = a[i-1]===b[j-1]?0:1;
+      cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+cost);
+    }
+    prev=cur;
+  }
+  return prev[n];
+}
+function thresholdFor(len){ return len<=4?0:len<=7?1:2; }
+function nameVariants(fullName){
+  const parts = fullName.split(" ").filter(Boolean);
+  const set = [fullName];
+  if (parts.length>1) set.push(parts[parts.length-1]);
+  return set;
+}
+function matchGuess(guessRaw, candidateFullNames){
+  const g = normalizeTR(guessRaw);
+  if (!g || g.length<2) return null;
+  for (const full of candidateFullNames){
+    for (const variant of nameVariants(full)){
+      const v = normalizeTR(variant);
+      if (!v) continue;
+      if (g===v) return full;
+      const d = levenshtein(g,v);
+      if (d <= thresholdFor(v.length)) return full;
+    }
+  }
+  return null;
+}
+
+/* ===================== Veri: futbolcu havuzu ===================== */
+const DATA = [{"n":"Lionel Messi","nat":"Arjantin","pos":"Forvet","by":1987,"clubs":["Barcelona","Paris Saint-Germain","Inter Miami"],"num":10,"fact":"Rekor 8 kez Ballon d'Or kazandı, 2022 Dünya Kupası şampiyonu."},{"n":"Cristiano Ronaldo","nat":"Portekiz","pos":"Forvet","by":1985,"clubs":["Sporting CP","Manchester United","Real Madrid","Juventus","Al Nassr"],"num":7,"fact":"Erkekler futbolunda uluslararası A milli takımlarda gol rekortmeni."},{"n":"Neymar","nat":"Brezilya","pos":"Forvet","by":1992,"clubs":["Santos","Barcelona","Paris Saint-Germain","Al Hilal"],"num":10,"fact":"2013'te Barcelona'ya dünya transfer rekoruyla katıldı (sonradan kendi transferiyle aşıldı)."},{"n":"Kylian Mbappe","nat":"Fransa","pos":"Forvet","by":1998,"clubs":["Monaco","Paris Saint-Germain","Real Madrid"],"num":7,"fact":"2018 Dünya Kupası'nı 19 yaşında kazandı, 2022 finalinde hat-trick yaptı."},{"n":"Erling Haaland","nat":"Norveç","pos":"Forvet","by":2000,"clubs":["Molde","Red Bull Salzburg","Borussia Dortmund","Manchester City"],"num":9,"fact":"2022-23 sezonunda Premier Lig gol rekoru kırdı."},{"n":"Robert Lewandowski","nat":"Polonya","pos":"Forvet","by":1988,"clubs":["Lech Poznan","Borussia Dortmund","Bayern Munich","Barcelona"],"num":9,"fact":"Bundesliga'da bir sezonda en çok gol atan oyunculardan biri."},{"n":"Luka Modric","nat":"Hırvatistan","pos":"Orta Saha","by":1985,"clubs":["Dinamo Zagreb","Tottenham Hotspur","Real Madrid"],"num":10,"fact":"2018 Dünya Kupası'nda Hırvatistan'ı finale taşıdı ve Altın Top'u kazandı."},{"n":"Karim Benzema","nat":"Fransa","pos":"Forvet","by":1987,"clubs":["Lyon","Real Madrid","Al Ittihad"],"num":9,"fact":"2022 Ballon d'Or ödülünü kazandı."},{"n":"Luis Suarez","nat":"Uruguay","pos":"Forvet","by":1987,"clubs":["Nacional","Groningen","Ajax","Liverpool","Barcelona","Atletico Madrid","Inter Miami"],"num":9,"fact":"Barcelona'nın MSN hücum üçlüsünün bir parçasıydı."},{"n":"Zlatan Ibrahimovic","nat":"İsveç","pos":"Forvet","by":1981,"clubs":["Malmo","Ajax","Juventus","Inter","Barcelona","AC Milan","Paris Saint-Germain","Manchester United","LA Galaxy"],"num":9,"fact":"Kariyerinde çok sayıda büyük Avrupa kulübünde forma giydi."},{"n":"Didier Drogba","nat":"Fildişi Sahili","pos":"Forvet","by":1978,"clubs":["Le Mans","Guingamp","Marseille","Chelsea","Galatasaray","Montreal Impact"],"num":11,"fact":"Chelsea'nin 2012 Şampiyonlar Ligi finalinde kritik golü attı."},{"n":"Wesley Sneijder","nat":"Hollanda","pos":"Orta Saha","by":1984,"clubs":["Ajax","Real Madrid","Inter","Galatasaray","Nice"],"num":10,"fact":"2010'da Inter ile üçlü kupa (treble) kazandı."},{"n":"Thierry Henry","nat":"Fransa","pos":"Forvet","by":1977,"clubs":["Monaco","Juventus","Arsenal","Barcelona","New York Red Bulls"],"num":14,"fact":"Arsenal'in tüm zamanların en golcüsü."},{"n":"Ronaldinho","nat":"Brezilya","pos":"Forvet","by":1980,"clubs":["Gremio","Paris Saint-Germain","Barcelona","AC Milan","Flamengo","Atletico Mineiro"],"num":10,"fact":"2005'te FIFA Yılın Futbolcusu seçildi."},{"n":"Kaka","nat":"Brezilya","pos":"Orta Saha","by":1982,"clubs":["Sao Paulo","AC Milan","Real Madrid","Orlando City"],"num":22,"fact":"2007'de Ballon d'Or kazandı."},{"n":"Xavi","nat":"İspanya","pos":"Orta Saha","by":1980,"clubs":["Barcelona","Al Sadd"],"num":6,"fact":"Barcelona'nın tiki-taka döneminin orta saha beyniydi."},{"n":"Andres Iniesta","nat":"İspanya","pos":"Orta Saha","by":1984,"clubs":["Barcelona","Vissel Kobe","Emirates Club"],"num":8,"fact":"2010 Dünya Kupası finalinde galibiyet golünü attı."},{"n":"Andrea Pirlo","nat":"İtalya","pos":"Orta Saha","by":1979,"clubs":["Brescia","Inter","AC Milan","Juventus","New York City FC"],"num":21,"fact":"Serbest vuruş ustası olarak bilinir."},{"n":"Francesco Totti","nat":"İtalya","pos":"Forvet","by":1976,"clubs":["Roma"],"num":10,"fact":"Kariyeri boyunca sadece AS Roma'da oynadı."},{"n":"Alessandro Del Piero","nat":"İtalya","pos":"Forvet","by":1974,"clubs":["Padova","Juventus","Sydney FC","Delhi Dynamos"],"num":10,"fact":"Juventus'un tarihi en golcüsü."},{"n":"Carles Puyol","nat":"İspanya","pos":"Defans","by":1978,"clubs":["Barcelona"],"num":5,"fact":"Barcelona formasıyla çok sayıda kupa kazandı."},{"n":"Iker Casillas","nat":"İspanya","pos":"Kaleci","by":1981,"clubs":["Real Madrid","Porto"],"num":1,"fact":"2010 Dünya Kupası'nda İspanya'nın kalesini korudu."},{"n":"Wayne Rooney","nat":"İngiltere","pos":"Forvet","by":1985,"clubs":["Everton","Manchester United","DC United","Derby County"],"num":10,"fact":"Manchester United'ın uzun süre en golcüsüydü."},{"n":"Frank Lampard","nat":"İngiltere","pos":"Orta Saha","by":1978,"clubs":["West Ham United","Chelsea","Manchester City","New York City FC"],"num":8,"fact":"Chelsea'nin tüm zamanların en golcü orta sahası."},{"n":"Steven Gerrard","nat":"İngiltere","pos":"Orta Saha","by":1980,"clubs":["Liverpool","LA Galaxy"],"num":8,"fact":"2005 Şampiyonlar Ligi finalinde Liverpool'u geri getirdi (İstanbul Mucizesi)."},{"n":"John Terry","nat":"İngiltere","pos":"Defans","by":1980,"clubs":["Chelsea","Aston Villa"],"num":26,"fact":"Chelsea'nin uzun yıllar kaptanlığını yaptı."},{"n":"David Beckham","nat":"İngiltere","pos":"Orta Saha","by":1975,"clubs":["Manchester United","Real Madrid","LA Galaxy","AC Milan","Paris Saint-Germain"],"num":7,"fact":"Frikik vuruşlarıyla ünlüdür."},{"n":"Zinedine Zidane","nat":"Fransa","pos":"Orta Saha","by":1972,"clubs":["Cannes","Bordeaux","Juventus","Real Madrid"],"num":5,"fact":"1998 Dünya Kupası finalinde iki gol attı."},{"n":"Arjen Robben","nat":"Hollanda","pos":"Forvet","by":1984,"clubs":["Groningen","PSV Eindhoven","Chelsea","Real Madrid","Bayern Munich"],"num":10,"fact":"Sol ayağına yatıp içe kesmesiyle tanınır."},{"n":"Franck Ribery","nat":"Fransa","pos":"Orta Saha","by":1983,"clubs":["Boulogne","Brest","Metz","Galatasaray","Marseille","Bayern Munich","Fiorentina","Salernitana"],"num":7,"fact":"Bayern Munich'in 2013 treble şampiyonluğunda kilit isimdi."},{"n":"Thomas Muller","nat":"Almanya","pos":"Forvet","by":1989,"clubs":["Bayern Munich"],"num":25,"fact":"2010 Dünya Kupası'nda gol kralı oldu."},{"n":"Manuel Neuer","nat":"Almanya","pos":"Kaleci","by":1986,"clubs":["Schalke 04","Bayern Munich"],"num":1,"fact":"Modern 'libero kaleci' tarzının öncülerinden."},{"n":"Toni Kroos","nat":"Almanya","pos":"Orta Saha","by":1990,"clubs":["Bayern Munich","Bayer Leverkusen","Real Madrid"],"num":8,"fact":"Real Madrid ile çok sayıda Şampiyonlar Ligi kazandı."},{"n":"Eden Hazard","nat":"Belçika","pos":"Forvet","by":1991,"clubs":["Lille","Chelsea","Real Madrid"],"num":10,"fact":"Chelsea'de iki kez Premier Lig şampiyonu oldu."},{"n":"Kevin De Bruyne","nat":"Belçika","pos":"Orta Saha","by":1991,"clubs":["Genk","Chelsea","Werder Bremen","Wolfsburg","Manchester City"],"num":17,"fact":"Manchester City'nin asist rekortmenlerinden."},{"n":"Mohamed Salah","nat":"Mısır","pos":"Forvet","by":1992,"clubs":["Al Mokawloon","Basel","Chelsea","Fiorentina","Roma","Liverpool"],"num":11,"fact":"Liverpool'un 2019 Şampiyonlar Ligi şampiyonluğunda önemli rol oynadı."},{"n":"Sadio Mane","nat":"Senegal","pos":"Forvet","by":1992,"clubs":["Metz","Red Bull Salzburg","Southampton","Liverpool","Bayern Munich","Al Nassr"],"num":10,"fact":"Senegal'i 2022 Afrika Uluslar Kupası'nda şampiyon yaptı."},{"n":"Sergio Aguero","nat":"Arjantin","pos":"Forvet","by":1988,"clubs":["Independiente","Atletico Madrid","Manchester City","Barcelona"],"num":10,"fact":"2012'de son dakika golüyle Manchester City'yi şampiyon yaptı."},{"n":"Carlos Tevez","nat":"Arjantin","pos":"Forvet","by":1984,"clubs":["Boca Juniors","Corinthians","West Ham United","Manchester United","Manchester City","Juventus","Shanghai Shenhua"],"num":10,"fact":"Manchester'ın iki kulübünde de forma giydi."},{"n":"Angel Di Maria","nat":"Arjantin","pos":"Forvet","by":1988,"clubs":["Rosario Central","Benfica","Real Madrid","Paris Saint-Germain","Juventus","Benfica"],"num":7,"fact":"2014 Şampiyonlar Ligi finalinde Real Madrid için golü attı."},{"n":"Gonzalo Higuain","nat":"Arjantin","pos":"Forvet","by":1987,"clubs":["River Plate","Real Madrid","Napoli","Juventus","AC Milan","Chelsea","Inter Miami"],"num":9,"fact":"Napoli ile Serie A'da bir sezonluk gol rekoru kırdı."},{"n":"Radamel Falcao","nat":"Kolombiya","pos":"Forvet","by":1986,"clubs":["River Plate","Porto","Atletico Madrid","Monaco","Manchester United","Galatasaray","Rayo Vallecano"],"num":9,"fact":"Avrupa'da Porto ve Atletico ile UEFA kupaları kazandı."},{"n":"Edinson Cavani","nat":"Uruguay","pos":"Forvet","by":1987,"clubs":["Danubio","Palermo","Napoli","Paris Saint-Germain","Manchester United","Valencia","Boca Juniors"],"num":7,"fact":"PSG'nin tarihi en golcüsü."},{"n":"Paulo Dybala","nat":"Arjantin","pos":"Forvet","by":1993,"clubs":["Instituto","Palermo","Juventus","Roma"],"num":21,"fact":"'La Joya' lakabıyla bilinir."},{"n":"Mauro Icardi","nat":"Arjantin","pos":"Forvet","by":1993,"clubs":["Sampdoria","Inter","Paris Saint-Germain","Galatasaray"],"num":9,"fact":"Inter'in kaptanlığını yaptı."},{"n":"Jadon Sancho","nat":"İngiltere","pos":"Forvet","by":2000,"clubs":["Manchester City","Borussia Dortmund","Manchester United","Chelsea"],"num":7,"fact":"Genç yaşta Dortmund'un yıldızı oldu."},{"n":"Paul Pogba","nat":"Fransa","pos":"Orta Saha","by":1993,"clubs":["Manchester United","Juventus"],"num":6,"fact":"2018 Dünya Kupası şampiyonu."},{"n":"Antoine Griezmann","nat":"Fransa","pos":"Forvet","by":1991,"clubs":["Real Sociedad","Atletico Madrid","Barcelona"],"num":7,"fact":"2018 Dünya Kupası'nda Fransa'nın yıldızıydı."},{"n":"Raphael Varane","nat":"Fransa","pos":"Defans","by":1993,"clubs":["Lens","Real Madrid","Manchester United","Como"],"num":4,"fact":"Real Madrid ile dört kez Şampiyonlar Ligi kazandı."},{"n":"N'Golo Kante","nat":"Fransa","pos":"Orta Saha","by":1991,"clubs":["Boulogne","Caen","Leicester City","Chelsea","Al Ittihad"],"num":7,"fact":"Leicester'ın tarihi şampiyonluğunda ve Chelsea'nin şampiyonluğunda oynadı."},{"n":"Riyad Mahrez","nat":"Cezayir","pos":"Forvet","by":1991,"clubs":["Le Havre","Leicester City","Manchester City","Al Ahli"],"num":26,"fact":"Leicester'ın 2016 şampiyonluğunda PFA Yılın Futbolcusu seçildi."},{"n":"Son Heung-min","nat":"Güney Kore","pos":"Forvet","by":1992,"clubs":["Hamburg","Bayer Leverkusen","Tottenham Hotspur"],"num":7,"fact":"Premier Lig'de gol kralı olan ilk Asyalı oyuncu."},{"n":"Harry Kane","nat":"İngiltere","pos":"Forvet","by":1993,"clubs":["Tottenham Hotspur","Bayern Munich"],"num":9,"fact":"Tottenham'ın tarihi en golcüsü."},{"n":"Raheem Sterling","nat":"İngiltere","pos":"Forvet","by":1994,"clubs":["Liverpool","Manchester City","Chelsea"],"num":7,"fact":"Manchester City'nin şampiyonluk serisinde kilit oyuncuydu."},{"n":"Phil Foden","nat":"İngiltere","pos":"Orta Saha","by":2000,"clubs":["Manchester City"],"num":47,"fact":"Manchester City akademisinden yetişti."},{"n":"Bukayo Saka","nat":"İngiltere","pos":"Forvet","by":2001,"clubs":["Arsenal"],"num":7,"fact":"Arsenal akademisi çıkışlı genç yıldız."},{"n":"Jude Bellingham","nat":"İngiltere","pos":"Orta Saha","by":2003,"clubs":["Birmingham City","Borussia Dortmund","Real Madrid"],"num":5,"fact":"Real Madrid'e transferinin ilk sezonunda büyük etki yarattı."},{"n":"Vinicius Jr","nat":"Brezilya","pos":"Forvet","by":2000,"clubs":["Flamengo","Real Madrid"],"num":7,"fact":"Real Madrid'in Şampiyonlar Ligi zaferlerinde kilit isim oldu."},{"n":"Rodrygo","nat":"Brezilya","pos":"Forvet","by":2001,"clubs":["Santos","Real Madrid"],"num":11,"fact":"Real Madrid'de Vinicius Jr ile birlikte hücum hattında yer alır."},{"n":"Pedri","nat":"İspanya","pos":"Orta Saha","by":2002,"clubs":["Las Palmas","Barcelona"],"num":8,"fact":"Genç yaşta Barcelona'nın orta saha omurgası oldu."},{"n":"Gavi","nat":"İspanya","pos":"Orta Saha","by":2004,"clubs":["Barcelona"],"num":6,"fact":"Barcelona altyapısından çok genç yaşta ilk takıma yükseldi."},{"n":"Eduardo Camavinga","nat":"Fransa","pos":"Orta Saha","by":2002,"clubs":["Rennes","Real Madrid"],"num":12,"fact":"Rennes'ten Real Madrid'e genç yaşta transfer oldu."},{"n":"Romelu Lukaku","nat":"Belçika","pos":"Forvet","by":1993,"clubs":["Anderlecht","Chelsea","West Bromwich Albion","Everton","Manchester United","Inter","Roma","Napoli"],"num":9,"fact":"Belçika milli takımının tarihi en golcüsü."},{"n":"Timo Werner","nat":"Almanya","pos":"Forvet","by":1996,"clubs":["Stuttgart","RB Leipzig","Chelsea","Tottenham Hotspur"],"num":11,"fact":"Chelsea'nin 2021 Şampiyonlar Ligi kadrosundaydı."},{"n":"Kai Havertz","nat":"Almanya","pos":"Orta Saha","by":1999,"clubs":["Bayer Leverkusen","Chelsea","Arsenal"],"num":29,"fact":"Chelsea'nin 2021 Şampiyonlar Ligi finalinde golü attı."},{"n":"Leroy Sane","nat":"Almanya","pos":"Forvet","by":1996,"clubs":["Schalke 04","Manchester City","Bayern Munich"],"num":10,"fact":"Manchester City'de çok sayıda şampiyonluk yaşadı."},{"n":"Ilkay Gundogan","nat":"Almanya","pos":"Orta Saha","by":1990,"clubs":["Nurnberg","Borussia Dortmund","Manchester City","Barcelona"],"num":8,"fact":"Manchester City'nin kaptanlığını yaptı."},{"n":"Sergio Ramos","nat":"İspanya","pos":"Defans","by":1986,"clubs":["Sevilla","Real Madrid","Paris Saint-Germain"],"num":4,"fact":"Real Madrid ile çok sayıda Şampiyonlar Ligi kazandı, 2014 finalinde uzatma golü attı."},{"n":"Marcelo","nat":"Brezilya","pos":"Defans","by":1988,"clubs":["Fluminense","Real Madrid","Olympiacos"],"num":12,"fact":"Real Madrid tarihinin en çok kupa kazanan oyuncularından."},{"n":"David Alaba","nat":"Avusturya","pos":"Defans","by":1992,"clubs":["Bayern Munich","Real Madrid"],"num":4,"fact":"Hem Bayern hem Real Madrid'de çok yönlü oynadı."},{"n":"Jerome Boateng","nat":"Almanya","pos":"Defans","by":1988,"clubs":["Hertha Berlin","Manchester City","Bayern Munich","Lyon"],"num":17,"fact":"Bayern Munich'in 2013 treble kadrosundaydı."},{"n":"Mats Hummels","nat":"Almanya","pos":"Defans","by":1988,"clubs":["Bayern Munich","Borussia Dortmund","AS Roma"],"num":5,"fact":"Almanya'nın 2014 Dünya Kupası şampiyonluğunda oynadı."},{"n":"Marco Reus","nat":"Almanya","pos":"Forvet","by":1989,"clubs":["Rot Weiss Ahlen","Borussia Monchengladbach","Borussia Dortmund","LA Galaxy"],"num":11,"fact":"Borussia Dortmund'a uzun yıllar kaptanlık yaptı."},{"n":"Mario Gotze","nat":"Almanya","pos":"Orta Saha","by":1992,"clubs":["Borussia Dortmund","Bayern Munich","PSV Eindhoven","Eintracht Frankfurt"],"num":10,"fact":"2014 Dünya Kupası finalinde galibiyet golünü attı."},{"n":"Mesut Ozil","nat":"Almanya","pos":"Orta Saha","by":1988,"clubs":["Schalke 04","Werder Bremen","Real Madrid","Arsenal","Fenerbahçe","Istanbul Basaksehir"],"num":10,"fact":"Arsenal'in asist rekortmenlerinden, Alman asıllı."},{"n":"Sami Khedira","nat":"Almanya","pos":"Orta Saha","by":1987,"clubs":["Stuttgart","Real Madrid","Juventus","Hertha Berlin"],"num":6,"fact":"2014 Dünya Kupası şampiyonu."},{"n":"Bastian Schweinsteiger","nat":"Almanya","pos":"Orta Saha","by":1984,"clubs":["Bayern Munich","Manchester United","Chicago Fire"],"num":31,"fact":"Almanya'nın 2014 Dünya Kupası kaptanıydı."},{"n":"Philipp Lahm","nat":"Almanya","pos":"Defans","by":1983,"clubs":["Bayern Munich","VfB Stuttgart"],"num":21,"fact":"Almanya'ya 2014 Dünya Kupası'nda kaptanlık yaptı."},{"n":"Miroslav Klose","nat":"Almanya","pos":"Forvet","by":1978,"clubs":["Kaiserslautern","Werder Bremen","Bayern Munich","Lazio"],"num":11,"fact":"Dünya Kupası tarihinin en golcüsü (16 gol)."},{"n":"Lukas Podolski","nat":"Almanya","pos":"Forvet","by":1985,"clubs":["Koln","Bayern Munich","Arsenal","Galatasaray","Vissel Kobe","Antalyaspor"],"num":10,"fact":"2014 Dünya Kupası şampiyonu, güçlü sol ayağıyla tanınır."},{"n":"Hakan Calhanoglu","nat":"Türkiye","pos":"Orta Saha","by":1994,"clubs":["Karlsruher","Hamburg","Bayer Leverkusen","AC Milan","Inter"],"num":20,"fact":"Serbest vuruşlarıyla tanınan milli takım oyuncusu."},{"n":"Arda Turan","nat":"Türkiye","pos":"Orta Saha","by":1987,"clubs":["Galatasaray","Atletico Madrid","Barcelona","Istanbul Basaksehir"],"num":7,"fact":"Türkiye'nin EURO 2008 kadrosunda yer aldı."},{"n":"Hakan Sukur","nat":"Türkiye","pos":"Forvet","by":1971,"clubs":["Sakaryaspor","Galatasaray","Torino","Inter","Parma","Blackburn Rovers"],"num":9,"fact":"Türkiye'nin Dünya Kupası tarihindeki en hızlı golünü attı (2002, 11 saniye)."},{"n":"Emre Belozoglu","nat":"Türkiye","pos":"Orta Saha","by":1980,"clubs":["Galatasaray","Inter","Newcastle United","Atletico Madrid","Fenerbahçe"],"num":10,"fact":"Türkiye milli takımının uzun yıllar kaptanlığını yaptı."},{"n":"Nihat Kahveci","nat":"Türkiye","pos":"Forvet","by":1979,"clubs":["Real Sociedad","Villarreal","Besiktas"],"num":9,"fact":"La Liga'da uzun süre forma giyen Türk futbolculardan."},{"n":"Tuncay Sanli","nat":"Türkiye","pos":"Forvet","by":1982,"clubs":["Fenerbahçe","Middlesbrough","Stoke City","Wolfsburg"],"num":11,"fact":"İngiltere Premier Lig'de forma giyen ilk Türk futbolculardan."},{"n":"Burak Yilmaz","nat":"Türkiye","pos":"Forvet","by":1985,"clubs":["Besiktas","Trabzonspor","Galatasaray","Lille","Adana Demirspor"],"num":17,"fact":"Lille'in Fransa şampiyonluğunda gol kralı oldu."},{"n":"Cengiz Under","nat":"Türkiye","pos":"Forvet","by":1997,"clubs":["Istanbul Basaksehir","Roma","Leicester City","Marseille","Fenerbahçe"],"num":7,"fact":"Roma'da genç yaşta önemli bir oyuncu oldu."},{"n":"Selcuk Inan","nat":"Türkiye","pos":"Orta Saha","by":1985,"clubs":["Sivasspor","Galatasaray"],"num":8,"fact":"Galatasaray'ın uzun yıllar kaptanlığını yaptı."},{"n":"Volkan Demirel","nat":"Türkiye","pos":"Kaleci","by":1980,"clubs":["Fenerbahçe"],"num":1,"fact":"Fenerbahçe'nin efsane kalecilerinden."},{"n":"Rustu Recber","nat":"Türkiye","pos":"Kaleci","by":1973,"clubs":["Fenerbahçe","Barcelona","Besiktas"],"num":1,"fact":"2002 Dünya Kupası'nda Türkiye'yi üçüncülüğe taşıdı."},{"n":"Nani","nat":"Portekiz","pos":"Forvet","by":1986,"clubs":["Sporting CP","Manchester United","Fenerbahçe","Lazio","Orlando City","Venezia"],"num":17,"fact":"Manchester United ile Premier Lig ve Şampiyonlar Ligi kazandı."},{"n":"Robin van Persie","nat":"Hollanda","pos":"Forvet","by":1983,"clubs":["Feyenoord","Arsenal","Manchester United","Fenerbahçe"],"num":20,"fact":"Manchester United'a transferinin ilk sezonunda gol kralı oldu."},{"n":"Dirk Kuyt","nat":"Hollanda","pos":"Forvet","by":1980,"clubs":["Utrecht","Feyenoord","Liverpool","Fenerbahçe"],"num":23,"fact":"Liverpool'da forvet ve kanat oyuncusu olarak oynadı."},{"n":"Mario Gomez","nat":"Almanya","pos":"Forvet","by":1985,"clubs":["Stuttgart","Bayern Munich","Fiorentina","Besiktas","Wolfsburg"],"num":33,"fact":"Almanya milli takımının önemli santforlarındandı."},{"n":"Ricardo Quaresma","nat":"Portekiz","pos":"Forvet","by":1983,"clubs":["Sporting CP","Barcelona","Porto","Inter","Besiktas"],"num":7,"fact":"Ünlü 'frangolino' (dış ayak) vuruşuyla tanınır."},{"n":"Pepe","nat":"Portekiz","pos":"Defans","by":1983,"clubs":["Porto","Real Madrid","Besiktas"],"num":3,"fact":"Real Madrid ile çok sayıda Şampiyonlar Ligi kazandı."},{"n":"Roberto Carlos","nat":"Brezilya","pos":"Defans","by":1973,"clubs":["Palmeiras","Inter Milan","Real Madrid","Fenerbahçe","Corinthians"],"num":3,"fact":"Güçlü sol ayağı ve frikikleriyle efsaneleşti."},{"n":"Guti","nat":"İspanya","pos":"Orta Saha","by":1976,"clubs":["Real Madrid","Besiktas"],"num":14,"fact":"Real Madrid altyapısından yetişen uzun yıllar forma giyen oyuncu."},{"n":"Alex de Souza","nat":"Brezilya","pos":"Orta Saha","by":1977,"clubs":["Palmeiras","Cruzeiro","Fenerbahçe"],"num":10,"fact":"Fenerbahçe'nin tarihi en golcüsü."},{"n":"Umut Bulut","nat":"Türkiye","pos":"Forvet","by":1983,"clubs":["Trabzonspor","Galatasaray","Kayserispor"],"num":9,"fact":"Süper Lig'de uzun yıllar gol atan deneyimli santfor."},{"n":"Hakan Balta","nat":"Türkiye","pos":"Defans","by":1984,"clubs":["Galatasaray"],"num":16,"fact":"Galatasaray'ın uzun yıllar sol beki."},{"n":"Caner Erkin","nat":"Türkiye","pos":"Defans","by":1988,"clubs":["Fenerbahçe","Besiktas"],"num":32,"fact":"Milli takımın uzun süreli sol bekiydi."},{"n":"Sergen Yalcin","nat":"Türkiye","pos":"Forvet","by":1973,"clubs":["Besiktas","Galatasaray","Blackburn Rovers"],"num":10,"fact":"Teknik yeteneğiyle ön plana çıkan oyuncuydu, sonradan teknik direktör oldu."},{"n":"Colin Kazim-Richards","nat":"İngiltere","pos":"Forvet","by":1986,"clubs":["Sheffield United","Brighton","Fenerbahçe","Galatasaray","Bursaspor","Feyenoord"],"num":9,"fact":"Süper Lig'de birden fazla büyük kulüpte oynadı."},{"n":"Gheorghe Hagi","nat":"Romanya","pos":"Forvet","by":1965,"clubs":["Steaua Bucharest","Real Madrid","Brescia","Barcelona","Galatasaray"],"num":10,"fact":"Galatasaray'ın 2000 UEFA Kupası şampiyonluğunda kaptandı."},{"n":"Mario Jardel","nat":"Brezilya","pos":"Forvet","by":1973,"clubs":["Gremio","Porto","Galatasaray","Bolton Wanderers"],"num":9,"fact":"Porto'da ve Galatasaray'da gol kralı oldu."},{"n":"Luis Figo","nat":"Portekiz","pos":"Orta Saha","by":1972,"clubs":["Sporting CP","Barcelona","Real Madrid","Inter"],"num":7,"fact":"Barcelona'dan rakip Real Madrid'e transferiyle büyük tartışma yarattı."},{"n":"Rivaldo","nat":"Brezilya","pos":"Forvet","by":1972,"clubs":["Mogi Mirim","Palmeiras","Deportivo La Coruna","Barcelona","AC Milan","Olympiacos","AEK Athens"],"num":10,"fact":"1999'da Ballon d'Or kazandı."},{"n":"Romario","nat":"Brezilya","pos":"Forvet","by":1966,"clubs":["Vasco da Gama","PSV Eindhoven","Barcelona","Flamengo"],"num":11,"fact":"1994 Dünya Kupası'nda Brezilya'yı şampiyon yaptı."},{"n":"Michael Owen","nat":"İngiltere","pos":"Forvet","by":1979,"clubs":["Liverpool","Real Madrid","Newcastle United","Manchester United","Stoke City"],"num":10,"fact":"2001'de Ballon d'Or kazandı."},{"n":"Fernando Torres","nat":"İspanya","pos":"Forvet","by":1984,"clubs":["Atletico Madrid","Liverpool","Chelsea","AC Milan"],"num":9,"fact":"İspanya'nın 2008 ve 2012 EURO şampiyonluklarında oynadı."},{"n":"David Villa","nat":"İspanya","pos":"Forvet","by":1981,"clubs":["Sporting Gijon","Valencia","Barcelona","Atletico Madrid","New York City FC"],"num":7,"fact":"İspanya milli takımının tarihi en golcüsü."},{"n":"Xabi Alonso","nat":"İspanya","pos":"Orta Saha","by":1981,"clubs":["Real Sociedad","Liverpool","Real Madrid","Bayern Munich"],"num":14,"fact":"Liverpool'un 2005 İstanbul finalindeki geri dönüşünde oynadı."},{"n":"Cesc Fabregas","nat":"İspanya","pos":"Orta Saha","by":1987,"clubs":["Arsenal","Barcelona","Chelsea","Monaco","Como"],"num":4,"fact":"Arsenal'e genç yaşta kaptan oldu."},{"n":"Petr Cech","nat":"Çekya","pos":"Kaleci","by":1982,"clubs":["Sparta Prague","Rennes","Chelsea","Arsenal"],"num":1,"fact":"Premier Lig'de en çok 'clean sheet' yapan kalecilerden."},{"n":"Samuel Eto'o","nat":"Kamerun","pos":"Forvet","by":1981,"clubs":["Real Madrid","Mallorca","Barcelona","Inter","Chelsea","Everton","Sampdoria","Antalyaspor","Konyaspor"],"num":9,"fact":"Afrika Futbolcusu ödülünü dört kez kazandı."},{"n":"Yaya Toure","nat":"Fildişi Sahili","pos":"Orta Saha","by":1983,"clubs":["Beveren","Metalurh Donetsk","Monaco","Olympiacos","Barcelona","Manchester City"],"num":42,"fact":"Manchester City'nin şampiyonluklarında kilit orta sahaydı."},{"n":"Kolo Toure","nat":"Fildişi Sahili","pos":"Defans","by":1981,"clubs":["Arsenal","Manchester City","Liverpool","Celtic"],"num":14,"fact":"Arsenal'in 'Invincibles' kadrosunda yer aldı."},{"n":"Nemanja Vidic","nat":"Sırbistan","pos":"Defans","by":1981,"clubs":["Spartak Subotica","Red Star Belgrade","Manchester United","Inter"],"num":15,"fact":"Manchester United'ın savunma duvarıydı."},{"n":"Rio Ferdinand","nat":"İngiltere","pos":"Defans","by":1978,"clubs":["West Ham United","Leeds United","Manchester United","QPR"],"num":5,"fact":"Manchester United'ın şampiyonluk serisinde savunma lideriydi."},{"n":"Patrice Evra","nat":"Fransa","pos":"Defans","by":1981,"clubs":["Monaco","Manchester United","Juventus","Marseille","West Ham United"],"num":3,"fact":"Manchester United ve Juventus ile şampiyonluklar yaşadı."},{"n":"Edwin van der Sar","nat":"Hollanda","pos":"Kaleci","by":1970,"clubs":["Ajax","Juventus","Fulham","Manchester United"],"num":1,"fact":"Manchester United'da uzun süre kalesini gole kapattı."},{"n":"Ruud van Nistelrooy","nat":"Hollanda","pos":"Forvet","by":1976,"clubs":["Heerenveen","PSV Eindhoven","Manchester United","Real Madrid","Malaga"],"num":10,"fact":"Manchester United'ın gol makinesi santforuydu."},{"n":"Andriy Shevchenko","nat":"Ukrayna","pos":"Forvet","by":1976,"clubs":["Dynamo Kyiv","AC Milan","Chelsea"],"num":7,"fact":"2004'te Ballon d'Or kazandı."},{"n":"Hernan Crespo","nat":"Arjantin","pos":"Forvet","by":1975,"clubs":["River Plate","Parma","Lazio","Inter","Chelsea","AC Milan","Genoa"],"num":9,"fact":"Bir dönem dünyanın en pahalı transferiydi."},{"n":"Pavel Nedved","nat":"Çekya","pos":"Orta Saha","by":1972,"clubs":["Dukla Prague","Sparta Prague","Lazio","Juventus"],"num":11,"fact":"2003'te Ballon d'Or kazandı."},{"n":"Alessandro Nesta","nat":"İtalya","pos":"Defans","by":1976,"clubs":["Lazio","AC Milan","Montreal Impact"],"num":13,"fact":"İtalya'nın 2006 Dünya Kupası şampiyonluğunda oynadı."},{"n":"Fabio Cannavaro","nat":"İtalya","pos":"Defans","by":1973,"clubs":["Napoli","Parma","Inter","Juventus","Real Madrid","Al Ahli"],"num":5,"fact":"2006'da savunma oyuncusu olarak Ballon d'Or kazandı, nadir bir başarı."},{"n":"Gianluigi Buffon","nat":"İtalya","pos":"Kaleci","by":1978,"clubs":["Parma","Juventus","Paris Saint-Germain"],"num":1,"fact":"İtalya'nın 2006 Dünya Kupası şampiyonluğunda kaleyi korudu."},{"n":"Filippo Inzaghi","nat":"İtalya","pos":"Forvet","by":1973,"clubs":["Piacenza","Parma","Juventus","AC Milan"],"num":9,"fact":"Ofsayt çizgisinde zamanlamasıyla ünlü golcü."},{"n":"Christian Vieri","nat":"İtalya","pos":"Forvet","by":1973,"clubs":["Torino","Pisa","Atalanta","Juventus","Atletico Madrid","Lazio","Inter","AC Milan","Monaco"],"num":32,"fact":"Bir dönem dünyanın en pahalı transfer rekoruna sahipti."},{"n":"Diego Milito","nat":"Arjantin","pos":"Forvet","by":1979,"clubs":["Racing Club","Genoa","Real Zaragoza","Inter"],"num":22,"fact":"Inter'in 2010 treble şampiyonluğunda finalde iki gol attı."},{"n":"Javier Zanetti","nat":"Arjantin","pos":"Defans","by":1973,"clubs":["Banfield","Inter"],"num":4,"fact":"Inter'e uzun yıllar kaptanlık yaptı."},{"n":"Esteban Cambiasso","nat":"Arjantin","pos":"Orta Saha","by":1980,"clubs":["River Plate","Real Madrid","Inter","Leicester City","Olympiacos"],"num":19,"fact":"Leicester City'nin tarihi şampiyonluğunda oynadı."},{"n":"Michael Essien","nat":"Gana","pos":"Orta Saha","by":1982,"clubs":["Bastia","Lyon","Chelsea","AC Milan","Panathinaikos"],"num":5,"fact":"Chelsea'nin şampiyonluklarında güçlü orta sahaydı."},{"n":"Claude Makelele","nat":"Fransa","pos":"Orta Saha","by":1973,"clubs":["Nantes","Marseille","Celta Vigo","Real Madrid","Chelsea","Paris Saint-Germain"],"num":4,"fact":"Defansif orta saha pozisyonuna adını verdirecek kadar etkili oldu."},{"n":"Ronaldo Nazario","nat":"Brezilya","pos":"Forvet","by":1976,"clubs":["Cruzeiro","PSV Eindhoven","Barcelona","Inter","Real Madrid","AC Milan","Corinthians"],"num":9,"fact":"1994 ve 2002 Dünya Kupası şampiyonluklarında oynadı, 'Fenomen' lakaplı."},{"n":"Cafu","nat":"Brezilya","pos":"Defans","by":1970,"clubs":["Sao Paulo","Real Zaragoza","Palmeiras","Roma","AC Milan"],"num":2,"fact":"İki farklı Dünya Kupası finalinde kaptanlık yaptı."},{"n":"Paolo Maldini","nat":"İtalya","pos":"Defans","by":1968,"clubs":["AC Milan"],"num":3,"fact":"Kariyeri boyunca sadece AC Milan'da oynadı."},{"n":"George Weah","nat":"Liberya","pos":"Forvet","by":1966,"clubs":["Monaco","Paris Saint-Germain","AC Milan","Chelsea","Manchester City","Marseille"],"num":9,"fact":"1995'te Ballon d'Or kazanan tek Afrikalı oyunculardan."},{"n":"Hristo Stoichkov","nat":"Bulgaristan","pos":"Forvet","by":1966,"clubs":["CSKA Sofia","Barcelona","Parma","Al Nassr","Chicago Fire"],"num":8,"fact":"1994'te Ballon d'Or kazandı."},{"n":"Michael Ballack","nat":"Almanya","pos":"Orta Saha","by":1976,"clubs":["Kaiserslautern","Bayer Leverkusen","Bayern Munich","Chelsea"],"num":13,"fact":"Almanya'nın 2002 Dünya Kupası finalistiydi."},{"n":"Lothar Matthaus","nat":"Almanya","pos":"Orta Saha","by":1961,"clubs":["Borussia Monchengladbach","Bayern Munich","Inter","New York MetroStars"],"num":10,"fact":"1990'da Ballon d'Or kazandı ve Dünya Kupası şampiyonu oldu."},{"n":"Jurgen Klinsmann","nat":"Almanya","pos":"Forvet","by":1964,"clubs":["Stuttgarter Kickers","VfB Stuttgart","Inter","Monaco","Tottenham Hotspur","Bayern Munich","Sampdoria"],"num":18,"fact":"1990 Dünya Kupası şampiyonluğunda forvet oynadı."},{"n":"Oliver Kahn","nat":"Almanya","pos":"Kaleci","by":1969,"clubs":["Karlsruher","Bayern Munich"],"num":1,"fact":"2002 Dünya Kupası'nda En İyi Kaleci seçildi."},{"n":"Dennis Bergkamp","nat":"Hollanda","pos":"Forvet","by":1969,"clubs":["Ajax","Inter","Arsenal"],"num":10,"fact":"Arsenal'in 'Invincibles' döneminin yıldızlarındandı."},{"n":"Patrick Kluivert","nat":"Hollanda","pos":"Forvet","by":1976,"clubs":["Ajax","AC Milan","Barcelona","Newcastle United","Valencia","PSV Eindhoven","Lille"],"num":9,"fact":"Ajax ile genç yaşta Şampiyonlar Ligi kazandı."},{"n":"Clarence Seedorf","nat":"Hollanda","pos":"Orta Saha","by":1976,"clubs":["Ajax","Sampdoria","Real Madrid","Inter","AC Milan","Botafogo"],"num":10,"fact":"Üç farklı kulüple Şampiyonlar Ligi kazanan tek oyuncu."},{"n":"Edgar Davids","nat":"Hollanda","pos":"Orta Saha","by":1973,"clubs":["Ajax","AC Milan","Juventus","Barcelona","Inter","Tottenham Hotspur","Crystal Palace"],"num":6,"fact":"Karakteristik gözlükleriyle tanınırdı."},{"n":"Patrick Vieira","nat":"Fransa","pos":"Orta Saha","by":1976,"clubs":["Cannes","AC Milan","Arsenal","Juventus","Inter","Manchester City"],"num":4,"fact":"Arsenal'in 'Invincibles' kaptanıydı."},{"n":"Robert Pires","nat":"Fransa","pos":"Orta Saha","by":1973,"clubs":["Metz","Marseille","Arsenal","Villarreal","Aston Villa"],"num":7,"fact":"2002 Dünya Kupası ve EURO 2000 şampiyonluklarında oynadı."},{"n":"Marcel Desailly","nat":"Fransa","pos":"Defans","by":1968,"clubs":["Nantes","Marseille","AC Milan","Chelsea"],"num":6,"fact":"1998 Dünya Kupası şampiyonluğunda savunmanın lideriydi."},{"n":"Lilian Thuram","nat":"Fransa","pos":"Defans","by":1972,"clubs":["Monaco","Parma","Juventus","Barcelona"],"num":15,"fact":"Fransa milli takımının en çok forma giyen oyuncularından."},{"n":"Youri Djorkaeff","nat":"Fransa","pos":"Orta Saha","by":1968,"clubs":["Grenoble","Strasbourg","Monaco","Paris Saint-Germain","Inter","Kaiserslautern","Bolton Wanderers"],"num":6,"fact":"1998 Dünya Kupası şampiyonluğunda oynadı."},{"n":"Emmanuel Petit","nat":"Fransa","pos":"Orta Saha","by":1970,"clubs":["Monaco","Arsenal","Barcelona","Chelsea"],"num":17,"fact":"1998 Dünya Kupası finalinde gol attı."},{"n":"Fabien Barthez","nat":"Fransa","pos":"Kaleci","by":1971,"clubs":["Toulouse","Marseille","Monaco","Manchester United","Nantes"],"num":1,"fact":"1998 Dünya Kupası şampiyonluğunda kaleyi korudu."},{"n":"Gianfranco Zola","nat":"İtalya","pos":"Forvet","by":1966,"clubs":["Napoli","Parma","Chelsea"],"num":25,"fact":"Chelsea taraftarınca kulübün en sevilen oyuncularından biri seçildi."},{"n":"Roberto Baggio","nat":"İtalya","pos":"Forvet","by":1967,"clubs":["Vicenza","Fiorentina","Juventus","AC Milan","Bologna","Inter","Brescia"],"num":10,"fact":"1993'te Ballon d'Or kazandı."},{"n":"Luis Enrique","nat":"İspanya","pos":"Orta Saha","by":1970,"clubs":["Sporting Gijon","Real Madrid","Barcelona"],"num":21,"fact":"Hem Real Madrid hem Barcelona'da forma giydi, sonradan Barcelona'yı çalıştırdı."},{"n":"Raul Gonzalez","nat":"İspanya","pos":"Forvet","by":1977,"clubs":["Real Madrid","Schalke 04","Al Sadd","New York Cosmos"],"num":7,"fact":"Real Madrid'in uzun yıllar en golcüsüydü."},{"n":"Fernando Hierro","nat":"İspanya","pos":"Defans","by":1968,"clubs":["Valladolid","Real Madrid","Al Rayyan"],"num":4,"fact":"Real Madrid'in 90'lardaki savunma liderlerindendi."},{"n":"Gerard Pique","nat":"İspanya","pos":"Defans","by":1987,"clubs":["Barcelona","Manchester United","Real Zaragoza"],"num":3,"fact":"İspanya'nın 2010 Dünya Kupası şampiyonluğunda oynadı."},{"n":"Sergio Busquets","nat":"İspanya","pos":"Orta Saha","by":1988,"clubs":["Barcelona","Inter Miami"],"num":5,"fact":"Barcelona'nın orta saha düzenleyicisiydi."},{"n":"David Silva","nat":"İspanya","pos":"Orta Saha","by":1986,"clubs":["Valencia","Manchester City","Real Sociedad"],"num":21,"fact":"Manchester City'nin şampiyonluk döneminin mimarlarındandı."},{"n":"Juan Mata","nat":"İspanya","pos":"Orta Saha","by":1988,"clubs":["Real Madrid","Valencia","Chelsea","Manchester United","Galatasaray"],"num":8,"fact":"Chelsea'de iki farklı kupa finalinde maçın adamı seçildi."},{"n":"Isco","nat":"İspanya","pos":"Orta Saha","by":1992,"clubs":["Valencia","Malaga","Real Madrid","Sevilla","Real Betis"],"num":22,"fact":"Real Madrid'in art arda Şampiyonlar Ligi şampiyonluklarında rol aldı."},{"n":"Marco Asensio","nat":"İspanya","pos":"Forvet","by":1996,"clubs":["Mallorca","Real Madrid","Paris Saint-Germain","Fenerbahçe"],"num":11,"fact":"Real Madrid ile çok sayıda kupa kazandı."},{"n":"Alvaro Morata","nat":"İspanya","pos":"Forvet","by":1992,"clubs":["Real Madrid","Juventus","Chelsea","Atletico Madrid","AC Milan","Galatasaray"],"num":9,"fact":"Kariyeri boyunca birçok büyük Avrupa kulübünde oynadı."},{"n":"Diego Costa","nat":"İspanya","pos":"Forvet","by":1988,"clubs":["Braga","Atletico Madrid","Chelsea","Wolverhampton Wanderers"],"num":19,"fact":"Chelsea'de iki kez Premier Lig şampiyonluğu yaşadı."},{"n":"Ivan Rakitic","nat":"Hırvatistan","pos":"Orta Saha","by":1988,"clubs":["Schalke 04","Sevilla","Barcelona","Al Shabab"],"num":4,"fact":"Barcelona'nın 2015 treble kadrosundaydı."},{"n":"Mario Mandzukic","nat":"Hırvatistan","pos":"Forvet","by":1986,"clubs":["Dinamo Zagreb","Wolfsburg","Bayern Munich","Atletico Madrid","Juventus","AC Milan"],"num":17,"fact":"2018 Dünya Kupası finalinde gol attı."},{"n":"Ivan Perisic","nat":"Hırvatistan","pos":"Forvet","by":1989,"clubs":["Sochaux","Club Brugge","Borussia Dortmund","Wolfsburg","Inter","Tottenham Hotspur"],"num":44,"fact":"2018 Dünya Kupası finalinde Hırvatistan için gol attı."},{"n":"Dejan Lovren","nat":"Hırvatistan","pos":"Defans","by":1989,"clubs":["Dinamo Zagreb","Lyon","Southampton","Liverpool","Zenit"],"num":6,"fact":"Liverpool'un 2019 Şampiyonlar Ligi kadrosundaydı."},{"n":"Rafael van der Vaart","nat":"Hollanda","pos":"Orta Saha","by":1983,"clubs":["Ajax","Hamburg","Real Madrid","Tottenham Hotspur","Real Betis"],"num":23,"fact":"Ajax'ta genç yaşta parladı."},{"n":"Nigel de Jong","nat":"Hollanda","pos":"Orta Saha","by":1984,"clubs":["Ajax","Hamburg","Manchester City","AC Milan","LA Galaxy","Galatasaray"],"num":6,"fact":"Hollanda'nın 2010 Dünya Kupası finalinde oynadı."},{"n":"Klaas-Jan Huntelaar","nat":"Hollanda","pos":"Forvet","by":1983,"clubs":["Heerenveen","Ajax","Real Madrid","AC Milan","Schalke 04"],"num":9,"fact":"Schalke 04'ün tarihi en golcülerinden."},{"n":"Diego Forlan","nat":"Uruguay","pos":"Forvet","by":1979,"clubs":["Independiente","Manchester United","Villarreal","Atletico Madrid","Inter"],"num":10,"fact":"2010 Dünya Kupası'nda Altın Top (turnuvanın en iyisi) ödülünü kazandı."},{"n":"Diego Godin","nat":"Uruguay","pos":"Defans","by":1986,"clubs":["Nacional","Villarreal","Atletico Madrid","Inter","Cagliari","Velez Sarsfield"],"num":2,"fact":"Atletico Madrid'in savunma duvarıydı."},{"n":"Fernando Muslera","nat":"Uruguay","pos":"Kaleci","by":1986,"clubs":["Montevideo Wanderers","Lazio","Galatasaray"],"num":1,"fact":"Galatasaray'da uzun yıllar kalecilik yaptı."},{"n":"Thomas Partey","nat":"Gana","pos":"Orta Saha","by":1993,"clubs":["Atletico Madrid","Arsenal"],"num":5,"fact":"Atletico Madrid'den Arsenal'e transfer oldu."},{"n":"Victor Moses","nat":"Nijerya","pos":"Forvet","by":1990,"clubs":["Crystal Palace","Wigan Athletic","Chelsea","Fenerbahçe","Spartak Moscow","Inter"],"num":11,"fact":"Chelsea'nin 2017 Premier Lig şampiyonluğunda kanat beki olarak oynadı."},{"n":"John Obi Mikel","nat":"Nijerya","pos":"Orta Saha","by":1987,"clubs":["Lyn","Chelsea","Tianjin TEDA","Middlesbrough","Trabzonspor","Stoke City"],"num":12,"fact":"Chelsea'de uzun yıllar defansif orta saha oynadı."},{"n":"Juan Cuadrado","nat":"Kolombiya","pos":"Forvet","by":1988,"clubs":["Independiente Medellin","Udinese","Fiorentina","Chelsea","Juventus","Inter"],"num":11,"fact":"Juventus'ta sağ bek ve kanat olarak oynadı."},{"n":"James Rodriguez","nat":"Kolombiya","pos":"Orta Saha","by":1991,"clubs":["Envigado","Banfield","Porto","Monaco","Real Madrid","Bayern Munich","Everton","Sao Paulo","Rayo Vallecano"],"num":10,"fact":"2014 Dünya Kupası'nda gol kralı oldu."},{"n":"Carlos Bacca","nat":"Kolombiya","pos":"Forvet","by":1986,"clubs":["Atletico Junior","Club Brugge","Sevilla","AC Milan","Villarreal"],"num":9,"fact":"Sevilla ile iki kez Avrupa Ligi kazandı."},{"n":"Luis Diaz","nat":"Kolombiya","pos":"Forvet","by":1997,"clubs":["Barranquilla","Junior","Porto","Liverpool"],"num":7,"fact":"Porto'dan Liverpool'a transfer oldu."},{"n":"Yerry Mina","nat":"Kolombiya","pos":"Defans","by":1994,"clubs":["Palmeiras","Barcelona","Everton","Fiorentina"],"num":13,"fact":"2018 Dünya Kupası'nda kafa golleriyle dikkat çekti."},{"n":"Pierre Webo","nat":"Kamerun","pos":"Forvet","by":1982,"clubs":["Union Douala","Mallorca","Fenerbahçe","Antalyaspor"],"num":9,"fact":"Fenerbahçe'de uzun yıllar forvet oynadı."},{"n":"Emmanuel Emenike","nat":"Nijerya","pos":"Forvet","by":1987,"clubs":["Fenerbahçe","Spartak Moscow","West Ham United","Al Ain"],"num":9,"fact":"Fenerbahçe'nin gol yollarında etkili oldu."},{"n":"Moussa Sow","nat":"Senegal","pos":"Forvet","by":1987,"clubs":["Lille","Fenerbahçe","Evian","Rennes"],"num":9,"fact":"Lille'in Fransa şampiyonluğunda gol kralı oldu."},{"n":"Raul Meireles","nat":"Portekiz","pos":"Orta Saha","by":1983,"clubs":["Boavista","Porto","Liverpool","Chelsea","Fenerbahçe"],"num":16,"fact":"Liverpool'dan Chelsea'ye transfer olmasıyla tartışma yaratmıştı."},{"n":"Elano","nat":"Brezilya","pos":"Orta Saha","by":1981,"clubs":["Santos","Shakhtar Donetsk","Manchester City","Galatasaray"],"num":7,"fact":"Manchester City'nin kulübü Abu Dabi'ye satılmasının ardından önemli transferlerindendi."},{"n":"Felipe Melo","nat":"Brezilya","pos":"Orta Saha","by":1983,"clubs":["Cruzeiro","Fiorentina","Juventus","Galatasaray","Palmeiras"],"num":6,"fact":"Juventus ve Galatasaray'da defansif orta saha olarak oynadı."},{"n":"Bruma","nat":"Portekiz","pos":"Forvet","by":1994,"clubs":["Sporting CP","Galatasaray","RB Leipzig"],"num":10,"fact":"Sporting akademisinden yetişen hızlı kanat oyuncusu."},{"n":"Mbaye Diagne","nat":"Senegal","pos":"Forvet","by":1991,"clubs":["Galatasaray","Kasimpasa","Fenerbahçe"],"num":99,"fact":"Süper Lig'de kısa sürede çok sayıda gol attı."},{"n":"Islam Slimani","nat":"Cezayir","pos":"Forvet","by":1988,"clubs":["Sporting CP","Leicester City","Monaco","Fenerbahçe","Lyon"],"num":9,"fact":"Leicester City'nin tarihi şampiyonluk sezonunda transfer oldu."},{"n":"Kerem Akturkoglu","nat":"Türkiye","pos":"Forvet","by":1998,"clubs":["Galatasaray","Benfica"],"num":7,"fact":"Milli takımda ve Galatasaray'da öne çıkan kanat oyuncusu."},{"n":"Orkun Kokcu","nat":"Türkiye","pos":"Orta Saha","by":2000,"clubs":["Feyenoord","Benfica"],"num":21,"fact":"Feyenoord'da genç yaşta kaptanlık yaptı."},{"n":"Merih Demiral","nat":"Türkiye","pos":"Defans","by":1998,"clubs":["Alanyaspor","Sassuolo","Juventus","Atalanta","Al Ahli"],"num":28,"fact":"Juventus ile İtalya kupası kazandı."},{"n":"Zeki Celik","nat":"Türkiye","pos":"Defans","by":1997,"clubs":["Istanbul Basaksehir","Lille","Roma"],"num":23,"fact":"Lille'in Fransa şampiyonluğunda sağ bek oynadı."},{"n":"Ozan Kabak","nat":"Türkiye","pos":"Defans","by":2000,"clubs":["Galatasaray","Stuttgart","Schalke 04","Hoffenheim"],"num":32,"fact":"Genç yaşta Bundesliga'da forma giydi."},{"n":"Yusuf Yazici","nat":"Türkiye","pos":"Orta Saha","by":1997,"clubs":["Trabzonspor","Lille"],"num":10,"fact":"Lille'in Fransa şampiyonluğunda rol oynadı."},{"n":"Irfan Can Kahveci","nat":"Türkiye","pos":"Orta Saha","by":1995,"clubs":["Istanbul Basaksehir","Fenerbahçe"],"num":29,"fact":"Başakşehir'in ilk kez şampiyon olduğu sezonda yıldızlaştı."},{"n":"Caglar Soyuncu","nat":"Türkiye","pos":"Defans","by":1996,"clubs":["Altinordu","Freiburg","Leicester City","Atletico Madrid"],"num":4,"fact":"Leicester City'nin savunmasında uzun yıllar forma giydi."},{"n":"Ugurcan Cakir","nat":"Türkiye","pos":"Kaleci","by":1996,"clubs":["Trabzonspor","Fenerbahçe"],"num":1,"fact":"Trabzonspor'un şampiyonluk sezonunda kaleciydi."},{"n":"Dusan Tadic","nat":"Sırbistan","pos":"Orta Saha","by":1988,"clubs":["Vojvodina","Groningen","FC Twente","Southampton","Ajax","Fenerbahçe"],"num":10,"fact":"Ajax'ın 2019 Şampiyonlar Ligi yarı finaline kadar çıkışında öncüydü."},{"n":"Edin Dzeko","nat":"Bosna Hersek","pos":"Forvet","by":1986,"clubs":["Zeljeznicar","Teplice","Usti nad Labem","Wolfsburg","Manchester City","Roma","Inter","Fenerbahçe"],"num":9,"fact":"Manchester City'nin 2012 şampiyonluğunda gol attı."},{"n":"Victor Osimhen","nat":"Nijerya","pos":"Forvet","by":1998,"clubs":["Wolfsburg","Charleroi","Lille","Napoli","Galatasaray"],"num":9,"fact":"Napoli'nin 2023 Scudetto şampiyonluğunda gol kralı oldu."},{"n":"Dries Mertens","nat":"Belçika","pos":"Forvet","by":1987,"clubs":["Gent","PSV Eindhoven","Napoli","Galatasaray"],"num":14,"fact":"Napoli'nin tarihi en golcüsü."},{"n":"Marco Verratti","nat":"İtalya","pos":"Orta Saha","by":1992,"clubs":["Pescara","Paris Saint-Germain","Al Arabi"],"num":6,"fact":"PSG'nin orta saha mimarlarındandı."},{"n":"Achraf Hakimi","nat":"Fas","pos":"Defans","by":1998,"clubs":["Real Madrid","Borussia Dortmund","Inter","Paris Saint-Germain"],"num":2,"fact":"Hızlı çıkışlarıyla tanınan sağ bek."},{"n":"Marquinhos","nat":"Brezilya","pos":"Defans","by":1994,"clubs":["Corinthians","AS Roma","Paris Saint-Germain"],"num":5,"fact":"PSG'nin uzun yıllar savunma lideri ve kaptanı."},{"n":"Thiago Silva","nat":"Brezilya","pos":"Defans","by":1984,"clubs":["Juventude","Fluminense","AC Milan","Paris Saint-Germain","Chelsea","Fluminense"],"num":2,"fact":"Chelsea'nin 2021 Şampiyonlar Ligi şampiyonluğunda oynadı."},{"n":"Casemiro","nat":"Brezilya","pos":"Orta Saha","by":1992,"clubs":["Sao Paulo","Real Madrid","Manchester United"],"num":5,"fact":"Real Madrid ile beş kez Şampiyonlar Ligi kazandı."},{"n":"Fred","nat":"Brezilya","pos":"Orta Saha","by":1993,"clubs":["Internacional","Shakhtar Donetsk","Manchester United","Fenerbahçe"],"num":17,"fact":"Shakhtar Donetsk'ten Manchester United'a transfer oldu."},{"n":"Fabinho","nat":"Brezilya","pos":"Orta Saha","by":1993,"clubs":["Fluminense","Real Madrid","Monaco","Liverpool","Al Ittihad"],"num":3,"fact":"Liverpool'un 2019 Şampiyonlar Ligi kadrosundaydı."},{"n":"Alisson Becker","nat":"Brezilya","pos":"Kaleci","by":1992,"clubs":["Internacional","AS Roma","Liverpool"],"num":1,"fact":"Liverpool'un 2019 Şampiyonlar Ligi şampiyonluğunda kaleciydi."},{"n":"Ederson","nat":"Brezilya","pos":"Kaleci","by":1993,"clubs":["Benfica","Manchester City","Fenerbahçe"],"num":31,"fact":"Ayak kullanımıyla modern kaleciliğin simgelerinden."},{"n":"Gabriel Jesus","nat":"Brezilya","pos":"Forvet","by":1997,"clubs":["Palmeiras","Manchester City","Arsenal"],"num":9,"fact":"Manchester City'nin şampiyonluk dönemlerinde forvet oynadı."},{"n":"Richarlison","nat":"Brezilya","pos":"Forvet","by":1997,"clubs":["America Mineiro","Fluminense","Watford","Everton","Tottenham Hotspur"],"num":9,"fact":"Hücumda akrobatik gol sevinçleriyle tanınır."},{"n":"Antony","nat":"Brezilya","pos":"Forvet","by":2000,"clubs":["Sao Paulo","Ajax","Manchester United","Real Betis"],"num":21,"fact":"Ajax'tan Manchester United'a büyük bedelle transfer oldu."},{"n":"Darwin Nunez","nat":"Uruguay","pos":"Forvet","by":1999,"clubs":["Penarol","Almeria","Benfica","Liverpool"],"num":9,"fact":"Benfica'dan Liverpool'a rekor bedelle transfer oldu."},{"n":"Federico Valverde","nat":"Uruguay","pos":"Orta Saha","by":1998,"clubs":["Penarol","Real Madrid"],"num":8,"fact":"Real Madrid'in orta sahasında çok yönlü oynar."},{"n":"Rodrigo Bentancur","nat":"Uruguay","pos":"Orta Saha","by":1997,"clubs":["Boca Juniors","Juventus","Tottenham Hotspur"],"num":30,"fact":"Juventus'tan Tottenham'a transfer oldu."},{"n":"Nicolas Otamendi","nat":"Arjantin","pos":"Defans","by":1988,"clubs":["Velez Sarsfield","Porto","Valencia","Manchester City","Benfica"],"num":30,"fact":"Arjantin'in 2022 Dünya Kupası şampiyonluğunda oynadı."},{"n":"Emiliano Martinez","nat":"Arjantin","pos":"Kaleci","by":1992,"clubs":["Independiente","Arsenal","Aston Villa"],"num":23,"fact":"2022 Dünya Kupası'nda En İyi Kaleci seçildi."},{"n":"Rodrigo De Paul","nat":"Arjantin","pos":"Orta Saha","by":1994,"clubs":["Racing Club","Valencia","Udinese","Atletico Madrid"],"num":7,"fact":"Arjantin'in 2022 Dünya Kupası şampiyonluğunda orta sahada oynadı."},{"n":"Alexis Mac Allister","nat":"Arjantin","pos":"Orta Saha","by":1998,"clubs":["Argentinos Juniors","Brighton","Liverpool"],"num":10,"fact":"2022 Dünya Kupası şampiyonluğunda rol aldı."},{"n":"Julian Alvarez","nat":"Arjantin","pos":"Forvet","by":2000,"clubs":["River Plate","Manchester City","Atletico Madrid"],"num":19,"fact":"Manchester City'nin 2023 treble şampiyonluğunda gol attı."},{"n":"Enzo Fernandez","nat":"Arjantin","pos":"Orta Saha","by":2001,"clubs":["River Plate","Benfica","Chelsea"],"num":8,"fact":"2022 Dünya Kupası'nda Genç Oyuncu ödülünü kazandı."},{"n":"Lautaro Martinez","nat":"Arjantin","pos":"Forvet","by":1997,"clubs":["Racing Club","Inter"],"num":10,"fact":"Inter'in forvet hattının lideri."},{"n":"Nicolo Barella","nat":"İtalya","pos":"Orta Saha","by":1997,"clubs":["Cagliari","Inter"],"num":23,"fact":"İtalya'nın 2021 EURO şampiyonluğunda oynadı."},{"n":"Federico Chiesa","nat":"İtalya","pos":"Forvet","by":1997,"clubs":["Fiorentina","Juventus","Liverpool"],"num":14,"fact":"İtalya'nın 2021 EURO şampiyonluğunda final golünü attı."},{"n":"Gianluigi Donnarumma","nat":"İtalya","pos":"Kaleci","by":1999,"clubs":["AC Milan","Paris Saint-Germain"],"num":1,"fact":"Genç yaşta AC Milan'ın birinci kalecisi oldu."},{"n":"Rafael Leao","nat":"Portekiz","pos":"Forvet","by":1999,"clubs":["Sporting CP","Lille","AC Milan"],"num":10,"fact":"AC Milan'ın 2022 Serie A şampiyonluğunda yıldızlaştı."},{"n":"Bruno Fernandes","nat":"Portekiz","pos":"Orta Saha","by":1994,"clubs":["Boavista","Novara","Udinese","Sampdoria","Manchester United"],"num":8,"fact":"Manchester United'a transferinden sonra gol ve asist üretimiyle öne çıktı."},{"n":"Joao Felix","nat":"Portekiz","pos":"Forvet","by":1999,"clubs":["Benfica","Atletico Madrid","Chelsea","Barcelona"],"num":11,"fact":"Benfica'dan Atletico Madrid'e büyük bedelle transfer oldu."},{"n":"Goncalo Ramos","nat":"Portekiz","pos":"Forvet","by":2001,"clubs":["Benfica","Paris Saint-Germain"],"num":9,"fact":"2022 Dünya Kupası'nda ilk maçında hat-trick yaptı."},{"n":"Ruben Dias","nat":"Portekiz","pos":"Defans","by":1997,"clubs":["Benfica","Manchester City"],"num":3,"fact":"Manchester City'nin savunmasını güçlendiren transferlerden."}];
+
+
+/* ===================== Kulüp çifti index'i (ortak futbolcu modu) ===================== */
+function buildPairIndex(data){
+  const pairMap = {};
+  data.forEach(p=>{
+    const clubs = Array.from(new Set(p.clubs));
+    for (let i=0;i<clubs.length;i++){
+      for (let j=i+1;j<clubs.length;j++){
+        const key = [clubs[i],clubs[j]].sort().join("|||");
+        (pairMap[key] = pairMap[key] || new Set()).add(p.n);
+      }
+    }
+  });
+  return Object.entries(pairMap)
+    .filter(([k,set]) => set.size>=2)
+    .map(([k,set]) => { const clubs = k.split("|||"); return { clubA: clubs[0], clubB: clubs[1], names: Array.from(set) }; });
+}
+const PAIRS = buildPairIndex(DATA);
+
+function decadeRange(by){
+  const lo = Math.floor(by/5)*5;
+  return (lo)+"–"+(lo+4);
+}
+
+/* ===================== Uygulama durumu ===================== */
+const ROUND_MS_ORTAK = 22000;
+const HINT_INTERVAL_MS = 4500;
+let screen = "lobby"; // lobby | joinform | room | closed
+let joinCodeInput = Net.codeFromUrl();
+let myName = "";
+try { myName = localStorage.getItem("fbl_name") || ""; } catch(e){}
+let lastError = "";
+let busy = false;
+let rulesOpen = false;
+let settingsDraft = { rounds: 10, mode: "karma", bots: 0 };
+let myGuessText = "";
+let myScoredThisRound = false;
+
+function saveName(n){ try{ localStorage.setItem("fbl_name", n); }catch(e){} }
+
+function hostInitialState(){
+  return {
+    phase: "lobby", // lobby, round, reveal, final
+    settings: Object.assign({}, settingsDraft),
+    round: 0,
+    names: {},
+    totals: {},
+    roundType: null, // "ortak" | "kim"
+    pub: {}, // genel gösterime açık round verisi (clubA/clubB ya da hints)
+    deadlineAt: 0,
+    feed: [], // bu turda doğru cevaplayanlar [{peer,name,pts,atText}]
+    revealed: null
+  };
+}
+
+/* H: host'a özel, publish edilmeyen round verisi */
+let H = { answerNames: [], hintsFull: [], timers: [], usedPairs: new Set(), usedPlayers: new Set(), scoredPeers: new Set(), roundStart: 0, botIds: [] };
+
+function hostPublishMerge(patch){
+  const s = Object.assign({}, Net.state() || hostInitialState(), patch);
+  Net.publish(s);
+}
+function clearHostTimers(){ H.timers.forEach(t=>clearInterval(t)); H.timers=[]; }
+
+function hostStartGame(){
+  settingsDraft = Object.assign({}, settingsDraft);
+  H = { answerNames: [], hintsFull: [], timers: [], usedPairs: new Set(), usedPlayers: new Set(), scoredPeers: new Set(), roundStart: 0, botIds: [] };
+  const names = {};
+  Net.players().forEach(p => names[p.peer] = p.name);
+  hostPublishMerge({ phase:"round", round:0, names, totals:{}, settings: Object.assign({}, settingsDraft) });
+  hostNextRound();
+}
+
+function pickRoundType(s){
+  if (s.settings.mode === "ortak") return "ortak";
+  if (s.settings.mode === "kim") return "kim";
+  return Math.random() < 0.5 ? "ortak" : "kim";
+}
+
+function hostNextRound(){
+  clearHostTimers();
+  const s = Net.state() || hostInitialState();
+  const round = (s.round||0) + 1;
+  const names = Object.assign({}, s.names);
+  Net.players().forEach(p => names[p.peer] = p.name);
+  H.scoredPeers = new Set();
+  const roundType = pickRoundType(s);
+  let pub = {};
+  if (roundType === "ortak"){
+    let pool = PAIRS.filter(pr => !H.usedPairs.has(pr.clubA+"|||"+pr.clubB));
+    if (pool.length === 0){ H.usedPairs = new Set(); pool = PAIRS; }
+    const picked = pool[Math.floor(Math.random()*pool.length)];
+    H.usedPairs.add(picked.clubA+"|||"+picked.clubB);
+    H.answerNames = picked.names;
+    pub = { clubA: picked.clubA, clubB: picked.clubB };
+    H.roundStart = Date.now();
+    const deadlineAt = H.roundStart + ROUND_MS_ORTAK;
+    hostPublishMerge({ phase:"round", round, names, roundType, pub, deadlineAt, feed:[], revealed:null });
+    const endT = setTimeout(() => hostEndRound(), ROUND_MS_ORTAK + 150);
+    H.timers.push(endT);
+  } else {
+    let pool = DATA.filter(p => !H.usedPlayers.has(p.n));
+    if (pool.length === 0){ H.usedPlayers = new Set(); pool = DATA; }
+    const player = pool[Math.floor(Math.random()*pool.length)];
+    H.usedPlayers.add(player.n);
+    H.answerNames = [player.n];
+    const hints = [];
+    hints.push({ t:"nat", v: player.nat });
+    hints.push({ t:"pos", v: player.pos });
+    hints.push({ t:"year", v: decadeRange(player.by) });
+    player.clubs.forEach(c => hints.push({ t:"club", v: c }));
+    if (player.num) hints.push({ t:"num", v: String(player.num) });
+    if (player.fact) hints.push({ t:"fact", v: player.fact });
+    H.hintsFull = hints;
+    H.roundStart = Date.now();
+    const totalMs = hints.length * HINT_INTERVAL_MS + 3000;
+    const deadlineAt = H.roundStart + totalMs;
+    let opened = 1;
+    pub = { hints: hints.slice(0, opened), totalHints: hints.length };
+    hostPublishMerge({ phase:"round", round, names, roundType, pub, deadlineAt, feed:[], revealed:null });
+    const hintT = setInterval(() => {
+      const cur = Net.state();
+      if (!cur || cur.phase !== "round") { clearInterval(hintT); return; }
+      opened = Math.min(hints.length, opened+1);
+      hostPublishMerge({ pub: { hints: hints.slice(0, opened), totalHints: hints.length } });
+      if (opened >= hints.length) clearInterval(hintT);
+    }, HINT_INTERVAL_MS);
+    H.timers.push(hintT);
+    const endT = setTimeout(() => hostEndRound(), totalMs + 150);
+    H.timers.push(endT);
+  }
+  if (s.settings.bots > 0) hostScheduleBots(roundType);
+}
+
+function hostScheduleBots(roundType){
+  const n = (Net.state()||{}).settings ? Net.state().settings.bots : 0;
+  const windowMs = roundType === "ortak" ? ROUND_MS_ORTAK : (H.hintsFull.length * HINT_INTERVAL_MS + 3000);
+  for (let i=1;i<=n;i++){
+    const botId = "bot_"+i;
+    H.botIds.push(botId);
+    const correctChance = 0.5;
+    const willAnswer = Math.random() < correctChance;
+    const delay = 2500 + Math.random() * Math.max(1000, windowMs - 4000);
+    const t = setTimeout(() => {
+      const s = Net.state();
+      if (!s || s.phase !== "round") return;
+      if (willAnswer){
+        hostOnGuess(botId, H.answerNames[Math.floor(Math.random()*H.answerNames.length)], "🤖 Bot "+i);
+      } else {
+        hostOnGuess(botId, "yanlış tahmin "+Math.floor(Math.random()*999), "🤖 Bot "+i);
+      }
+    }, delay);
+    H.timers.push(t);
+  }
+}
+
+function hostOnGuess(peer, text, botDisplayName){
+  const s = Net.state();
+  if (!s || s.phase !== "round") return;
+  if (H.scoredPeers.has(peer)) return;
+  const matched = matchGuess(text, H.answerNames);
+  if (!matched) return;
+  H.scoredPeers.add(peer);
+  const elapsed = Date.now() - H.roundStart;
+  let pts;
+  if (s.roundType === "ortak"){
+    const ratio = Math.max(0, Math.min(1, 1 - elapsed/ROUND_MS_ORTAK));
+    pts = Math.max(20, Math.round(30 + ratio*130));
+  } else {
+    const opened = (s.pub && s.pub.hints) ? s.pub.hints.length : 1;
+    pts = Math.max(20, 140 - (opened-1)*18);
+  }
+  const totals = Object.assign({}, s.totals);
+  totals[peer] = (totals[peer]||0) + pts;
+  const names = Object.assign({}, s.names);
+  if (botDisplayName) names[peer] = botDisplayName;
+  const feed = (s.feed||[]).concat([{ peer, name: names[peer] || "Oyuncu", pts, text: String(text||"").slice(0,24) }]);
+  hostPublishMerge({ totals, names, feed });
+  Net.emit("goal", { peer });
+  if (s.roundType === "kim"){
+    setTimeout(() => { const cur = Net.state(); if (cur && cur.phase==="round") hostEndRound(); }, 900);
+  }
+}
+
+function hostEndRound(){
+  clearHostTimers();
+  const s = Net.state();
+  if (!s || s.phase !== "round") return;
+  let revealed;
+  if (s.roundType === "ortak"){
+    revealed = { type:"ortak", clubA: s.pub.clubA, clubB: s.pub.clubB, names: H.answerNames };
+  } else {
+    revealed = { type:"kim", hints: H.hintsFull, answer: H.answerNames[0] };
+  }
+  hostPublishMerge({ phase:"reveal", revealed });
+}
+
+function hostNextRoundOrFinal(){
+  const s = Net.state(); if (!s) return;
+  if (s.round >= s.settings.rounds) hostPublishMerge({ phase:"final" });
+  else hostNextRound();
+}
+function hostBackToLobby(){ clearHostTimers(); hostPublishMerge({ phase:"lobby" }); }
+function hostForceEnd(){ const s=Net.state(); if (s && s.phase==="round") hostEndRound(); }
+function hostSetSettings(patch){
+  settingsDraft = Object.assign({}, settingsDraft, patch);
+  const s = Net.state();
+  if (s) hostPublishMerge({ settings: Object.assign({}, s.settings||{}, patch) });
+}
+
+/* ---------------- Net event wiring ---------------- */
+Net.onUpdate(render);
+Net.onAction((peer, act) => {
+  if (!Net.isHost()) return;
+  if (act.t === "_join" || act.t === "_leave"){ render(); return; }
+  if (act.t === "set_settings") hostSetSettings(act.settings);
+  else if (act.t === "start_game") hostStartGame();
+  else if (act.t === "guess") hostOnGuess(peer, act.text);
+  else if (act.t === "force_end") hostForceEnd();
+  else if (act.t === "next_round") hostNextRoundOrFinal();
+  else if (act.t === "to_lobby") hostBackToLobby();
+});
+Net.on("goal", d => { Snd.goal(); flashGoal(); });
+Net.onClose(reason => { screen = "closed"; lastError = reason; render(); });
+
+function flashGoal(){
+  const el = document.getElementById("app");
+  if (!el) return;
+  el.classList.remove("netshake"); void el.offsetWidth; el.classList.add("netshake");
+}
+
+/* ===================== Lobi akışları ===================== */
+async function doHost(){
+  if (busy) return; busy = true; lastError = ""; render();
+  try{
+    Net.init("futbol");
+    saveName(myName);
+    await Net.host(myName || "Oyuncu");
+    Net.publish(hostInitialState());
+    screen = "room";
+    wakeLock();
+  }catch(e){ lastError = (e&&e.message) || "Oda kurulamadı."; }
+  busy = false; render();
+}
+async function doJoin(code){
+  if (busy) return; busy = true; lastError = ""; render();
+  try{
+    Net.init("futbol");
+    saveName(myName);
+    await Net.join(code, myName || "Oyuncu");
+    screen = "room";
+    wakeLock();
+  }catch(e){ lastError = (e&&e.message) || "Odaya katılınamadı."; }
+  busy = false; render();
+}
+function doLeave(){ Net.leave(); screen = "lobby"; joinCodeInput = ""; render(); }
+
+function sendGuess(){
+  const t = (myGuessText||"").trim();
+  if (!t) return;
+  Net.act({ t:"guess", text: t });
+  myGuessText = "";
+  Snd.tap();
+  render();
+}
+
+/* ===================== Render ===================== */
+const app = document.getElementById("app");
+function el(tag, cls, html){ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+function txt(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; e.textContent = text; return e; }
+
+function topBar(){
+  const bar = el("div","topbar");
+  const back = el("a","back"); back.href="../index.html"; back.innerHTML = ICO.back + " Oyunlar";
+  bar.appendChild(back);
+  const logo = el("div","logo"); logo.innerHTML = ICO.ballSmall + " Futbol Bilgi";
+  const icons = el("div","topicons");
+  const mb = el("button","iconbtn"); mb.innerHTML = Snd.isMuted()?ICO.mute:ICO.unmute;
+  mb.onclick = () => { Snd.toggleMute(); render(); };
+  const rb = el("button","iconbtn"); rb.innerHTML = ICO.rules;
+  rb.onclick = () => { rulesOpen = true; render(); };
+  icons.append(mb, rb);
+  const wrap = el("div"); wrap.style.cssText="display:flex;flex-direction:column;align-items:flex-start;flex:1;";
+  wrap.appendChild(back);
+  const row = el("div"); row.style.cssText="display:flex;justify-content:space-between;align-items:center;width:100%;";
+  row.append(logo, icons);
+  const outer = el("div");
+  outer.appendChild(back);
+  outer.appendChild(row);
+  return outer;
+}
+
+function renderRulesModal(){
+  const bg = el("div","modal-bg");
+  bg.onclick = (e) => { if (e.target===bg){ rulesOpen=false; render(); } };
+  const m = el("div","modal");
+  m.appendChild(txt("h2","", "Nasıl Oynanır?"));
+  m.appendChild(txt("h3","", "⚽ Ortak Futbolcu"));
+  m.appendChild(txt("p","", "İki kulüp gösterilir. Bu iki kulüpte de oynamış bir futbolcunun adını yaz ve gönder. Ne kadar hızlı doğru bilirsen o kadar çok puan kazanırsın. Küçük yazım hataları (büyük/küçük harf, Türkçe karakter) sorun değil."));
+  m.appendChild(txt("h3","", "🔍 Futbolcu Kim?"));
+  m.appendChild(txt("p","", "Bir futbolcu hakkında ipuçları sırayla açılır: milliyet, mevki, doğum yılı aralığı, oynadığı kulüpler, forma numarası ve ünlü bir özelliği. Ne kadar erken bilirsen o kadar çok puan alırsın."));
+  m.appendChild(txt("p","muted", "Tek başına da botlara karşı oynayabilirsin. Lobide bot sayısını ayarla."));
+  const btn = el("button","btn", "Kapat"); btn.onclick = () => { rulesOpen=false; render(); };
+  m.appendChild(btn);
+  bg.appendChild(m);
+  return bg;
+}
+
+function renderLobbyScreen(){
+  const card = el("div","card center");
+  card.appendChild(el("div","", ICO.ball));
+  card.appendChild(txt("h1","", "Futbol Bilgi Yarışması"));
+  card.appendChild(txt("p","", "Arkadaşlarınla futbolcu ve kulüp bilgini test et."));
+  const input = document.createElement("input");
+  input.type="text"; input.placeholder="İsmin"; input.value = myName; input.maxLength=16;
+  input.oninput = (e)=>{ myName = e.target.value; };
+  card.appendChild(input);
+  app.appendChild(card);
+
+  const codeFromUrl = Net.codeFromUrl();
+  if (codeFromUrl && !joinCodeInput) joinCodeInput = codeFromUrl;
+
+  const actions = el("div","card");
+  const hostBtn = el("button","btn", "🏟️ Oda Kur"); hostBtn.disabled = busy;
+  hostBtn.onclick = () => { if (!myName.trim()) { lastError="Önce ismini yaz."; render(); return; } doHost(); };
+  actions.appendChild(hostBtn);
+  actions.appendChild(el("div","pitchline"));
+  const joinRow = el("div","row");
+  const codeInput = document.createElement("input");
+  codeInput.type="text"; codeInput.placeholder="ODA KODU"; codeInput.value = joinCodeInput; codeInput.maxLength=8;
+  codeInput.style.textTransform="uppercase";
+  codeInput.oninput = (e)=>{ joinCodeInput = e.target.value.toUpperCase(); };
+  joinRow.appendChild(codeInput);
+  actions.appendChild(joinRow);
+  const joinBtn = el("button","btn secondary", "🚪 Odaya Katıl"); joinBtn.disabled = busy;
+  joinBtn.style.marginTop="8px";
+  joinBtn.onclick = () => {
+    if (!myName.trim()) { lastError="Önce ismini yaz."; render(); return; }
+    if (!joinCodeInput.trim()) { lastError="Oda kodunu yaz."; render(); return; }
+    doJoin(joinCodeInput);
+  };
+  actions.appendChild(joinBtn);
+  app.appendChild(actions);
+
+  if (lastError){
+    const t = el("div","toast"); t.textContent = lastError;
+    document.body.appendChild(t);
+    setTimeout(()=>t.remove(), 3500);
+    lastError = "";
+  }
+  if (busy){
+    const c = el("div","card center");
+    c.appendChild(txt("p","", "Bağlanıyor…"));
+    app.appendChild(c);
+  }
+}
+
+function renderPlayerList(s){
+  const card = el("div","card");
+  card.appendChild(txt("h3","", "Oyuncular ("+Net.players().length+")"));
+  const ul = el("ul","playerlist");
+  Net.players().forEach(p => {
+    const li = el("li","plitem");
+    const av = txt("div","avatar", (p.name||"?").slice(0,1).toUpperCase());
+    const nm = txt("div","plname", p.name + (p.isMe?" (sen)":""));
+    li.appendChild(av); li.appendChild(nm);
+    if (p.isHost) li.appendChild(el("span","crown", "👑"));
+    ul.appendChild(li);
+  });
+  card.appendChild(ul);
+  app.appendChild(card);
+}
+
+function renderLobbyRoom(s){
+  const codeCard = el("div","card center");
+  codeCard.appendChild(txt("p","muted", "Oda Kodu"));
+  codeCard.appendChild(txt("div","code", Net.code()||""));
+  const copyBtn = el("button","btn secondary small", "🔗 Davet Linkini Kopyala");
+  copyBtn.onclick = () => {
+    const link = Net.inviteLink();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).catch(()=>{});
+    else { try{ const ta=document.createElement("textarea"); ta.value=link; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }catch(e){} }
+    copyBtn.textContent = "Kopyalandı ✓";
+    setTimeout(()=>{ copyBtn.textContent = "🔗 Davet Linkini Kopyala"; }, 1500);
+  };
+  codeCard.appendChild(copyBtn);
+  app.appendChild(codeCard);
+
+  renderPlayerList(s);
+
+  if (Net.isHost()){
+    const set = (s && s.settings) || settingsDraft;
+    const sCard = el("div","card");
+    sCard.appendChild(txt("h3","", "Ayarlar"));
+    sCard.appendChild(txt("p","muted", "Mod"));
+    const modeGrid = el("div","grid3");
+    [["ortak","Ortak Futbolcu"],["kim","Futbolcu Kim?"],["karma","Karışık"]].forEach(([val,lbl]) => {
+      const c = el("div","chip"+(set.mode===val?" sel":""), lbl);
+      c.onclick = () => { Net.act({ t:"set_settings", settings:{ mode: val } }); };
+      modeGrid.appendChild(c);
+    });
+    sCard.appendChild(modeGrid);
+    sCard.appendChild(txt("p","muted", "Tur Sayısı"));
+    const roundsGrid = el("div","grid3");
+    [6,10,14].forEach(n => {
+      const c = el("div","chip"+(set.rounds===n?" sel":""), String(n));
+      c.onclick = () => { Net.act({ t:"set_settings", settings:{ rounds: n } }); };
+      roundsGrid.appendChild(c);
+    });
+    sCard.appendChild(roundsGrid);
+    sCard.appendChild(txt("p","muted", "Botlar (tek başına denemek için)"));
+    const botsGrid = el("div","grid3");
+    [0,2,4].forEach(n => {
+      const c = el("div","chip"+(set.bots===n?" sel":""), n===0?"Yok":n+" Bot");
+      c.onclick = () => { Net.act({ t:"set_settings", settings:{ bots: n } }); };
+      botsGrid.appendChild(c);
+    });
+    sCard.appendChild(botsGrid);
+    app.appendChild(sCard);
+
+    const startCard = el("div","card");
+    const startBtn = el("button","btn", "▶️ Oyunu Başlat");
+    startBtn.onclick = () => { Snd.go(); Net.act({ t:"start_game" }); };
+    startCard.appendChild(startBtn);
+    app.appendChild(startCard);
+  } else {
+    const c = el("div","card center");
+    c.appendChild(txt("p","", "Ev sahibinin oyunu başlatması bekleniyor…"));
+    app.appendChild(c);
+  }
+  const tip = el("div","card");
+  tip.appendChild(txt("p","muted","💡 Ev sahibi telefon ekranını açık tutsun, bağlantı kopmasın."));
+  app.appendChild(tip);
+}
+
+function hintRowIcon(type){
+  if (type==="nat") return ICO.flag;
+  if (type==="pos") return ICO.shirt;
+  if (type==="year") return ICO.cal;
+  if (type==="club") return ICO.ballSmall;
+  if (type==="num") return ICO.num;
+  if (type==="fact") return ICO.star;
+  return ICO.ballSmall;
+}
+function hintRowLabel(type){
+  return { nat:"Milliyet", pos:"Mevki", year:"Doğum", club:"Kulüp", num:"Forma No", fact:"İpucu" }[type] || "";
+}
+
+function renderRoundHeader(s){
+  const card = el("div","card center");
+  card.appendChild(txt("p","muted", "Tur "+s.round+" / "+s.settings.rounds));
+  const tw = el("div","timerwrap");
+  const bar = el("div","timerbar"); const fill = el("div","timerfill"); fill.id="timerFill";
+  bar.appendChild(fill); tw.appendChild(bar);
+  const num = txt("div","muted","--"); num.id="timerNum";
+  tw.appendChild(num);
+  card.appendChild(tw);
+  app.appendChild(card);
+}
+
+function renderRoundOrtak(s){
+  const card = el("div","card");
+  card.appendChild(txt("h3","center", "Bu iki kulüpte oynamış ortak bir futbolcu kim?"));
+  const vs = el("div","vsrow");
+  const a = el("div","clubcard"); a.appendChild(txt("div","nm", s.pub.clubA));
+  const vsb = el("div","vsbadge", "VS");
+  const b = el("div","clubcard"); b.appendChild(txt("div","nm", s.pub.clubB));
+  vs.append(a, vsb, b);
+  card.appendChild(vs);
+
+  if (!myScoredThisRound){
+    const gr = el("div","guessrow");
+    const inp = document.createElement("input");
+    inp.type="text"; inp.placeholder="Futbolcu adı…"; inp.value = myGuessText; inp.autocomplete="off";
+    inp.oninput = (e)=>{ myGuessText = e.target.value; };
+    inp.onkeydown = (e)=>{ if (e.key==="Enter") sendGuess(); };
+    const btn = el("button","btn small", "Gönder");
+    btn.onclick = sendGuess;
+    gr.append(inp, btn);
+    card.appendChild(gr);
+    setTimeout(()=>{ try{ inp.focus(); }catch(e){} }, 30);
+  } else {
+    card.appendChild(txt("p","center", "✅ Cevabın gönderildi, diğerlerini bekle…"));
+  }
+  app.appendChild(card);
+
+  const feed = el("div","card");
+  feed.appendChild(txt("h3","", "Bu Turda Doğru Bilenler"));
+  const fl = el("div","scorefeed");
+  (s.feed||[]).slice().reverse().forEach(f => {
+    const row = el("div","feeditem");
+    row.appendChild(txt("span","", f.name));
+    row.appendChild(txt("span","pts", "+"+f.pts));
+    fl.appendChild(row);
+  });
+  if (!(s.feed||[]).length) fl.appendChild(txt("p","muted","Henüz kimse bilmedi…"));
+  feed.appendChild(fl);
+  app.appendChild(feed);
+
+  if (Net.isHost()){
+    const hc = el("div","card");
+    const skip = el("button","btn ghost small", "Turu Bitir"); skip.onclick = () => Net.act({ t:"force_end" });
+    hc.appendChild(skip); app.appendChild(hc);
+  }
+}
+
+function renderRoundKim(s){
+  const card = el("div","card");
+  card.appendChild(txt("h3","center", "Bu futbolcu kim?"));
+  const list = el("div","hintlist");
+  const totalHints = s.pub.totalHints || 6;
+  const opened = (s.pub.hints||[]).length;
+  for (let i=0;i<totalHints;i++){
+    const h = (s.pub.hints||[])[i];
+    const row = el("div","hintrow"+(h?"":" locked"));
+    const ic = el("div","ico", hintRowIcon(h?h.t:"club"));
+    const lbl = txt("div","lbl", hintRowLabel(h?h.t:""));
+    const val = txt("div","val", h ? h.v : "???");
+    row.append(ic, lbl, val);
+    list.appendChild(row);
+  }
+  card.appendChild(list);
+
+  if (!myScoredThisRound){
+    const gr = el("div","guessrow");
+    const inp = document.createElement("input");
+    inp.type="text"; inp.placeholder="Futbolcu adı…"; inp.value = myGuessText; inp.autocomplete="off";
+    inp.oninput = (e)=>{ myGuessText = e.target.value; };
+    inp.onkeydown = (e)=>{ if (e.key==="Enter") sendGuess(); };
+    const btn = el("button","btn small", "Gönder");
+    btn.onclick = sendGuess;
+    gr.append(inp, btn);
+    card.appendChild(gr);
+    setTimeout(()=>{ try{ inp.focus(); }catch(e){} }, 30);
+  } else {
+    card.appendChild(txt("p","center", "✅ Cevabın gönderildi…"));
+  }
+  app.appendChild(card);
+
+  const feed = el("div","card");
+  feed.appendChild(txt("h3","", "Doğru Bilenler"));
+  const fl = el("div","scorefeed");
+  (s.feed||[]).slice().reverse().forEach(f => {
+    const row = el("div","feeditem");
+    row.appendChild(txt("span","", f.name));
+    row.appendChild(txt("span","pts", "+"+f.pts));
+    fl.appendChild(row);
+  });
+  if (!(s.feed||[]).length) fl.appendChild(txt("p","muted","Henüz kimse bilmedi…"));
+  feed.appendChild(fl);
+  app.appendChild(feed);
+
+  if (Net.isHost()){
+    const hc = el("div","card");
+    const skip = el("button","btn ghost small", "Cevabı Göster"); skip.onclick = () => Net.act({ t:"force_end" });
+    hc.appendChild(skip); app.appendChild(hc);
+  }
+}
+
+function renderReveal(s){
+  const r = s.revealed || {};
+  const card = el("div","answerbox");
+  if (r.type === "ortak"){
+    card.appendChild(txt("p","muted", s.pub.clubA + " & " + s.pub.clubB));
+    card.appendChild(txt("div","big", "✅ " + (r.names||[]).join(", ")));
+  } else if (r.type === "kim"){
+    card.appendChild(txt("p","muted", "Doğru cevap"));
+    card.appendChild(txt("div","big", "✅ " + r.answer));
+    const chips = el("div","clubchips"); chips.style.justifyContent="center"; chips.style.marginTop="8px";
+    (r.hints||[]).filter(h=>h.t==="club").forEach(h => chips.appendChild(txt("span","clubchip", h.v)));
+    card.appendChild(chips);
+    const factHint = (r.hints||[]).find(h=>h.t==="fact");
+    if (factHint) card.appendChild(txt("p","muted", factHint.v));
+  }
+  app.appendChild(card);
+
+  const feedCard = el("div","card");
+  feedCard.appendChild(txt("h3","", "Bu Tur Puanları"));
+  const results = (s.feed||[]).slice().sort((a,b)=>b.pts-a.pts);
+  if (!results.length) feedCard.appendChild(txt("p","muted","Bu turda kimse doğru bilemedi."));
+  results.forEach(f => {
+    const row = el("div","resultrow");
+    row.appendChild(txt("div","", f.name)).style.flex="1";
+    row.appendChild(txt("div","pts", "+"+f.pts));
+    feedCard.appendChild(row);
+  });
+  app.appendChild(feedCard);
+
+  const totalsCard = el("div","card");
+  totalsCard.appendChild(txt("h3","", "Genel Puan Durumu"));
+  const entries = Object.entries(s.totals||{}).sort((a,b)=>b[1]-a[1]);
+  entries.forEach(([peer,pts]) => {
+    const line = el("div","scoreline");
+    line.appendChild(txt("div","", s.names[peer] || "Oyuncu"));
+    const pt = txt("div","", String(pts)); pt.style.cssText="font-weight:800;color:var(--accent);";
+    line.appendChild(pt);
+    totalsCard.appendChild(line);
+  });
+  if (!entries.length) totalsCard.appendChild(txt("p","muted","Henüz puan yok."));
+  app.appendChild(totalsCard);
+
+  if (Net.isHost()){
+    const actCard = el("div","card");
+    const btn = el("button","btn", s.round >= s.settings.rounds ? "🏆 Podyumu Gör" : "Sonraki Tur ▶️");
+    btn.onclick = () => Net.act({ t:"next_round" });
+    actCard.appendChild(btn);
+    app.appendChild(actCard);
+  } else {
+    const c = el("div","card center"); c.appendChild(txt("p","", "Ev sahibinin devam etmesi bekleniyor…")); app.appendChild(c);
+  }
+}
+
+let confettiFiredFor = -1;
+function renderFinal(s){
+  if (confettiFiredFor !== s.round){ confettiFiredFor = s.round; Snd.correct(); confettiBurst(); }
+  const card = el("div","card center");
+  card.appendChild(txt("h2","", "🏆 Final Podyumu 🏆"));
+  const entries = Object.entries(s.totals||{}).sort((a,b)=>b[1]-a[1]);
+  const pod = el("div","podium");
+  const order = [1,0,2].filter(i => entries[i]);
+  order.forEach(i => {
+    const peer = entries[i][0], pts = entries[i][1];
+    const step = el("div","podstep pod"+(i+1));
+    step.appendChild(txt("div","podname", s.names[peer] || "Oyuncu"));
+    step.appendChild(txt("div","podpts", pts+" puan"));
+    pod.appendChild(step);
+  });
+  card.appendChild(pod);
+  const list = el("div");
+  entries.slice(3).forEach(([peer,pts],idx) => {
+    const line = el("div","scoreline");
+    line.appendChild(txt("div","", (idx+4)+". "+(s.names[peer]||"Oyuncu")));
+    line.appendChild(txt("div","", String(pts)));
+    list.appendChild(line);
+  });
+  card.appendChild(list);
+  app.appendChild(card);
+
+  if (Net.isHost()){
+    const btn = el("button","btn", "🔁 Yeniden Oyna");
+    btn.onclick = () => { Net.act({ t:"to_lobby" }); };
+    app.appendChild(btn);
+  } else {
+    const c = el("div","card center"); c.appendChild(txt("p","", "Ev sahibinin yeniden başlatması bekleniyor…")); app.appendChild(c);
+  }
+}
+
+function renderClosed(){
+  const card = el("div","card center");
+  card.appendChild(txt("h2","", "Bağlantı Koptu"));
+  card.appendChild(txt("p","", lastError || "Ev sahibiyle bağlantı kesildi."));
+  const btn = el("button","btn", "Lobiye Dön");
+  btn.onclick = () => { screen="lobby"; render(); };
+  card.appendChild(btn);
+  app.appendChild(card);
+}
+
+function render(){
+  app.innerHTML = "";
+  const peerId = Net.me();
+  app.appendChild(topBar());
+
+  if (screen === "closed"){ renderClosed(); }
+  else if (screen !== "room"){ renderLobbyScreen(); }
+  else {
+    const s = Net.state();
+    if (!s || s.phase === "lobby"){ renderLobbyRoom(s); }
+    else {
+      myScoredThisRound = !!(s.feed||[]).some(f => f.peer === peerId);
+      if (s.phase === "round"){
+        renderRoundHeader(s);
+        if (s.roundType === "ortak") renderRoundOrtak(s);
+        else renderRoundKim(s);
+      } else if (s.phase === "reveal"){
+        renderReveal(s);
+      } else if (s.phase === "final"){
+        renderFinal(s);
+      }
+    }
+  }
+  if (rulesOpen) app.appendChild(renderRulesModal());
+}
+
+/* Zamanlayıcı: timer bar'ı sahnedeki deadlineAt'e göre günceller (tam render yapmadan) */
+setInterval(() => {
+  const s = Net.state();
+  if (!s || s.phase !== "round" || !s.deadlineAt) return;
+  const fill = document.getElementById("timerFill");
+  const num = document.getElementById("timerNum");
+  if (!fill || !num) return;
+  const remain = Math.max(0, s.deadlineAt - Date.now());
+  let totalMs = ROUND_MS_ORTAK;
+  if (s.roundType === "kim") totalMs = (s.pub.totalHints||6) * HINT_INTERVAL_MS + 3000;
+  const ratio = Math.max(0, Math.min(1, remain/totalMs));
+  fill.style.width = (ratio*100)+"%";
+  fill.className = "timerfill" + (ratio<0.3 ? " warn" : "");
+  num.textContent = Math.ceil(remain/1000) + " sn";
+}, 250);
+
+render();
+
+} // /if typeof module === "undefined"
+</script>
+</body>
+</html>
