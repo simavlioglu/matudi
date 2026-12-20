@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Yalancı Masası</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg0:#1a0f08; --bg1:#2b1810; --felt:#0e3d26; --felt2:#145a37;
+  --wood:#5c3a21; --wood2:#3d2615; --gold:#e8b94d; --gold2:#f6d27a;
+  --ember:#ff7a3c; --bad:#e8475a; --good:#3ecf7e; --ink:#fdf3e0;
+  --panel:rgba(30,16,8,.78); --panel2:rgba(60,34,16,.6);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0; font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif; color:var(--ink);
+  background:
+    radial-gradient(ellipse at 50% -10%, rgba(255,170,90,.18), transparent 60%),
+    radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.6), transparent 60%),
+    linear-gradient(180deg,var(--bg0),var(--bg1) 60%,#120a05);
+  min-height:100%; overflow-x:hidden;
+}
+#app{max-width:520px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; position:relative; padding-bottom:14px;}
+.topbar{display:flex; align-items:center; justify-content:space-between; padding:10px 12px 2px;}
+.backlink{color:var(--gold2); text-decoration:none; font-size:13px; font-weight:600; opacity:.85; display:flex; align-items:center; gap:4px;}
+.backlink:active{opacity:.5;}
+.icon-btn{background:var(--panel2); border:1px solid rgba(255,255,255,.1); color:var(--gold2); width:36px;height:36px;border-radius:50%; font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer;}
+.icon-btn:active{transform:scale(.92);}
+.hidden{display:none !important;}
+.screen{padding:10px 16px 30px; flex:1; display:flex; flex-direction:column; animation:fadein .35s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+h1.logo{
+  text-align:center; font-size:38px; margin:14px 0 2px; letter-spacing:1px;
+  background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,#a9741f);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  text-shadow:0 2px 0 rgba(0,0,0,.4);
+  font-family:Georgia,'Times New Roman',serif; font-weight:900;
+}
+.subtitle{text-align:center; color:#d8b98a; font-size:13px; margin-bottom:18px; opacity:.85;}
+.card-panel{
+  background:var(--panel); border:1px solid rgba(255,200,120,.18); border-radius:18px;
+  padding:18px; box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.05);
+  backdrop-filter:blur(6px); margin-bottom:14px;
+}
+input[type=text]{
+  width:100%; padding:13px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.15);
+  background:rgba(0,0,0,.35); color:var(--ink); font-size:16px; outline:none;
+}
+input[type=text]:focus{border-color:var(--gold);}
+label.field-label{font-size:12px; color:#d8b98a; margin:0 0 6px 2px; display:block; font-weight:600; text-transform:uppercase; letter-spacing:.5px;}
+.btn{
+  display:block; width:100%; text-align:center; border:none; border-radius:14px; padding:15px 16px;
+  font-size:16px; font-weight:700; cursor:pointer; margin-top:10px; transition:transform .1s;
+  box-shadow:0 6px 16px rgba(0,0,0,.35);
+}
+.btn:active{transform:scale(.97);}
+.btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#2b1810;}
+.btn-felt{background:linear-gradient(180deg,var(--felt2),var(--felt)); color:var(--ink); border:1px solid rgba(255,255,255,.12);}
+.btn-ghost{background:transparent; color:var(--gold2); border:1px solid rgba(232,185,77,.4); box-shadow:none;}
+.btn-bad{background:linear-gradient(180deg,#f06b7a,var(--bad)); color:#fff;}
+.btn-good{background:linear-gradient(180deg,#5de39a,var(--good)); color:#063a1d;}
+.btn:disabled{opacity:.4; cursor:not-allowed; transform:none;}
+.row{display:flex; gap:10px;}
+.row>*{flex:1;}
+.tabbar{display:flex; gap:8px; margin-bottom:14px;}
+.tabbar button{flex:1; padding:10px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:rgba(0,0,0,.25); color:#d8b98a; font-weight:700; cursor:pointer;}
+.tabbar button.active{background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#2b1810; border-color:transparent;}
+.err{color:var(--bad); font-size:13px; margin-top:8px; min-height:16px;}
+.hint{color:#b99; font-size:12px; margin-top:6px; text-align:center;}
+.code-display{
+  font-size:40px; letter-spacing:10px; text-align:center; font-weight:900; color:var(--gold2);
+  background:rgba(0,0,0,.3); border-radius:14px; padding:14px 8px; margin:10px 0; border:1px dashed rgba(232,185,77,.4);
+}
+.player-list{list-style:none; margin:0; padding:0;}
+.player-list li{
+  display:flex; align-items:center; gap:10px; padding:10px 12px; background:rgba(0,0,0,.25);
+  border-radius:12px; margin-bottom:8px; font-weight:600;
+}
+.avatar{width:30px;height:30px;border-radius:50%; background:linear-gradient(180deg,var(--felt2),var(--felt)); display:flex;align-items:center;justify-content:center; font-size:14px; font-weight:800; border:1px solid rgba(255,255,255,.15);}
+.crown{color:var(--gold); margin-left:auto; font-size:16px;}
+.dead{opacity:.35; text-decoration:line-through;}
+.loading{display:flex; align-items:center; justify-content:center; gap:10px; padding:20px; color:#d8b98a;}
+.spinner{width:22px;height:22px;border-radius:50%; border:3px solid rgba(255,255,255,.15); border-top-color:var(--gold); animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.mode-card{
+  background:var(--panel2); border:1px solid rgba(255,255,255,.1); border-radius:16px; padding:16px; margin-bottom:12px;
+  display:flex; gap:12px; align-items:center; cursor:pointer; transition:.15s;
+}
+.mode-card.selected{border-color:var(--gold); background:rgba(232,185,77,.12); box-shadow:0 0 0 2px rgba(232,185,77,.3) inset;}
+.mode-card:active{transform:scale(.98);}
+.mode-ico{width:52px;height:52px; flex-shrink:0;}
+.mode-txt h3{margin:0 0 3px; font-size:16px;}
+.mode-txt p{margin:0; font-size:12.5px; color:#c9b093; line-height:1.3;}
+.toggle-row{display:flex; align-items:center; justify-content:space-between; padding:10px 4px;}
+.switch{width:46px; height:26px; border-radius:14px; background:rgba(0,0,0,.4); position:relative; cursor:pointer; border:1px solid rgba(255,255,255,.15); flex-shrink:0;}
+.switch.on{background:linear-gradient(90deg,var(--felt2),var(--good));}
+.switch .knob{position:absolute; top:2px; left:2px; width:20px;height:20px;border-radius:50%; background:#fff; transition:.2s; box-shadow:0 1px 3px rgba(0,0,0,.4);}
+.switch.on .knob{left:22px;}
+.felt-table{
+  background:radial-gradient(ellipse at 50% 20%, var(--felt2), var(--felt) 70%);
+  border-radius:20px; border:6px solid var(--wood); box-shadow:0 12px 26px rgba(0,0,0,.5), inset 0 0 40px rgba(0,0,0,.4);
+  padding:16px 12px; margin-bottom:12px; position:relative; overflow:hidden;
+}
+.felt-table::before{content:""; position:absolute; inset:0; background:radial-gradient(circle at 30% -20%, rgba(255,220,160,.12), transparent 50%); pointer-events:none;}
+.lamp-glow{position:absolute; top:-40px; left:50%; transform:translateX(-50%); width:220px; height:120px; background:radial-gradient(ellipse at center, rgba(255,210,140,.35), transparent 70%); filter:blur(4px); pointer-events:none;}
+.turn-banner{text-align:center; font-size:13px; color:var(--gold2); font-weight:700; margin-bottom:10px; min-height:18px;}
+.claim-box{
+  background:rgba(0,0,0,.35); border-radius:16px; padding:16px; text-align:center; margin-bottom:12px; border:1px solid rgba(255,255,255,.1);
+}
+.claim-big{font-size:26px; font-weight:900; color:var(--gold2);}
+.claim-sub{font-size:12px; color:#c9b093; margin-top:2px;}
+.dice-row{display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:10px 0;}
+.die{width:40px;height:40px; filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));}
+.die.spin{animation:roll .6s ease;}
+@keyframes roll{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.pick-panel{background:rgba(0,0,0,.25); border-radius:14px; padding:12px; margin-bottom:10px;}
+.pick-grid{display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin:8px 0;}
+.pick-cell{
+  aspect-ratio:1; border-radius:10px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14);
+  display:flex; align-items:center; justify-content:center; cursor:pointer; font-weight:800; font-size:14px; color:var(--ink);
+}
+.pick-cell.sel{background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#2b1810; border-color:transparent;}
+.stepper{display:flex; align-items:center; justify-content:center; gap:14px; margin:8px 0;}
+.stepper button{width:40px;height:40px; border-radius:50%; border:none; background:var(--panel2); color:var(--gold2); font-size:20px; font-weight:800; cursor:pointer;}
+.stepper .val{font-size:22px; font-weight:900; min-width:34px; text-align:center;}
+.card-svg{width:52px; height:74px;}
+.hand-row{display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin:10px 0;}
+.hand-card{position:relative; cursor:pointer; transition:.15s;}
+.hand-card.sel{transform:translateY(-10px);}
+.hand-card.sel .card-svg rect.face{stroke:var(--gold); stroke-width:3;}
+.table-pile{display:flex; justify-content:center; gap:-10px; margin:8px 0;}
+.table-pile .card-svg{margin-left:-18px;}
+.table-pile .card-svg:first-child{margin-left:0;}
+.scoreboard{list-style:none; margin:0; padding:0;}
+.scoreboard li{display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.25); border-radius:12px; padding:10px 12px; margin-bottom:8px;}
+.scoreboard li.winner{background:linear-gradient(90deg,rgba(232,185,77,.25),rgba(0,0,0,.2)); border:1px solid var(--gold);}
+.pill{padding:3px 9px; border-radius:20px; font-size:11px; font-weight:700; background:rgba(255,255,255,.1);}
+.pill.out{background:rgba(232,71,90,.25); color:#ffb3bb;}
+.modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,.65); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px; backdrop-filter:blur(2px);}
+.modal{background:linear-gradient(180deg,#241309,#160b04); border:1px solid rgba(232,185,77,.3); border-radius:18px; padding:20px; max-width:440px; width:100%; max-height:84vh; overflow-y:auto; box-shadow:0 20px 50px rgba(0,0,0,.6);}
+.modal h2{margin-top:0; color:var(--gold2); font-size:20px;}
+.modal p, .modal li{font-size:14px; line-height:1.5; color:#ecd9c0;}
+.modal ul{padding-left:20px;}
+.toast{
+  position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:rgba(20,10,5,.95); color:var(--ink);
+  padding:12px 20px; border-radius:14px; border:1px solid rgba(232,185,77,.4); font-weight:700; z-index:60; max-width:90%;
+  text-align:center; box-shadow:0 10px 24px rgba(0,0,0,.5); animation:toastin .25s ease;
+}
+@keyframes toastin{from{opacity:0; transform:translate(-50%,10px);}to{opacity:1; transform:translate(-50%,0);}}
+.shake{animation:shk .4s;}
+@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.confetti{position:fixed; inset:0; pointer-events:none; z-index:40; overflow:hidden;}
+.confetti span{position:absolute; top:-10px; width:8px;height:14px; opacity:.9; animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg); opacity:.3;}}
+.bomb-box{background:radial-gradient(circle at 50% 20%, #3a1f12, #180c05); border-radius:16px; border:2px solid var(--wood); padding:16px; text-align:center; margin:10px 0;}
+.bomb-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:10px auto; max-width:260px;}
+.bomb-btn{
+  aspect-ratio:1; border-radius:14px; border:2px solid rgba(255,255,255,.15); background:linear-gradient(180deg,#8a2e1f,#5c1710);
+  color:#ffe; font-size:22px; font-weight:900; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.15);
+}
+.bomb-btn:active{transform:translateY(2px);}
+.bomb-btn:disabled{opacity:.3; cursor:not-allowed;}
+.bomb-btn.boom{background:linear-gradient(180deg,#ff5a3c,#8a1c0c); animation:shk .5s;}
+.smoke{position:absolute; width:120px; height:60px; background:radial-gradient(ellipse, rgba(200,200,200,.25), transparent 70%); filter:blur(6px); animation:smokeup 4s ease-in infinite;}
+@keyframes smokeup{0%{transform:translateY(0) scale(1); opacity:.4;}100%{transform:translateY(-120px) scale(1.8); opacity:0;}}
+.link-row{display:flex; gap:8px; margin-top:8px;}
+.link-row input{flex:1; font-size:12px; padding:10px;}
+.link-row button{width:auto; padding:0 14px; margin:0;}
+.setting-box{background:rgba(0,0,0,.2); border-radius:12px; padding:10px 12px; margin-bottom:10px;}
+.mini-note{font-size:11.5px; color:#b99a7a; margin-top:4px;}
+footer.credit{text-align:center; font-size:10.5px; color:#7a5a3c; margin-top:auto; padding-top:14px;}
+.sound-toggle{position:fixed; top:10px; right:10px; z-index:30;}
+::-webkit-scrollbar{width:6px;} ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2); border-radius:4px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <a class="backlink" href="../index.html">&larr; Oyunlar</a>
+    <div style="display:flex; gap:8px;">
+      <button class="icon-btn" id="btnRules" title="Kurallar">?</button>
+      <button class="icon-btn" id="btnSound" title="Ses">🔊</button>
+    </div>
+  </div>
+
+  <!-- LOBİ: isim + oda kur/katıl -->
+  <div class="screen" id="scr-lobi">
+    <h1 class="logo">🂠 Yalancı Masası</h1>
+    <div class="subtitle">Dumanlı meyhanede blöf vakti — zar mı, kâğıt mı?</div>
+    <div class="card-panel">
+      <label class="field-label">Adın</label>
+      <input type="text" id="inpName" maxlength="14" placeholder="Masaya oturacağın isim">
+    </div>
+    <div class="card-panel">
+      <div class="tabbar">
+        <button id="tabHost" class="active">Oda Kur</button>
+        <button id="tabJoin">Odaya Katıl</button>
+      </div>
+      <div id="paneHost">
+        <p class="mini-note">Yeni bir masa aç, kodu arkadaşlarınla paylaş.</p>
+        <button class="btn btn-gold" id="btnHost">Masayı Kur</button>
+      </div>
+      <div id="paneJoin" class="hidden">
+        <label class="field-label">Oda Kodu</label>
+        <input type="text" id="inpCode" maxlength="8" placeholder="ör. KRAL" style="text-transform:uppercase; letter-spacing:4px; text-align:center; font-weight:800;">
+        <button class="btn btn-gold" id="btnJoin">Masaya Katıl</button>
+      </div>
+      <div class="err" id="lobiErr"></div>
+      <div class="loading hidden" id="lobiLoading"><div class="spinner"></div><span>Bağlanılıyor…</span></div>
+    </div>
+    <div class="card-panel">
+      <p class="mini-note">İnternet / arkadaş yok mu? Hiç sorun değil:</p>
+      <button class="btn btn-felt" id="btnSolo">🤖 Botlarla Tek Başına Dene</button>
+    </div>
+  </div>
+
+  <!-- ODA / LOBİ İÇİ -->
+  <div class="screen hidden" id="scr-oda">
+    <h1 class="logo" style="font-size:26px;">Masa Hazır</h1>
+    <div class="card-panel">
+      <div class="code-display" id="odaKod">----</div>
+      <div class="link-row">
+        <input type="text" id="inpInviteLink" readonly>
+        <button class="btn btn-ghost" id="btnCopyLink" style="margin:0;">Kopyala</button>
+      </div>
+      <div class="hint">Ev sahibi telefonu ekranı açık tutsun 💡</div>
+    </div>
+    <div class="card-panel">
+      <label class="field-label">Masadakiler</label>
+      <ul class="player-list" id="odaOyuncular"></ul>
+    </div>
+    <div id="odaHostPanel"></div>
+    <div id="odaBeklemeNotu" class="hint hidden">Ev sahibinin oyunu başlatması bekleniyor…</div>
+  </div>
+
+  <!-- MOD / AYAR SEÇİMİ (host) -->
+  <div class="screen hidden" id="scr-kurulum">
+    <h1 class="logo" style="font-size:24px;">Hangi Oyun?</h1>
+    <div class="mode-card" id="modeCardDice" data-mode="dice">
+      <svg class="mode-ico" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="12" fill="#e8d9b8"/><circle cx="22" cy="22" r="5" fill="#2b1810"/><circle cx="42" cy="22" r="5" fill="#2b1810"/><circle cx="22" cy="42" r="5" fill="#2b1810"/><circle cx="42" cy="42" r="5" fill="#2b1810"/><circle cx="32" cy="32" r="5" fill="#2b1810"/></svg>
+      <div class="mode-txt"><h3>🎲 Zar Yalanı</h3><p>Gizli zarlar, artan iddialar, "YALAN!" diyene kadar blöf.</p></div>
+    </div>
+    <div class="mode-card" id="modeCardCards" data-mode="cards">
+      <svg class="mode-ico" viewBox="0 0 64 64"><rect x="10" y="8" width="30" height="44" rx="5" fill="#f4ecd8" stroke="#2b1810" stroke-width="2" transform="rotate(-8 10 8)"/><rect x="22" y="10" width="30" height="44" rx="5" fill="#fff8ec" stroke="#2b1810" stroke-width="2"/><text x="28" y="30" font-size="14" font-weight="900" fill="#b32436">K</text><text x="27" y="46" font-size="12" fill="#b32436">♦</text></svg>
+      <div class="mode-txt"><h3>🂡 Kart Yalanı</h3><p>Kapalı kart at, rank duyur, yalan yakalayana bomba kutusu!</p></div>
+    </div>
+    <div class="card-panel" id="ayarDice">
+      <div class="toggle-row">
+        <div><b>1'ler joker sayılsın</b><div class="mini-note">Her zar değerine 1 de eklenir (klasik kural)</div></div>
+        <div class="switch on" id="swJoker"><div class="knob"></div></div>
+      </div>
+    </div>
+    <div class="card-panel hidden" id="ayarBot">
+      <label class="field-label">Bot Sayısı</label>
+      <div class="stepper">
+        <button id="botMinus">−</button><div class="val" id="botVal">3</div><button id="botPlus">+</button>
+      </div>
+    </div>
+    <button class="btn btn-gold" id="btnBaslat">Oyunu Başlat</button>
+    <button class="btn btn-ghost" id="btnKuralGorSetup">Kuralları Gör</button>
+  </div>
+
+  <!-- ZAR OYUNU -->
+  <div class="screen hidden" id="scr-zar">
+    <div class="turn-banner" id="zarTurBanner">—</div>
+    <div class="felt-table">
+      <div class="lamp-glow"></div>
+      <div class="claim-box" id="zarIddiaKutu">
+        <div class="claim-sub">Mevcut iddia</div>
+        <div class="claim-big" id="zarIddiaMetin">Henüz iddia yok</div>
+      </div>
+      <div class="dice-row" id="zarKendiZarlar"></div>
+      <div class="hint" id="zarKendiNot">Zarların</div>
+    </div>
+    <div class="pick-panel" id="zarKararPanel">
+      <div class="row">
+        <div>
+          <label class="field-label">Adet</label>
+          <div class="stepper"><button id="zAdetMinus">−</button><div class="val" id="zAdetVal">1</div><button id="zAdetPlus">+</button></div>
+        </div>
+        <div>
+          <label class="field-label">Yüz (zar değeri)</label>
+          <div class="pick-grid" id="zYuzGrid"></div>
+        </div>
+      </div>
+      <button class="btn btn-gold" id="btnZarIddiaEt">İDDİA ET</button>
+      <button class="btn btn-bad" id="btnZarYalan">YALAN! 🔥</button>
+    </div>
+    <div class="card-panel">
+      <label class="field-label">Oyuncular</label>
+      <ul class="player-list" id="zarOyuncular"></ul>
+    </div>
+  </div>
+
+  <!-- KART OYUNU -->
+  <div class="screen hidden" id="scr-kart">
+    <div class="turn-banner" id="kartTurBanner">—</div>
+    <div class="felt-table">
+      <div class="lamp-glow"></div>
+      <div class="claim-box">
+        <div class="claim-sub">Masadaki Rank</div>
+        <div class="claim-big" id="kartRankMetin">—</div>
+      </div>
+      <div class="table-pile" id="kartMasaYigini"></div>
+      <div class="claim-sub" id="kartSonIddia" style="text-align:center;">Masada açık iddia yok</div>
+    </div>
+    <div class="pick-panel hidden" id="kartElPanel">
+      <label class="field-label">Elin (atmak için seç)</label>
+      <div class="hand-row" id="kartElim"></div>
+      <button class="btn btn-gold" id="btnKartAt" disabled>Seçilenleri Kapalı At</button>
+    </div>
+    <div class="pick-panel hidden" id="kartItirazPanel">
+      <button class="btn btn-bad" id="btnKartYalan">YALAN! 🔥</button>
+      <button class="btn btn-felt" id="btnKartInan">İnanıyorum, ben de atarım</button>
+    </div>
+    <div class="bomb-box hidden" id="kartBombaKutu">
+      <div class="claim-sub">Ceza: Bomba Kutusu 💣</div>
+      <div class="hint" id="bombaNot">Düğmelerden birine bas…</div>
+      <div class="bomb-grid" id="bombaGrid"></div>
+    </div>
+    <div class="card-panel">
+      <label class="field-label">Oyuncular</label>
+      <ul class="player-list" id="kartOyuncular"></ul>
+    </div>
+  </div>
+
+  <!-- SKOR / OYUN SONU -->
+  <div class="screen hidden" id="scr-skor">
+    <h1 class="logo" style="font-size:28px;">🏆 Masa Kapandı</h1>
+    <div class="card-panel" id="skorKazananKutu" style="text-align:center;"></div>
+    <div class="card-panel">
+      <ul class="scoreboard" id="skorListe"></ul>
+    </div>
+    <button class="btn btn-gold" id="btnTekrarOyna">Tekrar Oyna</button>
+    <button class="btn btn-ghost" id="btnLobiyeDon">Lobiye Dön</button>
+  </div>
+
+  <!-- HOST AYRILDI -->
+  <div class="screen hidden" id="scr-koptu">
+    <h1 class="logo" style="font-size:24px;">Bağlantı Koptu</h1>
+    <div class="card-panel" id="koptuMetin" style="text-align:center;">Ev sahibi masadan ayrıldı.</div>
+    <button class="btn btn-gold" id="btnKoptuGeri">Lobiye Dön</button>
+  </div>
+
+  <footer class="credit">Yalancı Masası · hesapsız, linkle oynanır</footer>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+/* ======================================================================
+ * 1) Net kütüphanesi (net.js içeriği — AYNEN kopyalandı, değiştirilmedi)
+ * ==================================================================== */
+const Net = (() => {
+  let gid = "oyun", peer = null, hostConn = null, conns = {}, myId = null, hostId = null, roomCode = null;
+  let amHost = false, myName = "", mine = {}, roster = [], state = null, secretObj = null;
+  const L = { update: [], action: [], whisper: [], close: [], topics: {} };
+  const PREFIX = "dcoyun-v1-";
+  const clean = (s, n = 16) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, n);
+  const fire = (arr, ...a) => arr.forEach(fn => { try { fn(...a); } catch (e) { console.error(e); } });
+  const pid = code => PREFIX + gid + "-" + String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+  function init(gameId) { gid = String(gameId || "oyun").toLowerCase().replace(/[^a-z0-9]/g, ""); return typeof Peer !== "undefined"; }
+
+  function makePeer(id) {
+    return new Promise((res, rej) => {
+      if (typeof Peer === "undefined") return rej(new Error("Bağlantı kütüphanesi yüklenemedi. İnternetini kontrol et."));
+      const p = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 });
+      const t = setTimeout(() => { rej(new Error("Sunucuya bağlanılamadı, tekrar dene.")); try { p.destroy(); } catch (e) {} }, 15000);
+      p.on("open", i => { clearTimeout(t); res(p); });
+      p.on("error", e => { clearTimeout(t); rej(e); });
+    });
+  }
+
+  /* ---------- host ---------- */
+  function rosterPublic() { return roster.map(r => ({ peer: r.peer, name: r.name, mine: r.mine || {} })); }
+  function broadcast(msg, except) { Object.entries(conns).forEach(([id, c]) => { if (id !== except && c.open) { try { c.send(msg); } catch (e) {} } }); }
+  function sendRoster() { broadcast({ k: "r", r: rosterPublic() }); fire(L.update); }
+
+  async function host(name, code) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = true;
+    let tries = code ? 1 : 6, last;
+    while (tries-- > 0) {
+      const c = code ? String(code).toUpperCase() : randomCode();
+      try { peer = await makePeer(pid(c)); roomCode = c; break; }
+      catch (e) { last = e; if (e && e.type === "unavailable-id") { if (code) throw new Error("Bu kodla zaten bir oda var."); continue; } throw new Error(e && e.message || "Oda kurulamadı"); }
+    }
+    if (!peer) throw last || new Error("Oda kurulamadı");
+    myId = peer.id; hostId = myId;
+    roster = [{ peer: myId, name: myName, mine }];
+    peer.on("connection", conn => {
+      conn.on("open", () => {
+        conn.on("data", d => onHostData(conn, d));
+      });
+      conn.on("close", () => dropPeer(conn.peer));
+      conn.on("error", () => dropPeer(conn.peer));
+    });
+    peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    fire(L.update);
+    return roomCode;
+  }
+  function dropPeer(id) {
+    if (!conns[id]) return;
+    delete conns[id]; roster = roster.filter(r => r.peer !== id);
+    fire(L.action, id, { t: "_leave" }); sendRoster();
+  }
+  function onHostData(conn, d) {
+    if (!d || typeof d !== "object") return;
+    const id = conn.peer;
+    if (d.k === "hello") {
+      if (roster.length >= 16) { try { conn.send({ k: "full" }); } catch (e) {} setTimeout(() => conn.close(), 300); return; }
+      conns[id] = conn;
+      let nm = clean(d.name) || "Oyuncu"; const base = nm; let i = 2;
+      while (roster.some(r => r.name === nm)) nm = base.slice(0, 13) + " " + (i++);
+      roster = roster.filter(r => r.peer !== id).concat([{ peer: id, name: nm, mine: {} }]);
+      conn.send({ k: "welcome", me: id, host: myId, r: rosterPublic(), s: state });
+      sendRoster(); fire(L.action, id, { t: "_join" });
+      return;
+    }
+    if (!conns[id]) return;
+    if (d.k === "a") fire(L.action, id, d.a || {});
+    else if (d.k === "m") { const r = roster.find(x => x.peer === id); if (r) { r.mine = Object.assign({}, r.mine, d.m || {}); sendRoster(); } }
+  }
+
+  /* ---------- client ---------- */
+  async function join(code, name) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = false;
+    roomCode = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (roomCode.length < 3) throw new Error("Oda kodunu yaz.");
+    peer = await makePeer();
+    myId = peer.id;
+    return new Promise((res, rej) => {
+      let done = false;
+      const t = setTimeout(() => { if (!done) { done = true; rej(new Error("Oda bulunamadı ya da bağlantı kurulamadı.")); leave(); } }, 15000);
+      peer.on("error", e => { if (!done && e && e.type === "peer-unavailable") { done = true; clearTimeout(t); rej(new Error("Bu kodla oda yok.")); leave(); } });
+      const c = peer.connect(pid(roomCode), { reliable: true });
+      hostConn = c;
+      c.on("open", () => c.send({ k: "hello", name: myName }));
+      c.on("data", d => {
+        if (!d || typeof d !== "object") return;
+        if (d.k === "full") { if (!done) { done = true; clearTimeout(t); rej(new Error("Oda dolu.")); } return; }
+        if (d.k === "welcome") { hostId = d.host; roster = d.r || []; state = d.s; if (!done) { done = true; clearTimeout(t); res(true); } fire(L.update); return; }
+        if (d.k === "r") { roster = d.r || []; fire(L.update); }
+        else if (d.k === "s") { state = d.s; fire(L.update); }
+        else if (d.k === "e") { fire(L.topics[d.t] || [], d.d); }
+        else if (d.k === "w") { secretObj = d.w; fire(L.whisper, d.w); fire(L.update); }
+      });
+      c.on("close", () => { if (done) fire(L.close, "Ev sahibiyle bağlantı koptu."); });
+      peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    });
+  }
+
+  function leave() {
+    try { if (hostConn) hostConn.close(); } catch (e) {}
+    Object.values(conns).forEach(c => { try { c.close(); } catch (e) {} });
+    try { if (peer) peer.destroy(); } catch (e) {}
+    peer = null; hostConn = null; conns = {}; roster = []; state = null; secretObj = null; amHost = false; hostId = null; myId = null; mine = {};
+  }
+
+  /* ---------- ortak ---------- */
+  function publish(s) { if (!amHost) return; state = s; broadcast({ k: "s", s }); fire(L.update); }
+  function emit(topic, data) { if (!amHost) return; broadcast({ k: "e", t: topic, d: data }); fire(L.topics[topic] || [], data); }
+  function act(obj) {
+    if (amHost) { queueMicrotask(() => fire(L.action, myId, obj || {})); return; }
+    if (hostConn && hostConn.open) { try { hostConn.send({ k: "a", a: obj }); } catch (e) {} }
+  }
+  function whisper(id, obj) {
+    if (!amHost) return;
+    if (id === myId) { secretObj = obj; fire(L.whisper, obj); fire(L.update); return; }
+    const c = conns[id]; if (c && c.open) { try { c.send({ k: "w", w: obj }); } catch (e) {} }
+  }
+  function setMine(patch) {
+    mine = Object.assign({}, mine, patch);
+    if (amHost) { const r = roster.find(x => x.peer === myId); if (r) r.mine = Object.assign({}, r.mine, patch); sendRoster(); }
+    else if (hostConn && hostConn.open) { try { hostConn.send({ k: "m", m: patch }); } catch (e) {} }
+  }
+  function players() { return roster.map(r => ({ peer: r.peer, name: clean(r.name), isMe: r.peer === myId, isHost: r.peer === hostId, mine: r.mine || {} })); }
+  function randomCode() { return Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPRSTUVYZ"[Math.floor(Math.random() * 21)]).join(""); }
+  function inviteLink(code) { const u = new URL(location.href); u.searchParams.set("oda", code || roomCode || ""); return u.toString(); }
+  function codeFromUrl() { try { return (new URL(location.href).searchParams.get("oda") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); } catch (e) { return ""; } }
+
+  return {
+    init, host, join, leave, publish, emit, act, whisper, setMine, players, randomCode, inviteLink, codeFromUrl,
+    isHost: () => amHost, me: () => myId, code: () => roomCode, connected: () => !!(amHost ? peer : (hostConn && hostConn.open)),
+    state: () => state, secret: () => secretObj,
+    onUpdate: f => L.update.push(f), onAction: f => L.action.push(f), onWhisper: f => L.whisper.push(f), onClose: f => L.close.push(f),
+    on: (t, f) => (L.topics[t] = L.topics[t] || []).push(f)
+  };
+})();
+/* =================== /Net =================== */
+
+/* ======================================================================
+ * 2) SAF OYUN MANTIĞI (ağdan bağımsız, Node'da test edilebilir)
+ *    module.exports varsa (node --check / test ortamı) dışa aktarılır.
+ * ==================================================================== */
+const Logic = (() => {
+
+  // ---- ZAR YALANI ----
+  // claim: {count, face}  face:1-6
+  function compareDiceClaim(prev, next) {
+    if (!next || next.count < 1 || next.face < 1 || next.face > 6) return false;
+    if (!prev) return true; // ilk iddia her zaman geçerli
+    if (next.count !== prev.count) return next.count > prev.count;
+    return next.face > prev.face;
+  }
+  function maxDiceClaim(totalDice) { return { count: totalDice, face: 6 }; }
+  function countMatching(allDice, face, jokerOnes) {
+    if (jokerOnes && face !== 1) return allDice.filter(d => d === face || d === 1).length;
+    return allDice.filter(d => d === face).length;
+  }
+  function resolveDiceChallenge(allDice, claim, jokerOnes) {
+    const actual = countMatching(allDice, claim.face, jokerOnes);
+    return { actual, claimTrue: actual >= claim.count };
+  }
+
+  // ---- KART YALANI ----
+  const SUITS = ["♠", "♥", "♦", "♣"];
+  const RANKS = ["As", "2", "3", "4", "5", "6", "7", "8", "9", "10", "Vale", "Kız", "Papaz"];
+  function buildDeck() {
+    const deck = [];
+    for (const s of SUITS) for (const r of RANKS) deck.push({ rank: r, suit: s });
+    return deck;
+  }
+  function shuffle(arr, rng) {
+    rng = rng || Math.random;
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  // thrownCards: [{rank,suit}], claimedRank: string -> true ise iddia DOĞRU (tüm kartlar o rank)
+  function resolveCardChallenge(thrownCards, claimedRank) {
+    if (!thrownCards || !thrownCards.length) return false;
+    return thrownCards.every(c => c.rank === claimedRank);
+  }
+
+  // ---- BOMBA KUTUSU ----
+  // box: {pressed:0..6, exploded:bool}. Her basışta kalan düğme sayısı azalır (6,5,4,3,2,1) -> olasılık 1/kalan.
+  // rngFn opsiyonel (test için deterministik enjekte edilebilir)
+  function pressBombBox(box, rngFn) {
+    rngFn = rngFn || Math.random;
+    if (box.exploded) return { exploded: true, prob: 1 };
+    const remaining = 6 - box.pressed;
+    const prob = remaining > 0 ? 1 / remaining : 1;
+    const roll = rngFn();
+    const exploded = roll < prob;
+    box.pressed = Math.min(6, box.pressed + 1);
+    if (exploded) box.exploded = true;
+    return { exploded, prob };
+  }
+
+  return {
+    compareDiceClaim, maxDiceClaim, countMatching, resolveDiceChallenge,
+    SUITS, RANKS, buildDeck, shuffle, resolveCardChallenge, pressBombBox
+  };
+})();
+if (typeof module !== "undefined" && module.exports) { module.exports = Logic; }
+
+/* ======================================================================
+ * 3) UYGULAMA (lobi, Net bağlama, oyun ekranları, botlar)
+ * ==================================================================== */
+(function appMain(){
+if (typeof window === "undefined") return; // node --check / require edilirken UI çalışmasın
+
+const hasNet = Net.init("yalanci");
+const $ = id => document.getElementById(id);
+const show = id => { document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden")); $(id).classList.remove("hidden"); };
+const esc = s => String(s == null ? "" : s);
+
+/* ---------- ses ---------- */
+let muted = false;
+try { muted = localStorage.getItem("yalanci_muted") === "1"; } catch (e) {}
+let actx = null;
+function ac() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return actx; }
+function beep(freq, dur, type, vol) {
+  if (muted) return;
+  const ctx = ac(); if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type || "sine"; o.frequency.value = freq;
+  g.gain.value = (vol || 0.12);
+  o.connect(g); g.connect(ctx.destination);
+  const t = ctx.currentTime;
+  g.gain.setValueAtTime(g.gain.value, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.25));
+  o.start(t); o.stop(t + (dur || 0.25) + 0.02);
+}
+const snd = {
+  click: () => beep(520, 0.08, "triangle", 0.1),
+  claim: () => { beep(440, 0.1, "sine", 0.12); setTimeout(()=>beep(660,0.12,"sine",0.1),80); },
+  lie: () => { beep(180, 0.3, "sawtooth", 0.15); },
+  win: () => { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,0.25,"triangle",0.13), i*110)); },
+  lose: () => { beep(200,0.4,"sawtooth",0.14); },
+  boom: () => { beep(90,0.5,"sawtooth",0.22); setTimeout(()=>beep(60,0.4,"square",0.18),60); },
+  safe: () => beep(760,0.12,"sine",0.1),
+};
+function updateSoundBtn(){ $("btnSound").textContent = muted ? "🔇" : "🔊"; }
+$("btnSound").onclick = () => { muted = !muted; try{localStorage.setItem("yalanci_muted", muted?"1":"0");}catch(e){} updateSoundBtn(); };
+updateSoundBtn();
+
+function toast(msg) {
+  const el = document.createElement("div"); el.className = "toast"; el.textContent = msg;
+  $("toastRoot").appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+function confetti() {
+  const root = document.createElement("div"); root.className = "confetti";
+  const colors = ["#e8b94d","#ff7a3c","#3ecf7e","#f6d27a","#e8475a"];
+  for (let i=0;i<40;i++){
+    const s = document.createElement("span");
+    s.style.left = (Math.random()*100)+"%";
+    s.style.background = colors[i%colors.length];
+    s.style.animationDuration = (2+Math.random()*1.6)+"s";
+    s.style.animationDelay = (Math.random()*0.4)+"s";
+    root.appendChild(s);
+  }
+  document.body.appendChild(root);
+  setTimeout(()=>root.remove(), 3600);
+}
+function wakeLock() { try { if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(()=>{}); } catch(e){} }
+
+/* ---------- SVG çizimler ---------- */
+function dieSVG(val, dim) {
+  dim = dim || 40;
+  const pipPos = {
+    1: [[50,50]],
+    2: [[28,28],[72,72]],
+    3: [[28,28],[50,50],[72,72]],
+    4: [[28,28],[72,28],[28,72],[72,72]],
+    5: [[28,28],[72,28],[50,50],[28,72],[72,72]],
+    6: [[28,25],[72,25],[28,50],[72,50],[28,75],[72,75]]
+  };
+  const pips = (pipPos[val]||pipPos[1]).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="#2b1810"/>`).join("");
+  return `<svg class="die" style="width:${dim}px;height:${dim}px" viewBox="0 0 100 100">
+    <rect x="4" y="4" width="92" height="92" rx="18" fill="#f3e6c8" stroke="#8a6a3a" stroke-width="3"/>${pips}</svg>`;
+}
+function dieBackSVG(dim){
+  dim = dim || 40;
+  return `<svg class="die" style="width:${dim}px;height:${dim}px" viewBox="0 0 100 100">
+    <rect x="4" y="4" width="92" height="92" rx="18" fill="#3d2615" stroke="#1c0f07" stroke-width="3"/>
+    <text x="50" y="62" font-size="42" text-anchor="middle" fill="#8a6a3a">?</text></svg>`;
+}
+function cardSVG(rank, suit, faceUp, dim) {
+  const w = dim || 52, h = w*1.42;
+  if (!faceUp) {
+    return `<svg class="card-svg" style="width:${w}px;height:${h}px" viewBox="0 0 52 74">
+      <rect class="face" x="2" y="2" width="48" height="70" rx="7" fill="#2b1810" stroke="#e8b94d" stroke-width="2"/>
+      <path d="M8 8 L44 66 M44 8 L8 66" stroke="#e8b94d" stroke-width="1.4" opacity=".35"/>
+      <circle cx="26" cy="37" r="12" fill="none" stroke="#e8b94d" stroke-width="1.6" opacity=".6"/>
+    </svg>`;
+  }
+  const red = suit === "♥" || suit === "♦";
+  const col = red ? "#c23046" : "#20160f";
+  return `<svg class="card-svg" style="width:${w}px;height:${h}px" viewBox="0 0 52 74">
+    <rect class="face" x="2" y="2" width="48" height="70" rx="7" fill="#fbf4e3" stroke="#a9825a" stroke-width="1.6"/>
+    <text x="7" y="19" font-size="13" font-weight="800" fill="${col}">${esc(rank)}</text>
+    <text x="7" y="32" font-size="13" fill="${col}">${suit}</text>
+    <text x="26" y="48" font-size="20" text-anchor="middle" fill="${col}">${suit}</text>
+  </svg>`;
+}
+
+/* ---------- state ---------- */
+const L = Logic;
+let soloMode = false;           // true: botlarla, ağsız
+let myName = "";
+try { myName = localStorage.getItem("yalanci_name") || ""; } catch(e){}
+$("inpName").value = myName;
+
+let G = null;         // host otoritesinde oyun durumu (host her zaman burada tutar)
+let myId = null;      // bu cihazın oyuncu id'si
+let mySecret = null;  // bu cihaza gelen gizli veri (whisper)
+let lastRenderedTurnKey = null;
+let botTimer = null;
+
+function amHost() { return soloMode ? true : Net.isHost(); }
+function state() { return soloMode ? G : Net.state(); }
+function myPeerId() { return soloMode ? "me" : Net.me(); }
+
+function pub(s) { if (soloMode) { G = s; render(); } else { Net.publish(s); } }
+function sendAct(obj) {
+  if (soloMode) { applyAction(myPeerId(), obj); }
+  else { Net.act(obj); }
+}
+function sendSecret(pid, obj) {
+  if (soloMode) { if (pid === "me") { mySecret = obj; render(); } return; }
+  Net.whisper(pid, obj);
+}
+
+/* ---------- lobi ekranı ---------- */
+$("tabHost").onclick = () => { $("tabHost").classList.add("active"); $("tabJoin").classList.remove("active"); $("paneHost").classList.remove("hidden"); $("paneJoin").classList.add("hidden"); };
+$("tabJoin").onclick = () => { $("tabJoin").classList.add("active"); $("tabHost").classList.remove("active"); $("paneJoin").classList.remove("hidden"); $("paneHost").classList.add("hidden"); };
+
+const urlCode = Net.codeFromUrl();
+if (urlCode) { $("tabJoin").click(); $("inpCode").value = urlCode; }
+
+function saveName() { myName = $("inpName").value.trim().slice(0,14); try{localStorage.setItem("yalanci_name", myName);}catch(e){} }
+
+$("btnHost").onclick = async () => {
+  saveName();
+  $("lobiErr").textContent = ""; $("lobiLoading").classList.remove("hidden");
+  try {
+    if (!hasNet) throw new Error("Bağlantı kütüphanesi yüklenemedi, internetini kontrol et.");
+    const code = await Net.host(myName || "Ev Sahibi");
+    enterRoom(code);
+  } catch (e) { $("lobiErr").textContent = e.message || "Oda kurulamadı."; }
+  $("lobiLoading").classList.add("hidden");
+};
+$("btnJoin").onclick = async () => {
+  saveName();
+  const code = $("inpCode").value.trim();
+  $("lobiErr").textContent = ""; $("lobiLoading").classList.remove("hidden");
+  try {
+    if (!hasNet) throw new Error("Bağlantı kütüphanesi yüklenemedi, internetini kontrol et.");
+    await Net.join(code, myName || "Oyuncu");
+    enterRoom(Net.code());
+  } catch (e) { $("lobiErr").textContent = e.message || "Katılınamadı."; }
+  $("lobiLoading").classList.add("hidden");
+};
+$("btnSolo").onclick = () => { saveName(); startSolo(); };
+
+function enterRoom(code) {
+  soloMode = false;
+  $("odaKod").textContent = code;
+  $("inpInviteLink").value = Net.inviteLink(code);
+  show("scr-oda");
+  renderRoom();
+}
+$("btnCopyLink").onclick = () => {
+  const val = $("inpInviteLink").value;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(val).then(()=>toast("Link kopyalandı!")).catch(()=>fallbackCopy(val));
+  } else fallbackCopy(val);
+};
+function fallbackCopy(val) {
+  const i = $("inpInviteLink"); i.removeAttribute("readonly"); i.select();
+  try { document.execCommand("copy"); toast("Link kopyalandı!"); } catch(e){ toast("Kopyalanamadı, elle seç."); }
+  i.setAttribute("readonly","");
+}
+
+function renderRoom() {
+  const players = Net.players();
+  $("odaOyuncular").innerHTML = players.map(p =>
+    `<li><div class="avatar">${esc(p.name.slice(0,1)).toUpperCase()}</div><span>${esc(p.name)}</span>${p.isMe?" (sen)":""}${p.isHost?'<span class="crown">👑</span>':""}</li>`
+  ).join("");
+  const panel = $("odaHostPanel");
+  if (Net.isHost()) {
+    panel.innerHTML = `<button class="btn btn-gold" id="btnDevamSetup">Oyunu Ayarla &amp; Başlat →</button>`;
+    $("btnDevamSetup").onclick = () => showSetup();
+    $("odaBeklemeNotu").classList.add("hidden");
+  } else {
+    panel.innerHTML = "";
+    $("odaBeklemeNotu").classList.remove("hidden");
+  }
+  const st = Net.state();
+  if (st && st.screen && st.screen !== "lobi") { myId = Net.me(); render(); }
+}
+Net.onUpdate(() => {
+  if (soloMode) return;
+  if (!$("scr-oda").classList.contains("hidden") || $("scr-oda").parentElement) {
+    // sadece lobi görünümündeyken oda ekranını güncelle; oyun başladıysa render() üzerinden gider
+  }
+  const st = Net.state();
+  if (!st || st.screen === "lobi" || !st.screen) { renderRoom(); return; }
+  myId = Net.me(); render();
+});
+Net.onWhisper((obj) => { mySecret = obj; render(); });
+Net.onClose((reason) => {
+  if (botTimer) clearInterval(botTimer);
+  $("koptuMetin").textContent = reason || "Ev sahibi masadan ayrıldı.";
+  show("scr-koptu");
+});
+Net.onAction((peer, act) => {
+  if (!Net.isHost()) return;
+  if (act.t === "_join") { onPlayerJoin(peer); return; }
+  if (act.t === "_leave") { onPlayerLeave(peer); return; }
+  applyAction(peer, act);
+});
+$("btnKoptuGeri").onclick = () => location.reload();
+
+/* ---------- oyun kurulumu (setup ekranı) ---------- */
+let setupMode = "dice", setupJoker = true, setupBotCount = 3;
+function showSetup() {
+  show("scr-kurulum");
+  $("modeCardDice").classList.toggle("selected", setupMode==="dice");
+  $("modeCardCards").classList.toggle("selected", setupMode==="cards");
+  $("ayarDice").classList.toggle("hidden", setupMode!=="dice");
+  $("ayarBot").classList.toggle("hidden", !soloMode);
+  $("botVal").textContent = setupBotCount;
+  $("swJoker").classList.toggle("on", setupJoker);
+}
+$("modeCardDice").onclick = () => { setupMode="dice"; showSetup(); };
+$("modeCardCards").onclick = () => { setupMode="cards"; showSetup(); };
+$("swJoker").onclick = () => { setupJoker = !setupJoker; showSetup(); };
+$("botMinus").onclick = () => { setupBotCount = Math.max(1, setupBotCount-1); showSetup(); };
+$("botPlus").onclick = () => { setupBotCount = Math.min(7, setupBotCount+1); showSetup(); };
+$("btnKuralGorSetup").onclick = () => openRules(setupMode);
+
+function startSolo() {
+  soloMode = true; myId = "me";
+  show("scr-kurulum"); showSetup();
+}
+$("btnBaslat").onclick = () => {
+  wakeLock();
+  if (soloMode) initGame(setupMode, { jokerOnes: setupJoker, botCount: setupBotCount, solo:true });
+  else initGame(setupMode, { jokerOnes: setupJoker, botCount:0, solo:false });
+};
+
+/* ---------- oyuncu listesi (host tarafı oyun-özel) ---------- */
+function basePlayersList() {
+  if (soloMode) {
+    const list = [{ id:"me", name: myName || "Sen", isBot:false }];
+    for (let i=1;i<=setupBotCount;i++) list.push({ id:"bot"+i, name: BOT_NAMES[(i-1)%BOT_NAMES.length], isBot:true });
+    return list;
+  }
+  return Net.players().map(p => ({ id:p.peer, name:p.name, isBot:false }));
+}
+const BOT_NAMES = ["Kadir Abi","Deli Fikret","Zeliha Teyze","Sarhoş Mehmet","Kumarbaz Ali","Cingöz Veli","Tilki Nazan"];
+
+function onPlayerJoin(peer) {
+  if (!G) return; // henüz oyun başlamadı, roster zaten Net üzerinden gidiyor
+  // oyun ortasında katılan izleyici kalır (basitlik için sonraki oyuna eklenmez)
+}
+function onPlayerLeave(peer) {
+  if (!G) return;
+  const pl = G.players.find(p=>p.id===peer);
+  if (pl && pl.alive) { pl.alive = false; pl.left = true; checkGameOver(); pub(G); }
+}
+
+/* ============================================================
+ * OYUN BAŞLAT
+ * ========================================================== */
+function initGame(mode, opts) {
+  const players = basePlayersList().map(p => Object.assign({}, p, { alive:true }));
+  if (mode === "dice") {
+    G = {
+      screen: "dice", mode:"dice", jokerOnes: !!opts.jokerOnes,
+      players: players.map(p => Object.assign({}, p, { dice:5 })),
+      turnIdx: 0, claim: null, lastLoserIdx: null, round:1, log: []
+    };
+    dealDiceSecrets();
+  } else {
+    G = {
+      screen: "cards", mode:"cards",
+      players: players.map(p => Object.assign({}, p, { box:{pressed:0, exploded:false} })),
+      turnIdx: 0, rank: null, lastPlay: null, startIdx: 0, hands:{}, pile:[], round:1
+    };
+    newCardRound();
+  }
+  myId = soloMode ? "me" : Net.me();
+  pub(G);
+  startBotLoopIfNeeded();
+}
+
+/* ============================================================
+ * ZAR YALANI
+ * ========================================================== */
+function rollDiceFor(count){ return Array.from({length:count}, ()=>1+Math.floor(Math.random()*6)); }
+function dealDiceSecrets() {
+  G.players.filter(p=>p.alive).forEach(p => {
+    const vals = rollDiceFor(p.dice);
+    diceSecretsByPlayer[p.id] = vals;
+    sendSecret(p.id, { kind:"zar", values: vals });
+  });
+}
+let diceSecretsByPlayer = {}; // sadece host RAM'inde; publish edilen G objesine asla konmaz
+
+function allAliveDiceFlat() {
+  let all = [];
+  G.players.filter(p=>p.alive).forEach(p => { all = all.concat(diceSecretsByPlayer[p.id] || []); });
+  return all;
+}
+function totalDiceAlive() { return G.players.filter(p=>p.alive).reduce((a,p)=>a+p.dice,0); }
+function aliveOrder() { return G.players.filter(p=>p.alive); }
+function nextAliveIdx(fromIdx) {
+  const n = G.players.length;
+  let i = fromIdx;
+  for (let k=0;k<n;k++) { i = (i+1)%n; if (G.players[i].alive) return i; }
+  return fromIdx;
+}
+
+function applyDiceAction(pid, act) {
+  const order = aliveOrder();
+  const curPlayer = G.players[G.turnIdx];
+  if (!curPlayer || curPlayer.id !== pid || !curPlayer.alive) return; // sırası değil
+  if (act.t === "iddia") {
+    const claim = { count: Math.max(1, act.count|0), face: Math.max(1, Math.min(6, act.face|0)) };
+    const total = totalDiceAlive();
+    if (claim.count > total) return;
+    if (!L.compareDiceClaim(G.claim, claim)) return;
+    G.claim = claim; G.claimBy = pid;
+    G.turnIdx = nextAliveIdx(G.turnIdx);
+    pub(G);
+  } else if (act.t === "yalan") {
+    if (!G.claim) return;
+    const allDice = allAliveDiceFlat();
+    const res = L.resolveDiceChallenge(allDice, G.claim, G.jokerOnes);
+    const loserId = res.claimTrue ? pid : G.claimBy;
+    const loser = G.players.find(p=>p.id===loserId);
+    G.revealed = { dice: Object.assign({}, diceSecretsByPlayer), claim: G.claim, actual: res.actual, claimTrue: res.claimTrue, loser: loserId, challenger: pid };
+    if (loser) { loser.dice = Math.max(0, loser.dice-1); if (loser.dice<=0) loser.alive=false; }
+    pub(G);
+    setTimeout(() => {
+      if (!G || checkGameOver()) return;
+      // yeni tur: kaybedenden başla
+      const loserIdx = G.players.findIndex(p=>p.id===loserId);
+      G.turnIdx = G.players[loserIdx] && G.players[loserIdx].alive ? loserIdx : nextAliveIdx(loserIdx);
+      G.claim = null; G.claimBy = null; G.revealed = null; G.round++;
+      dealDiceSecrets();
+      pub(G);
+      startBotLoopIfNeeded();
+    }, 3200);
+  }
+}
+
+/* ============================================================
+ * KART YALANI
+ * ========================================================== */
+let cardHandsByPlayer = {}; // host-only gerçek eller (publish edilmez)
+function newCardRound() {
+  const deck = L.shuffle(L.buildDeck());
+  const alive = G.players.filter(p=>p.alive);
+  G.rank = L.RANKS[Math.floor(Math.random()*L.RANKS.length)];
+  let di = 0;
+  alive.forEach(p => { cardHandsByPlayer[p.id] = deck.slice(di, di+5); di += 5; sendSecret(p.id, { kind:"el", cards: cardHandsByPlayer[p.id] }); });
+  G.lastPlay = null;
+  G.pile = [];
+  const startIdx = G.players.findIndex(p=>p.id===alive[0].id);
+  G.turnIdx = startIdx;
+  G.startIdx = startIdx;
+}
+function nextAliveIdxCards(fromIdx) { return nextAliveIdx(fromIdx); }
+
+function applyCardAction(pid, act) {
+  if (act.t === "bombaBas") {
+    // bomba kutusuna basmak sıradaki oyuncuya bağlı değil: cezayı alan kişi her zaman basabilir
+    if (G.pendingPenalty !== pid) return;
+    const p = G.players.find(x=>x.id===pid);
+    if (!p || p.box.exploded) return;
+    const res = L.pressBombBox(p.box);
+    G.lastBombResult = { who:pid, exploded: res.exploded, prob: res.prob, pressed: p.box.pressed };
+    if (res.exploded) { p.alive = false; }
+    G.pendingPenalty = null;
+    pub(G);
+    setTimeout(() => {
+      if (!G || checkGameOver()) return;
+      G.revealed = null; G.lastBombResult = null;
+      if (!G.players[G.turnIdx] || !G.players[G.turnIdx].alive) G.turnIdx = nextAliveIdxCards(G.turnIdx);
+      if (G.turnIdx === G.startIdx || G.roundEndingSoon) { G.roundEndingSoon=false; newCardRound(); }
+      pub(G);
+      startBotLoopIfNeeded();
+    }, 2600);
+    return;
+  }
+  const curPlayer = G.players[G.turnIdx];
+  if (!curPlayer || curPlayer.id !== pid || !curPlayer.alive) return;
+  if (act.t === "at") {
+    if (curPlayer.box.exploded) return;
+    const idxs = Array.isArray(act.idxs) ? act.idxs.slice(0,3) : [];
+    const hand = cardHandsByPlayer[pid] || [];
+    if (!idxs.length || idxs.length>3) return;
+    if (idxs.some(i => i<0 || i>=hand.length)) return;
+    const uniq = Array.from(new Set(idxs));
+    const thrown = uniq.map(i=>hand[i]);
+    const remaining = hand.filter((_,i)=>!uniq.includes(i));
+    cardHandsByPlayer[pid] = remaining;
+    sendSecret(pid, { kind:"el", cards: remaining });
+    G.lastPlay = { by: pid, count: thrown.length, cards: thrown, claimedRank: G.rank };
+    G.pile.push({ by: pid, count: thrown.length });
+    G.turnIdx = nextAliveIdxCards(G.turnIdx);
+    if (G.turnIdx === G.startIdx) {
+      // tam tur döndü, kimse itiraz etmedi -> yeni rank (araya bir itiraz girerse bu iptal olur)
+      G.roundEndingSoon = true;
+      setTimeout(() => {
+        if (!G || !G.roundEndingSoon) return; // araya itiraz girdi, o akış hallediyor
+        G.roundEndingSoon = false;
+        if (!checkGameOver()) { newCardRound(); pub(G); startBotLoopIfNeeded(); }
+      }, 1800);
+    }
+    pub(G);
+  } else if (act.t === "yalan") {
+    if (!G.lastPlay) return;
+    const lp = G.lastPlay;
+    const claimTrue = L.resolveCardChallenge(lp.cards, lp.claimedRank);
+    const loserId = claimTrue ? pid : lp.by;
+    G.revealed = { cards: lp.cards, claimedRank: lp.claimedRank, claimTrue, loser: loserId, challenger: pid, by: lp.by };
+    G.lastPlay = null;
+    G.pendingPenalty = loserId;
+    G.roundEndingSoon = false; // bekleyen "tur döndü" zamanlayıcısını iptal et, akışı biz devralıyoruz
+    pub(G);
+  }
+}
+
+/* ---------- ortak aksiyon yönlendirme ---------- */
+function applyAction(pid, act) {
+  if (!G || !amHost()) return;
+  if (act.t === "_join" || act.t === "_leave") return;
+  if (G.mode === "dice") applyDiceAction(pid, act);
+  else if (G.mode === "cards") applyCardAction(pid, act);
+}
+
+function checkGameOver() {
+  const alive = G.players.filter(p=>p.alive);
+  if (alive.length <= 1) {
+    G.screen = "over";
+    G.winner = alive[0] ? alive[0].id : null;
+    pub(G);
+    if (botTimer) { clearInterval(botTimer); botTimer=null; }
+    return true;
+  }
+  return false;
+}
+
+/* ============================================================
+ * BOTLAR (sadece solo modda, host=insan botların hamlesini üretir)
+ * ========================================================== */
+function startBotLoopIfNeeded() {
+  if (botTimer) { clearInterval(botTimer); botTimer=null; }
+  if (!soloMode) return;
+  botTimer = setInterval(botTick, 1400);
+}
+function botTick() {
+  if (!G || G.screen === "over") { if(botTimer){clearInterval(botTimer);botTimer=null;} return; }
+  if (G.mode === "cards" && G.pendingPenalty) {
+    // bomba kutusuna basmak sıraya bağlı değil: ceza kimdeyse o basar
+    const penal = G.players.find(p => p.id === G.pendingPenalty);
+    if (penal && penal.isBot && penal.alive) botBombMove(penal);
+    return; // insan oyuncunun basmasını bekliyoruz
+  }
+  const cur = G.players[G.turnIdx];
+  if (!cur || !cur.isBot || !cur.alive) return;
+  if (G.mode === "dice") botDiceMove(cur);
+  else botCardMove(cur);
+}
+function botDiceMove(bot) {
+  const total = totalDiceAlive();
+  const bluffChance = 0.35;
+  if (G.claim) {
+    const myDice = diceSecretsByPlayer[bot.id] || [];
+    const est = estimateDiceCount(bot.id, G.claim.face);
+    const safe = est >= G.claim.count * 0.8;
+    if (!safe && Math.random() > bluffChance) { sendAct_asBot(bot.id, {t:"yalan"}); return; }
+    const next = raiseDiceClaim(G.claim, total);
+    if (!next) { sendAct_asBot(bot.id, {t:"yalan"}); return; }
+    sendAct_asBot(bot.id, {t:"iddia", count: next.count, face: next.face});
+  } else {
+    const face = 2 + Math.floor(Math.random()*5);
+    const count = Math.max(1, Math.min(total, 1 + Math.floor(Math.random()*2)));
+    sendAct_asBot(bot.id, {t:"iddia", count, face});
+  }
+}
+function estimateDiceCount(botId, face) {
+  const mine = diceSecretsByPlayer[botId] || [];
+  let known = L.countMatching(mine, face, G.jokerOnes);
+  const others = totalDiceAlive() - mine.length;
+  const p = G.jokerOnes && face!==1 ? 2/6 : 1/6;
+  return known + others*p;
+}
+function raiseDiceClaim(prev, total) {
+  if (prev.count < total) { return { count: prev.count+1, face: prev.face }; }
+  if (prev.face < 6) return { count: prev.count, face: prev.face+1 };
+  return null;
+}
+function botCardMove(bot) {
+  if (G.lastPlay && G.lastPlay.by !== bot.id) {
+    const believed = Math.random() < 0.55;
+    if (!believed) { sendAct_asBot(bot.id, {t:"yalan"}); return; }
+  }
+  const hand = cardHandsByPlayer[bot.id] || [];
+  if (!hand.length) { sendAct_asBot(bot.id, {t:"yalan"}); return; }
+  const n = Math.min(hand.length, 1+Math.floor(Math.random()*3));
+  const idxs = Array.from({length:n}, (_,i)=>i);
+  sendAct_asBot(bot.id, {t:"at", idxs});
+}
+function botBombMove(bot) {
+  sendAct_asBot(bot.id, {t:"bombaBas"});
+}
+function sendAct_asBot(botId, act) { applyAction(botId, act); }
+
+/* ============================================================
+ * RENDER
+ * ========================================================== */
+function render() {
+  const st = state();
+  if (!st || !st.screen) return;
+  if (st.screen === "over") { renderOver(st); return; }
+  if (st.screen === "dice") { show("scr-zar"); renderDice(st); return; }
+  if (st.screen === "cards") { show("scr-kart"); renderCards(st); return; }
+}
+
+function playerName(st, id) { const p = st.players.find(x=>x.id===id); return p ? p.name : "?"; }
+
+function renderDice(st) {
+  const me = st.players.find(p=>p.id===myId);
+  const cur = st.players[st.turnIdx];
+  $("zarTurBanner").textContent = cur ? (cur.id===myId ? "Senin sıran!" : cur.name + " oynuyor…") : "";
+  $("zarIddiaMetin").textContent = st.claim ? `En az ${st.claim.count} tane "${st.claim.face}" var` : "Henüz iddia yok — ilk iddiayı yap";
+  // kendi zarların
+  const mySecretDice = (mySecret && mySecret.kind==="zar") ? mySecret.values : (soloMode ? (diceSecretsByPlayer["me"]||[]) : []);
+  $("zarKendiZarlar").innerHTML = (mySecretDice.length? mySecretDice : Array(me?me.dice:0).fill(0)).map(v => v? dieSVG(v) : dieBackSVG()).join("");
+  $("zarKendiNot").textContent = me ? `Zarların (${me.dice} adet, ${me.alive?"oyunda":"elendi"})` : "";
+  // oyuncu listesi
+  $("zarOyuncular").innerHTML = st.players.map(p => `
+    <li class="${p.alive?'':'dead'}"><div class="avatar">${esc(p.name.slice(0,1)).toUpperCase()}</div>
+      <span>${esc(p.name)}${p.id===myId?' (sen)':''}</span>
+      <span class="pill">${p.dice}🎲</span>
+    </li>`).join("");
+  // karar paneli
+  const myTurn = cur && cur.id===myId && cur.alive;
+  $("zarKararPanel").classList.toggle("hidden", !myTurn);
+  if (myTurn) {
+    const total = st.players.filter(p=>p.alive).reduce((a,p)=>a+p.dice,0);
+    if (!$("zYuzGrid").dataset.built) {
+      $("zYuzGrid").innerHTML = [1,2,3,4,5,6].map(f=>`<div class="pick-cell" data-f="${f}">${f}</div>`).join("");
+      $("zYuzGrid").dataset.built = "1";
+      $("zYuzGrid").querySelectorAll(".pick-cell").forEach(c => c.onclick = () => {
+        $("zYuzGrid").querySelectorAll(".pick-cell").forEach(x=>x.classList.remove("sel"));
+        c.classList.add("sel"); zSelFace = +c.dataset.f;
+      });
+    }
+    if (zSelFace == null) { zSelFace = st.claim ? st.claim.face : 2; }
+    $("zYuzGrid").querySelectorAll(".pick-cell").forEach(c => c.classList.toggle("sel", +c.dataset.f===zSelFace));
+    if (zSelCount == null) zSelCount = st.claim ? st.claim.count+1 : 1;
+    zSelCount = Math.max(1, Math.min(total, zSelCount));
+    $("zAdetVal").textContent = zSelCount;
+    $("btnZarYalan").classList.toggle("hidden", !st.claim);
+  }
+}
+let zSelFace = null, zSelCount = null;
+$("zAdetMinus").onclick = () => { zSelCount = Math.max(1, (zSelCount||1)-1); render(); };
+$("zAdetPlus").onclick = () => { zSelCount = (zSelCount||1)+1; render(); };
+$("btnZarIddiaEt").onclick = () => {
+  snd.claim();
+  sendAct({ t:"iddia", count: zSelCount, face: zSelFace });
+};
+$("btnZarYalan").onclick = () => { snd.lie(); sendAct({ t:"yalan" }); };
+
+// zar açılış efekti (revealed)
+let lastRevealKeyDice = null;
+function watchDiceReveal() {
+  const st = state();
+  if (!st || st.mode!=="dice") return;
+  if (st.revealed && JSON.stringify(st.revealed) !== lastRevealKeyDice) {
+    lastRevealKeyDice = JSON.stringify(st.revealed);
+    const r = st.revealed;
+    const allVals = [];
+    Object.values(r.dice).forEach(arr => allVals.push(...arr));
+    const msg = `${playerName(st,r.challenger)} "YALAN!" dedi → gerçek: ${r.actual} tane. İddia ${r.claimTrue?"DOĞRU ÇIKTI":"YALANDI"}! ${playerName(st,r.loser)} bir zar kaybetti.`;
+    toast(msg);
+    if (r.loser === myId) { snd.lose(); document.body.classList.add("shake"); setTimeout(()=>document.body.classList.remove("shake"),400); }
+    else snd.win();
+  }
+}
+
+function renderCards(st) {
+  const me = st.players.find(p=>p.id===myId);
+  const cur = st.players[st.turnIdx];
+  $("kartTurBanner").textContent = cur ? (cur.id===myId ? "Senin sıran!" : cur.name + " oynuyor…") : "";
+  $("kartRankMetin").textContent = st.rank || "—";
+  $("kartMasaYigini").innerHTML = (st.pile||[]).slice(-6).map(()=>cardSVG("","",false,44)).join("");
+  $("kartSonIddia").textContent = st.lastPlay ? `${playerName(st,st.lastPlay.by)}: "${st.lastPlay.count} tane ${st.rank} attım"` : "Masada açık iddia yok";
+
+  const myHand = (mySecret && mySecret.kind==="el") ? mySecret.cards : (soloMode ? (cardHandsByPlayer["me"]||[]) : []);
+  const myTurn = cur && cur.id===myId && cur.alive;
+  const canChallenge = myTurn && st.lastPlay && st.lastPlay.by !== myId;
+  const canThrow = myTurn && (!st.lastPlay || st.lastPlay.by === myId ? false : false) || (myTurn && !st.pendingPenalty);
+
+  $("kartElPanel").classList.toggle("hidden", !(myTurn && !st.pendingPenalty && (!st.lastPlay || canChallenge)) || !myHand.length);
+  $("kartItirazPanel").classList.toggle("hidden", !canChallenge);
+
+  $("kartElim").innerHTML = myHand.map((c,i)=>`<div class="hand-card" data-i="${i}">${cardSVG(c.rank,c.suit,true,50)}</div>`).join("");
+  let selected = new Set();
+  $("kartElim").querySelectorAll(".hand-card").forEach(el => {
+    el.onclick = () => {
+      const i = +el.dataset.i;
+      if (selected.has(i)) selected.delete(i); else { if (selected.size>=3) return; selected.add(i); }
+      el.classList.toggle("sel");
+      $("btnKartAt").disabled = selected.size===0;
+      $("btnKartAt").dataset.idxs = JSON.stringify([...selected]);
+    };
+  });
+  $("btnKartAt").disabled = true;
+
+  // bomba kutusu
+  const needsBomb = st.pendingPenalty === myId;
+  $("kartBombaKutu").classList.toggle("hidden", !needsBomb);
+  if (needsBomb) {
+    const p = st.players.find(x=>x.id===myId);
+    if (!$("bombaGrid").dataset.n || $("bombaGrid").dataset.n !== String(p.box.pressed)) {
+      $("bombaGrid").dataset.n = String(p.box.pressed);
+      $("bombaGrid").innerHTML = Array.from({length:6},(_,i)=>`<button class="bomb-btn" data-i="${i}" ${i<p.box.pressed?'disabled':''}>${i<p.box.pressed?'✓':'💣'}</button>`).join("");
+      $("bombaGrid").querySelectorAll(".bomb-btn").forEach(b => b.onclick = () => {
+        $("bombaGrid").querySelectorAll(".bomb-btn").forEach(x=>x.disabled=true);
+        sendAct({ t:"bombaBas" });
+      });
+    }
+    $("bombaNot").textContent = `${p.box.pressed}/6 düğmeye basıldı — risk artıyor!`;
+  }
+
+  $("kartOyuncular").innerHTML = st.players.map(p => `
+    <li class="${p.alive?'':'dead'}"><div class="avatar">${esc(p.name.slice(0,1)).toUpperCase()}</div>
+      <span>${esc(p.name)}${p.id===myId?' (sen)':''}</span>
+      <span class="pill ${p.alive?'':'out'}">${p.alive? (p.box.pressed+'/6 💣') : 'ELENDİ'}</span>
+    </li>`).join("");
+
+  watchCardReveal(st);
+  watchBombResult(st);
+}
+$("btnKartAt").onclick = () => {
+  const idxs = JSON.parse($("btnKartAt").dataset.idxs || "[]");
+  if (!idxs.length) return;
+  snd.claim();
+  sendAct({ t:"at", idxs });
+};
+$("btnKartYalan").onclick = () => { snd.lie(); sendAct({ t:"yalan" }); };
+$("btnKartInan").onclick = () => {
+  const st = state();
+  const myHand = (mySecret && mySecret.kind==="el") ? mySecret.cards : (soloMode? (cardHandsByPlayer["me"]||[]):[]);
+  if (!myHand.length) { sendAct({t:"yalan"}); return; }
+  sendAct({ t:"at", idxs:[0] });
+};
+
+let lastRevealKeyCard = null;
+function watchCardReveal(st) {
+  if (st.revealed && JSON.stringify(st.revealed) !== lastRevealKeyCard) {
+    lastRevealKeyCard = JSON.stringify(st.revealed);
+    const r = st.revealed;
+    const gercek = r.cards.map(c=>c.rank+c.suit).join(", ");
+    toast(`Kartlar açıldı: ${gercek} → iddia ${r.claimTrue?"DOĞRUYMUŞ":"YALANMIŞ"}! Ceza: ${playerName(st,r.loser)} bomba kutusuna basacak.`);
+    if (r.loser===myId) snd.lie(); else snd.win();
+  }
+}
+let lastBombKey = null;
+function watchBombResult(st) {
+  if (st.lastBombResult && JSON.stringify(st.lastBombResult) !== lastBombKey) {
+    lastBombKey = JSON.stringify(st.lastBombResult);
+    const r = st.lastBombResult;
+    if (r.exploded) { toast(`💥 BUM! ${playerName(st,r.who)} elendi!`); snd.boom(); }
+    else { toast(`😅 ${playerName(st,r.who)} kurtuldu… (${r.pressed}/6)`); snd.safe(); }
+  }
+}
+
+function renderOver(st) {
+  show("scr-skor");
+  if (botTimer) { clearInterval(botTimer); botTimer=null; }
+  const winner = st.players.find(p=>p.id===st.winner);
+  $("skorKazananKutu").innerHTML = winner ? `<div style="font-size:40px;">👑</div><div style="font-size:20px;font-weight:900;color:var(--gold2)">${esc(winner.name)} kazandı!</div>` : `<div>Oyun bitti.</div>`;
+  $("skorListe").innerHTML = st.players.map(p => `
+    <li class="${p.id===st.winner?'winner':''}"><div class="avatar">${esc(p.name.slice(0,1)).toUpperCase()}</div>
+      <span>${esc(p.name)}</span>
+      <span class="pill ${p.alive?'':'out'}">${p.alive?'Hayatta':'Elendi'}</span>
+    </li>`).join("");
+  if (winner && winner.id===myId) { confetti(); snd.win(); }
+}
+$("btnTekrarOyna").onclick = () => {
+  if (amHost()) {
+    diceSecretsByPlayer = {}; cardHandsByPlayer = {};
+    showSetup();
+    G = null;
+    if (!soloMode) pub({ screen:"lobi", players:[] });
+  }
+};
+$("btnLobiyeDon").onclick = () => location.reload();
+
+/* periyodik izleme (reveal efektleri state her publish edildiğinde render tetiklenir) */
+const _origRender = render;
+render = function(){ _origRender(); watchDiceReveal(); };
+
+/* ---------- kural penceresi ---------- */
+function openRules(mode) {
+  const root = $("modalRoot");
+  const diceRules = `
+    <h2>🎲 Zar Yalanı — Kurallar</h2>
+    <ul>
+      <li>Her oyuncuya 5 gizli zar dağıtılır, sadece sen kendi zarlarını görürsün.</li>
+      <li>Sırayla "en az <b>X</b> tane <b>Y</b> var" diye iddia edilir (tüm oyuncuların zarları toplamında).</li>
+      <li>Her yeni iddia bir öncekinden büyük olmalı: ya adet artmalı, ya da adet aynı kalıp yüz değeri artmalı.</li>
+      <li>İddiaya inanmıyorsan "YALAN!" de — tüm zarlar açılır. İddia doğruysa itiraz eden bir zar kaybeder, yanlışsa iddia sahibi kaybeder.</li>
+      <li>"1'ler joker" açıksa, 1 yazan zarlar her sayıya dahil edilir.</li>
+      <li>Zarı biten elenir. Son kalan oyuncu kazanır.</li>
+    </ul>`;
+  const cardRules = `
+    <h2>🂡 Kart Yalanı — Kurallar</h2>
+    <ul>
+      <li>Her el başında bir "rank" duyurulur (ör. Papaz) ve herkese 5 kart dağıtılır.</li>
+      <li>Sırayla 1-3 kart kapalı olarak masaya atılır: "3 Papaz attım" denir — doğru ya da yalan olabilir.</li>
+      <li>Sıradaki oyuncu ya kendi de aynı rank'tan kapalı kart atar, ya da "YALAN!" diyerek bir önceki atışı açar.</li>
+      <li>Açılan kartlar gerçekten o rank değilse atan yalancıdır; hepsi doğruysa itiraz eden haksızdır.</li>
+      <li>Kaybeden "Bomba Kutusu"na basar: kutuda 6 düğme var, her basışta patlama ihtimali artar (son düğme kesin patlar).</li>
+      <li>Kutu patlarsa o oyuncu elenir. Son kalan kazanır.</li>
+    </ul>`;
+  root.innerHTML = `<div class="modal-overlay" id="rulesOverlay"><div class="modal">
+    <div class="tabbar"><button id="rtDice" class="${mode==='dice'?'active':''}">Zar Yalanı</button><button id="rtCard" class="${mode==='cards'?'active':''}">Kart Yalanı</button></div>
+    <div id="rulesBody">${mode==='cards'?cardRules:diceRules}</div>
+    <button class="btn btn-gold" id="btnCloseRules">Anladım</button>
+  </div></div>`;
+  $("rtDice").onclick = () => { $("rulesBody").innerHTML = diceRules; $("rtDice").classList.add("active"); $("rtCard").classList.remove("active"); };
+  $("rtCard").onclick = () => { $("rulesBody").innerHTML = cardRules; $("rtCard").classList.add("active"); $("rtDice").classList.remove("active"); };
+  $("btnCloseRules").onclick = () => root.innerHTML = "";
+  $("rulesOverlay").onclick = (e) => { if (e.target.id==="rulesOverlay") root.innerHTML=""; };
+}
+$("btnRules").onclick = () => openRules(G ? G.mode : setupMode);
+
+})();
+</script>
+</body>
+</html>
