@@ -144,6 +144,9 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
 @keyframes slideInL{from{transform:translateX(-120%) rotate(-6deg); opacity:0;} to{transform:none; opacity:1;}}
 @keyframes slideInR{from{transform:translateX(120%) rotate(6deg); opacity:0;} to{transform:none; opacity:1;}}
 .item-card .nm{font-size:19px; font-weight:800; z-index:2; word-break:break-word;}
+.item-card .idesc{font-size:11.5px; color:var(--txt-dim); margin-top:6px; z-index:2; font-weight:400; line-height:1.4;}
+.item-card .iwatch{margin-top:8px; z-index:2;}
+.iwatch-btn{width:auto; padding:6px 14px; font-size:12px; margin-top:0;}
 .item-card.pickable:hover{border-color:var(--accent); transform:translateY(-2px);}
 .item-card.pickable:active{transform:scale(.97);}
 .item-card.disabled{cursor:default; opacity:.85;}
@@ -316,9 +319,17 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
       <div class="badge" id="matchNumBadge">Eşleşme 1/4</div>
     </div>
     <div class="vsarea" id="vsArea">
-      <div class="item-card a" id="cardA"><div class="nm" id="nameA">-</div></div>
+      <div class="item-card a" id="cardA">
+        <div class="nm" id="nameA">-</div>
+        <div class="idesc" id="descA" style="display:none"></div>
+        <div class="iwatch" id="watchA" style="display:none"><button class="btn small gold iwatch-btn" id="btnWatchA">🔍 Golü Ara</button></div>
+      </div>
       <div class="vsdivider">VS</div>
-      <div class="item-card b" id="cardB"><div class="nm" id="nameB">-</div></div>
+      <div class="item-card b" id="cardB">
+        <div class="nm" id="nameB">-</div>
+        <div class="idesc" id="descB" style="display:none"></div>
+        <div class="iwatch" id="watchB" style="display:none"><button class="btn small gold iwatch-btn" id="btnWatchB">🔍 Golü Ara</button></div>
+      </div>
     </div>
     <div class="votestatus" id="voteStatus"></div>
     <div class="turncall" id="turnCall" style="display:none"></div>
@@ -563,10 +574,124 @@ function buildInitialItems(pool, size, rng) {
 /* ======================= END-LOGIC ======================= */
 
 /* ======================= KATEGORİLER ======================= */
+// yardımcı: aynı açıklamayı tekrar tekrar yazmamak için başlık listesinden {t,d} nesneleri üretir
+function mkCat(n, descDefault, titles) { return { n, items: titles.map(t => ({ t: t, d: descDefault })) }; }
+
 const CATS = [
 {n:"Efsane Futbolcular", items:["Pelé","Diego Maradona","Lionel Messi","Cristiano Ronaldo","Zinedine Zidane","Ronaldinho","Ronaldo Nazário","Johan Cruyff","Franz Beckenbauer","Michel Platini","George Best","Garrincha","Alfredo Di Stéfano","Eusébio","Roberto Baggio","Paolo Maldini","Andrés Iniesta","Xavi Hernández","Thierry Henry","David Beckham","Luís Figo","Kaká","Neymar","Kylian Mbappé","Robert Lewandowski","Luka Modrić","Karim Benzema","Mohamed Salah","Erling Haaland","Kevin De Bruyne","Virgil van Dijk","Sergio Ramos","Andrea Pirlo","Gianluigi Buffon","Gabriel Batistuta","Rivaldo","Romário","Hristo Stoichkov","Marco van Basten","Ruud Gullit","Dennis Bergkamp","Patrick Vieira","Didier Drogba","Samuel Eto'o","Ronaldo de Lima","Zico","Socrates","Marcelo","Iker Casillas","Gigi Riva","Raúl González","Fernando Torres","Wayne Rooney","Steven Gerrard","Frank Lampard","Paul Scholes","Ryan Giggs","Edinson Cavani","Luis Suárez","Sergio Agüero","Diego Forlán","Pavel Nedvěd","Michael Owen","Alessandro Del Piero","Francesco Totti"]},
 {n:"Türk Milli Futbolcular", items:["Tanju Çolak","Metin Oktay","Lefter Küçükandonyadis","Alpay Özalan","Bülent Korkmaz","Rüştü Reçber","Hakan Şükür","Emre Belözoğlu","Tuncay Şanlı","Nihat Kahveci","Arda Turan","Hamit Altıntop","Halil Altıntop","Burak Yılmaz","Hakan Çalhanoğlu","Cengiz Ünder","Merih Demiral","Arda Güler","Kerem Aktürkoğlu","Oğuzhan Özyakup","İlkay Gündoğan","Nuri Şahin","Caner Erkin","Volkan Demirel","Okan Buruk","Ümit Davala","Tayfur Havutçu","Yıldıray Baştürk","Sergen Yalçın","Oktay Derelioğlu","Gökdeniz Karadeniz","Emre Akbaba","Fatih Terim","Oğuz Çetin","Ogün Temizkanoğlu","Feyyaz Uçar","Fatih Akyel","Bülent Uygun","Ergün Penbe","Ünal Karaman","Erol Bulut","Mehmet Topal","Olcay Şahan","Selçuk İnan","Gökhan Gönül","Volkan Babacan","Serdar Aziz","Mahmut Tekdemir","Umut Bulut","Yusuf Yazıcı","Orkun Kökçü","Zeki Çelik","Ozan Kabak","Kaan Ayhan","Abdülkerim Bardakcı","Deniz Türüç","Hakan Balta","Sabri Sarıoğlu","Mehmet Aurelio","İbrahim Toraman","Tuncay Sanlı","Alex de Souza","Serkan Kırıntılı","Barış Alper Yılmaz"]},
 {n:"Günümüz Yıldız Futbolcular", items:["Erling Haaland","Kylian Mbappé","Jude Bellingham","Vinícius Júnior","Bukayo Saka","Lamine Yamal","Pedri","Phil Foden","Rodri","Federico Valverde","Victor Osimhen","Florian Wirtz","Jamal Musiala","Declan Rice","Martin Ødegaard","Rafael Leão","Khvicha Kvaratskhelia","Alexander Isak","Cole Palmer","Nico Williams","Ousmane Dembélé","Achraf Hakimi","Gabriel Martinelli","Moisés Caicedo","Mason Mount","Bruno Fernandes","Darwin Núñez","Ivan Toney","Randal Kolo Muani","Christopher Nkunku","Enzo Fernández","William Saliba","Marcus Rashford","Antoine Griezmann","Marco Verratti","Thibaut Courtois","Joshua Kimmich","Casemiro","Luis Díaz","Raphinha","Leroy Sané","Serge Gnabry","Timothy Weah","Alphonso Davies","Lautaro Martínez","Julián Álvarez","João Félix","Dušan Vlahović","Ciro Immobile","Gianluigi Donnarumma","Theo Hernández","Marc Cucurella","Ben Chilwell","Trent Alexander-Arnold","Andrew Robertson","Mohammed Kudus","Kaoru Mitoma","Takefusa Kubo","Son Heung-min","Harry Kane","Mason Greenwood","Kevin Trapp","Youri Tielemans","Kingsley Coman"]},
+mkCat("En Tartışmalı Transferler (Süper Lig)", "Bu transfer, Süper Lig'de uzun süre konuşulan ve tartışılan hamlelerden biri oldu.", [
+"Arda Turan → Atletico Madrid (2011)","Arda Turan → Barcelona (2015)","Hakan Şükür → Torino (2000)","Hakan Şükür → Galatasaray (2003, dönüş)",
+"Emre Belözoğlu → Fenerbahçe (1996)","Emre Belözoğlu → Newcastle United (2002)","Emre Belözoğlu → Fenerbahçe (2005, dönüş)","Burak Yılmaz → Galatasaray (2013)",
+"Caner Erkin → Fenerbahçe (2015)","Mehmet Topal → Valencia (2011)","Hamit Altıntop → Galatasaray (2013)","Wesley Sneijder → Galatasaray (2013)",
+"Didier Drogba → Galatasaray (2013)","Falcao → Galatasaray (2019, kiralık)","Mesut Özil → Fenerbahçe (2021)","Robin van Persie → Fenerbahçe (2015)",
+"Nani → Fenerbahçe (2015)","Dirk Kuyt → Fenerbahçe (2012)","Gökhan Gönül → Fenerbahçe (2007)","Emre Akbaba → Galatasaray (2018)",
+"Ozan Tufan → Fenerbahçe (2015)","İrfan Can Kahveci → Fenerbahçe (2019)","Mauro Icardi → Galatasaray (2023, kiralık)","Mario Balotelli → Adana Demirspor (2022)",
+"Alex de Souza → Fenerbahçe (2004)","Roberto Carlos → Fenerbahçe (2007)","Tuncay Şanlı → Middlesbrough (2007)","Nuri Şahin → Fenerbahçe (2018, dönüş)",
+"Vincent Aboubakar → Beşiktaş (2019)","Demba Ba → Beşiktaş (2015)","Ryan Babel → Beşiktaş (2017)","İbrahim Toraman → Beşiktaş (2003)"
+]),
+mkCat("En Tartışmalı Transferler (Dünya)", "Bu transfer, dünya futbolunda uzun süre konuşulan ve geniş yankı uyandıran hamlelerden biri oldu.", [
+"Cristiano Ronaldo → Al-Nassr (2023)","Lionel Messi → Paris Saint-Germain (2021)","Lionel Messi → Inter Miami (2023)","Neymar → Paris Saint-Germain (2017)",
+"Neymar → Al-Hilal (2023)","Kylian Mbappé → Real Madrid (2024)","Luis Suárez → Barcelona (2014)","Luis Figo → Real Madrid (2000)",
+"Zinedine Zidane → Real Madrid (2001)","Cristiano Ronaldo → Real Madrid (2009)","Cristiano Ronaldo → Juventus (2018)","Gareth Bale → Real Madrid (2013)",
+"Kaká → Real Madrid (2009)","Zlatan Ibrahimović → Paris Saint-Germain (2012)","Ronaldinho → Barcelona (2003)","Ronaldinho → AC Milan (2008)",
+"David Beckham → Real Madrid (2003)","David Beckham → LA Galaxy (2007)","Michael Owen → Real Madrid (2004)","Michael Owen → Manchester United (2009)",
+"Andriy Shevchenko → Chelsea (2006)","Fernando Torres → Chelsea (2011)","Luis Suárez → Atletico Madrid (2020)","Antoine Griezmann → Barcelona (2019)",
+"Philippe Coutinho → Barcelona (2018)","Paul Pogba → Manchester United (2016)","Paul Pogba → Juventus (2012)","Ángel Di María → Manchester United (2014)",
+"Ángel Di María → Paris Saint-Germain (2015)","Alexis Sánchez → Manchester United (2018)","Robinho → Manchester City (2008)","Carlos Tevez → Manchester City (2009)",
+"Emmanuel Adebayor → Manchester City (2009)","Luka Modrić → Real Madrid (2012)","Erling Haaland → Manchester City (2022)","Jude Bellingham → Real Madrid (2023)",
+"Harry Kane → Bayern Münih (2023)","Declan Rice → Arsenal (2023)","Moisés Caicedo → Chelsea (2023)","Enzo Fernández → Chelsea (2023)"
+]),
+mkCat("Transfer Çılgınlıkları", "Bu transfer, rekoru, zamanlaması ya da sürprizi sayesinde transfer sezonunun en çok konuşulan olaylarından biri oldu.", [
+"Neymar'ın PSG'ye Dünya Rekoru Bonservisle Transferi (2017)","Philippe Coutinho'nun Barcelona'ya 160 Milyon Euroluk Transferi (2018)","Kylian Mbappé'nin Real Madrid'e Bonservissiz Transferi (2024)",
+"Cristiano Ronaldo'nun Al-Nassr'a Transferi (2023)","Lionel Messi'nin PSG'ye Bonservissiz Transferi (2021)","Jack Grealish'in İngiliz Transfer Rekoruyla Manchester City'ye Transferi (2021)",
+"Enzo Fernández'in Chelsea'ye Premier Lig Rekoruyla Transferi (2023)","Moisés Caicedo'nun İngiliz Transfer Rekoruyla Chelsea'ye Transferi (2023)","Declan Rice'ın İngiliz Kulüp Rekoruyla Arsenal'a Transferi (2023)",
+"Gareth Bale'in Dönemin Dünya Rekoruyla Real Madrid'e Transferi (2013)","Cristiano Ronaldo'nun Dönemin Dünya Rekoruyla Real Madrid'e Transferi (2009)","Paul Pogba'nın Dönemin Dünya Rekoruyla Manchester United'a Dönüşü (2016)",
+"Zinedine Zidane'ın Dönemin Dünya Rekoruyla Real Madrid'e Transferi (2001)","Antoine Griezmann'ın Bir Yıl Beklettiği Barcelona Transferi (2019)","Luis Suárez'in Isırma Olayının Hemen Ardından Barcelona'ya Transferi (2014)",
+"David Beckham'ın Real Madrid'e Galaktiko Transferi (2003)","Erling Haaland'ın Serbest Kalma Bedeliyle Manchester City'ye Transferi (2022)","Jude Bellingham'ın Real Madrid'e Transferi (2023)",
+"Harry Kane'in Uzun Tottenham Kariyerinin Ardından Bayern Münih'e Transferi (2023)","Romelu Lukaku'nun Chelsea-Inter Arasında Gidip Gelmesi (2019-2021)","Mauro Icardi'nin Inter'den PSG'ye Kiralık Sonra Bonservisli Transferi (2020)",
+"Robert Lewandowski'nin Bayern Münih'ten Barcelona'ya Transferi (2022)","Neymar'ın Yıllar Sonra PSG'den Al-Hilal'e Transferi (2023)","Sadio Mané'nin Bayern Münih Üzerinden Al Nassr'a Transferi (2023)",
+"Karim Benzema'nın Real Madrid'den Al-Ittihad'a Transferi (2023)","N'Golo Kanté'nin Chelsea'den Al-Ittihad'a Transferi (2023)","Riyad Mahrez'in Manchester City'den Al-Ahli'ye Transferi (2023)",
+"Kalidou Koulibaly'nin Chelsea'den Al-Hilal'e Transferi (2023)","Ruben Neves'in Wolverhampton'dan Al-Hilal'e Transferi (2023)","Wesley Sneijder'in Inter'den Galatasaray'a Sürpriz Transferi (2013)",
+"Didier Drogba'nın Serbest Futbolcu Olarak Galatasaray'a İmza Atması (2013)","Mesut Özil'in Arsenal'den Fenerbahçe'ye Transferi (2021)","Arda Turan'ın Sezon Ortasında Atletico Madrid'e Transferi (2011)",
+"Gonzalo Higuaín'in Napoli'den Juventus'a Transferi (2016)"
+]),
+{n:"En İyi Goller", items:[
+{t:"Diego Maradona - Asrın Golü (1986)", d:"Maradona'nın İngiltere'ye karşı yarı sahadan başlayıp tek başına attığı gol, FIFA tarafından yüzyılın golü seçildi.", q:"Maradona asrın golü 1986 Dünya Kupası İngiltere"},
+{t:"Diego Maradona - Tanrının Eli (1986)", d:"Aynı maçta eliyle attığı bu gol, futbol tarihinin en tartışmalı anlarından biri olarak hatırlanır.", q:"Maradona Tanrının Eli golü 1986"},
+{t:"Lionel Messi - Getafe'ye Solo Gol (2007)", d:"Messi'nin rakip yarı sahadan başlayıp kalecinin üzerinden aşırttığı bu gol, Maradona'nın 1986 golüne benzetildi.", q:"Messi Getafe golü 2007 Maradona benzeri"},
+{t:"Zinedine Zidane - Voleli Final Golü (2002)", d:"Zidane'ın Bayer Leverkusen'e karşı Şampiyonlar Ligi finalinde attığı voleli gol, final tarihinin en güzel gollerinden sayılır.", q:"Zidane voley golü 2002 Şampiyonlar Ligi finali Bayer Leverkusen"},
+{t:"Roberto Carlos - İmkansız Frikik (1997)", d:"Fransa'ya karşı attığı bu frikik golü, topun aldığı akıl almaz yörünge yüzünden spor tarihine geçti.", q:"Roberto Carlos frikik golü Fransa 1997"},
+{t:"Marco van Basten - Final Voleyi (1988)", d:"Hollanda'nın Sovyetler Birliği'ni yendiği Avrupa Şampiyonası finalinde attığı zor açılı voleyle anılır.", q:"Van Basten voley golü 1988 Avrupa Şampiyonası finali"},
+{t:"Carlos Alberto - 1970 Final Golü", d:"Brezilya'nın İtalya'yı yendiği finalde takım oyunuyla örülen bu gol, dünya kupası tarihinin en güzel takım gollerinden biri kabul edilir.", q:"Carlos Alberto golü 1970 Dünya Kupası finali Brezilya İtalya"},
+{t:"Dennis Bergkamp - Arjantin'e Çeyrek Final Golü (1998)", d:"Hollandalı yıldızın son dakikada attığı bu gol, teknik vuruşuyla dünya kupası tarihinin en akılda kalan gollerinden biri oldu.", q:"Bergkamp golü Arjantin 1998 Dünya Kupası çeyrek final"},
+{t:"David Beckham - Kendi Yarı Sahasından Gol (1996)", d:"Wimbledon'a karşı orta sahadan attığı uzun mesafeli vuruş, Beckham'ı dünya çapında tanınır hale getirdi.", q:"David Beckham golü Wimbledon 1996 kendi yarı sahasından"},
+{t:"Wayne Rooney - Bisiklet Golü (2011)", d:"Manchester derbisinde attığı bu akrobatik vuruş, Premier Lig tarihinin en iyi gollerinden biri olarak anılır.", q:"Wayne Rooney bisiklet golü Manchester City 2011"},
+{t:"Zlatan Ibrahimović - İngiltere'ye Bisiklet Golü (2012)", d:"İsveç'in İngiltere'yi yendiği maçta kaleciden uzak mesafeden attığı bu gol, kariyerinin en akılda kalan anlarından biri sayılır.", q:"Zlatan Ibrahimovic bisiklet golü İngiltere 2012"},
+{t:"Cristiano Ronaldo - Juventus'a Akrobatik Gol (2018)", d:"Real Madrid formasıyla attığı bu akrobatik vuruş, rakip taraftarlardan bile alkış aldı.", q:"Cristiano Ronaldo akrobatik gol Juventus 2018 Şampiyonlar Ligi"},
+{t:"Lionel Messi - Real Madrid'e Solo Gol (2011)", d:"Barcelona formasıyla yarı final maçında birkaç oyuncuyu geçerek attığı bu gol, El Clasico tarihinin unutulmaz anlarından biri oldu.", q:"Messi solo gol Real Madrid 2011 Şampiyonlar Ligi yarı final"},
+{t:"Gareth Bale - Final Bisiklet Golü (2018)", d:"Real Madrid'in Liverpool'u yendiği Şampiyonlar Ligi finalinde attığı bu gol, final tarihinin en etkileyici gollerinden biri oldu.", q:"Gareth Bale bisiklet golü final 2018 Liverpool"},
+{t:"Robin van Persie - Uçan Kafa Golü (2014)", d:"Hollanda'nın İspanya'yı yendiği maçta attığı bu kafa golü, vücudunun havada aldığı pozisyonla hafızalara kazındı.", q:"Van Persie uçan kafa golü İspanya 2014 Dünya Kupası"},
+{t:"Xabi Alonso - Kendi Yarı Sahasından Gol", d:"Orta sahadan attığı uzun mesafeli vuruşlarıyla bilinen İspanyol oyuncunun en çok hatırlanan gollerinden biridir.", q:"Xabi Alonso kendi yarı sahasından gol"},
+{t:"Steven Gerrard - FA Cup Final Golü (2006)", d:"Liverpool'un West Ham'i yendiği finalde son dakikalarda attığı uzun mesafeli gol, maçın kaderini değiştirdi.", q:"Steven Gerrard golü FA Cup finali 2006 West Ham"},
+{t:"Thierry Henry - Manchester United'a Solo Gol", d:"Arsenal formasıyla attığı bu gol, teknik becerisiyle döneminin en etkileyici gollerinden biri olarak hatırlanır.", q:"Thierry Henry solo gol Manchester United Arsenal"},
+{t:"Ronaldinho - Chelsea'ye Gol (2005)", d:"Barcelona formasıyla Şampiyonlar Ligi'nde attığı bu gol, yaratıcılığıyla döneme damga vurdu.", q:"Ronaldinho gol Chelsea 2005 Şampiyonlar Ligi"},
+{t:"Michael Owen - Arjantin'e Gol (1998)", d:"18 yaşındaki İngiliz golcünün attığı bu solo gol, onu dünya yıldızı yaptı.", q:"Michael Owen golü Arjantin 1998 Dünya Kupası"},
+{t:"Saeed Al-Owairan - Belçika'ya Solo Gol (1994)", d:"Suudi Arabistanlı oyuncunun sahanın bir ucundan diğerine koşarak attığı bu gol, dünya kupası tarihinin en sürpriz gollerinden biri sayılır.", q:"Saeed Al-Owairan golü Belçika 1994 Dünya Kupası"},
+{t:"Archie Gemmill - Hollanda'ya Gol (1978)", d:"İskoç oyuncunun rakip savunmayı tek tek geçerek attığı bu gol, dünya kupası tarihinin klasik anlarından biridir.", q:"Archie Gemmill golü Hollanda 1978 Dünya Kupası"},
+{t:"Johan Cruyff - Cruyff Turnu Golü", d:"Cruyff'ın icat ettiği ve kendi adıyla anılan çalımın ardından attığı goller, futbol tekniğine yeni bir hareket kazandırdı.", q:"Johan Cruyff turnu golü"},
+{t:"James Rodríguez - Uruguay'a Voleli Gol (2014)", d:"Kolombiyalı yıldızın göğsüyle indirip voleyle attığı bu gol, o yılın en iyi golü seçildi.", q:"James Rodriguez voleli gol Uruguay 2014 Dünya Kupası"},
+{t:"Wesley Sneijder - Galatasaray Formasıyla Gol", d:"Hollandalı yıldızın Galatasaray'daki döneminde attığı uzaktan şutlardan biri, taraftarların hafızasında yer etti.", q:"Wesley Sneijder gol Galatasaray"},
+{t:"Arda Turan - Atletico Madrid'de Şampiyonluk Golü", d:"Arda Turan'ın La Liga şampiyonluğu sürecinde attığı önemli gollerden biri olarak hatırlanır.", q:"Arda Turan gol Atletico Madrid La Liga"},
+{t:"Tanju Çolak - Süper Lig Gol Rekortmeni Golleri", d:"Bir sezonda attığı 39 golle Süper Lig rekoru kıran Tanju Çolak'ın golleri, Türk futbolu tarihinde efsaneleşti.", q:"Tanju Çolak golleri Süper Lig rekoru"},
+{t:"Hakan Şükür - Dünya Kupası'nın En Hızlı Golü (2002)", d:"Güney Kore'ye karşı maçın 11. saniyesinde attığı bu gol, dünya kupası tarihinin en hızlı golü olarak kayıtlara geçti.", q:"Hakan Şükür en hızlı gol Güney Kore 2002 Dünya Kupası"},
+{t:"İlhan Mansız - Senegal'e Altın Gol (2002)", d:"Türkiye'yi dünya kupasında yarı finale taşıyan bu altın gol, Türk futbol tarihinin en önemli anlarından biridir.", q:"İlhan Mansız altın gol Senegal 2002 Dünya Kupası"},
+{t:"Pelé - 1970 Dünya Kupası Golleri", d:"Pelé'nin 1970 dünya kupasındaki performansı ve golleri, onu futbolun en büyük efsanelerinden biri yaptı.", q:"Pele golleri 1970 Dünya Kupası"},
+{t:"Diego Maradona - Napoli Serbest Vuruş Golü", d:"Napoli formasıyla attığı frikik gollerinden biri, İtalya'da hâlâ efsane olarak anlatılır.", q:"Maradona frikik golü Napoli"},
+{t:"Garrincha - Dünya Kupası Golleri", d:"Brezilyalı kanat oyuncusunun 1958 ve 1962 dünya kupalarındaki gollerinin, dönemin en teknik gollerinden sayıldığı kabul edilir.", q:"Garrincha golleri Dünya Kupası 1958 1962"}
+]},
+mkCat("Unutulmaz Finaller", "Bu final, futbol tarihinin en unutulmaz karşılaşmalarından biri olarak hatırlanır.", [
+"1960 Avrupa Kupası Finali: Real Madrid 7-3 Eintracht Frankfurt","1999 Şampiyonlar Ligi Finali: Manchester United'ın Son Dakika Geri Dönüşü","2005 İstanbul Finali: Liverpool'un Milan'a Karşı Geri Dönüşü",
+"2012 Şampiyonlar Ligi Finali: Chelsea'nin Penaltılarla Şampiyonluğu","2014 Şampiyonlar Ligi Finali: Real Madrid'in La Décima'sı","2019 Şampiyonlar Ligi Finali: Liverpool - Tottenham",
+"1986 Dünya Kupası Finali: Arjantin 3-2 Batı Almanya","1998 Dünya Kupası Finali: Fransa 3-0 Brezilya","2006 Dünya Kupası Finali: İtalya'nın Penaltılarla Şampiyonluğu",
+"2010 Dünya Kupası Finali: İspanya 1-0 Hollanda","2014 Dünya Kupası Finali: Almanya 1-0 Arjantin","2022 Dünya Kupası Finali: Arjantin'in Penaltılarla Şampiyonluğu",
+"2000 UEFA Kupası Finali: Galatasaray'ın Arsenal'i Penaltılarla Yenmesi","2009 Şampiyonlar Ligi Finali: Barcelona'nın Manchester United'ı Yenmesi","2016 Şampiyonlar Ligi Finali: Real Madrid'in Atletico Madrid'i Penaltılarla Yenmesi",
+"1992 Avrupa Şampiyonası Finali: Danimarka'nın Sürpriz Şampiyonluğu","2004 Avrupa Şampiyonası Finali: Yunanistan'ın Sürpriz Şampiyonluğu","2021 Avrupa Şampiyonası Finali: İtalya'nın Penaltılarla Şampiyonluğu",
+"1970 Dünya Kupası Finali: Brezilya 4-1 İtalya","1974 Dünya Kupası Finali: Batı Almanya 2-1 Hollanda","1954 Dünya Kupası Finali: Bern Mucizesi",
+"2003 Şampiyonlar Ligi Finali: Milan'ın Penaltılarla Şampiyonluğu","2013 Şampiyonlar Ligi Finali: Bayern Münih'in Borussia Dortmund'u Yenmesi","1982 Dünya Kupası Finali: İtalya 3-1 Batı Almanya",
+"1930 Dünya Kupası Finali: Uruguay 4-2 Arjantin","1950 Dünya Kupası: Maracanazo","1958 Dünya Kupası Finali: Brezilya 5-2 İsveç",
+"1966 Dünya Kupası Finali: İngiltere 4-2 Batı Almanya","1990 Dünya Kupası Finali: Batı Almanya 1-0 Arjantin","2018 Dünya Kupası Finali: Fransa 4-2 Hırvatistan",
+"1999 UEFA Kupası Finali: Parma'nın Marsilya'yı Yenmesi","2005 UEFA Kupası Finali: CSKA Moskova'nın Sporting'i Yenmesi"
+]),
+mkCat("Tarihi Derbiler", "İki takım taraftarları arasında yıllardır süregelen köklü bir rekabeti temsil eder.", [
+"El Clásico: Real Madrid - Barcelona","Der Klassiker: Bayern Münih - Borussia Dortmund","Milan Derbisi: AC Milan - Inter","Roma Derbisi: AS Roma - Lazio",
+"Torino Derbisi: Juventus - Torino","Kuzey Londra Derbisi: Arsenal - Tottenham","Manchester Derbisi: Manchester United - Manchester City","Merseyside Derbisi: Liverpool - Everton",
+"Madrid Derbisi: Real Madrid - Atletico Madrid","Sevilla Derbisi: Sevilla - Real Betis","Old Firm Derbisi: Celtic - Rangers","Süperclásico: Boca Juniors - River Plate",
+"Fla-Flu Derbisi: Flamengo - Fluminense","İstanbul Derbisi: Galatasaray - Fenerbahçe","Boğaziçi Derbisi: Beşiktaş - Fenerbahçe","Kartal-Aslan Derbisi: Beşiktaş - Galatasaray",
+"Karadeniz Derbisi: Trabzonspor - Samsunspor","Le Classique: Paris Saint-Germain - Marsilya","Ruhr Derbisi: Borussia Dortmund - Schalke 04","Derby d'Italia: Juventus - Inter",
+"Derby della Lanterna: Genoa - Sampdoria","Kuzeybatı Derbisi: Manchester United - Liverpool","Atina Derbisi: Panathinaikos - Olympiacos","Belgrad Derbisi: Kızılyıldız - Partizan",
+"Kahire Derbisi: Al Ahly - Zamalek","Avellaneda Derbisi: Independiente - Racing Club","Lizbon Derbisi: Benfica - Sporting","Porto Derbisi: Porto - Boavista",
+"Montevideo Derbisi: Peñarol - Nacional","Viyana Derbisi: Rapid Wien - Austria Wien","Hamburg Derbisi: Hamburger SV - St. Pauli","Bükreş Derbisi: Steaua Bükreş - Dinamo Bükreş"
+]),
+mkCat("En İyi Teknik Direktörler", "Kariyeri boyunca birçok başarıya imza atmış, futbol tarihinin önemli teknik adamlarından biridir.", [
+"Pep Guardiola","José Mourinho","Sir Alex Ferguson","Arsène Wenger","Carlo Ancelotti","Zinedine Zidane","Jürgen Klopp","Diego Simeone",
+"Fatih Terim","Şenol Güneş","Mircea Lucescu","Luis Aragonés","Vicente del Bosque","Marcelo Bielsa","Johan Cruyff","Arrigo Sacchi",
+"Fabio Capello","Louis van Gaal","Rinus Michels","Helenio Herrera","Bill Shankly","Bob Paisley","Brian Clough","Giovanni Trapattoni",
+"Massimiliano Allegri","Antonio Conte","Thomas Tuchel","Hansi Flick","Unai Emery","Erik ten Hag","Julian Nagelsmann","Mauricio Pochettino",
+"Roberto Mancini","Didier Deschamps","Joachim Löw"
+]),
+mkCat("Dünya Kupası Anları", "Dünya Kupası tarihine damga vuran ve hâlâ konuşulan anlardan biridir.", [
+"1986: Maradona'nın Tanrının Eli Golü","1986: Maradona'nın Asrın Golü","1970: Pelé ile Brezilya'nın 3. Şampiyonluğu","1998: Fransa'nın İlk Dünya Şampiyonluğu",
+"2002: Türkiye'nin Üçüncülüğü","2002: Hakan Şükür'ün En Hızlı Golü","2006: Zidane'ın Kafa Atması","2010: İspanya'nın İlk Dünya Şampiyonluğu",
+"2014: Almanya'nın Brezilya'yı 7-1 Yenmesi","2018: Fransa'nın İkinci Dünya Şampiyonluğu","2022: Messi ile Arjantin'in Şampiyonluğu","2022: Finalin Penaltılarla Bitmesi",
+"1990: Kamerun'un Çeyrek Finale Çıkması","1994: Bulgaristan'ın Yarı Finale Çıkması","2002: Güney Kore'nin Yarı Finale Çıkması","1950: Maracanazo",
+"1966: Wembley Golü ile İngiltere'nin Şampiyonluğu","1974: Hollanda'nın Total Football'u","1982: İtalya'nın Üçüncü Şampiyonluğu","1958: 17 Yaşındaki Pelé'nin İlk Şampiyonluğu",
+"1954: Bern Mucizesi","1978: Arjantin'in İlk Şampiyonluğu","1930: İlk Dünya Kupası'nın Uruguay'da Düzenlenmesi","1994: Roberto Baggio'nun Kaçırdığı Penaltı",
+"1998: Ronaldo'nun Final Öncesi Krizi","2010: Paul the Octopus'un Tahminleri","2006: İtalya'nın Dördüncü Şampiyonluğu","1986: Arjantin'in İkinci Şampiyonluğu",
+"1990: Batı Almanya'nın Üçüncü Şampiyonluğu","1998: Zidane'ın Finalde İki Gol Atması","2022: Mbappé'nin Finalde Hat-trick Yapması","1974: Cruyff'ın Finale Çıkıp Kazanamaması",
+"2014: Almanya'nın Dördüncü Şampiyonluğu"
+]),
 {n:"Dünya Futbol Kulüpleri", items:["Real Madrid","Barcelona","Manchester United","Liverpool","Bayern Münih","Juventus","AC Milan","Inter","Paris Saint-Germain","Chelsea","Arsenal","Manchester City","Borussia Dortmund","Ajax","Benfica","Porto","Atletico Madrid","Napoli","Roma","Tottenham","River Plate","Boca Juniors","Flamengo","Santos","Celtic","Rangers","Marsilya","Lyon","Valencia","Sevilla","Atalanta","Leipzig"]},
 {n:"Süper Lig Kulüpleri", items:["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor","Başakşehir","Sivasspor","Konyaspor","Kayserispor","Antalyaspor","Alanyaspor","Kasımpaşa","Gaziantep FK","Göztepe","Samsunspor","Rizespor","Adana Demirspor","Hatayspor","Bodrumspor","Eyüpspor","Pendikspor","Ankaragücü","Gençlerbirliği","Bursaspor","Denizlispor","Elazığspor","Manisaspor","Sakaryaspor","Boluspor","Karabükspor","Erzurumspor","Yeni Malatyaspor","Fatih Karagümrük"]},
 {n:"Hollywood Filmleri", items:["Baba","Yüzüklerin Efendisi","Karanlık Şövalye","Esaretin Bedeli","Pulp Fiction","Forrest Gump","Matrix","Titanic","Gladyatör","Yeşil Yol","Fight Club","Momento","Yıldız Savaşları","Jurassic Park","Avatar","Başlangıç","Çılgın Taksi","Sessizliğin Çığlığı","Taşralı Dedektif","Yedi","Kurt Çağrısı","Casablanca","Rüzgar Gibi Geçti","Psiko","Seninle Tanışmak","Aşk Masalı","Zengin Kız Fakir Oğlan","Terminatör 2","Yabancı","Yürüyen Ölüler","Büyük Kaçış","Köprüdeki Hayalet"]},
@@ -657,6 +782,11 @@ function showScreen(id) {
   document.getElementById(id).classList.add("active");
 }
 function esc(s) { return String(s == null ? "" : s); } // textContent kullanılacak, HTML enjeksiyonu yok
+// CATS içindeki öğeler düz string (ör. "Elma") ya da obje ({t:"isim", d:"açıklama", q:"youtube arama sorgusu"}) olabilir.
+function itemLabel(item) { return (item && typeof item === "object") ? esc(item.t) : esc(item); }
+function itemDesc(item) { return (item && typeof item === "object" && item.d) ? esc(item.d) : ""; }
+function itemQuery(item) { return (item && typeof item === "object" && item.q) ? esc(item.q) : null; }
+function openYoutubeSearch(q) { if (!q) return; const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q); window.open(url, "_blank", "noopener"); }
 
 Net.init("turnuva");
 
@@ -1005,8 +1135,8 @@ function renderBracketTree(st) {
     r.matches.forEach(m => {
       const slot = document.createElement("div"); slot.className = "bk-slot";
       const box = document.createElement("div"); box.className = "bk-box";
-      const an = document.createElement("div"); an.className = "bk-name" + (m.winner ? (m.winner === m.a ? " win" : " lose") : " pending"); an.textContent = m.a || "?";
-      const bn = document.createElement("div"); bn.className = "bk-name" + (m.winner ? (m.winner === m.b ? " win" : " lose") : " pending"); bn.textContent = m.b || "?";
+      const an = document.createElement("div"); an.className = "bk-name" + (m.winner ? (m.winner === m.a ? " win" : " lose") : " pending"); an.textContent = m.a ? itemLabel(m.a) : "?";
+      const bn = document.createElement("div"); bn.className = "bk-name" + (m.winner ? (m.winner === m.b ? " win" : " lose") : " pending"); bn.textContent = m.b ? itemLabel(m.b) : "?";
       box.appendChild(an); box.appendChild(bn);
       slot.appendChild(box);
       colWrap.appendChild(slot);
@@ -1029,8 +1159,17 @@ function renderMatch(st) {
     void cardA.offsetWidth;
     cardA.style.animation = ""; cardB.style.animation = "";
   }
-  nameA.textContent = st.a || "?";
-  nameB.textContent = st.b || "?";
+  nameA.textContent = st.a ? itemLabel(st.a) : "?";
+  nameB.textContent = st.b ? itemLabel(st.b) : "?";
+
+  const descA = document.getElementById("descA"), descB = document.getElementById("descB");
+  const watchA = document.getElementById("watchA"), watchB = document.getElementById("watchB");
+  const dA = itemDesc(st.a), dB = itemDesc(st.b);
+  descA.style.display = dA ? "block" : "none"; descA.textContent = dA;
+  descB.style.display = dB ? "block" : "none"; descB.textContent = dB;
+  const qA = itemQuery(st.a), qB = itemQuery(st.b);
+  watchA.style.display = qA ? "block" : "none"; watchA.dataset.q = qA || "";
+  watchB.style.display = qB ? "block" : "none"; watchB.dataset.q = qB || "";
 
   const me = Net.me();
   const amChooser = st.mode === "single" ? st.chooserPeer === me : true;
@@ -1106,14 +1245,16 @@ function castVote(choice) {
 }
 document.getElementById("cardA").addEventListener("click", () => castVote(0));
 document.getElementById("cardB").addEventListener("click", () => castVote(1));
+document.getElementById("btnWatchA").addEventListener("click", e => { e.stopPropagation(); sndClick(); openYoutubeSearch(document.getElementById("watchA").dataset.q); });
+document.getElementById("btnWatchB").addEventListener("click", e => { e.stopPropagation(); sndClick(); openYoutubeSearch(document.getElementById("watchB").dataset.q); });
 document.getElementById("btnRevote").onclick = () => { sndClick(); Net.act({ t: "revote" }); };
 document.getElementById("btnRandomPick").onclick = () => { sndClick(); Net.act({ t: "randomPick" }); };
 
 /* ---------- şampiyon ekranı ---------- */
 function renderChampion(st) {
   showScreen("scr-champion");
-  document.getElementById("champName").textContent = st.champion || "?";
-  const shareText = "🏆 En İyisi Hangisi? Turnuva sonucu:\n" + st.catName + " (" + st.size + " kişilik)\nŞampiyon: " + st.champion + " 🎉";
+  document.getElementById("champName").textContent = st.champion ? itemLabel(st.champion) : "?";
+  const shareText = "🏆 En İyisi Hangisi? Turnuva sonucu:\n" + st.catName + " (" + st.size + " kişilik)\nŞampiyon: " + (st.champion ? itemLabel(st.champion) : "?") + " 🎉";
   document.getElementById("shareText").textContent = shareText;
   renderBracketTreeChampion(st);
   launchConfetti();
@@ -1135,8 +1276,8 @@ function renderBracketTreeChampion(st) {
     r.matches.forEach(m => {
       const slot = document.createElement("div"); slot.className = "bk-slot";
       const box = document.createElement("div"); box.className = "bk-box";
-      const an = document.createElement("div"); an.className = "bk-name" + (m.winner === m.a ? " win" : " lose"); an.textContent = m.a || "?";
-      const bn = document.createElement("div"); bn.className = "bk-name" + (m.winner === m.b ? " win" : " lose"); bn.textContent = m.b || "?";
+      const an = document.createElement("div"); an.className = "bk-name" + (m.winner === m.a ? " win" : " lose"); an.textContent = m.a ? itemLabel(m.a) : "?";
+      const bn = document.createElement("div"); bn.className = "bk-name" + (m.winner === m.b ? " win" : " lose"); bn.textContent = m.b ? itemLabel(m.b) : "?";
       box.appendChild(an); box.appendChild(bn);
       slot.appendChild(box);
       colWrap.appendChild(slot);
