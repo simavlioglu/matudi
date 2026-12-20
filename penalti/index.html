@@ -420,7 +420,7 @@ try { myName = localStorage.getItem("penalti_name") || ""; } catch (e) {}
 try { myColor = localStorage.getItem("penalti_color") || COLORS[0]; } catch (e) {}
 function saveName(n) { try { localStorage.setItem("penalti_name", n); } catch (e) {} }
 function saveColor(c) { try { localStorage.setItem("penalti_color", c); } catch (e) {} }
-function esc(s) { return String(s == null ? "" : s); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
 function wakeLock() { if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {}); }
 
 function allPlayersWithBots() {

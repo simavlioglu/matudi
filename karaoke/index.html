@@ -750,7 +750,7 @@ function weightedFinalScore(peerAvg0to10, aiScore0to100, aiWeight) {
 }
 
 /* ============================= YARDIMCI ============================= */
-function esc(s) { return String(s == null ? "" : s); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   document.getElementById(id).classList.add("active");

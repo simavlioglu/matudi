@@ -353,7 +353,7 @@ let tickTimer = null, discussTimer = null;
 let botCounter = 0;
 let prevPhaseForSound = null;
 
-function esc(s){ return String(s==null?"":s); } // kullanılan yerlerde textContent ile basılıyor
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
 
 function saveName(n){ try{ localStorage.setItem("imp_name", n); }catch(e){} }
 
@@ -878,7 +878,7 @@ function renderClues(s){
   });
   app.appendChild(order);
 }
-function escName(n){ return n; } // textContent zaten kullanılıyor, burada sadece yardımcı
+function escName(n){ return esc(n); }
 
 function renderDiscuss(s){
   const banner = document.createElement("div"); banner.className="turnbanner";
@@ -943,7 +943,7 @@ function renderGuess(s){
   const myId = Net.me();
   const isGuesser = s.ejected === myId;
   const banner = document.createElement("div"); banner.className="turnbanner";
-  banner.innerHTML = `${ICO.mask}<div><b>${s.names[s.ejected]} imposter çıktı!</b><br><span class="muted">Son şans: kelimeyi tahmin ederse yine kazanabilir</span></div>`;
+  banner.innerHTML = `${ICO.mask}<div><b>${esc(s.names[s.ejected])} imposter çıktı!</b><br><span class="muted">Son şans: kelimeyi tahmin ederse yine kazanabilir</span></div>`;
   app.appendChild(banner);
   const card = document.createElement("div"); card.className="card center";
   if (isGuesser){
@@ -954,7 +954,7 @@ function renderGuess(s){
     btn.onclick = () => Net.act({t:"guess", text:guessText});
     card.append(inp, btn);
   } else {
-    card.innerHTML = `<p>${s.names[s.ejected]} kelimeyi tahmin etmeye çalışıyor<span class="loading-dots"></span></p>`;
+    card.innerHTML = `<p>${esc(s.names[s.ejected])} kelimeyi tahmin etmeye çalışıyor<span class="loading-dots"></span></p>`;
   }
   app.appendChild(card);
 }
@@ -965,8 +965,8 @@ function renderResults(s){
   const banner = document.createElement("div"); banner.className="card center";
   banner.innerHTML = `<h2 style="color:${won?'var(--ok)':'var(--accent2)'}">${won?"Dürüstler Kazandı! 🎉":"İmposter Kazandı! 😈"}</h2>
     <p>Kelime: <b>${s.revealWord}</b> (${s.revealCat})</p>
-    <p>İmposter(lar): <b>${s.revealImposters.map(id=>s.names[id]).join(", ")}</b></p>
-    ${s.ejectedIsImp ? `<p>${s.names[s.ejected]} oylamayla bulundu${s.guessGiven!=null? (s.guessCorrect? " ama kelimeyi doğru tahmin etti!" : ", kelimeyi bilemedi."):"."}</p>` : (s.ejected? `<p>${s.names[s.ejected]} atıldı ama imposter değildi.</p>`:`<p>Oylama berabere bitti, kimse atılmadı.</p>`)}`;
+    <p>İmposter(lar): <b>${s.revealImposters.map(id=>esc(s.names[id])).join(", ")}</b></p>
+    ${s.ejectedIsImp ? `<p>${esc(s.names[s.ejected])} oylamayla bulundu${s.guessGiven!=null? (s.guessCorrect? " ama kelimeyi doğru tahmin etti!" : ", kelimeyi bilemedi."):"."}</p>` : (s.ejected? `<p>${esc(s.names[s.ejected])} atıldı ama imposter değildi.</p>`:`<p>Oylama berabere bitti, kimse atılmadı.</p>`)}`;
   app.appendChild(banner);
   renderScoreCard(s);
   if (Net.isHost()){

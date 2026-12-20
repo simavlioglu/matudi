@@ -781,7 +781,7 @@ function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   document.getElementById(id).classList.add("active");
 }
-function esc(s) { return String(s == null ? "" : s); } // textContent kullanılacak, HTML enjeksiyonu yok
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
 // CATS içindeki öğeler düz string (ör. "Elma") ya da obje ({t:"isim", d:"açıklama", q:"youtube arama sorgusu"}) olabilir.
 function itemLabel(item) { return (item && typeof item === "object") ? esc(item.t) : esc(item); }
 function itemDesc(item) { return (item && typeof item === "object" && item.d) ? esc(item.d) : ""; }

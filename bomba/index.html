@@ -311,6 +311,7 @@ function pickFuseMs(options, rnd){
   return sec*1000;
 }
 function pickTask(rnd){ rnd = rnd || Math.random; return TASKS[Math.floor(rnd()*TASKS.length)]; }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); } // innerHTML'e basılan kullanıcı verisi için HTML escape
 function pickRandomTarget(playerIds, excludeId, rnd){
   rnd = rnd || Math.random;
   const cand = playerIds.filter(id=>id!==excludeId);
@@ -778,7 +779,7 @@ function renderPlaying(s){
   const holderName = s.names[s.holder] || "?";
 
   const banner = document.createElement("div"); banner.className="card center";
-  banner.innerHTML = `<p class="muted">Tur ${s.round}</p><h2>${isHolder? "BOMBA SENDE!" : holderName+" bombayı tutuyor"}</h2>`;
+  banner.innerHTML = `<p class="muted">Tur ${s.round}</p><h2>${isHolder? "BOMBA SENDE!" : esc(holderName)+" bombayı tutuyor"}</h2>`;
   app.appendChild(banner);
 
   const bw = document.createElement("div"); bw.className="bombwrap";
@@ -806,7 +807,7 @@ function renderPlaying(s){
     app.appendChild(tcard);
   } else {
     const c = document.createElement("div"); c.className="card center";
-    c.innerHTML = `<p>${holderName} görevi tamamlamaya çalışıyor<span class="loading-dots"></span></p>`;
+    c.innerHTML = `<p>${esc(holderName)} görevi tamamlamaya çalışıyor<span class="loading-dots"></span></p>`;
     app.appendChild(c);
   }
 

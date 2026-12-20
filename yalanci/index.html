@@ -570,7 +570,10 @@ if (typeof window === "undefined") return; // node --check / require edilirken U
 const hasNet = Net.init("yalanci");
 const $ = id => document.getElementById(id);
 const show = id => { document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden")); $(id).classList.remove("hidden"); };
-const esc = s => String(s == null ? "" : s);
+const esc = s => {
+  const m = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+  return String(s == null ? "" : s).replace(/[&<>"']/g, ch => m[ch]);
+};
 
 /* ---------- ses ---------- */
 let muted = false;
