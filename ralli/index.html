@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Dandik Ralli</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root{
+    --bg0:#05070a; --bg1:#0c1016; --panel:rgba(22,26,34,.74); --panel2:rgba(34,40,52,.55);
+    --accent:#ffd400; --accent2:#2ec4b6; --ok:#35d88a; --bad:#ff3d3d; --txt:#f2f5f8; --muted:#9aa5b1;
+    --glass-bd:rgba(255,255,255,.08); --radius:18px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0; font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif; color:var(--txt);
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 0%, rgba(46,196,182,.18), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 90% 10%, rgba(255,212,0,.12), transparent 60%),
+      linear-gradient(160deg, var(--bg0), var(--bg1) 60%, #020304);
+    min-height:100vh; overflow-x:hidden;
+  }
+  #app{position:relative; z-index:1; max-width:560px; margin:0 auto; padding:14px 14px 40px; min-height:100vh; display:flex; flex-direction:column;}
+  a.back{color:var(--muted); text-decoration:none; font-size:13px; display:inline-flex; align-items:center; gap:5px; margin-bottom:8px; width:fit-content;}
+  a.back:hover{color:var(--accent);}
+  .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .logo{display:flex; align-items:center; gap:10px; font-weight:900; font-size:25px; letter-spacing:.5px;
+    background:linear-gradient(90deg,#ffd400,#2ec4b6); -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 2px 10px rgba(46,196,182,.35));}
+  .topbtns{display:flex; gap:8px;}
+  .iconbtn{background:var(--panel2); border:1px solid var(--glass-bd); color:var(--txt); border-radius:12px; width:40px; height:40px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(8px);}
+  .iconbtn:active{transform:scale(.92);}
+  .card{background:var(--panel); border:1px solid var(--glass-bd); border-radius:var(--radius); padding:18px;
+    backdrop-filter:blur(14px); box-shadow:0 10px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06); margin-bottom:14px;}
+  h1,h2,h3{margin:0 0 10px;}
+  h2{font-size:19px;}
+  p{line-height:1.5; color:var(--muted); margin:6px 0;}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:14px; padding:14px 18px;
+    font-size:16px; font-weight:800; cursor:pointer; width:100%; color:#06110d;
+    background:linear-gradient(135deg,#2ec4b6,#ffd400); box-shadow:0 6px 18px rgba(46,196,182,.3), inset 0 1px 0 rgba(255,255,255,.5);
+    transition:transform .12s;}
+  .btn:active{transform:scale(.97);}
+  .btn.secondary{background:var(--panel2); color:var(--txt); border:1px solid var(--glass-bd); box-shadow:none;}
+  .btn.danger{background:linear-gradient(135deg,#ff6b4a,#ff3d3d); color:#2a0303;}
+  .btn.ghost{background:transparent; color:var(--muted); border:1px solid var(--glass-bd); box-shadow:none;}
+  .btn:disabled{opacity:.4; cursor:not-allowed;}
+  .btn.small{padding:9px 12px; font-size:13px; width:auto;}
+  input[type=text]{width:100%; padding:14px; border-radius:12px; border:1px solid var(--glass-bd); background:rgba(0,0,0,.3);
+    color:var(--txt); font-size:16px; outline:none;}
+  input[type=text]:focus{border-color:var(--accent);}
+  .row{display:flex; gap:10px;}
+  .center{text-align:center;}
+  .hidden{display:none !important;}
+  .errbox{color:var(--bad); font-size:13.5px; margin-top:8px; min-height:18px;}
+  .roomcode{font-size:40px; font-weight:900; letter-spacing:6px; text-align:center; margin:6px 0 2px;
+    background:linear-gradient(90deg,#ffd400,#2ec4b6); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  .players{display:flex; flex-direction:column; gap:8px; margin:12px 0;}
+  .prow{display:flex; align-items:center; gap:10px; background:var(--panel2); border:1px solid var(--glass-bd); border-radius:12px; padding:9px 12px;}
+  .dot{width:16px; height:16px; border-radius:5px; flex-shrink:0; box-shadow:0 0 8px currentColor;}
+  .prow .nm{flex:1; font-weight:700; font-size:14.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .crown{font-size:14px;}
+  .readytag{font-size:11px; font-weight:800; padding:3px 9px; border-radius:20px; background:rgba(53,216,138,.18); color:var(--ok); border:1px solid rgba(53,216,138,.4);}
+  .readytag.off{background:rgba(255,255,255,.06); color:var(--muted); border-color:var(--glass-bd);}
+  .colorpick{display:flex; flex-wrap:wrap; gap:9px; margin:10px 0 4px; justify-content:center;}
+  .swatch{width:34px; height:34px; border-radius:10px; border:2px solid transparent; cursor:pointer; box-shadow:0 3px 8px rgba(0,0,0,.4);}
+  .swatch.sel{border-color:#fff; transform:scale(1.12);}
+  .loading{display:flex; flex-direction:column; align-items:center; gap:14px; padding:30px 0;}
+  .spinner{width:46px; height:46px; border-radius:50%; border:4px solid var(--glass-bd); border-top-color:var(--accent); animation:spin 1s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .canvaswrap{position:relative; background:#0a0c10; border-radius:16px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,.55); touch-action:none; margin-bottom:10px; border:1px solid var(--glass-bd);}
+  canvas#track{display:block; width:100%; touch-action:none;}
+  .hud{position:absolute; top:8px; left:8px; right:8px; display:flex; justify-content:space-between; pointer-events:none; font-weight:800; font-size:13px;}
+  .hudbox{background:rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:5px 10px; backdrop-filter:blur(6px);}
+  .countdown-ov{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;}
+  .countdown-num{font-size:min(22vw,120px); font-weight:900; color:#fff; text-shadow:0 0 30px rgba(255,212,0,.8), 0 4px 10px rgba(0,0,0,.6); animation:pulse .5s ease;}
+  @keyframes pulse{from{transform:scale(1.5); opacity:0;} to{transform:scale(1); opacity:1;}}
+  .controls{display:flex; justify-content:space-between; align-items:flex-end; gap:14px; margin-top:4px;}
+  .steer{display:flex; gap:10px;}
+  .padbtn{width:68px; height:68px; border-radius:20px; background:var(--panel2); border:1px solid var(--glass-bd);
+    display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--txt); user-select:none;
+    box-shadow:0 6px 16px rgba(0,0,0,.4);}
+  .padbtn:active, .padbtn.active{background:rgba(46,196,182,.35); border-color:var(--accent2); transform:scale(.95);}
+  .gasbtn{width:94px; height:94px; border-radius:50%; background:linear-gradient(135deg,#ffd400,#ff9100); display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:15px; color:#2a1400; box-shadow:0 8px 22px rgba(255,145,0,.4); user-select:none;}
+  .gasbtn:active, .gasbtn.active{transform:scale(.93); filter:brightness(1.15);}
+  .finishlist{display:flex; flex-direction:column; gap:8px; margin:10px 0;}
+  .frow{display:flex; align-items:center; gap:10px; background:var(--panel2); border-radius:12px; padding:10px 12px; border:1px solid var(--glass-bd);}
+  .frow .rank{width:28px; height:28px; border-radius:50%; background:var(--panel); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:13px; flex-shrink:0;}
+  .frow.r1 .rank{background:linear-gradient(135deg,#ffd400,#ff9100); color:#2a1400;}
+  .frow.r2 .rank{background:linear-gradient(135deg,#d8d8d8,#9aa5b1); color:#1a1a1a;}
+  .frow.r3 .rank{background:linear-gradient(135deg,#cd7f32,#8a4b16); color:#fff;}
+  .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px;}
+  .modal{max-width:440px; width:100%; max-height:85vh; overflow-y:auto;}
+  .confetti{position:fixed; top:-20px; width:9px; height:14px; z-index:60; pointer-events:none; animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg); opacity:.3;}}
+  .footerlink{text-align:center; margin-top:8px;}
+  .hint{font-size:12px; color:var(--muted); text-align:center; margin-top:4px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <a class="back" href="../index.html">← Oyunlar</a>
+  <div class="topbar">
+    <div class="logo">🏎️ Dandik Ralli</div>
+    <div class="topbtns">
+      <div class="iconbtn" id="btnMute" title="Ses">🔊</div>
+      <div class="iconbtn" id="btnRules" title="Kurallar">❓</div>
+    </div>
+  </div>
+
+  <!-- İSİM -->
+  <div id="scr-name" class="card">
+    <h2>Yarışa hazır mısın?</h2>
+    <p>Adını yaz, oda kur ya da bir odaya katıl.</p>
+    <input type="text" id="inpName" maxlength="14" placeholder="Adın (ör. Taha)">
+    <div class="errbox" id="errName"></div>
+    <div style="height:10px"></div>
+    <button class="btn" id="btnNameNext">Devam Et →</button>
+  </div>
+
+  <!-- HOST/JOIN SEÇİMİ -->
+  <div id="scr-choice" class="card hidden">
+    <h2>Nasıl oynamak istersin?</h2>
+    <div style="height:4px"></div>
+    <button class="btn" id="btnHost">🏁 Oda Kur</button>
+    <div style="height:10px"></div>
+    <button class="btn secondary" id="btnJoinScreen">🔑 Odaya Katıl</button>
+    <div style="height:10px"></div>
+    <button class="btn ghost" id="btnSolo">🤖 Tek Başına Dene (Botlarla)</button>
+  </div>
+
+  <!-- ODAYA KATIL -->
+  <div id="scr-join" class="card hidden">
+    <h2>Odaya Katıl</h2>
+    <input type="text" id="inpCode" maxlength="8" placeholder="ODA KODU" style="text-transform:uppercase; letter-spacing:4px; text-align:center; font-weight:800;">
+    <div class="errbox" id="errJoin"></div>
+    <div style="height:10px"></div>
+    <button class="btn" id="btnJoinGo">Katıl</button>
+    <div style="height:8px"></div>
+    <button class="btn ghost" id="btnJoinBack">← Geri</button>
+  </div>
+
+  <!-- BAĞLANIYOR -->
+  <div id="scr-loading" class="card hidden">
+    <div class="loading">
+      <div class="spinner"></div>
+      <p id="loadingTxt">Bağlanıyor...</p>
+    </div>
+  </div>
+
+  <!-- LOBİ -->
+  <div id="scr-lobby" class="card hidden">
+    <h2 class="center">Lobi</h2>
+    <div class="roomcode" id="lobbyCode">----</div>
+    <div class="center"><button class="btn small secondary" id="btnInvite">🔗 Davet Linkini Kopyala</button></div>
+    <p class="center hint" id="copiedHint" style="visibility:hidden;">Kopyalandı!</p>
+
+    <p style="margin-top:14px; margin-bottom:4px; font-weight:700; color:var(--txt);">Araba rengin</p>
+    <div class="colorpick" id="colorPick"></div>
+
+    <p style="margin-top:14px; margin-bottom:4px; font-weight:700; color:var(--txt);">Yarışçılar</p>
+    <div class="players" id="lobbyPlayers"></div>
+
+    <button class="btn" id="btnReady">Hazırım</button>
+    <div style="height:8px"></div>
+    <button class="btn" id="btnStart" style="display:none;">🏁 Yarışı Başlat</button>
+    <p class="hint" id="hostWaitHint">Ev sahibi herkes hazır olunca başlatacak.</p>
+    <div style="height:6px"></div>
+    <button class="btn ghost" id="btnLeaveLobby">Lobiden Çık</button>
+  </div>
+
+  <!-- YARIŞ -->
+  <div id="scr-race" class="card hidden" style="padding:10px;">
+    <div class="canvaswrap">
+      <canvas id="track" width="900" height="560"></canvas>
+      <div class="hud">
+        <div class="hudbox" id="hudLap">Tur 1/3</div>
+        <div class="hudbox" id="hudPos">Sıra -</div>
+      </div>
+      <div class="countdown-ov hidden" id="countdownOv"><div class="countdown-num" id="countdownNum">3</div></div>
+    </div>
+    <div class="controls">
+      <div class="steer">
+        <div class="padbtn" id="btnLeft">◀</div>
+        <div class="padbtn" id="btnRight">▶</div>
+      </div>
+      <div class="gasbtn" id="btnGas">GAZ</div>
+    </div>
+    <p class="hint">Klavye: ← → ile dön, ↑ / boşluk ile gaz, ↓ ile fren.</p>
+  </div>
+
+  <!-- SONUÇ -->
+  <div id="scr-results" class="card hidden">
+    <h2 class="center">🏆 Yarış Bitti!</h2>
+    <div class="finishlist" id="finishList"></div>
+    <button class="btn" id="btnAgain">🔁 Tekrar Oyna</button>
+    <div style="height:8px"></div>
+    <button class="btn ghost" id="btnBackLobby2">Lobiye Dön</button>
+  </div>
+
+  <div class="footerlink"><a class="back" href="../index.html" style="justify-content:center;">← Oyun Salonuna Dön</a></div>
+</div>
+
+<!-- KURALLAR MODAL -->
+<div class="modal-bg hidden" id="rulesModal">
+  <div class="card modal">
+    <h2>Nasıl Oynanır?</h2>
+    <p>• Herkes aynı pistte yarışır. Sol/sağ ile arabanı döndür, gaz tuşuyla hızlan.</p>
+    <p>• Pistin dışına çıkarsan (toprak/çim) araban epey yavaşlar, pistte kal!</p>
+    <p>• Sırayla checkpoint'lerden geçip turu tamamla. Belirlenen tur sayısını ilk bitiren kazanır.</p>
+    <p>• Ev sahibi ayrılırsa oda kapanır. Bağlantısı kopan oyuncu yarıştan düşer, diğerleri devam eder.</p>
+    <p>• Hesap gerekmez, sadece link ve kodla katılın.</p>
+    <button class="btn" id="btnCloseRules">Anladım</button>
+  </div>
+</div>
+
+<script>
+/* ===================== Net: PeerJS (WebRTC) oda sistemi =====================
+ * Hesap gerekmez. Ev sahibi "Oda kur" der, 4 harfli kod çıkar; diğerleri kodla
+ * ya da davet linkiyle (?oda=KOD) katılır. Telefonlar WebRTC ile doğrudan bağlanır;
+ * eşleştirme için PeerJS'in ücretsiz herkese açık sunucusu kullanılır.
+ *
+ * Sayfada ÖNCE peerjs@1.5.4/dist/peerjs.min.js (cdn.jsdelivr.net) bir "script src" etiketiyle
+ * yüklenmiş olmalı (head içinde). NOT: bu dosyayı bir HTML script bloğunun İÇİNE kopyalarken, script
+ * etiketinin kapanışını belirten dizinin (eğik çizgi + "script" kelimesi + köşeli parantez), yorum
+ * içinde bile olsa, bitişik/literal yazılmaması gerekir: tarayıcının HTML ayrıştırıcısı bunu script
+ * bloğunun ORADA bittiği sanıp geri kalan tüm kodu çalıştırmaz. Bu yüzden bu bölüm bilerek dolaylı anlatıldı.
+ *
+ * Topoloji: yıldız. Bütün doğru oyun durumu ev sahibinde (host) hesaplanır.
+ *
+ * API:
+ *   Net.init(gameId)                 // oyun kimliği, ör. "poker" (aynı kodlar oyunlar arasında çakışmasın)
+ *   await Net.host(name, code?)      // oda kur. code verilmezse rastgele. Hata: kod doluysa
+ *   await Net.join(code, name)       // odaya katıl. Hata: oda yoksa / bağlanamazsa
+ *   Net.leave()
+ *   Net.isHost(), Net.me(), Net.code(), Net.connected()
+ *   Net.players()  -> [{peer, name, isMe, isHost, mine}]  (sıralı, host ilk)
+ *   Net.setMine(patch)               // kendi herkese açık küçük alanların (ör. {ready:true})
+ *   Net.onUpdate(fn)                 // oyuncu listesi ya da durum değişince
+ *
+ *   // host -> herkes
+ *   Net.publish(state)               // ortak oyun durumu (herkes görür)
+ *   Net.state()                      // son yayınlanan durum (host dahil)
+ *   Net.emit(topic, data) / Net.on(topic, fn(data))   // anlık olaylar (ör. çizgi, efekt)
+ *
+ *   // oyuncu -> host
+ *   Net.act(obj)                     // hamle; host'ta Net.onAction(fn(peer, obj)) tetiklenir (host'un kendi hamlesi dahil)
+ *
+ *   // host -> tek oyuncu (gizli: kartlar, kelime, rol). Bağlantı şifreli (DTLS), sadece o kişiye gider.
+ *   Net.whisper(peer, obj)           // host kendine de gönderebilir
+ *   Net.secret()                     // bu cihaza gelen son gizli nesne
+ *   Net.onWhisper(fn(obj))
+ *
+ *   Net.onClose(fn(reason))          // bağlantı koptu / host ayrıldı
+ *   Net.randomCode(), Net.inviteLink(code), Net.codeFromUrl()
+ * ============================================================================ */
+const Net = (() => {
+  let gid = "oyun", peer = null, hostConn = null, conns = {}, myId = null, hostId = null, roomCode = null;
+  let amHost = false, myName = "", mine = {}, roster = [], state = null, secretObj = null;
+  const L = { update: [], action: [], whisper: [], close: [], topics: {} };
+  const PREFIX = "dcoyun-v1-";
+  const clean = (s, n = 16) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, n);
+  const fire = (arr, ...a) => arr.forEach(fn => { try { fn(...a); } catch (e) { console.error(e); } });
+  const pid = code => PREFIX + gid + "-" + String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+  function init(gameId) { gid = String(gameId || "oyun").toLowerCase().replace(/[^a-z0-9]/g, ""); return typeof Peer !== "undefined"; }
+
+  function makePeer(id) {
+    return new Promise((res, rej) => {
+      if (typeof Peer === "undefined") return rej(new Error("Bağlantı kütüphanesi yüklenemedi. İnternetini kontrol et."));
+      const p = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 });
+      const t = setTimeout(() => { rej(new Error("Sunucuya bağlanılamadı, tekrar dene.")); try { p.destroy(); } catch (e) {} }, 15000);
+      p.on("open", i => { clearTimeout(t); res(p); });
+      p.on("error", e => { clearTimeout(t); rej(e); });
+    });
+  }
+
+  /* ---------- host ---------- */
+  function rosterPublic() { return roster.map(r => ({ peer: r.peer, name: r.name, mine: r.mine || {} })); }
+  function broadcast(msg, except) { Object.entries(conns).forEach(([id, c]) => { if (id !== except && c.open) { try { c.send(msg); } catch (e) {} } }); }
+  function sendRoster() { broadcast({ k: "r", r: rosterPublic() }); fire(L.update); }
+
+  async function host(name, code) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = true;
+    let tries = code ? 1 : 6, last;
+    while (tries-- > 0) {
+      const c = code ? String(code).toUpperCase() : randomCode();
+      try { peer = await makePeer(pid(c)); roomCode = c; break; }
+      catch (e) { last = e; if (e && e.type === "unavailable-id") { if (code) throw new Error("Bu kodla zaten bir oda var."); continue; } throw new Error(e && e.message || "Oda kurulamadı"); }
+    }
+    if (!peer) throw last || new Error("Oda kurulamadı");
+    myId = peer.id; hostId = myId;
+    roster = [{ peer: myId, name: myName, mine }];
+    peer.on("connection", conn => {
+      conn.on("open", () => {
+        conn.on("data", d => onHostData(conn, d));
+      });
+      conn.on("close", () => dropPeer(conn.peer));
+      conn.on("error", () => dropPeer(conn.peer));
+    });
+    peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    fire(L.update);
+    return roomCode;
+  }
+  function dropPeer(id) {
+    if (!conns[id]) return;
+    delete conns[id]; roster = roster.filter(r => r.peer !== id);
+    fire(L.action, id, { t: "_leave" }); sendRoster();
+  }
+  function onHostData(conn, d) {
+    if (!d || typeof d !== "object") return;
+    const id = conn.peer;
+    if (d.k === "hello") {
+      if (roster.length >= 16) { try { conn.send({ k: "full" }); } catch (e) {} setTimeout(() => conn.close(), 300); return; }
+      conns[id] = conn;
+      let nm = clean(d.name) || "Oyuncu"; const base = nm; let i = 2;
+      while (roster.some(r => r.name === nm)) nm = base.slice(0, 13) + " " + (i++);
+      roster = roster.filter(r => r.peer !== id).concat([{ peer: id, name: nm, mine: {} }]);
+      conn.send({ k: "welcome", me: id, host: myId, r: rosterPublic(), s: state });
+      sendRoster(); fire(L.action, id, { t: "_join" });
+      return;
+    }
+    if (!conns[id]) return;
+    if (d.k === "a") fire(L.action, id, d.a || {});
+    else if (d.k === "m") { const r = roster.find(x => x.peer === id); if (r) { r.mine = Object.assign({}, r.mine, d.m || {}); sendRoster(); } }
+  }
+
+  /* ---------- client ---------- */
+  async function join(code, name) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = false;
+    roomCode = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (roomCode.length < 3) throw new Error("Oda kodunu yaz.");
+    peer = await makePeer();
+    myId = peer.id;
+    return new Promise((res, rej) => {
+      let done = false;
+      const t = setTimeout(() => { if (!done) { done = true; rej(new Error("Oda bulunamadı ya da bağlantı kurulamadı.")); leave(); } }, 15000);
+      peer.on("error", e => { if (!done && e && e.type === "peer-unavailable") { done = true; clearTimeout(t); rej(new Error("Bu kodla oda yok.")); leave(); } });
+      const c = peer.connect(pid(roomCode), { reliable: true });
+      hostConn = c;
+      c.on("open", () => c.send({ k: "hello", name: myName }));
+      c.on("data", d => {
+        if (!d || typeof d !== "object") return;
+        if (d.k === "full") { if (!done) { done = true; clearTimeout(t); rej(new Error("Oda dolu.")); } return; }
+        if (d.k === "welcome") { hostId = d.host; roster = d.r || []; state = d.s; if (!done) { done = true; clearTimeout(t); res(true); } fire(L.update); return; }
+        if (d.k === "r") { roster = d.r || []; fire(L.update); }
+        else if (d.k === "s") { state = d.s; fire(L.update); }
+        else if (d.k === "e") { fire(L.topics[d.t] || [], d.d); }
+        else if (d.k === "w") { secretObj = d.w; fire(L.whisper, d.w); fire(L.update); }
+      });
+      c.on("close", () => { if (done) fire(L.close, "Ev sahibiyle bağlantı koptu."); });
+      peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    });
+  }
+
+  function leave() {
+    try { if (hostConn) hostConn.close(); } catch (e) {}
+    Object.values(conns).forEach(c => { try { c.close(); } catch (e) {} });
+    try { if (peer) peer.destroy(); } catch (e) {}
+    peer = null; hostConn = null; conns = {}; roster = []; state = null; secretObj = null; amHost = false; hostId = null; myId = null; mine = {};
+  }
+
+  /* ---------- ortak ---------- */
+  function publish(s) { if (!amHost) return; state = s; broadcast({ k: "s", s }); fire(L.update); }
+  function emit(topic, data) { if (!amHost) return; broadcast({ k: "e", t: topic, d: data }); fire(L.topics[topic] || [], data); }
+  function act(obj) {
+    if (amHost) { queueMicrotask(() => fire(L.action, myId, obj || {})); return; }
+    if (hostConn && hostConn.open) { try { hostConn.send({ k: "a", a: obj }); } catch (e) {} }
+  }
+  function whisper(id, obj) {
+    if (!amHost) return;
+    if (id === myId) { secretObj = obj; fire(L.whisper, obj); fire(L.update); return; }
+    const c = conns[id]; if (c && c.open) { try { c.send({ k: "w", w: obj }); } catch (e) {} }
+  }
+  function setMine(patch) {
+    mine = Object.assign({}, mine, patch);
+    if (amHost) { const r = roster.find(x => x.peer === myId); if (r) r.mine = Object.assign({}, r.mine, patch); sendRoster(); }
+    else if (hostConn && hostConn.open) { try { hostConn.send({ k: "m", m: patch }); } catch (e) {} }
+  }
+  function players() { return roster.map(r => ({ peer: r.peer, name: clean(r.name), isMe: r.peer === myId, isHost: r.peer === hostId, mine: r.mine || {} })); }
+  function randomCode() { return Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPRSTUVYZ"[Math.floor(Math.random() * 21)]).join(""); }
+  function inviteLink(code) { const u = new URL(location.href); u.searchParams.set("oda", code || roomCode || ""); return u.toString(); }
+  function codeFromUrl() { try { return (new URL(location.href).searchParams.get("oda") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); } catch (e) { return ""; } }
+
+  return {
+    init, host, join, leave, publish, emit, act, whisper, setMine, players, randomCode, inviteLink, codeFromUrl,
+    isHost: () => amHost, me: () => myId, code: () => roomCode, connected: () => !!(amHost ? peer : (hostConn && hostConn.open)),
+    state: () => state, secret: () => secretObj,
+    onUpdate: f => L.update.push(f), onAction: f => L.action.push(f), onWhisper: f => L.whisper.push(f), onClose: f => L.close.push(f),
+    on: (t, f) => (L.topics[t] = L.topics[t] || []).push(f)
+  };
+})();
+/* =================== /Net =================== */
+
+const esc = s => {
+  const m = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+  return String(s == null ? "" : s).replace(/[&<>"']/g, ch => m[ch]);
+};
+
+/* ===== RALLI-LOGIC-START =====
+ * Saf oyun mantığı (DOM'suz). node ile ayrı test edildi: pist üretimi, checkpoint sırası,
+ * tur/bitiş tespiti, pist-dışı tespiti, araç fiziği, bot sürüşü.
+ */
+function buildTrack() {
+  // Stadyum şeklinde kapalı pist: iki düz, iki yarım daire viraj.
+  const W = 900, H = 560;
+  const cx1 = 260, cx2 = W - 260, cy = H / 2, R = 170;
+  const pts = [];
+  const N_STRAIGHT = 3, N_ARC = 8;
+  // sağ düz (üst) soldan sağa
+  for (let i = 0; i <= N_STRAIGHT; i++) pts.push({ x: cx1 + (cx2 - cx1) * (i / N_STRAIGHT), y: cy - R });
+  // sağ yarım daire (üstten alta, saat yönü)
+  for (let i = 1; i <= N_ARC; i++) { const a = -Math.PI / 2 + (Math.PI * i) / N_ARC; pts.push({ x: cx2 + R * Math.cos(a), y: cy + R * Math.sin(a) }); }
+  // alt düz sağdan sola
+  for (let i = 1; i <= N_STRAIGHT; i++) pts.push({ x: cx2 - (cx2 - cx1) * (i / N_STRAIGHT), y: cy + R });
+  // sol yarım daire (alttan üste)
+  for (let i = 1; i < N_ARC; i++) { const a = Math.PI / 2 + (Math.PI * i) / N_ARC; pts.push({ x: cx1 + R * Math.cos(a), y: cy + R * Math.sin(a) }); }
+  return { checkpoints: pts, width: 110, startIndex: 0 };
+}
+
+function nearestSegmentInfo(p, checkpoints) {
+  let best = { dist: Infinity, seg: 0, t: 0 };
+  const n = checkpoints.length;
+  for (let i = 0; i < n; i++) {
+    const a = checkpoints[i], b = checkpoints[(i + 1) % n];
+    const vx = b.x - a.x, vy = b.y - a.y;
+    const len2 = vx * vx + vy * vy || 1e-9;
+    let t = ((p.x - a.x) * vx + (p.y - a.y) * vy) / len2;
+    t = Math.max(0, Math.min(1, t));
+    const px = a.x + vx * t, py = a.y + vy * t;
+    const d = Math.hypot(p.x - px, p.y - py);
+    if (d < best.dist) best = { dist: d, seg: i, t };
+  }
+  return best;
+}
+
+function createProgress() { return { idx: 1, laps: 0, finished: false, finishRank: null }; }
+// idx=1: oyuncu start/finish çizgisinde (checkpoint 0) başlar, bir sonraki beklenen checkpoint 1'dir.
+
+function advanceProgress(progress, carPos, checkpoints, catchRadius, totalLaps, rankState) {
+  if (progress.finished) return progress;
+  const target = checkpoints[progress.idx];
+  const d = Math.hypot(carPos.x - target.x, carPos.y - target.y);
+  if (d > catchRadius) return progress;
+  let { idx, laps, finished, finishRank } = progress;
+  idx = (idx + 1) % checkpoints.length;
+  let wrapped = idx === 0;
+  if (wrapped) laps++;
+  if (wrapped && laps >= totalLaps) {
+    finished = true;
+    rankState.n = (rankState.n || 0) + 1;
+    finishRank = rankState.n;
+  }
+  return { idx, laps, finished, finishRank };
+}
+
+function isOffTrack(carPos, checkpoints, trackWidth) {
+  const info = nearestSegmentInfo(carPos, checkpoints);
+  return info.dist > trackWidth / 2;
+}
+
+function simulateCarStep(car, input, dt, track) {
+  const MAXSPEED = 340, ACCEL = 420, BRAKE = 520, FRICTION = 180, TURNRATE = 2.6, OFFTRACK_MAXMUL = 0.45, OFFTRACK_FRICTION_MUL = 3.2;
+  let { x, y, angle, speed } = car;
+  const offtrack = isOffTrack({ x, y }, track.checkpoints, track.width);
+  const maxSpeed = (offtrack ? MAXSPEED * OFFTRACK_MAXMUL : MAXSPEED) * (car.boostUntil && car.boostUntil > performance.now() ? 1.4 : 1);
+  if (input.throttle) speed += ACCEL * dt;
+  else if (input.brake) speed -= BRAKE * dt;
+  else speed -= FRICTION * (offtrack ? OFFTRACK_FRICTION_MUL : 1) * dt;
+  if (offtrack) speed -= FRICTION * (OFFTRACK_FRICTION_MUL - 1) * dt;
+  speed = Math.max(0, Math.min(maxSpeed, speed));
+  const turnFactor = Math.min(1, speed / 60);
+  angle += input.steer * TURNRATE * dt * turnFactor;
+  x += Math.cos(angle) * speed * dt;
+  y += Math.sin(angle) * speed * dt;
+  return { x, y, angle, speed, boostUntil: car.boostUntil };
+}
+
+function botInput(car, track, nextIdx) {
+  const target = track.checkpoints[nextIdx];
+  let dx = target.x - car.x, dy = target.y - car.y;
+  const targetAngle = Math.atan2(dy, dx);
+  let diff = targetAngle - car.angle;
+  while (diff > Math.PI) diff -= Math.PI * 2;
+  while (diff < -Math.PI) diff += Math.PI * 2;
+  const steer = Math.max(-1, Math.min(1, diff * 2.2));
+  const throttle = Math.abs(diff) < 1.2;
+  const brake = Math.abs(diff) > 2.0 && car.speed > 120;
+  return { steer, throttle, brake };
+}
+/* ===== RALLI-LOGIC-END ===== */
+
+/* ===================== Oyun durumu & UI ===================== */
+const TOTAL_LAPS = 3;
+const CATCH_RADIUS = 60;
+const RACE_TIMEOUT_MS = 4 * 60 * 1000; // güvenlik: yarış sonsuza dek takılı kalmasın
+const CAR_COLORS = ["#ff5a5a","#2ec4b6","#ffd400","#7c3aed","#ff8fab","#00c2ff","#9bff6b","#ff9100"];
+const TRACK = buildTrack();
+const BOOST_PADS = [TRACK.checkpoints[2], TRACK.checkpoints[12]].filter(Boolean);
+
+let myName = "";
+let myColor = CAR_COLORS[0];
+let soloMode = false;
+let started = false;
+let raceId = 0;
+let countdownDeadline = null, countdownRaceId = -1;
+let localCar = null; // {x,y,angle,speed}
+let input = { steer: 0, throttle: false, brake: false };
+let botCars = []; // solo mod: {id,name,color,car,progress,isBot}
+let hostPositions = {}; // host: peerId -> {x,y,angle,speed}
+let hostProgress = {}; // host: peerId -> progress
+let hostRankState = {};
+let hostOfftrackTime = {}; // eğlence istatistiği: kim en çok çimende gezindi (şakacı unvan için)
+let renderPositions = {}; // client: peerId -> {x,y,angle,speed} (hedef, lerp ile yumuşatılır)
+let lastPublish = {};
+let audioCtx = null, muted = false;
+let raceStartTs = 0;
+let finishedOrder = [];
+
+function $(id) { return document.getElementById(id); }
+function show(id) { ["scr-name","scr-choice","scr-join","scr-loading","scr-lobby","scr-race","scr-results"].forEach(s => $(s).classList.toggle("hidden", s !== id)); }
+
+/* ---------- ses ---------- */
+function ensureAudio() { if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } }
+function beep(freq, dur, type, vol) {
+  if (muted || !audioCtx) return;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type || "square"; o.frequency.value = freq;
+  g.gain.value = (vol || 0.08);
+  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + dur);
+}
+function sfxCountdown() { beep(440, .12, "square", .09); }
+function sfxGo() { beep(880, .25, "sawtooth", .12); }
+function sfxCheckpoint() { beep(660, .08, "sine", .06); }
+function sfxFinish() { beep(1046, .3, "triangle", .12); }
+$("btnMute").onclick = () => { muted = !muted; $("btnMute").textContent = muted ? "🔇" : "🔊"; };
+$("btnRules").onclick = () => $("rulesModal").classList.remove("hidden");
+$("btnCloseRules").onclick = () => $("rulesModal").classList.add("hidden");
+
+/* ---------- İsim / lobi akışı ---------- */
+try { const saved = localStorage.getItem("ralli_name"); if (saved) $("inpName").value = saved; } catch (e) {}
+
+$("btnNameNext").onclick = () => {
+  const v = $("inpName").value.trim();
+  if (!v) { $("errName").textContent = "Lütfen bir isim yaz."; return; }
+  myName = v.slice(0, 14);
+  try { localStorage.setItem("ralli_name", myName); } catch (e) {}
+  $("errName").textContent = "";
+  const urlCode = Net.codeFromUrl();
+  Net.init("ralli");
+  if (urlCode) { $("inpCode").value = urlCode; show("scr-join"); }
+  else show("scr-choice");
+};
+
+$("btnJoinScreen").onclick = () => show("scr-join");
+$("btnJoinBack").onclick = () => show("scr-choice");
+
+$("btnSolo").onclick = () => startSolo();
+
+$("btnHost").onclick = async () => {
+  show("scr-loading"); $("loadingTxt").textContent = "Oda kuruluyor...";
+  ensureAudio();
+  try {
+    await Net.host(myName);
+    soloMode = false;
+    setupLobbyAfterConnect();
+  } catch (e) {
+    alert("Oda kurulamadı: " + (e && e.message || e));
+    show("scr-choice");
+  }
+};
+
+$("btnJoinGo").onclick = async () => {
+  const code = $("inpCode").value.trim();
+  if (!code) { $("errJoin").textContent = "Kod gir."; return; }
+  show("scr-loading"); $("loadingTxt").textContent = "Odaya bağlanılıyor...";
+  ensureAudio();
+  try {
+    await Net.join(code, myName);
+    soloMode = false;
+    setupLobbyAfterConnect();
+  } catch (e) {
+    $("errJoin").textContent = e && e.message || "Bağlanamadı.";
+    show("scr-join");
+  }
+};
+
+function setupLobbyAfterConnect() {
+  Net.setMine({ color: myColor, ready: false });
+  buildColorPicker();
+  renderLobby();
+  show("scr-lobby");
+  requestWakeLock();
+}
+
+Net.onUpdate(() => {
+  if (started) return;
+  renderLobby();
+  const st = Net.state();
+  if (st && st.phase && st.phase !== "lobby") enterRaceFromState(st);
+});
+
+let leftPeers = new Set();
+Net.onAction((peerId, act) => {
+  if (!Net.isHost()) return;
+  if (act.t === "_leave") { leftPeers.add(peerId); return; }
+  if (act.t === "_join") { return; }
+  if (act.t === "pos") {
+    hostPositions[peerId] = { x: act.x, y: act.y, angle: act.angle, speed: act.speed };
+  }
+});
+
+Net.onClose(() => {
+  alert("Ev sahibi ayrıldı. Lobiye dönülüyor.");
+  location.reload();
+});
+
+function buildColorPicker() {
+  const el = $("colorPick"); el.innerHTML = "";
+  CAR_COLORS.forEach(c => {
+    const d = document.createElement("div");
+    d.className = "swatch" + (c === myColor ? " sel" : "");
+    d.style.background = c;
+    d.onclick = () => { myColor = c; Net.setMine({ color: myColor }); buildColorPicker(); };
+    el.appendChild(d);
+  });
+}
+
+function renderLobby() {
+  $("lobbyCode").textContent = Net.code() || "----";
+  const list = $("lobbyPlayers"); list.innerHTML = "";
+  const players = Net.players();
+  players.forEach(p => {
+    const row = document.createElement("div"); row.className = "prow";
+    const dot = document.createElement("div"); dot.className = "dot";
+    dot.style.background = (p.mine && p.mine.color) || "#888";
+    dot.style.color = (p.mine && p.mine.color) || "#888";
+    const nm = document.createElement("div"); nm.className = "nm";
+    nm.textContent = (p.isHost ? "👑 " : "") + p.name;
+    const tag = document.createElement("div");
+    tag.className = "readytag" + (p.mine && p.mine.ready ? "" : " off");
+    tag.textContent = p.mine && p.mine.ready ? "Hazır" : "Bekliyor";
+    row.appendChild(dot); row.appendChild(nm); row.appendChild(tag);
+    list.appendChild(row);
+  });
+  const isHost = Net.isHost();
+  $("btnStart").style.display = isHost ? "block" : "none";
+  $("hostWaitHint").style.display = isHost ? "none" : "block";
+  const allReady = players.length > 0 && players.every(p => p.mine && p.mine.ready);
+  $("btnStart").disabled = !allReady || players.length < 1;
+}
+
+$("btnReady").onclick = () => {
+  const me = Net.players().find(p => p.isMe);
+  const next = !(me && me.mine && me.mine.ready);
+  Net.setMine({ ready: next });
+  $("btnReady").textContent = next ? "Hazır Değilim" : "Hazırım";
+};
+
+$("btnInvite").onclick = async () => {
+  const link = Net.inviteLink();
+  try { await navigator.clipboard.writeText(link); } catch (e) {
+    const ta = document.createElement("textarea"); ta.value = link; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e2) {} document.body.removeChild(ta);
+  }
+  const hint = $("copiedHint"); hint.style.visibility = "visible";
+  setTimeout(() => hint.style.visibility = "hidden", 1800);
+};
+
+$("btnLeaveLobby").onclick = () => { Net.leave(); location.reload(); };
+$("btnBackLobby2").onclick = () => { location.reload(); };
+
+$("btnStart").onclick = () => {
+  if (!Net.isHost()) return;
+  hostStartRace(Net.players());
+};
+
+function requestWakeLock() {
+  try { if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {}
+}
+
+/* ---------- Yarış başlatma (host) ---------- */
+function hostStartRace(playersList) {
+  raceId++;
+  hostPositions = {}; hostProgress = {}; hostRankState = {}; leftPeers = new Set(); hostOfftrackTime = {};
+  const start = TRACK.checkpoints[TRACK.startIndex];
+  const dirPt = TRACK.checkpoints[1];
+  const dirAngle = Math.atan2(dirPt.y - start.y, dirPt.x - start.x);
+  const perp = dirAngle + Math.PI / 2;
+  playersList.forEach((p, i) => {
+    const row = Math.floor(i / 2), col = i % 2;
+    const lateral = (col === 0 ? -1 : 1) * 26;
+    const back = row * 34;
+    const sx = start.x - Math.cos(dirAngle) * back + Math.cos(perp) * lateral;
+    const sy = start.y - Math.sin(dirAngle) * back + Math.sin(perp) * lateral;
+    hostPositions[p.peer] = { x: sx, y: sy, angle: dirAngle, speed: 0 };
+    hostProgress[p.peer] = createProgress();
+  });
+  const startAt = Date.now() + 3000;
+  publishHostState("countdown", startAt, playersList);
+  if (window._raceLoop) cancelAnimationFrame(window._raceLoop);
+  hostTickLoop(startAt, playersList.map(p => p.peer));
+}
+
+function publishHostState(phase, startAt, playersList) {
+  const positions = {}; const progress = {};
+  Object.keys(hostPositions).forEach(id => positions[id] = hostPositions[id]);
+  Object.keys(hostProgress).forEach(id => progress[id] = hostProgress[id]);
+  Net.publish({
+    phase, raceId, startAt, totalLaps: TOTAL_LAPS,
+    positions, progress, offtrack: hostOfftrackTime,
+    names: Object.fromEntries(Net.players().map(p => [p.peer, p.name])),
+    colors: Object.fromEntries(Net.players().map(p => [p.peer, (p.mine && p.mine.color) || "#888"]))
+  });
+}
+
+let hostLoopActive = false;
+function hostTickLoop(startAt, peerIds) {
+  hostLoopActive = true;
+  let phase = "countdown";
+  let lastTick = performance.now();
+  const PUB_MS = 100;
+  let acc = 0;
+  function tick(now) {
+    if (!hostLoopActive) return;
+    const dt = Math.min(0.05, (now - lastTick) / 1000); lastTick = now;
+    acc += dt * 1000;
+    const nowMs = Date.now();
+    if (phase === "countdown" && nowMs >= startAt) { phase = "racing"; raceStartTs = nowMs; }
+    if (phase === "racing") {
+      peerIds.forEach(id => {
+        if (leftPeers.has(id)) return;
+        const pos = hostPositions[id]; if (!pos) return;
+        const prog = hostProgress[id] || createProgress();
+        hostProgress[id] = advanceProgress(prog, pos, TRACK.checkpoints, CATCH_RADIUS, TOTAL_LAPS, hostRankState);
+        if (isOffTrack(pos, TRACK.checkpoints, TRACK.width)) hostOfftrackTime[id] = (hostOfftrackTime[id] || 0) + dt;
+      });
+      const active = peerIds.filter(id => !leftPeers.has(id));
+      const allDone = active.length > 0 && active.every(id => hostProgress[id] && hostProgress[id].finished);
+      const timedOut = (nowMs - raceStartTs) > RACE_TIMEOUT_MS;
+      if (allDone || timedOut) phase = "results";
+    }
+    if (acc >= PUB_MS || phase === "results") {
+      acc = 0;
+      publishHostState(phase, startAt, Net.players());
+      if (phase === "results") { hostLoopActive = false; return; }
+    }
+    window._raceLoop = requestAnimationFrame(tick);
+  }
+  window._raceLoop = requestAnimationFrame(tick);
+}
+
+/* ---------- Oyuncu tarafı: durum değişince yarışa gir ---------- */
+function enterRaceFromState(st) {
+  if (started && raceId === st.raceId) return;
+  started = true; raceId = st.raceId;
+  const me = Net.me();
+  const myPos = st.positions[me] || TRACK.checkpoints[0];
+  localCar = { x: myPos.x, y: myPos.y, angle: myPos.angle, speed: 0 };
+  renderPositions = Object.assign({}, st.positions);
+  countdownRaceId = -1;
+  show("scr-race");
+  resizeCanvas();
+  startClientLoop();
+}
+
+/* ---------- İstemci oyun döngüsü ---------- */
+let canvas, ctx;
+let lastFrameTs = 0;
+let myPosSendAcc = 0;
+let lastDisplayedCountdown = -1;
+
+function startClientLoop() {
+  canvas = $("track"); ctx = canvas.getContext("2d");
+  lastFrameTs = performance.now();
+  requestAnimationFrame(frameLoop);
+}
+
+function frameLoop(now) {
+  const dt = Math.min(0.05, (now - lastFrameTs) / 1000); lastFrameTs = now;
+  const st = Net.state();
+  if (st) {
+    if (st.phase === "countdown") {
+      if (countdownRaceId !== st.raceId) {
+        countdownRaceId = st.raceId;
+        countdownDeadline = now + Math.max(0, st.startAt - Date.now());
+      }
+      const remain = Math.max(0, countdownDeadline - now);
+      const num = Math.ceil(remain / 1000);
+      $("countdownOv").classList.remove("hidden");
+      $("countdownNum").textContent = num > 0 ? String(num) : "GİT!";
+      if (num !== lastDisplayedCountdown) { lastDisplayedCountdown = num; if (num > 0) sfxCountdown(); else sfxGo(); }
+    } else {
+      $("countdownOv").classList.add("hidden");
+    }
+    if (st.phase === "racing" || st.phase === "countdown") {
+      // kendi arabamı lokal simüle et (hissedilir kontrol)
+      if (localCar) {
+        const prevIdx = (clientProgressFor(Net.me(), st) || {}).idx;
+        localCar = simulateCarStep(localCar, st.phase === "racing" ? input : { steer: 0, throttle: false, brake: false }, dt, TRACK);
+        applyBoostPads(localCar);
+      }
+      // diğer oyuncuları yayınlanan pozisyona doğru yumuşat
+      Object.keys(st.positions).forEach(id => {
+        if (id === Net.me()) return;
+        const target = st.positions[id];
+        const cur = renderPositions[id] || target;
+        renderPositions[id] = lerpCar(cur, target, Math.min(1, dt * 8));
+      });
+      renderPositions[Net.me()] = localCar;
+      myPosSendAcc += dt * 1000;
+      if (myPosSendAcc > 90 && localCar) {
+        myPosSendAcc = 0;
+        Net.act({ t: "pos", x: localCar.x, y: localCar.y, angle: localCar.angle, speed: localCar.speed });
+      }
+      drawRace(st);
+      updateHud(st);
+    }
+    if (st.phase === "results") {
+      showResults(st);
+      return;
+    }
+  }
+  requestAnimationFrame(frameLoop);
+}
+
+function clientProgressFor(id, st) { return st && st.progress ? st.progress[id] : null; }
+
+function applyBoostPads(car) {
+  for (const pad of BOOST_PADS) {
+    if (Math.hypot(car.x - pad.x, car.y - pad.y) < 36) {
+      if (!car.boostUntil || car.boostUntil < performance.now() - 1500) { car.boostUntil = performance.now() + 1200; }
+    }
+  }
+}
+
+function lerpCar(a, b, t) {
+  let da = b.angle - a.angle;
+  while (da > Math.PI) da -= Math.PI * 2;
+  while (da < -Math.PI) da += Math.PI * 2;
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, angle: a.angle + da * t, speed: a.speed + (b.speed - a.speed) * t };
+}
+
+function resizeCanvas() { canvas = $("track"); ctx = canvas.getContext("2d"); canvas.width = 900; canvas.height = 560; }
+
+function drawRace(st) {
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  // zemin
+  ctx.fillStyle = "#132016"; ctx.fillRect(0, 0, w, h);
+  // pist
+  ctx.save();
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.strokeStyle = "#2a2f38"; ctx.lineWidth = TRACK.width + 14;
+  drawTrackPath();
+  ctx.strokeStyle = "#3a414c"; ctx.lineWidth = TRACK.width;
+  drawTrackPath();
+  // şerit çizgileri
+  ctx.setLineDash([18, 16]); ctx.strokeStyle = "rgba(255,255,255,.18)"; ctx.lineWidth = 3;
+  drawTrackPath();
+  ctx.setLineDash([]);
+  ctx.restore();
+  // başlangıç/bitiş çizgisi
+  const p0 = TRACK.checkpoints[0], p1 = TRACK.checkpoints[1];
+  const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x) + Math.PI / 2;
+  ctx.save(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 6; ctx.setLineDash([8, 8]);
+  ctx.beginPath(); ctx.moveTo(p0.x - Math.cos(ang) * TRACK.width / 2, p0.y - Math.sin(ang) * TRACK.width / 2);
+  ctx.lineTo(p0.x + Math.cos(ang) * TRACK.width / 2, p0.y + Math.sin(ang) * TRACK.width / 2); ctx.stroke(); ctx.restore();
+  // boost pedleri
+  BOOST_PADS.forEach(pad => {
+    ctx.save(); ctx.translate(pad.x, pad.y);
+    ctx.fillStyle = "rgba(255,212,0,.35)"; ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffd400"; ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center"; ctx.fillText("⚡", 0, 7);
+    ctx.restore();
+  });
+  // arabalar
+  const colors = st.colors || {}; const names = st.names || {};
+  Object.keys(renderPositions).forEach(id => {
+    const c = renderPositions[id]; if (!c) return;
+    drawCar(c, colors[id] || "#888", names[id] || "", id === Net.me());
+  });
+}
+
+function drawTrackPath() {
+  ctx.beginPath();
+  TRACK.checkpoints.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+  ctx.closePath(); ctx.stroke();
+}
+
+function drawCar(car, color, name, isMe) {
+  ctx.save();
+  ctx.translate(car.x, car.y); ctx.rotate(car.angle);
+  ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 6;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(14, 0); ctx.lineTo(-10, -8); ctx.lineTo(-6, 0); ctx.lineTo(-10, 8); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.fillRect(-2, -5, 6, 10);
+  if (isMe) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke(); }
+  ctx.restore();
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center";
+  ctx.fillText(name.slice(0, 10), car.x, car.y - 16);
+  ctx.restore();
+}
+
+function updateHud(st) {
+  const myProg = clientProgressFor(Net.me(), st);
+  if (myProg) {
+    $("hudLap").textContent = "Tur " + Math.min(myProg.laps + 1, st.totalLaps) + "/" + st.totalLaps;
+  }
+  const order = Object.keys(st.progress).map(id => ({ id, p: st.progress[id] }))
+    .sort((a, b) => (b.p.laps * 1000 + b.p.idx) - (a.p.laps * 1000 + a.p.idx));
+  const myRank = order.findIndex(o => o.id === Net.me()) + 1;
+  $("hudPos").textContent = "Sıra " + (myRank || "-") + "/" + order.length;
+  if (myProg && myProg.finished && !myProg._sfxDone) { myProg._sfxDone = true; sfxFinish(); }
+}
+
+/* ---------- Eğlenceli unvanlar (yarış sonu) ---------- */
+function assignFunTitles(order, offtrack) {
+  const titles = {};
+  if (order.length > 0) titles[order[0].id] = "👑 Pist Kralı/Kraliçesi";
+  if (order.length > 1) titles[order[1].id] = "🔥 Lastik Yakan";
+  if (order.length > 2) titles[order[2].id] = "😅 Son Viraj Kahramanı";
+  if (order.length > 0) {
+    const last = order[order.length - 1];
+    if (!titles[last.id]) titles[last.id] = "🐌 Dandik Sürücü Ödülü";
+  }
+  // en çok çimende gezinen: ekstra şakacı unvan (varsa, zaten unvanı olmayana ver)
+  const ot = offtrack || {};
+  let worstId = null, worstVal = 0;
+  Object.keys(ot).forEach(id => { if (ot[id] > worstVal) { worstVal = ot[id]; worstId = id; } });
+  if (worstId && worstVal > 1.2 && !titles[worstId]) titles[worstId] = "🌱 Çimenlerin Dostu";
+  order.forEach(o => { if (!titles[o.id]) titles[o.id] = "🚗 Keyifli Tur Attı"; });
+  return titles;
+}
+
+function showResults(st) {
+  if (window._raceLoop) cancelAnimationFrame(window._raceLoop);
+  const names = st.names || {}; const colors = st.colors || {};
+  const order = Object.keys(st.progress).map(id => ({ id, p: st.progress[id] }))
+    .sort((a, b) => {
+      const ra = a.p.finishRank || 999, rb = b.p.finishRank || 999;
+      if (ra !== rb) return ra - rb;
+      return (b.p.laps * 1000 + b.p.idx) - (a.p.laps * 1000 + a.p.idx);
+    });
+  const titles = assignFunTitles(order, st.offtrack);
+  const list = $("finishList"); list.innerHTML = "";
+  order.forEach((o, i) => {
+    const row = document.createElement("div"); row.className = "frow r" + (i + 1);
+    const rank = document.createElement("div"); rank.className = "rank"; rank.textContent = String(i + 1);
+    const dot = document.createElement("div"); dot.className = "dot"; dot.style.background = colors[o.id] || "#888"; dot.style.color = colors[o.id] || "#888";
+    const info = document.createElement("div"); info.style.flex = "1";
+    const nm = document.createElement("div"); nm.style.fontWeight = "700"; nm.textContent = names[o.id] || "?";
+    const un = document.createElement("div"); un.style.fontSize = "12px"; un.style.color = "var(--muted)"; un.textContent = titles[o.id] || "";
+    info.appendChild(nm); info.appendChild(un);
+    row.appendChild(rank); row.appendChild(dot); row.appendChild(info);
+    list.appendChild(row);
+  });
+  show("scr-results");
+  started = false;
+  if (order[0] && order[0].id === Net.me()) confettiBurst();
+}
+
+function confettiBurst() {
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement("div"); el.className = "confetti";
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.background = CAR_COLORS[i % CAR_COLORS.length];
+    el.style.animationDuration = (2 + Math.random() * 1.5) + "s";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+
+$("btnAgain").onclick = () => {
+  if (Net.isHost()) { hostStartRace(Net.players()); }
+  else { /* host tekrar başlatana kadar bekle; lobiye dönme seçeneği de var */ show("scr-lobby"); renderLobby(); }
+};
+
+/* ---------- Girdi: klavye + dokunmatik ---------- */
+window.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") input.steer = -1;
+  if (e.key === "ArrowRight") input.steer = 1;
+  if (e.key === "ArrowUp" || e.key === " ") input.throttle = true;
+  if (e.key === "ArrowDown") input.brake = true;
+});
+window.addEventListener("keyup", e => {
+  if (e.key === "ArrowLeft" && input.steer === -1) input.steer = 0;
+  if (e.key === "ArrowRight" && input.steer === 1) input.steer = 0;
+  if (e.key === "ArrowUp" || e.key === " ") input.throttle = false;
+  if (e.key === "ArrowDown") input.brake = false;
+});
+function bindPad(el, onDown, onUp) {
+  const d = e => { e.preventDefault(); el.classList.add("active"); onDown(); };
+  const u = e => { e.preventDefault(); el.classList.remove("active"); onUp(); };
+  el.addEventListener("touchstart", d, { passive: false });
+  el.addEventListener("touchend", u, { passive: false });
+  el.addEventListener("touchcancel", u, { passive: false });
+  el.addEventListener("mousedown", d);
+  window.addEventListener("mouseup", u);
+}
+bindPad($("btnLeft"), () => input.steer = -1, () => { if (input.steer === -1) input.steer = 0; });
+bindPad($("btnRight"), () => input.steer = 1, () => { if (input.steer === 1) input.steer = 0; });
+bindPad($("btnGas"), () => input.throttle = true, () => input.throttle = false);
+
+/* ---------- Tek başına / bot modu ---------- */
+function startSolo() {
+  ensureAudio();
+  soloMode = true; started = true; raceId = 999;
+  const names = [myName, "Bot Deli Sürücü", "Bot Yavaş Yusuf", "Bot Şimşek"];
+  const ids = ["me", "bot1", "bot2", "bot3"];
+  const colors = [myColor, "#ff5a5a", "#00c2ff", "#9bff6b"];
+  const start = TRACK.checkpoints[TRACK.startIndex];
+  const dirPt = TRACK.checkpoints[1];
+  const dirAngle = Math.atan2(dirPt.y - start.y, dirPt.x - start.x);
+  const perp = dirAngle + Math.PI / 2;
+  hostPositions = {}; hostProgress = {}; hostRankState = {}; hostOfftrackTime = {};
+  botCars = ids.map((id, i) => {
+    const row = Math.floor(i / 2), col = i % 2;
+    const lateral = (col === 0 ? -1 : 1) * 26, back = row * 34;
+    const sx = start.x - Math.cos(dirAngle) * back + Math.cos(perp) * lateral;
+    const sy = start.y - Math.sin(dirAngle) * back + Math.sin(perp) * lateral;
+    const car = { x: sx, y: sy, angle: dirAngle, speed: 0 };
+    hostPositions[id] = car; hostProgress[id] = createProgress();
+    return { id, name: i === 0 ? myName : names[i], color: colors[i], isBot: i > 0 };
+  });
+  localCar = Object.assign({}, hostPositions["me"]);
+  renderPositions = {};
+  const startAt = Date.now() + 3000;
+  countdownRaceId = -1;
+  show("scr-race"); resizeCanvas();
+  soloLoopStart(startAt);
+}
+
+function soloLoopStart(startAt) {
+  let phase = "countdown";
+  let lastTs = performance.now();
+  let soloRaceStart = 0;
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastTs) / 1000); lastTs = now;
+    const nowMs = Date.now();
+    if (countdownRaceId !== 999) { countdownRaceId = 999; countdownDeadline = now + Math.max(0, startAt - nowMs); }
+    if (phase === "countdown") {
+      const remain = Math.max(0, countdownDeadline - now);
+      const num = Math.ceil(remain / 1000);
+      $("countdownOv").classList.remove("hidden");
+      $("countdownNum").textContent = num > 0 ? String(num) : "GİT!";
+      if (num !== lastDisplayedCountdown) { lastDisplayedCountdown = num; if (num > 0) sfxCountdown(); else sfxGo(); }
+      if (nowMs >= startAt) { phase = "racing"; soloRaceStart = nowMs; }
+    } else {
+      $("countdownOv").classList.add("hidden");
+    }
+    if (phase === "racing") {
+      localCar = simulateCarStep(localCar, input, dt, TRACK);
+      applyBoostPads(localCar);
+      hostPositions["me"] = localCar;
+      botCars.forEach(b => {
+        if (!b.isBot) return;
+        const prog = hostProgress[b.id];
+        if (prog.finished) return;
+        const bi = botInput(hostPositions[b.id], TRACK, prog.idx);
+        hostPositions[b.id] = simulateCarStep(hostPositions[b.id], bi, dt, TRACK);
+      });
+      botCars.forEach(b => {
+        hostProgress[b.id] = advanceProgress(hostProgress[b.id], hostPositions[b.id], TRACK.checkpoints, CATCH_RADIUS, TOTAL_LAPS, hostRankState);
+        if (isOffTrack(hostPositions[b.id], TRACK.checkpoints, TRACK.width)) hostOfftrackTime[b.id] = (hostOfftrackTime[b.id] || 0) + dt;
+      });
+      renderPositions = Object.assign({}, hostPositions);
+      const fakeSt = {
+        phase: "racing", totalLaps: TOTAL_LAPS, positions: hostPositions, progress: hostProgress,
+        names: Object.fromEntries(botCars.map(b => [b.id, b.name])),
+        colors: Object.fromEntries(botCars.map(b => [b.id, b.color]))
+      };
+      drawRace(fakeSt); updateHud(fakeSt);
+      // Kendi yarışını bitirince (ya da herkes bitirince / güvenlik zaman aşımında) sonuç ekranına geç.
+      const iFinished = hostProgress["me"] && hostProgress["me"].finished;
+      const allFinished = botCars.every(b => hostProgress[b.id].finished);
+      const timedOut = (nowMs - soloRaceStart) > RACE_TIMEOUT_MS;
+      if (iFinished || allFinished || timedOut) { phase = "results"; showSoloResults(); return; }
+    } else {
+      const fakeSt = {
+        phase: "countdown", totalLaps: TOTAL_LAPS, positions: hostPositions, progress: hostProgress,
+        names: Object.fromEntries(botCars.map(b => [b.id, b.name])),
+        colors: Object.fromEntries(botCars.map(b => [b.id, b.color]))
+      };
+      drawRace(fakeSt);
+    }
+    window._raceLoop = requestAnimationFrame(tick);
+  }
+  window._raceLoop = requestAnimationFrame(tick);
+}
+
+function showSoloResults() {
+  const order = botCars.map(b => ({ id: b.id, name: b.name, color: b.color, p: hostProgress[b.id] }))
+    .sort((a, b) => (a.p.finishRank || 999) - (b.p.finishRank || 999));
+  const titles = assignFunTitles(order, hostOfftrackTime);
+  const list = $("finishList"); list.innerHTML = "";
+  order.forEach((o, i) => {
+    const row = document.createElement("div"); row.className = "frow r" + (i + 1);
+    const rank = document.createElement("div"); rank.className = "rank"; rank.textContent = String(i + 1);
+    const dot = document.createElement("div"); dot.className = "dot"; dot.style.background = o.color; dot.style.color = o.color;
+    const info = document.createElement("div"); info.style.flex = "1";
+    const nm = document.createElement("div"); nm.style.fontWeight = "700"; nm.textContent = o.name;
+    const un = document.createElement("div"); un.style.fontSize = "12px"; un.style.color = "var(--muted)"; un.textContent = titles[o.id] || "";
+    info.appendChild(nm); info.appendChild(un);
+    row.appendChild(rank); row.appendChild(dot); row.appendChild(info);
+    list.appendChild(row);
+  });
+  show("scr-results");
+  if (order[0] && order[0].id === "me") confettiBurst();
+  $("btnAgain").onclick = () => startSolo();
+}
+</script>
+</body>
+</html>
