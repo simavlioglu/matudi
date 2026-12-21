@@ -687,7 +687,107 @@
       font-size: 11px;
     }
   }
+
+  /* === v31 Realistic Footballer Cards, Modes & Ulti Bar === */
+  .seg-row.four {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .seg-row.four .seg-btn {
+    font-size: 11.5px;
+    padding: 8px 6px;
+  }
+  .char-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 7px !important;
+  }
+  .char-card {
+    padding: 7px 5px !important;
+    gap: 3px !important;
+  }
+  .char-num {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 900;
+    color: #ffffff;
+    border: 2px solid rgba(255,255,255,0.45);
+    text-shadow: 0 1px 4px rgba(0,0,0,0.65);
+  }
+  .char-stat-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.09);
+    font-size: 11px;
+    color: #cbd5e1;
+    font-weight: 700;
+  }
+  .char-stat-strip b { color: #f8fafc; }
+  .ulti-hud {
+    position: fixed;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 19;
+    pointer-events: none;
+  }
+  .ulti-bar-wrap {
+    width: 118px;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(7, 9, 14, 0.72);
+    border: 1px solid rgba(255,255,255,0.22);
+    overflow: hidden;
+    position: relative;
+  }
+  .ulti-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    transition: width 0.14s ease, background 0.2s ease;
+  }
+  .ulti-fill.p2 {
+    background: linear-gradient(90deg, #fb7185, #f97316);
+  }
+  .ulti-fill.ready {
+    background: linear-gradient(90deg, #facc15, #f97316) !important;
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.85);
+  }
+  .ulti-tag {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    color: #fde047;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+  }
+  .touch-btn.ulti {
+    background: linear-gradient(135deg, rgba(250,204,21,0.9), rgba(249,115,22,0.9));
+    color: #140b02;
+    border-color: #fef08a;
+  }
+  .touch-btn.ulti:not(.ready) {
+    opacity: 0.45;
+  }
+  @media (max-width: 560px) {
+    .seg-row.four { grid-template-columns: repeat(2, 1fr); }
+    .ulti-bar-wrap { width: 88px; }
+  }
 </style>
+<link rel="stylesheet" href="bv-menu.css">
 </head>
 <body>
 <div id="stage-wrap">
@@ -729,12 +829,18 @@
 </div>
 
 <!-- Active Powerups HUD -->
+<div class="ulti-hud" id="ulti-hud" aria-hidden="true">
+  <span class="ulti-tag" id="ulti-p1-lbl">O1 Q</span>
+  <div class="ulti-bar-wrap"><div class="ulti-fill" id="ulti-p1-fill"></div></div>
+  <div class="ulti-bar-wrap"><div class="ulti-fill p2" id="ulti-p2-fill"></div></div>
+  <span class="ulti-tag" id="ulti-p2-lbl">AI</span>
+</div>
 <div class="powerup-hud" id="powerup-hud"></div>
 
 <!-- Dynamic Event Banner -->
 <div id="event-banner">
   <div class="banner-title" id="banner-title">GOOOOL!</div>
-  <div class="banner-sub" id="banner-sub">ASLAN SKORU AÇTI</div>
+  <div class="banner-sub" id="banner-sub">SÜPER GOL</div>
 </div>
 
 <!-- Mobile Tactile Controls -->
@@ -744,6 +850,7 @@
     <button class="touch-btn" id="tb-right" aria-label="Sağ">▶</button>
   </div>
   <div class="touch-group">
+    <button class="touch-btn action ulti" id="tb-ulti" aria-label="Süper Şut"><span class="ico">🌟</span>ULTİ</button>
     <button class="touch-btn action jump" id="tb-jump" aria-label="Zıpla"><span class="ico">⬆️</span>ZIPLA</button>
     <button class="touch-btn action kick" id="tb-kick" aria-label="Şut"><span class="ico">⚡</span>ŞUT</button>
   </div>
@@ -751,15 +858,23 @@
 
 <!-- Start / Menu Overlay -->
 <div class="overlay" id="menu-overlay">
-  <div class="modal-card">
+  <div class="modal-card" style="max-width:520px;">
     <div class="logo-badge">⚽ BABAVANCE ARENA · 60 FPS</div>
     <h1 class="game-title">Süper Kafa Futbolu</h1>
-    <p class="game-subtitle">Dev kafalar, şimşek şutlar, çılgın güçlendirmeler ve Altın Gol heyecanı!</p>
+    <p class="game-subtitle">8 özel futbolcu modeli, Süper Şut (Ulti) barı, 4 farklı maç modu ve 6 çılgın güçlendirme!</p>
 
-    <div class="section-label"><span>Oyun Modu</span></div>
+    <div class="section-label"><span>Oyuncu Sayısı</span></div>
     <div class="seg-row">
       <button class="seg-btn active" data-mode="1p" id="mode-1p">🤖 Tek Kişilik</button>
       <button class="seg-btn" data-mode="2p" id="mode-2p">👥 2 Kişilik (Klavye)</button>
+    </div>
+
+    <div class="section-label"><span>Maç Modu</span></div>
+    <div class="seg-row four">
+      <button class="seg-btn active" data-match="classic">⚽ Klasik</button>
+      <button class="seg-btn" data-match="golden">🥇 Altın Gol</button>
+      <button class="seg-btn" data-match="cup">🏆 Kupa</button>
+      <button class="seg-btn" data-match="chaos">🌀 Kaos</button>
     </div>
 
     <div id="diff-section">
@@ -779,20 +894,21 @@
     </div>
 
     <div class="section-label">
-      <span>1. Oyuncu Karakteri</span>
-      <span id="p1-char-preview" style="color:#ffd166;">🦁 Aslan</span>
+      <span>1. Oyuncu Futbolcusu</span>
+      <span id="p1-char-preview" style="color:#ffd166;">#10 Arjantin Maestro</span>
     </div>
     <div class="char-grid" id="p1-char-grid"></div>
+    <div class="char-stat-strip" id="p1-stat-strip"></div>
 
     <div class="section-label">
-      <span id="p2-char-label">Rakip Karakteri</span>
-      <span id="p2-char-preview" style="color:#38bdf8;">🦅 Kartal</span>
+      <span id="p2-char-label">Rakip Futbolcu</span>
+      <span id="p2-char-preview" style="color:#38bdf8;">#7 Portekiz Makine</span>
     </div>
     <div class="char-grid" id="p2-char-grid"></div>
 
     <div class="controls-hint" id="controls-hint">
-      <b>Kontroller (Tek Kişilik):</b> <b>A/D</b> veya <b>◀/▶</b> hareket · <b>W</b> veya <b>▲</b> zıpla · <b>Space / S / Enter</b> şut!<br>
-      <b>Güçlendirmeler:</b> Orta sahadaki parlak küreye topla vur: 🔥 Alev Şutu · 🧊 Buz Dondurucu · ⬆️ Dev Kafa · 🎯 Büyük Kale!
+      <b>Kontroller:</b> <b>A/D</b> hareket · <b>W</b> zıpla · <b>Space/S</b> şut · <b>Q/Shift</b> Süper Şut (Ulti)!<br>
+      <b>Güçlendirmeler:</b> 🔥 Alev · 🧊 Buz · ⬆️ Dev Kafa · 🎯 Büyük Kale · ⚡ Hız · 🧲 Mıknatıs
     </div>
 
     <button class="primary-btn" id="btn-start">⚽ MAÇA BAŞLA</button>
@@ -857,74 +973,52 @@
 
   var CHARACTERS = [
     {
-      id: 'aslan',
-      name: 'Aslan',
-      emoji: '🦁',
-      skin: '#f6c391',
-      skinShade: '#dca06b',
-      jersey: '#f59e0b',
-      jersey2: '#b91c1c',
-      shorts: '#991b1b',
-      headband: '#fde047',
-      hair: '#92400e',
-      boot: '#dc2626',
-      style: 'mane'
+      id: 'arjantin', name: 'Arjantin Maestro', short: 'Maestro', number: '10', emoji: '🇦🇷',
+      skin: '#f2c49b', skinShade: '#d49d72', hair: '#2e1d14', beard: true, beardColor: '#3a2419',
+      jersey: '#38bdf8', jersey2: '#f8fafc', pattern: 'stripes', shorts: '#0f172a', headband: '#0ea5e9', boot: '#38bdf8',
+      hairStyle: 'short_beard', ultiName: 'SOL AYAK BÜYÜSÜ', stats: { spd: 95, jmp: 89, pwr: 96 }
     },
     {
-      id: 'kartal',
-      name: 'Kartal',
-      emoji: '🦅',
-      skin: '#f2c6a0',
-      skinShade: '#d5a077',
-      jersey: '#f8fafc',
-      jersey2: '#0f172a',
-      shorts: '#0f172a',
-      headband: '#ffffff',
-      hair: '#1e293b',
-      boot: '#111827',
-      style: 'crest'
+      id: 'portekiz', name: 'Portekiz Makine', short: 'Makine', number: '7', emoji: '🇵🇹',
+      skin: '#eab689', skinShade: '#ca9163', hair: '#1e1612', beard: false, beardColor: '#1e1612',
+      jersey: '#dc2626', jersey2: '#15803d', pattern: 'classic', shorts: '#15803d', headband: '#facc15', boot: '#f43f5e',
+      hairStyle: 'spiky_fade', ultiName: 'ROKET ŞUT', stats: { spd: 94, jmp: 98, pwr: 97 }
     },
     {
-      id: 'simsek',
-      name: 'Şimşek',
-      emoji: '⚡',
-      skin: '#f7cca4',
-      skinShade: '#dba77a',
-      jersey: '#facc15',
-      jersey2: '#1d4ed8',
-      shorts: '#1e3a8a',
-      headband: '#38bdf8',
-      hair: '#eab308',
-      boot: '#2563eb',
-      style: 'bolt'
+      id: 'fransiz', name: 'Fransız Roket', short: 'Roket', number: '9', emoji: '🇫🇷',
+      skin: '#9c6b47', skinShade: '#7a5032', hair: '#171210', beard: false, beardColor: '#171210',
+      jersey: '#1e3a8a', jersey2: '#dc2626', pattern: 'sash', shorts: '#f8fafc', headband: '#3b82f6', boot: '#f8fafc',
+      hairStyle: 'buzz_fade', ultiName: 'SÜPER DEPAR', stats: { spd: 99, jmp: 93, pwr: 91 }
     },
     {
-      id: 'firtina',
-      name: 'Fırtına',
-      emoji: '🌪️',
-      skin: '#efc098',
-      skinShade: '#cf9b72',
-      jersey: '#9f1239',
-      jersey2: '#38bdf8',
-      shorts: '#0284c7',
-      headband: '#7dd3fc',
-      hair: '#451a03',
-      boot: '#0ea5e9',
-      style: 'wind'
+      id: 'viking', name: 'Kuzey Vikingi', short: 'Viking', number: '9', emoji: '🇳🇴',
+      skin: '#f6d1b1', skinShade: '#d8ab86', hair: '#eab308', beard: false, beardColor: '#ca8a04',
+      jersey: '#0ea5e9', jersey2: '#e0f2fe', pattern: 'classic', shorts: '#f8fafc', headband: '#38bdf8', boot: '#facc15',
+      hairStyle: 'blonde_ponytail', ultiName: 'ÇEKİÇ VOLE', stats: { spd: 91, jmp: 96, pwr: 99 }
     },
     {
-      id: 'robot',
-      name: 'Robot',
-      emoji: '🤖',
-      skin: '#94a3b8',
-      skinShade: '#64748b',
-      jersey: '#0ea5e9',
-      jersey2: '#0f172a',
-      shorts: '#1e293b',
-      headband: '#38ef7d',
-      hair: '#38bdf8',
-      boot: '#10b981',
-      style: 'robot'
+      id: 'samba', name: 'Samba Kralı', short: 'Samba', number: '11', emoji: '🇧🇷',
+      skin: '#d9a074', skinShade: '#b87d52', hair: '#1c1510', beard: true, beardColor: '#261b14',
+      jersey: '#facc15', jersey2: '#16a34a', pattern: 'classic', shorts: '#1d4ed8', headband: '#22c55e', boot: '#a855f7',
+      hairStyle: 'wavy_band', ultiName: 'GÖKKUŞAĞI ŞUT', stats: { spd: 96, jmp: 92, pwr: 90 }
+    },
+    {
+      id: 'turk', name: 'Türk Maestro', short: 'Türk #8', number: '8', emoji: '🇹🇷',
+      skin: '#f0c095', skinShade: '#d0996c', hair: '#1e1612', beard: true, beardColor: '#2c1f18',
+      jersey: '#e11d48', jersey2: '#f8fafc', pattern: 'sash', shorts: '#f8fafc', headband: '#ef4444', boot: '#ffffff',
+      hairStyle: 'dark_wave', ultiName: 'FÜZE PLASE', stats: { spd: 93, jmp: 91, pwr: 95 }
+    },
+    {
+      id: 'col', name: 'Çöl Kralı', short: 'Çöl #11', number: '11', emoji: '🇪🇬',
+      skin: '#cf976d', skinShade: '#ac744c', hair: '#1c1614', beard: true, beardColor: '#1f1816',
+      jersey: '#b91c1c', jersey2: '#f59e0b', pattern: 'halves', shorts: '#991b1b', headband: '#fbbf24', boot: '#fb923c',
+      hairStyle: 'curly_beard', ultiName: 'ALTIN FIRTINA', stats: { spd: 96, jmp: 88, pwr: 92 }
+    },
+    {
+      id: 'pasor', name: 'Altın Pasör', short: 'Pasör', number: '17', emoji: '🇧🇪',
+      skin: '#f7d5ba', skinShade: '#dab191', hair: '#c2410c', beard: false, beardColor: '#9a3412',
+      jersey: '#60a5fa', jersey2: '#1e3a8a', pattern: 'classic', shorts: '#1e3a8a', headband: '#93c5fd', boot: '#06b6d4',
+      hairStyle: 'ginger_side', ultiName: 'LAZER FÜZE', stats: { spd: 90, jmp: 90, pwr: 97 }
     }
   ];
 
@@ -998,10 +1092,12 @@
   var THEME_ORDER = ['night', 'sunset', 'day'];
 
   var POWERUP_TYPES = [
-    { id: 'fire',  icon: '🔥', name: 'Alev Şutu',     color: '#ff6b35', glow: 'rgba(255, 107, 53, 0.65)', duration: 7.0 },
-    { id: 'ice',   icon: '🧊', name: 'Buz Dondurucu', color: '#38bdf8', glow: 'rgba(56, 189, 248, 0.65)', duration: 3.0 },
-    { id: 'giant', icon: '⬆️', name: 'Dev Kafa',      color: '#facc15', glow: 'rgba(250, 204, 21, 0.65)', duration: 7.0 },
-    { id: 'goal',  icon: '🎯', name: 'Büyük Kale',    color: '#38ef7d', glow: 'rgba(56, 239, 125, 0.65)', duration: 7.0 }
+    { id: 'fire',   icon: '🔥', name: 'Alev Şutu',     color: '#ff6b35', glow: 'rgba(255, 107, 53, 0.65)', duration: 7.0 },
+    { id: 'ice',    icon: '🧊', name: 'Buz Dondurucu', color: '#38bdf8', glow: 'rgba(56, 189, 248, 0.65)', duration: 3.0 },
+    { id: 'giant',  icon: '⬆️', name: 'Dev Kafa',      color: '#facc15', glow: 'rgba(250, 204, 21, 0.65)', duration: 7.0 },
+    { id: 'goal',   icon: '🎯', name: 'Büyük Kale',    color: '#38ef7d', glow: 'rgba(56, 239, 125, 0.65)', duration: 7.0 },
+    { id: 'speed',  icon: '⚡', name: 'Süper Hız',     color: '#a855f7', glow: 'rgba(168, 85, 247, 0.65)', duration: 6.0 },
+    { id: 'magnet', icon: '🧲', name: 'Mıknatıs',      color: '#f43f5e', glow: 'rgba(244, 63, 94, 0.65)',  duration: 5.0 }
   ];
 
   /* =========================================================
@@ -1370,10 +1466,12 @@
      ========================================================= */
   var settings = {
     mode: '1p',       // '1p' | '2p'
+    matchType: 'classic', // 'classic' | 'golden' | 'cup' | 'chaos'
     diff: 'medium',   // 'easy' | 'medium' | 'legend'
     theme: 'night',
     p1Char: 0,
-    p2Char: 1
+    p2Char: 1,
+    cupStage: 0       // 0 = Çeyrek, 1 = Yarı, 2 = Final
   };
 
   try {
@@ -1407,7 +1505,7 @@
         var c = CHARACTERS[idx];
         var card1 = document.createElement('button');
         card1.className = 'char-card' + (settings.p1Char === idx ? ' active' : '');
-        card1.innerHTML = '<div class="char-emoji" style="background:' + c.jersey + ';">' + c.emoji + '</div><span class="char-name">' + c.name + '</span>';
+        card1.innerHTML = '<div class="char-num" style="background:linear-gradient(135deg,' + c.jersey + ',' + c.jersey2 + ');">' + c.number + '</div><span class="char-name">' + c.short + '</span>';
         card1.addEventListener('click', function () {
           AudioFX.unlock();
           settings.p1Char = idx;
@@ -1418,7 +1516,7 @@
 
         var card2 = document.createElement('button');
         card2.className = 'char-card' + (settings.p2Char === idx ? ' active-p2' : '');
-        card2.innerHTML = '<div class="char-emoji" style="background:' + c.jersey + ';">' + c.emoji + '</div><span class="char-name">' + c.name + '</span>';
+        card2.innerHTML = '<div class="char-num" style="background:linear-gradient(135deg,' + c.jersey + ',' + c.jersey2 + ');">' + c.number + '</div><span class="char-name">' + c.short + '</span>';
         card2.addEventListener('click', function () {
           AudioFX.unlock();
           settings.p2Char = idx;
@@ -1440,37 +1538,50 @@
     }
     var c1 = CHARACTERS[settings.p1Char];
     var c2 = CHARACTERS[settings.p2Char];
-    document.getElementById('p1-char-preview').textContent = c1.emoji + ' ' + c1.name;
-    document.getElementById('p2-char-preview').textContent = c2.emoji + ' ' + c2.name;
+    document.getElementById('p1-char-preview').textContent = c1.emoji + ' #' + c1.number + ' ' + c1.name;
+    document.getElementById('p2-char-preview').textContent = c2.emoji + ' #' + c2.number + ' ' + c2.name;
+    var strip = document.getElementById('p1-stat-strip');
+    if (strip && c1.stats) {
+      strip.innerHTML = '<span>HIZ <b>' + c1.stats.spd + '</b></span><span>ZIPLAMA <b>' + c1.stats.jmp + '</b></span><span>ŞUT <b>' + c1.stats.pwr + '</b></span><span>ULTİ <b>' + c1.ultiName + '</b></span>';
+    }
     updateScoreboardMeta();
   }
 
   function updateScoreboardMeta() {
     var c1 = CHARACTERS[settings.p1Char];
     var c2 = CHARACTERS[settings.p2Char];
-    sbP1Badge.textContent = c1.emoji;
+    sbP1Badge.textContent = '#' + c1.number;
     sbP1Badge.style.background = c1.jersey;
-    sbP1Name.textContent = c1.name;
+    sbP1Name.textContent = c1.short;
 
-    sbP2Badge.textContent = c2.emoji;
+    sbP2Badge.textContent = '#' + c2.number;
     sbP2Badge.style.background = c2.jersey;
-    sbP2Name.textContent = settings.mode === '1p' ? (c2.name + ' AI') : c2.name;
+    sbP2Name.textContent = settings.mode === '1p' ? (c2.short + ' AI') : c2.short;
 
+    var cupLabels = ['ÇEYREK', 'YARI FİNAL', 'FİNAL'];
     var diffMap = { easy: 'KOLAY', medium: 'ORTA', legend: 'EFSANE' };
-    sbModeLbl.textContent = settings.mode === '1p' ? diffMap[settings.diff] : '2 KİŞİLİK';
+    if (settings.matchType === 'cup') {
+      sbModeLbl.textContent = 'KUPA · ' + cupLabels[Math.min(2, settings.cupStage)];
+    } else if (settings.matchType === 'golden') {
+      sbModeLbl.textContent = 'ALTIN GOL';
+    } else if (settings.matchType === 'chaos') {
+      sbModeLbl.textContent = 'KAOS';
+    } else {
+      sbModeLbl.textContent = settings.mode === '1p' ? diffMap[settings.diff] : '2 KİŞİLİK';
+    }
   }
 
   function updateControlsHint() {
     var hint = document.getElementById('controls-hint');
     var p2Lbl = document.getElementById('p2-char-label');
     if (settings.mode === '1p') {
-      document.getElementById('diff-section').style.display = 'block';
-      p2Lbl.textContent = 'Yapay Zeka Karakteri';
-      hint.innerHTML = '<b>Kontroller (Tek Kişilik):</b> <b>A/D</b> veya <b>◀/▶</b> hareket · <b>W</b> veya <b>▲</b> zıpla · <b>Space / S / Enter</b> şut!<br><b>Güçlendirmeler:</b> Orta sahadaki küreye topla vur: 🔥 Alev Şutu · 🧊 Buz · ⬆️ Dev Kafa · 🎯 Büyük Kale!';
+      document.getElementById('diff-section').style.display = settings.matchType === 'cup' ? 'none' : 'block';
+      p2Lbl.textContent = 'Rakip Futbolcu';
+      hint.innerHTML = '<b>Kontroller:</b> <b>A/D</b> veya <b>◀/▶</b> hareket · <b>W/▲</b> zıpla · <b>Space/S</b> şut · <b>Q/Shift</b> Süper Şut (Ulti)!<br><b>6 Güçlendirme:</b> 🔥 Alev · 🧊 Buz · ⬆️ Dev Kafa · 🎯 Büyük Kale · ⚡ Hız · 🧲 Mıknatıs';
     } else {
       document.getElementById('diff-section').style.display = 'none';
-      p2Lbl.textContent = '2. Oyuncu Karakteri';
-      hint.innerHTML = '<b>Oyuncu 1:</b> <b>A / D</b> hareket · <b>W</b> zıpla · <b>Space / S</b> şut<br><b>Oyuncu 2:</b> <b>◀ / ▶</b> hareket · <b>▲</b> zıpla · <b>Enter / ▼</b> şut';
+      p2Lbl.textContent = '2. Oyuncu Futbolcusu';
+      hint.innerHTML = '<b>Oyuncu 1:</b> <b>A/D</b> hareket · <b>W</b> zıpla · <b>Space/S</b> şut · <b>Q</b> Ulti<br><b>Oyuncu 2:</b> <b>◀/▶</b> hareket · <b>▲</b> zıpla · <b>Enter/▼</b> şut · <b>Sağ Shift</b> Ulti';
     }
   }
 
@@ -1570,6 +1681,11 @@
       frozenTimer: 0,
       giantTimer: 0,
       bigGoalTimer: 0, // widens OPPONENT's goal
+      speedTimer: 0,
+      magnetTimer: 0,
+      // Super Shot (Ulti)
+      ulti: 0,
+      ultiActiveTimer: 0,
       // AI internal state
       aiJumpCd: 0,
       aiKickCd: 0
@@ -1601,7 +1717,7 @@
      INPUT HANDLING (Keyboard + Multi-Touch Mobile Controls)
      ========================================================= */
   var keys = {};
-  var touchInput = { left: false, right: false, jump: false, kick: false };
+  var touchInput = { left: false, right: false, jump: false, kick: false, ulti: false };
   var isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 
   function updateMobileControlsVisibility() {
@@ -1633,6 +1749,7 @@
     touchInput.right = false;
     touchInput.jump = false;
     touchInput.kick = false;
+    touchInput.ulti = false;
   });
 
   function bindTouchBtn(el, prop) {
@@ -1658,6 +1775,7 @@
   bindTouchBtn(document.getElementById('tb-right'), 'right');
   bindTouchBtn(document.getElementById('tb-jump'), 'jump');
   bindTouchBtn(document.getElementById('tb-kick'), 'kick');
+  bindTouchBtn(document.getElementById('tb-ulti'), 'ulti');
 
   function getPlayerControls(playerId) {
     if (playerId === 1) {
@@ -1666,21 +1784,24 @@
           left: !!(keys.KeyA || keys.ArrowLeft || touchInput.left),
           right: !!(keys.KeyD || keys.ArrowRight || touchInput.right),
           jump: !!(keys.KeyW || keys.ArrowUp || touchInput.jump),
-          kick: !!(keys.Space || keys.KeyS || keys.Enter || keys.ArrowDown || touchInput.kick)
+          kick: !!(keys.Space || keys.KeyS || keys.Enter || keys.ArrowDown || touchInput.kick),
+          ulti: !!(keys.KeyQ || keys.ShiftLeft || touchInput.ulti)
         };
       }
       return {
         left: !!keys.KeyA,
         right: !!keys.KeyD,
         jump: !!keys.KeyW,
-        kick: !!(keys.Space || keys.KeyS)
+        kick: !!(keys.Space || keys.KeyS),
+        ulti: !!(keys.KeyQ || keys.ShiftLeft)
       };
     } else {
       return {
         left: !!keys.ArrowLeft,
         right: !!keys.ArrowRight,
         jump: !!keys.ArrowUp,
-        kick: !!(keys.Enter || keys.ArrowDown)
+        kick: !!(keys.Enter || keys.ArrowDown),
+        ulti: !!keys.ShiftRight
       };
     }
   }
@@ -1793,9 +1914,14 @@
     confetti = [];
     floatTexts = [];
 
+    if (settings.matchType === 'cup' && settings.mode === '1p') {
+      var cupDiffs = ['easy', 'medium', 'legend'];
+      settings.diff = cupDiffs[Math.min(2, settings.cupStage)];
+    }
+
     state.phase = 'playing';
-    state.timeLeft = MATCH_DURATION;
-    state.goldenGoal = false;
+    state.timeLeft = settings.matchType === 'chaos' ? 60 : MATCH_DURATION;
+    state.goldenGoal = (settings.matchType === 'golden');
     state.goalPauseTimer = 0;
     state.p1Goals = 0;
     state.p2Goals = 0;
@@ -1804,7 +1930,7 @@
     state.matchElapsed = 0;
     state.lastTouchPlayer = 1;
     state.powerupOrb = null;
-    state.nextOrbTimer = 6.5;
+    state.nextOrbTimer = settings.matchType === 'chaos' ? 3.5 : 6.5;
     state.crowdExcitement = 0.35;
     state.goalHeightL = BASE_GOAL_H;
     state.goalHeightR = BASE_GOAL_H;
@@ -1813,6 +1939,7 @@
     updateScoreboardMeta();
     updateScoreboardUI();
     updatePowerupHud();
+    updateUltiHud();
 
     menuOverlay.classList.add('hidden');
     pauseOverlay.classList.add('hidden');
@@ -1820,7 +1947,16 @@
     updateMobileControlsVisibility();
 
     AudioFX.playWhistle(false);
-    showBanner('BAŞLA!', 'SÜPER KAFA FUTBOLU', 1.25);
+    var cupStageNames = ['ÇEYREK FİNAL', 'YARI FİNAL', 'BÜYÜK FİNAL'];
+    if (settings.matchType === 'cup') {
+      showBanner('🏆 ' + cupStageNames[Math.min(2, settings.cupStage)], 'RAKİP: ' + CHARACTERS[settings.p2Char].name.toUpperCase(), 1.45);
+    } else if (settings.matchType === 'golden') {
+      showBanner('🥇 ALTIN GOL!', 'İLK GOLÜ ATAN KAZANIR!', 1.4);
+    } else if (settings.matchType === 'chaos') {
+      showBanner('🌀 KAOS MODU!', 'HIZLI GÜÇLENDİRME & 2× ULTİ!', 1.4);
+    } else {
+      showBanner('BAŞLA!', 'SÜPER KAFA FUTBOLU', 1.25);
+    }
   }
 
   function pauseGame() {
@@ -1862,18 +1998,41 @@
     document.getElementById('stat-shots').textContent = String(state.p1Shots);
     document.getElementById('stat-powerups').textContent = String(state.p1Powerups);
 
-    if (settings.mode === '1p') {
+    var rematchBtn = document.getElementById('btn-rematch');
+    if (settings.mode === '1p' && settings.matchType === 'cup') {
+      var cupNames = ['Çeyrek Final', 'Yarı Final', 'Büyük Final'];
+      if (p1Win && settings.cupStage < 2) {
+        document.getElementById('res-badge').textContent = '🏆 TUR ATLADIN!';
+        document.getElementById('res-title').textContent = cupNames[settings.cupStage + 1] + '!';
+        document.getElementById('res-sub').textContent = c1.name + ' harika oynadı! Sıradaki rakibe hazır ol.';
+        rematchBtn.textContent = '🏆 SONRAKİ MAÇA GEÇ';
+      } else if (p1Win && settings.cupStage === 2) {
+        document.getElementById('res-badge').textContent = '👑 KUPA ŞAMPİYONU!';
+        document.getElementById('res-title').textContent = 'ŞAMPİYON OLDUN!';
+        document.getElementById('res-sub').textContent = c1.emoji + ' ' + c1.name + ' kupayı havaya kaldırdı!';
+        rematchBtn.textContent = '🏆 YENİ KUPA BAŞLAT';
+        score += 400;
+      } else {
+        document.getElementById('res-badge').textContent = '⚽ ELENDİN';
+        document.getElementById('res-title').textContent = 'RAKİP KAZANDI';
+        document.getElementById('res-sub').textContent = cupNames[settings.cupStage] + ' aşamasında veda ettin. Tekrar dene!';
+        rematchBtn.textContent = '🔄 KUPAYI BAŞTAN OYNA';
+      }
+    } else if (settings.mode === '1p') {
+      rematchBtn.textContent = '⚡ TEKRAR OYNA';
       document.getElementById('res-badge').textContent = p1Win ? '🏆 ŞAMPİYON!' : '⚽ MAÇ BİTTİ';
       document.getElementById('res-title').textContent = p1Win ? 'KAZANDIN!' : 'RAKİP KAZANDI';
       document.getElementById('res-sub').textContent = p1Win
         ? (c1.emoji + ' ' + c1.name + ' sahayı domine etti!' + (state.goldenGoal ? ' (Altın Gol!)' : ''))
         : (c2.emoji + ' ' + c2.name + ' bu kez üstün geldi. Rövanşa hazır mısın?');
     } else {
+      rematchBtn.textContent = '⚡ TEKRAR OYNA';
       var winner = p1Win ? (c1.emoji + ' 1. OYUNCU (' + c1.name + ')') : (c2.emoji + ' 2. OYUNCU (' + c2.name + ')');
       document.getElementById('res-badge').textContent = '🏆 2 KİŞİLİK DERBİ';
       document.getElementById('res-title').textContent = p1Win ? '1. OYUNCU KAZANDI!' : '2. OYUNCU KAZANDI!';
       document.getElementById('res-sub').textContent = winner + ' kupayı kaldırdı!';
     }
+    document.getElementById('stat-points').textContent = String(Math.round(score));
 
     finishOverlay.classList.remove('hidden');
 
@@ -1912,15 +2071,43 @@
     if (p1.fireTimer > 0) addBadge('O1', 'fire', '🔥', 'Alev Şutu', p1.fireTimer);
     if (p1.giantTimer > 0) addBadge('O1', 'giant', '⬆️', 'Dev Kafa', p1.giantTimer);
     if (p1.bigGoalTimer > 0) addBadge('O1', 'goal', '🎯', 'Büyük Kale', p1.bigGoalTimer);
+    if (p1.speedTimer > 0) addBadge('O1', 'giant', '⚡', 'Süper Hız', p1.speedTimer);
+    if (p1.magnetTimer > 0) addBadge('O1', 'fire', '🧲', 'Mıknatıs', p1.magnetTimer);
     if (p1.frozenTimer > 0) addBadge('O1', 'ice', '🧊', 'Dondu', p1.frozenTimer);
 
     var p2Lbl = settings.mode === '1p' ? 'AI' : 'O2';
     if (p2.fireTimer > 0) addBadge(p2Lbl, 'fire', '🔥', 'Alev Şutu', p2.fireTimer);
     if (p2.giantTimer > 0) addBadge(p2Lbl, 'giant', '⬆️', 'Dev Kafa', p2.giantTimer);
     if (p2.bigGoalTimer > 0) addBadge(p2Lbl, 'goal', '🎯', 'Büyük Kale', p2.bigGoalTimer);
+    if (p2.speedTimer > 0) addBadge(p2Lbl, 'giant', '⚡', 'Süper Hız', p2.speedTimer);
+    if (p2.magnetTimer > 0) addBadge(p2Lbl, 'fire', '🧲', 'Mıknatıs', p2.magnetTimer);
     if (p2.frozenTimer > 0) addBadge(p2Lbl, 'ice', '🧊', 'Dondu', p2.frozenTimer);
 
     powerupHud.innerHTML = html;
+  }
+
+  function updateUltiHud() {
+    var f1 = document.getElementById('ulti-p1-fill');
+    var f2 = document.getElementById('ulti-p2-fill');
+    var l1 = document.getElementById('ulti-p1-lbl');
+    var l2 = document.getElementById('ulti-p2-lbl');
+    var tb = document.getElementById('tb-ulti');
+    if (f1) {
+      f1.style.width = Math.min(100, Math.round(p1.ulti)) + '%';
+      f1.classList.toggle('ready', p1.ulti >= 100 || p1.ultiActiveTimer > 0);
+    }
+    if (f2) {
+      f2.style.width = Math.min(100, Math.round(p2.ulti)) + '%';
+      f2.classList.toggle('ready', p2.ulti >= 100 || p2.ultiActiveTimer > 0);
+    }
+    if (l1) l1.textContent = p1.ultiActiveTimer > 0 ? 'ULTİ!' : (p1.ulti >= 100 ? 'Q HAZIR' : 'O1 ' + Math.round(p1.ulti) + '%');
+    if (l2) l2.textContent = (settings.mode === '1p' ? 'AI ' : 'O2 ') + Math.round(p2.ulti) + '%';
+    if (tb) tb.classList.toggle('ready', p1.ulti >= 100 || p1.ultiActiveTimer > 0);
+  }
+
+  function addUltiCharge(pl, amount) {
+    var mult = settings.matchType === 'chaos' ? 2.0 : 1.0;
+    pl.ulti = Math.min(100, pl.ulti + amount * mult);
   }
 
   /* =========================================================
@@ -1969,8 +2156,18 @@
       owner.bigGoalTimer = type.duration;
       AudioFX.playPowerup();
       showBanner('🎯 BÜYÜK KALE!', 'RAKİP KALE GENİŞLEDİ!', 1.25);
+    } else if (type.id === 'speed') {
+      owner.speedTimer = type.duration;
+      AudioFX.playPowerup();
+      showBanner('⚡ SÜPER HIZ!', CHARACTERS[owner.charIdx].short.toUpperCase() + ' TURBOYA GEÇTİ!', 1.25);
+    } else if (type.id === 'magnet') {
+      owner.magnetTimer = type.duration;
+      AudioFX.playPowerup();
+      showBanner('🧲 MIKNATIS!', 'TOP RAKİP KALEYE ÇEKİLİYOR!', 1.25);
     }
+    addUltiCharge(owner, 14);
     updatePowerupHud();
+    updateUltiHud();
   }
 
   /* =========================================================
@@ -2066,6 +2263,9 @@
     if (pl.fireTimer > 0) pl.fireTimer = Math.max(0, pl.fireTimer - dt);
     if (pl.giantTimer > 0) pl.giantTimer = Math.max(0, pl.giantTimer - dt);
     if (pl.bigGoalTimer > 0) pl.bigGoalTimer = Math.max(0, pl.bigGoalTimer - dt);
+    if (pl.speedTimer > 0) pl.speedTimer = Math.max(0, pl.speedTimer - dt);
+    if (pl.magnetTimer > 0) pl.magnetTimer = Math.max(0, pl.magnetTimer - dt);
+    if (pl.ultiActiveTimer > 0) pl.ultiActiveTimer = Math.max(0, pl.ultiActiveTimer - dt);
     if (pl.frozenTimer > 0) {
       pl.frozenTimer = Math.max(0, pl.frozenTimer - dt);
       if (pl.frozenTimer === 0) {
@@ -2094,8 +2294,22 @@
     if (pl.kickTimer > 0) pl.kickTimer = Math.max(0, pl.kickTimer - dt);
 
     if (pl.frozenTimer <= 0) {
+      var chStats = CHARACTERS[pl.charIdx].stats || { spd: 92, jmp: 92, pwr: 92 };
+      var spdScale = (0.94 + (chStats.spd - 85) * 0.009) * (pl.speedTimer > 0 ? 1.35 : 1.0);
+      var jmpScale = (0.95 + (chStats.jmp - 85) * 0.008) * (pl.speedTimer > 0 ? 1.12 : 1.0);
+
+      // Activate Super Shot (Ulti) when charged!
+      if (ctrl.ulti && pl.ulti >= 100 && pl.ultiActiveTimer <= 0) {
+        pl.ulti = 0;
+        pl.ultiActiveTimer = 3.8;
+        AudioFX.playPowerup();
+        spawnParticles(pl.x, pl.y - 46, 22, '#facc15', 80, 280, 3, 7, 0.55);
+        showBanner('🌟 ' + CHARACTERS[pl.charIdx].ultiName + '!', 'SONRAKİ ŞUT DURDURULAMAZ!', 1.2);
+        updateUltiHud();
+      }
+
       var moveDir = (ctrl.right ? 1 : 0) - (ctrl.left ? 1 : 0);
-      var targetVx = moveDir * PLAYER_SPEED;
+      var targetVx = moveDir * PLAYER_SPEED * spdScale;
       var accel = pl.onGround ? 18 : 11;
       pl.vx += (targetVx - pl.vx) * Math.min(1, dt * accel);
 
@@ -2104,7 +2318,7 @@
       }
 
       if (ctrl.jump && pl.onGround) {
-        pl.vy = -PLAYER_JUMP;
+        pl.vy = -PLAYER_JUMP * jmpScale;
         pl.onGround = false;
         pl.squash = 1.22;
         spawnParticles(pl.x, GROUND_Y, 6, 'rgba(255,255,255,0.45)', 40, 120, 2, 4, 0.32);
@@ -2177,45 +2391,57 @@
       state.lastTouchPlayer = pl.id;
       if (pl.id === 1) state.p1Shots++;
 
-      var isFire = pl.fireTimer > 0;
-      if (isFire) {
+      var isUlti = pl.ultiActiveTimer > 0;
+      var isFire = pl.fireTimer > 0 || isUlti;
+      var pwrStats = CHARACTERS[pl.charIdx].stats || { pwr: 92 };
+      var pwrScale = 0.95 + (pwrStats.pwr - 85) * 0.01;
+      if (isUlti) {
+        pl.ultiActiveTimer = 0;
+        ball.fireActive = true;
+        addShake(15, 0.32);
+        state.crowdExcitement = 1.0;
+        spawnFloatText(ball.x, ball.y - 34, '🌟 ' + CHARACTERS[pl.charIdx].ultiName + '!', '#fde047');
+      } else if (isFire) {
         pl.fireTimer = 0;
         ball.fireActive = true;
         addShake(11, 0.24);
         state.crowdExcitement = Math.min(1, state.crowdExcitement + 0.45);
       } else {
         ball.fireActive = false;
+        addUltiCharge(pl, 22);
         addShake(4, 0.1);
       }
 
       // Compute punchy kick vector: low ball = curved lob, mid ball = power drive
       var relY = (pl.y - 26) - ball.y; // positive if ball is higher
-      var powerX = isFire ? 1140 : 730;
-      var powerY = isFire ? -340 : (-430 - Math.max(-80, Math.min(160, relY * 1.4)));
+      var powerX = (isUlti ? 1290 : (isFire ? 1140 : 730)) * pwrScale;
+      var powerY = isUlti ? -240 : (isFire ? -340 : (-430 - Math.max(-80, Math.min(160, relY * 1.4))));
 
       if (!pl.onGround) {
         // Jumping volley smashes harder!
-        powerX *= 1.12;
-        powerY = isFire ? -120 : -210;
+        powerX *= 1.16;
+        powerY = isFire ? -110 : -195;
+        if (!isUlti) spawnFloatText(ball.x, ball.y - 24, '✨ VOLE!', '#fde68a');
       }
 
       ball.vx = pl.facing * powerX + pl.vx * 0.28;
       ball.vy = powerY + pl.vy * 0.15;
-      ball.spin = pl.facing * (isFire ? 26 : 16);
+      ball.spin = pl.facing * (isUlti ? 32 : (isFire ? 26 : 16));
 
       AudioFX.playKick(isFire);
       spawnParticles(
         ball.x, ball.y,
-        isFire ? 28 : 12,
-        isFire ? '#ff6b35' : '#ffffff',
-        90, isFire ? 380 : 220,
+        isUlti ? 36 : (isFire ? 28 : 12),
+        isUlti ? '#fde047' : (isFire ? '#ff6b35' : '#ffffff'),
+        90, isUlti ? 440 : (isFire ? 380 : 220),
         3, isFire ? 8 : 5,
-        isFire ? 0.55 : 0.32
+        isFire ? 0.58 : 0.32
       );
-      if (isFire) {
+      if (isFire && !isUlti) {
         spawnFloatText(ball.x, ball.y - 26, '🔥 METEOR!', '#ff6b35');
-        updatePowerupHud();
       }
+      updatePowerupHud();
+      updateUltiHud();
     }
   }
 
@@ -2263,6 +2489,7 @@
         ball.spin = (ball.vx * 0.025);
         ball.fireActive = false;
         state.lastTouchPlayer = pl.id;
+        addUltiCharge(pl, 16);
         pl.squash = 0.88;
 
         AudioFX.playHeadBoing(isGiant);
@@ -2436,12 +2663,19 @@
     updatePlayer(p2, c2, dt);
     resolvePlayerVsPlayer();
 
-    // Ball motion + Magnus curve from spin
+    // Ball motion + Magnus curve from spin + Magnet powerup curve
     ball.vy += GRAVITY_BALL * dt;
-    // Slight curved lob/topspin effect
     ball.vy += ball.spin * ball.vx * 0.00018 * dt * 60;
-    ball.vx *= Math.pow(0.992, dt * 60);
-    ball.vy *= Math.pow(0.996, dt * 60);
+    if (p1.magnetTimer > 0 && ball.x > p1.x - 160 && ball.x < W - GOAL_W) {
+      ball.vx += 240 * dt;
+      ball.vy += ((GROUND_Y - 95) - ball.y) * 1.1 * dt;
+    }
+    if (p2.magnetTimer > 0 && ball.x < p2.x + 160 && ball.x > GOAL_W) {
+      ball.vx -= 240 * dt;
+      ball.vy += ((GROUND_Y - 95) - ball.y) * 1.1 * dt;
+    }
+    ball.vx *= Math.pow(settings.matchType === 'chaos' ? 0.996 : 0.992, dt * 60);
+    ball.vy *= Math.pow(settings.matchType === 'chaos' ? 0.998 : 0.996, dt * 60);
 
     // Speed clamp to prevent extreme tunneling
     var spd = Math.hypot(ball.vx, ball.vy);
@@ -2574,7 +2808,7 @@
         state.powerupOrb.life -= dt;
         if (state.powerupOrb.life <= 0) {
           state.powerupOrb = null;
-          state.nextOrbTimer = 7.5 + Math.random() * 3.5;
+          state.nextOrbTimer = settings.matchType === 'chaos' ? (4.0 + Math.random() * 1.5) : (7.5 + Math.random() * 3.5);
         }
       } else {
         state.nextOrbTimer -= dt;
@@ -2600,6 +2834,7 @@
       updateScoreboardUI();
       if (Math.floor(state.matchElapsed * 4) !== Math.floor((state.matchElapsed - dt) * 4)) {
         updatePowerupHud();
+        updateUltiHud();
       }
     } else if (state.phase === 'goal') {
       state.goalPauseTimer -= dt;
@@ -3030,6 +3265,16 @@
     ctx.translate(pl.x, pl.y);
     ctx.scale(2 - pl.squash, pl.squash);
 
+    // Ulti ready golden aura
+    if (pl.ultiActiveTimer > 0) {
+      var ug = ctx.createRadialGradient(0, -45, 10, 0, -45, r * 2.15);
+      ug.addColorStop(0, 'rgba(250, 204, 21, 0.55)');
+      ug.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      ctx.fillStyle = ug;
+      ctx.beginPath();
+      ctx.arc(0, -45, r * 2.15, 0, Math.PI * 2);
+      ctx.fill();
+    }
     // Fire powerup aura
     if (pl.fireTimer > 0) {
       var fg = ctx.createRadialGradient(0, -45, 10, 0, -45, r * 1.9);
@@ -3098,44 +3343,67 @@
     ctx.fillRect(16, 24, 5, 3);
     ctx.restore();
 
-    // ---- TORSO / JERSEY ----
+    // ---- TORSO / REALISTIC JERSEY PATTERNS ----
     ctx.fillStyle = ch.shorts;
     ctx.beginPath();
     ctx.roundRect(-15, -26, 30, 13, 5);
     ctx.fill();
 
-    var jGrad = ctx.createLinearGradient(-16, -46, 16, -24);
-    jGrad.addColorStop(0, ch.jersey);
-    jGrad.addColorStop(1, ch.jersey2);
-    ctx.fillStyle = jGrad;
+    ctx.save();
     ctx.beginPath();
-    ctx.roundRect(-16, -44, 32, 22, 8);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+    ctx.roundRect(-17, -45, 34, 23, 8);
+    ctx.clip();
+    ctx.fillStyle = ch.jersey;
+    ctx.fillRect(-18, -46, 36, 25);
+    if (ch.pattern === 'stripes') {
+      ctx.fillStyle = ch.jersey2;
+      ctx.fillRect(-11, -46, 6, 25);
+      ctx.fillRect(5, -46, 6, 25);
+    } else if (ch.pattern === 'sash') {
+      ctx.fillStyle = ch.jersey2;
+      ctx.beginPath();
+      ctx.moveTo(-18, -22);
+      ctx.lineTo(10, -46);
+      ctx.lineTo(19, -46);
+      ctx.lineTo(-9, -22);
+      ctx.closePath();
+      ctx.fill();
+    } else if (ch.pattern === 'halves') {
+      ctx.fillStyle = ch.jersey2;
+      ctx.fillRect(0, -46, 18, 25);
+    } else {
+      ctx.fillStyle = ch.jersey2;
+      ctx.fillRect(-18, -46, 36, 5);
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(0,0,0,0.38)';
     ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-17, -45, 34, 23, 8);
     ctx.stroke();
 
-    // Jersey number / center stripe
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.font = '900 11px "Segoe UI", sans-serif';
+    // Actual Squad Number
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+    ctx.lineWidth = 2.4;
+    ctx.font = '900 12px "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(pl.id === 1 ? '10' : '9', 0, -29);
+    ctx.strokeText(ch.number, 0, -28);
+    ctx.fillText(ch.number, 0, -28);
 
-    // ---- BIG EXPRESSIVE HEAD ----
+    // ---- BIG REALISTIC FOOTBALLER HEAD ----
     var hy = -34 - r;
     ctx.save();
     ctx.translate(0, hy);
 
-    // Hair / Character Crown behind or around head
-    if (ch.style === 'mane') {
-      ctx.fillStyle = ch.hair;
-      for (var m = 0; m < 12; m++) {
-        var ma = (m / 12) * Math.PI * 2;
-        ctx.beginPath();
-        ctx.arc(Math.cos(ma) * (r * 0.92), Math.sin(ma) * (r * 0.92), r * 0.34, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
+    // Sculpted back ear
+    ctx.fillStyle = ch.skinShade;
+    ctx.beginPath();
+    ctx.ellipse(-pl.facing * (r * 0.94), r * 0.05, r * 0.16, r * 0.22, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.32)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
 
     // Head sphere with 3D radial shading
     var hGrad = ctx.createRadialGradient(-r * 0.25 * pl.facing, -r * 0.28, r * 0.12, 0, 0, r);
@@ -3147,67 +3415,94 @@
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = 'rgba(0,0,0,0.42)';
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.4;
     ctx.stroke();
 
-    // Top hair styles
+    // Realistic Layered Footballer Hairstyles (8 archetypes)
     ctx.fillStyle = ch.hair;
-    if (ch.style === 'crest') {
+    var hs = ch.hairStyle || 'short_beard';
+    if (hs === 'blonde_ponytail') {
+      // Back tied ponytail + sleek top sweep
       ctx.beginPath();
-      ctx.moveTo(-r * 0.65, -r * 0.68);
-      ctx.lineTo(-r * 0.2, -r * 1.24);
-      ctx.lineTo(r * 0.15, -r * 0.88);
-      ctx.lineTo(r * 0.45, -r * 1.18);
-      ctx.lineTo(r * 0.72, -r * 0.62);
-      ctx.closePath();
+      ctx.ellipse(-pl.facing * (r * 0.96), -r * 0.12, r * 0.34, r * 0.19, -pl.facing * 0.45, 0, Math.PI * 2);
       ctx.fill();
-    } else if (ch.style === 'bolt') {
       ctx.beginPath();
-      ctx.moveTo(-r * 0.45, -r * 0.78);
-      ctx.lineTo(r * 0.1, -r * 1.32);
-      ctx.lineTo(0, -r * 0.95);
-      ctx.lineTo(r * 0.55, -r * 1.12);
-      ctx.lineTo(r * 0.35, -r * 0.75);
-      ctx.closePath();
+      ctx.arc(0, -r * 0.18, r * 0.96, Math.PI * 1.04, Math.PI * 1.96);
+      ctx.quadraticCurveTo(0, -r * 0.45, -r * 0.94, -r * 0.22);
       ctx.fill();
-    } else if (ch.style === 'wind') {
+    } else if (hs === 'spiky_fade') {
       ctx.beginPath();
-      ctx.arc(-r * 0.15 * pl.facing, -r * 0.78, r * 0.46, Math.PI, 0);
-      ctx.arc(r * 0.25 * pl.facing, -r * 0.72, r * 0.36, Math.PI, 0);
+      ctx.moveTo(-r * 0.86, -r * 0.45);
+      ctx.lineTo(-r * 0.48, -r * 1.12);
+      ctx.lineTo(-r * 0.12, -r * 0.94);
+      ctx.lineTo(r * 0.26, -r * 1.24);
+      ctx.lineTo(r * 0.62, -r * 0.96);
+      ctx.lineTo(r * 0.86, -r * 0.48);
+      ctx.quadraticCurveTo(0, -r * 0.56, -r * 0.86, -r * 0.45);
       ctx.fill();
-    } else if (ch.style === 'robot') {
-      // Antenna
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 3.5;
+    } else if (hs === 'buzz_fade') {
+      ctx.save();
       ctx.beginPath();
-      ctx.moveTo(0, -r);
-      ctx.lineTo(0, -r - 15);
-      ctx.stroke();
-      ctx.fillStyle = '#38ef7d';
+      ctx.arc(0, 0, r - 0.5, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillRect(-r, -r, r * 2, r * 0.52);
+      ctx.restore();
+    } else if (hs === 'curly_beard') {
+      for (var cu = -3; cu <= 3; cu++) {
+        ctx.beginPath();
+        ctx.arc(cu * r * 0.24, -r * 0.72 - Math.abs(Math.sin(cu)) * r * 0.14, r * 0.29, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (hs === 'wavy_band' || hs === 'dark_wave') {
       ctx.beginPath();
-      ctx.arc(0, -r - 17, 5.5, 0, Math.PI * 2);
+      ctx.arc(-r * 0.22, -r * 0.72, r * 0.44, Math.PI * 0.9, Math.PI * 2.1);
+      ctx.arc(r * 0.24, -r * 0.76, r * 0.48, Math.PI * 0.9, Math.PI * 2.1);
+      ctx.fill();
+    } else if (hs === 'ginger_side') {
+      ctx.beginPath();
+      ctx.arc(0, -r * 0.22, r * 0.96, Math.PI * 1.05, Math.PI * 1.98);
+      ctx.quadraticCurveTo(pl.facing * r * 0.35, -r * 0.42, -r * 0.94, -r * 0.35);
+      ctx.fill();
+    } else {
+      // Neat classic cut (short_beard)
+      ctx.beginPath();
+      ctx.arc(0, -r * 0.15, r * 0.96, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.quadraticCurveTo(0, -r * 0.52, -r * 0.94, -r * 0.34);
       ctx.fill();
     }
 
-    // Athletic Headband
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(0, 0, r - 1, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.fillStyle = ch.headband;
-    ctx.fillRect(-r - 4, -r * 0.58, r * 2 + 8, r * 0.24);
-    ctx.restore();
+    // Subtle facial beard/stubble when character has a beard
+    if (ch.beard) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, r - 1.5, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = ch.beardColor || ch.hair;
+      ctx.globalAlpha = 0.72;
+      ctx.beginPath();
+      ctx.arc(pl.facing * r * 0.1, r * 0.38, r * 0.76, 0.08 * Math.PI, 0.92 * Math.PI);
+      ctx.lineTo(pl.facing * r * 0.1, r * 0.56);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
 
-    // Headband fluttering tail on back of head
-    var tailX = -pl.facing * (r - 2);
-    var wave = Math.sin(timeSec * 12 + pl.id) * 5;
-    ctx.strokeStyle = ch.headband;
-    ctx.lineWidth = 5;
-    ctx.lineCap = 'round';
+    // Subtle nose highlight
+    ctx.fillStyle = ch.skinShade;
     ctx.beginPath();
-    ctx.moveTo(tailX, -r * 0.46);
-    ctx.quadraticCurveTo(tailX - pl.facing * 12, -r * 0.42 + wave, tailX - pl.facing * 20, -r * 0.26 + wave);
-    ctx.stroke();
+    ctx.ellipse(pl.facing * r * 0.46, r * 0.14, r * 0.1, r * 0.08, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Athletic Headband only on wavy_band style for authentic player silhouette
+    if (hs === 'wavy_band') {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, r - 1, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = ch.headband;
+      ctx.fillRect(-r - 4, -r * 0.58, r * 2 + 8, r * 0.2);
+      ctx.restore();
+    }
 
     // ---- EYES (Track the ball!) ----
     var faceShift = pl.facing * r * 0.24;
@@ -3538,6 +3833,19 @@
     });
   });
 
+  document.querySelectorAll('[data-match]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      AudioFX.unlock();
+      settings.matchType = btn.getAttribute('data-match');
+      settings.cupStage = 0;
+      document.querySelectorAll('[data-match]').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      updateControlsHint();
+      updateScoreboardMeta();
+    });
+  });
+
   document.querySelectorAll('[data-diff]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       AudioFX.unlock();
@@ -3573,11 +3881,25 @@
     else if (state.phase === 'paused') resumeGame();
   });
 
-  document.getElementById('btn-start').addEventListener('click', startMatch);
+  document.getElementById('btn-start').addEventListener('click', function () {
+    settings.cupStage = 0;
+    startMatch();
+  });
   document.getElementById('btn-resume').addEventListener('click', resumeGame);
   document.getElementById('btn-restart-pause').addEventListener('click', startMatch);
   document.getElementById('btn-menu-pause').addEventListener('click', returnToMenu);
-  document.getElementById('btn-rematch').addEventListener('click', startMatch);
+  document.getElementById('btn-rematch').addEventListener('click', function () {
+    if (settings.mode === '1p' && settings.matchType === 'cup') {
+      if (state.p1Goals > state.p2Goals && settings.cupStage < 2) {
+        settings.cupStage++;
+        settings.p2Char = (settings.p2Char + 1) % CHARACTERS.length;
+        if (settings.p2Char === settings.p1Char) settings.p2Char = (settings.p2Char + 1) % CHARACTERS.length;
+      } else {
+        settings.cupStage = 0;
+      }
+    }
+    startMatch();
+  });
   document.getElementById('btn-menu-finish').addEventListener('click', returnToMenu);
 
   // Unlock iOS Web Audio on first touch

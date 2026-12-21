@@ -531,6 +531,7 @@
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
   }
 </style>
+<link rel="stylesheet" href="bv-menu.css">
 </head>
 <body>
 
@@ -1266,13 +1267,13 @@ window.__initTurboFutbol = function () {
   function setupContinuousEngine() {
     if (!audioCtx || engineOsc) return;
     try {
-      // Subtle sawtooth engine hum
+      // Smooth warm triangle engine hum (zero harsh sawtooth buzz!)
       engineOsc = audioCtx.createOscillator();
-      engineOsc.type = 'sawtooth';
-      engineOsc.frequency.value = 55;
+      engineOsc.type = 'triangle';
+      engineOsc.frequency.value = 54;
       var filter = audioCtx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.value = 180;
+      filter.frequency.value = 230;
       engineGain = audioCtx.createGain();
       engineGain.gain.value = 0;
       engineOsc.connect(filter);
@@ -1280,18 +1281,29 @@ window.__initTurboFutbol = function () {
       engineGain.connect(audioCtx.destination);
       engineOsc.start();
 
-      // Boost whoosh noise
-      var bufLen = audioCtx.sampleRate * 1.5;
+      // Smooth pink-filtered jet boost whoosh (Paul Kellet filter — warm & crisp!)
+      var bufLen = audioCtx.sampleRate * 2.0;
       var buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
       var data = buf.getChannelData(0);
-      for (var i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+      var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (var i = 0; i < bufLen; i++) {
+        var white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.06;
+        b6 = white * 0.115926;
+      }
       var src = audioCtx.createBufferSource();
       src.buffer = buf;
       src.loop = true;
       var bFilter = audioCtx.createBiquadFilter();
-      bFilter.type = 'bandpass';
-      bFilter.frequency.value = 520;
-      bFilter.Q.value = 1.4;
+      bFilter.type = 'lowpass';
+      bFilter.frequency.value = 420;
+      bFilter.Q.value = 0.8;
       boostNoiseGain = audioCtx.createGain();
       boostNoiseGain.gain.value = 0;
       src.connect(bFilter);
@@ -1309,20 +1321,35 @@ window.__initTurboFutbol = function () {
       boostNoiseGain.gain.setTargetAtTime(0, t, 0.06);
       return;
     }
-    var targetFreq = 48 + speedNorm * 82 + (boosting ? 36 : 0);
-    engineOsc.frequency.setTargetAtTime(targetFreq, t, 0.05);
-    engineGain.gain.setTargetAtTime(0.022 + speedNorm * 0.028, t, 0.06);
-    boostNoiseGain.gain.setTargetAtTime(boosting ? 0.095 : 0, t, 0.05);
+    var targetFreq = 52 + speedNorm * 88 + (boosting ? 26 : 0);
+    engineOsc.frequency.setTargetAtTime(targetFreq, t, 0.06);
+    engineGain.gain.setTargetAtTime(0.016 + speedNorm * 0.016, t, 0.07);
+    boostNoiseGain.gain.setTargetAtTime(boosting ? 0.055 : 0, t, 0.06);
   }
 
+  var sfxLastTime = {};
+  var SFX_COOLDOWNS = { ballHit: 0.11, carBump: 0.18, supersonic: 1.1, jump: 0.12, flip: 0.12 };
   function playSfx(type, intensity) {
     if (isMuted || !audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume();
     var t = audioCtx.currentTime;
+    var cd = SFX_COOLDOWNS[type] || 0;
+    if (cd > 0 && sfxLastTime[type] !== undefined && (t - sfxLastTime[type]) < cd) return;
+    sfxLastTime[type] = t;
     var vol = Math.min(1, Math.max(0.15, intensity || 0.7));
 
     try {
-      if (type === 'ballHit') {
+      if (type === 'carBump') {
+        var co = audioCtx.createOscillator();
+        var cg = audioCtx.createGain();
+        co.type = 'sine';
+        co.frequency.setValueAtTime(110, t);
+        co.frequency.exponentialRampToValueAtTime(42, t + 0.11);
+        cg.gain.setValueAtTime(0.18 * vol, t);
+        cg.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+        co.connect(cg); cg.connect(audioCtx.destination);
+        co.start(t); co.stop(t + 0.14);
+      } else if (type === 'ballHit') {
         var o = audioCtx.createOscillator();
         var g = audioCtx.createGain();
         o.type = 'triangle';
@@ -1632,6 +1659,227 @@ window.__initTurboFutbol = function () {
 
   var goalFlashLight = new THREE.PointLight(0xffffff, 0, 75);
   goalFlashLight.position.set(0, 6, 0);
+  scene.add(goalFlashLight);
+
+  // === 4 VOLUMETRIC STADIUM FLOODLIGHT BEAMS ===
+  (function buildFloodlightBeams() {
+    var beamGeo = new THREE.ConeGeometry(16, 56, 16, 1, true);
+    var beamMat = new THREE.MeshBasicMaterial({
+      color: 0xdbeeff, transparent: true, opacity: 0.042,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    });
+    var corners = [
+      [-HALF_W - 6, 36, -HALF_L - 6],
+      [ HALF_W + 6, 36, -HALF_L - 6],
+      [-HALF_W - 6, 36,  HALF_L + 6],
+      [ HALF_W + 6, 36,  HALF_L + 6]
+    ];
+    corners.forEach(function (pos) {
+      var cone = new THREE.Mesh(beamGeo, beamMat);
+      cone.position.set(pos[0] * 0.72, pos[1] * 0.68, pos[2] * 0.72);
+      cone.lookAt(0, 0, 0);
+      cone.rotateX(Math.PI / 2);
+      scene.add(cone);
+    });
+  })();
+
+  // === LIVE 3D STADIUM JUMBOTRON SCOREBOARD ===
+  var jumboCanvas = document.createElement('canvas');
+  jumboCanvas.width = 512; jumboCanvas.height = 192;
+  var jumboCtx = jumboCanvas.getContext('2d');
+  var jumboTex = new THREE.CanvasTexture(jumboCanvas);
+  jumboTex.encoding = THREE.sRGBEncoding;
+  function updateJumbotronTex(bScore, oScore, label) {
+    jumboCtx.fillStyle = '#090e1c';
+    jumboCtx.fillRect(0, 0, 512, 192);
+    jumboCtx.fillStyle = '#0ea5e9';
+    jumboCtx.fillRect(0, 0, 180, 192);
+    jumboCtx.fillStyle = '#ea580c';
+    jumboCtx.fillRect(332, 0, 180, 192);
+    jumboCtx.strokeStyle = '#38bdf8';
+    jumboCtx.lineWidth = 8;
+    jumboCtx.strokeRect(4, 4, 504, 184);
+    jumboCtx.fillStyle = '#ffffff';
+    jumboCtx.textAlign = 'center';
+    jumboCtx.textBaseline = 'middle';
+    jumboCtx.font = '900 92px system-ui,sans-serif';
+    jumboCtx.fillText(String(bScore || 0), 90, 96);
+    jumboCtx.fillText(String(oScore || 0), 422, 96);
+    jumboCtx.font = '800 26px system-ui,sans-serif';
+    jumboCtx.fillStyle = '#e2e8f0';
+    jumboCtx.fillText(label || 'BABAVANCE', 256, 62);
+    jumboCtx.font = '900 40px system-ui,sans-serif';
+    jumboCtx.fillStyle = '#fde047';
+    jumboCtx.fillText('VS', 256, 118);
+    jumboTex.needsUpdate = true;
+  }
+  updateJumbotronTex(0, 0, 'BABAVANCE');
+  (function buildJumbotron() {
+    var jbGrp = new THREE.Group();
+    jbGrp.position.set(HALF_W + 10, 22, 0);
+    jbGrp.rotation.y = -Math.PI / 2;
+    var frame = new THREE.Mesh(
+      new THREE.BoxGeometry(24, 9.6, 1.4),
+      new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35, metalness: 0.7 })
+    );
+    jbGrp.add(frame);
+    var scr = new THREE.Mesh(
+      new THREE.PlaneGeometry(22.2, 8.2),
+      new THREE.MeshBasicMaterial({ map: jumboTex })
+    );
+    scr.position.z = 0.74;
+    jbGrp.add(scr);
+    scene.add(jbGrp);
+  })();
+
+  // === CUTE ANIMATED 3D ANIMAL MASCOTS & CHEERING HUMAN SPECTATORS ===
+  var mascotAnimObjs = [];
+  (function buildStadiumMascots() {
+    var eyeWMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    var eyeBMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+    var snoutMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.65 });
+    var noseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 });
+    var pinkMat = new THREE.MeshStandardMaterial({ color: 0xfb7185, roughness: 0.5 });
+
+    function makeAnimalMascot(x, z, rotY, furHex, jerseyHex, isFox) {
+      var root = new THREE.Group();
+      root.position.set(x, 1.6, z);
+      root.rotation.y = rotY;
+      var furMat = new THREE.MeshStandardMaterial({ color: furHex, roughness: 0.55 });
+      var jerseyMat = new THREE.MeshStandardMaterial({ color: jerseyHex, roughness: 0.45, metalness: 0.15 });
+
+      // Chunky cute body in jersey
+      var body = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.35, 3.8, 16), jerseyMat);
+      body.position.y = 2.0; body.castShadow = true; root.add(body);
+      // Legs
+      [-0.9, 0.9].forEach(function (lx) {
+        var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.72, 1.5, 10), furMat);
+        leg.position.set(lx, 0.25, 0); root.add(leg);
+      });
+      // Big adorable head
+      var headGrp = new THREE.Group();
+      headGrp.position.set(0, 5.2, 0.1);
+      var head = new THREE.Mesh(new THREE.SphereGeometry(2.15, 20, 16), furMat);
+      head.castShadow = true; headGrp.add(head);
+      // Snout + shiny nose
+      var snout = new THREE.Mesh(new THREE.SphereGeometry(0.9, 14, 12), snoutMat);
+      snout.scale.set(1.15, 0.85, 0.95); snout.position.set(0, -0.35, 1.85); headGrp.add(snout);
+      var nose = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 10), noseMat);
+      nose.position.set(0, -0.1, 2.62); headGrp.add(nose);
+      // Big glossy cute eyes with white catchlights
+      [-0.78, 0.78].forEach(function (ex) {
+        var e = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 12), eyeWMat);
+        e.position.set(ex, 0.45, 1.82); headGrp.add(e);
+        var p = new THREE.Mesh(new THREE.SphereGeometry(0.27, 10, 10), eyeBMat);
+        p.position.set(ex, 0.45, 2.18); headGrp.add(p);
+        var sh = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), eyeWMat);
+        sh.position.set(ex + 0.1, 0.58, 2.38); headGrp.add(sh);
+      });
+      // Cute ears (pointy fox ears vs floppy pup ears)
+      var earL = new THREE.Group(); var earR = new THREE.Group();
+      earL.position.set(-1.35, 1.7, 0); earR.position.set(1.35, 1.7, 0);
+      if (isFox) {
+        [earL, earR].forEach(function (eg, idx) {
+          var cone = new THREE.Mesh(new THREE.ConeGeometry(0.72, 1.75, 4), furMat);
+          cone.position.y = 0.7; cone.rotation.z = idx === 0 ? 0.32 : -0.32; eg.add(cone);
+          var inner = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.15, 4), pinkMat);
+          inner.position.set(0, 0.65, 0.22); inner.rotation.z = idx === 0 ? 0.32 : -0.32; eg.add(inner);
+          headGrp.add(eg);
+        });
+      } else {
+        [earL, earR].forEach(function (eg, idx) {
+          var flap = new THREE.Mesh(new THREE.SphereGeometry(0.75, 12, 10), furMat);
+          flap.scale.set(0.75, 1.45, 0.5);
+          flap.position.set(idx === 0 ? -0.35 : 0.35, -0.5, 0.1);
+          flap.rotation.z = idx === 0 ? 0.45 : -0.45;
+          eg.add(flap);
+          headGrp.add(eg);
+        });
+      }
+      root.add(headGrp);
+
+      // Waving arms
+      var armL = new THREE.Group(); armL.position.set(-2.25, 3.2, 0);
+      var armR = new THREE.Group(); armR.position.set( 2.25, 3.2, 0);
+      [armL, armR].forEach(function (arm) {
+        var am = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 2.3, 10), jerseyMat);
+        am.position.y = -1.0; arm.add(am);
+        var paw = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 10), snoutMat);
+        paw.position.y = -2.1; arm.add(paw);
+        root.add(arm);
+      });
+
+      // Wagging tail
+      var tail = new THREE.Group();
+      tail.position.set(0, 1.4, -2.1);
+      var tMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.62, 2.6, 10), furMat);
+      tMesh.position.set(0, 1.0, -0.6); tMesh.rotation.x = -0.65; tail.add(tMesh);
+      root.add(tail);
+
+      scene.add(root);
+      mascotAnimObjs.push({
+        type: 'animal', root: root, head: headGrp, armL: armL, armR: armR,
+        earL: earL, earR: earR, tail: tail, baseY: 1.6, phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // Blue Pup Mascot behind Blue Goal & Orange Fox Mascot behind Orange Goal
+    makeAnimalMascot(0, -HALF_L - 14, 0,       0x38bdf8, 0x0369a1, false);
+    makeAnimalMascot(0,  HALF_L + 14, Math.PI, 0xfb923c, 0xc2410c, true);
+
+    // 6 Cute Cheering Human Sideline Spectators
+    var skinPalette = [0xfcd5b5, 0xe8b68e, 0xd4956a, 0xfbe0c8];
+    var zSpots = [-26, 0, 26];
+    for (var si = 0; si < 3; si++) {
+      [-1, 1].forEach(function (side) {
+        var root = new THREE.Group();
+        var sx = side * (HALF_W + 6.2);
+        var sz = zSpots[si];
+        root.position.set(sx, 1.2, sz);
+        root.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+
+        var isBlue = side < 0;
+        var shirtMat = new THREE.MeshStandardMaterial({ color: isBlue ? 0x0284c7 : 0xea580c, roughness: 0.55 });
+        var skinMat = new THREE.MeshStandardMaterial({ color: skinPalette[(si + (side > 0 ? 1 : 0)) % skinPalette.length], roughness: 0.65 });
+        var capMat = new THREE.MeshStandardMaterial({ color: isBlue ? 0x00e5ff : 0xfacc15, roughness: 0.4 });
+
+        var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 2.3, 12), shirtMat);
+        torso.position.y = 1.2; torso.castShadow = true; root.add(torso);
+        var headGrp = new THREE.Group(); headGrp.position.y = 3.15;
+        var hd = new THREE.Mesh(new THREE.SphereGeometry(0.95, 14, 12), skinMat);
+        headGrp.add(hd);
+        // Cute cap!
+        var cap = new THREE.Mesh(new THREE.SphereGeometry(0.99, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.52), capMat);
+        cap.position.y = 0.1; headGrp.add(cap);
+        var visor = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.12, 0.72), capMat);
+        visor.position.set(0, 0.18, 0.85); headGrp.add(visor);
+        // Cute glossy eyes
+        [-0.32, 0.32].forEach(function (ex) {
+          var e = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), eyeBMat);
+          e.position.set(ex, 0.0, 0.86); headGrp.add(e);
+          var sh = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 6), eyeWMat);
+          sh.position.set(ex + 0.05, 0.06, 0.98); headGrp.add(sh);
+        });
+        root.add(headGrp);
+
+        var armL = new THREE.Group(); armL.position.set(-1.15, 2.0, 0);
+        var armR = new THREE.Group(); armR.position.set( 1.15, 2.0, 0);
+        [armL, armR].forEach(function (arm) {
+          var am = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 1.45, 8), shirtMat);
+          am.position.y = -0.6; arm.add(am);
+          var hdBall = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 8), skinMat);
+          hdBall.position.y = -1.32; arm.add(hdBall);
+          root.add(arm);
+        });
+
+        scene.add(root);
+        mascotAnimObjs.push({
+          type: 'human', root: root, head: headGrp, armL: armL, armR: armR,
+          baseY: 1.2, phase: si * 1.4 + (side > 0 ? 0.7 : 0)
+        });
+      });
+    }
+  })();
   scene.add(goalFlashLight);
 
   // ==================== PROCEDURAL TEXTURES ====================
@@ -2667,6 +2915,7 @@ window.__initTurboFutbol = function () {
   var ball = {
     x: 0, y: BALL_R, z: 0,
     vx: 0, vy: 0, vz: 0,
+    spinY: 0,
     lastTouchTeam: null,
     lastTouchCar: null
   };
@@ -2697,6 +2946,26 @@ window.__initTurboFutbol = function () {
   var sharedChromeMat = new THREE.MeshStandardMaterial({ color: 0xeef5ff, roughness: 0.12, metalness: 0.92, envMapIntensity: 1.7 });
   var sharedCaliperMat = new THREE.MeshStandardMaterial({ color: 0xff1e2d, emissive: 0xcc0011, emissiveIntensity: 0.45, roughness: 0.28, metalness: 0.6 });
   var sharedCabinMat = new THREE.MeshStandardMaterial({ color: 0x0b1328, roughness: 0.08, metalness: 0.9, envMapIntensity: 1.6 });
+
+  // Shared sculpted bevelled sports-car silhouette (replaces boxy chassis feel!)
+  var sculptedCarGeo = (function () {
+    var sh = new THREE.Shape();
+    sh.moveTo(-2.12, 0.24);
+    sh.lineTo(-2.06, 0.76);
+    sh.lineTo(-1.35, 0.88);
+    sh.lineTo(-0.55, 1.24);
+    sh.lineTo(0.42, 1.22);
+    sh.lineTo(1.22, 0.74);
+    sh.lineTo(2.14, 0.56);
+    sh.lineTo(2.22, 0.26);
+    sh.closePath();
+    var geo = new THREE.ExtrudeGeometry(sh, {
+      depth: 1.88, bevelEnabled: true, bevelThickness: 0.16, bevelSize: 0.12, bevelSegments: 3
+    });
+    geo.translate(0, 0, -0.94);
+    geo.rotateY(-Math.PI / 2);
+    return geo;
+  })();
 
   // Shared high-detail supercar trim geometries (reused across all cars, 60 FPS)
   var detailGeos = {
@@ -2978,36 +3247,34 @@ window.__initTurboFutbol = function () {
         bodyPivot.add(endplate);
       });
     } else {
-      // 🚀 Klasik Roket: Classic battle-car silhouette with raised rear spoiler
-      var chassis = new THREE.Mesh(carGeos.chassis, bodyMat);
-      chassis.position.set(0, 0.58, 0);
+      // 🚀 Klasik Roket: Sleek bevelled sculpted sports-car silhouette + LED rear bar + neon underglow!
+      var chassis = new THREE.Mesh(sculptedCarGeo, bodyMat);
       chassis.castShadow = true;
+      chassis.receiveShadow = true;
       bodyPivot.add(chassis);
 
-      var nose = new THREE.Mesh(carGeos.nose, bodyMat);
-      nose.position.set(0, 0.48, 1.95);
-      nose.rotation.x = 0.18;
-      nose.castShadow = true;
-      bodyPivot.add(nose);
-
-      var cabin = new THREE.Mesh(carGeos.cabin, sharedCabinMat);
-      cabin.position.set(0, 1.02, -0.15);
+      var cabin = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.36, 1.62), sharedCabinMat);
+      cabin.position.set(0, 1.02, -0.02);
       cabin.castShadow = true;
       bodyPivot.add(cabin);
       cabinMeshes.push(cabin);
 
+      var rearLed = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.11, 0.08), sharedTaillightMat);
+      rearLed.position.set(0, 0.68, -2.14);
+      bodyPivot.add(rearLed);
+
       var wing = new THREE.Mesh(carGeos.spoilerWing, accentMat);
-      wing.position.set(0, 1.24, -1.88);
+      wing.position.set(0, 1.26, -1.94);
       bodyPivot.add(wing);
       [-0.72, 0.72].forEach(function (sx) {
         var strut = new THREE.Mesh(carGeos.spoilerStrut, bodyMat);
-        strut.position.set(sx, 0.96, -1.82);
+        strut.position.set(sx, 0.96, -1.88);
         bodyPivot.add(strut);
       });
 
-      [-0.65, 0.65].forEach(function (hx) {
+      [-0.68, 0.68].forEach(function (hx) {
         var hl = new THREE.Mesh(carGeos.headlight, sharedHeadlightMat);
-        hl.position.set(hx, 0.55, 2.58);
+        hl.position.set(hx, 0.48, 2.26);
         bodyPivot.add(hl);
       });
     }
@@ -3552,6 +3819,10 @@ window.__initTurboFutbol = function () {
   var lastCountdownNum = 4;
   var goalResetTimer = 0;
   var goalSlowMoTimer = 0;
+var hitStopTimer = 0;
+var camBallDirX = 0;
+var camBallDirZ = 1;
+var camBank = 0;
   var lastScoringTeam = 'blue';
   var cameraShake = 0;
   var camMode = 'ball'; // 'ball' | 'chase' | 'fps'
@@ -3769,6 +4040,7 @@ window.__initTurboFutbol = function () {
       vx: 0, vy: 0, vz: 0,
       yaw: team === 'blue' ? 0 : Math.PI,
       steerAngle: 0,
+      smoothSteer: 0,
       boost: 35,
       boosting: false,
       grounded: true,
@@ -3798,6 +4070,8 @@ window.__initTurboFutbol = function () {
       stuckTimer: 0,
       reverseTimer: 0,
       jumpPressedPrev: false,
+      jumpHoldTimer: 0,
+      wavedashCooldown: 0,
       trailAccum: 0
     };
   }
@@ -4376,13 +4650,14 @@ window.__initTurboFutbol = function () {
     var fwdSpeed = car.vx * fwdX + car.vz * fwdZ;
     var latSpeed = car.vx * rightX + car.vz * rightZ;
     car.drifting = !!(ctrl.drift && car.grounded && gameState === 'playing');
-    car.steerAngle += (ctrl.steer * (car.drifting ? 0.62 : 0.45) - car.steerAngle) * Math.min(1, dt * 14);
+    car.smoothSteer = (car.smoothSteer || 0) + (ctrl.steer - (car.smoothSteer || 0)) * Math.min(1, dt * 14);
+    car.steerAngle += (car.smoothSteer * (car.drifting ? 0.62 : 0.45) - car.steerAngle) * Math.min(1, dt * 16);
 
     if (car.grounded) {
       var turnRate = 2.65 * Math.min(1, Math.abs(fwdSpeed) / 7 + 0.35);
       if (car.drifting) turnRate *= 2.2;
       var dirSign = fwdSpeed >= -0.5 ? 1 : -1;
-      car.yaw += ctrl.steer * turnRate * dirSign * dt;
+      car.yaw += car.smoothSteer * turnRate * dirSign * dt;
 
       // Recalculate basis after yaw
       fwdX = Math.sin(car.yaw);
@@ -4392,15 +4667,24 @@ window.__initTurboFutbol = function () {
       fwdSpeed = car.vx * fwdX + car.vz * fwdZ;
       latSpeed = car.vx * rightX + car.vz * rightZ;
 
-      // Throttle / Brake
-      var accel = ctrl.throttle >= 0 ? 35 : 27;
+      // Torque curve & crisp braking/reversing (eliminates soapy slide feel!)
+      var isBraking = (ctrl.throttle > 0.1 && fwdSpeed < -0.5) || (ctrl.throttle < -0.1 && fwdSpeed > 0.5);
+      var absFwd = Math.abs(fwdSpeed);
+      var accel;
+      if (isBraking) {
+        accel = 52;
+      } else if (ctrl.throttle >= 0) {
+        accel = absFwd < 16 ? 44 : Math.max(24, 44 - (absFwd - 16) * 1.4);
+      } else {
+        accel = absFwd < 14 ? 36 : 24;
+      }
       fwdSpeed += ctrl.throttle * accel * dt;
 
-      // Natural drag & lateral grip (powerslide gives crisp drift slide)
-      fwdSpeed *= Math.pow(car.drifting ? 0.991 : 0.986, dt * 60);
+      // Natural drag & crisp lateral grip (powerslide preserves momentum, snaps back cleanly on release)
+      fwdSpeed *= Math.pow(car.drifting ? 0.994 : 0.988, dt * 60);
       var latGrip = car.drifting
-        ? (activeLateralGrip > 0.9 ? 0.99 : 0.968)
-        : activeLateralGrip;
+        ? (activeLateralGrip > 0.9 ? 0.988 : 0.962)
+        : Math.min(activeLateralGrip, 0.80);
       latSpeed *= Math.pow(latGrip, dt * 60);
 
       // Glowing drift tire sparks when powersliding at speed
@@ -4462,14 +4746,25 @@ window.__initTurboFutbol = function () {
     }
 
     // Clamp max speed (raise cap during flip so dodge impulse is never yanked back!)
-    var maxSpd = (car.boosting ? 42.5 : 27) * activeSpeedMult + (car.flipTimer > 0 ? 16 : 0);
-    if (fwdSpeed > maxSpd) fwdSpeed += (maxSpd - fwdSpeed) * Math.min(1, dt * 8);
-    if (fwdSpeed < -16 * activeSpeedMult) fwdSpeed = -16 * activeSpeedMult;
+    var maxSpd = (car.boosting ? 43.5 : 28.5) * activeSpeedMult + (car.flipTimer > 0 ? 17 : 0);
+    if (fwdSpeed > maxSpd) fwdSpeed += (maxSpd - fwdSpeed) * Math.min(1, dt * 7.5);
+    if (fwdSpeed < -17.5 * activeSpeedMult) fwdSpeed = -17.5 * activeSpeedMult;
 
     car.vx = fwdX * fwdSpeed + rightX * latSpeed;
     car.vz = fwdZ * fwdSpeed + rightZ * latSpeed;
 
-    // Jump & Directional Double-Jump Dodge/Flip (Front, Back, Left Roll, Right Roll) + Single-Press F Flip!
+    // Variable-Height Jump (tap = quick low hop, hold up to 0.20s = full aerial jump)
+    if (car.wavedashCooldown > 0) car.wavedashCooldown = Math.max(0, car.wavedashCooldown - dt);
+    if (car.jumpHoldTimer > 0) {
+      if (ctrl.jump && !car.grounded && car.flipTimer <= 0 && gameState === 'playing') {
+        car.vy += 22 * dt;
+        car.jumpHoldTimer = Math.max(0, car.jumpHoldTimer - dt);
+      } else {
+        car.jumpHoldTimer = 0;
+      }
+    }
+
+    // Jump & Authentic Horizontal Dodge-Flip (no floaty balloon pop!) + Wavedash + Single-Press F Flip
     if ((jumpEdge || ctrl.instantFlip) && gameState === 'playing') {
       var doFlip = false;
       if (ctrl.instantFlip && car.flipTimer <= 0) {
@@ -4477,20 +4772,22 @@ window.__initTurboFutbol = function () {
         car.canDoubleJump = false;
         doFlip = true;
       } else if (car.grounded) {
-        car.vy = activeRuleKey === 'lowgrav' ? 14.5 : 13.8;
+        car.vy = activeRuleKey === 'lowgrav' ? 12.2 : 11.4;
+        car.jumpHoldTimer = 0.20;
         car.grounded = false;
         car.canDoubleJump = true;
-        if (car.isPlayer) playSfx('jump', 0.8);
+        if (car.isPlayer) playSfx('jump', 0.85);
       } else if (car.canDoubleJump) {
         car.canDoubleJump = false;
         doFlip = true;
       }
       if (doFlip) {
         car.airPitch = 0;
-        car.flipDuration = 0.48;
+        car.jumpHoldTimer = 0;
+        car.flipDuration = 0.44;
         car.flipTimer = car.flipDuration;
 
-        var dodgeImpulse = 18.5 * activeSpeedMult;
+        var dodgeImpulse = 20.5 * activeSpeedMult;
         if (Math.abs(ctrl.steer) > Math.abs(ctrl.throttle) && Math.abs(ctrl.steer) > 0.25) {
           var sideSign = ctrl.steer > 0 ? 1 : -1;
           car.flipDirX = 0;
@@ -4509,15 +4806,19 @@ window.__initTurboFutbol = function () {
           car.vx += fwdX * dodgeImpulse;
           car.vz += fwdZ * dodgeImpulse;
         }
-        car.vy = Math.max(car.vy * 0.4 + 4.8, 6.2);
-        if (car.isPlayer) playSfx('flip', 0.98);
+        // Cancel vertical float/fall cleanly like console rocket-car dodge physics!
+        car.vy = Math.max(-1.2, Math.min(2.6, car.vy * 0.2));
+        if (car.isPlayer) {
+          playSfx('flip', 0.98);
+          cameraShake = Math.max(cameraShake, 0.14);
+        }
         var dodgeCol = car.team === 'blue' ? 0x00e5ff : 0xffbe33;
         for (var df = 0; df < 10; df++) {
           var da = (Math.PI * 2 * df) / 10;
           spawnParticle(
             car.x, car.y + 0.6, car.z,
-            Math.cos(da) * 10, 2.5 + Math.random() * 3.5, Math.sin(da) * 10,
-            dodgeCol, 0.32, 0.55, 6
+            Math.cos(da) * 10, 2.0 + Math.random() * 2.5, Math.sin(da) * 10,
+            dodgeCol, 0.3, 0.52, 6
           );
         }
       }
@@ -4539,7 +4840,19 @@ window.__initTurboFutbol = function () {
       car.grounded = true;
       car.airPitch = 0;
       car.canDoubleJump = false;
+      car.jumpHoldTimer = 0;
       car.blastSpin = 0;
+      // Wavedash bonus surge when wheels touch down mid-flip!
+      if (!car.wasGrounded && car.flipTimer > 0 && car.wavedashCooldown <= 0) {
+        car.flipTimer = 0;
+        car.wavedashCooldown = 0.6;
+        car.vx += fwdX * 7.5;
+        car.vz += fwdZ * 7.5;
+        if (car.isPlayer) playSfx('miniPad', 0.75);
+        for (var wd = 0; wd < 6; wd++) {
+          spawnParticle(car.x - fwdX * 1.1, 0.18, car.z - fwdZ * 1.1, (Math.random() - 0.5) * 6, 1.5 + Math.random() * 2.5, (Math.random() - 0.5) * 6, 0x7dd3fc, 0.25, 0.45, 10);
+        }
+      }
       // Chassis landing suspension compression
       if (!car.wasGrounded && car.prevVy < -3.5) {
         var impact = Math.min(24, Math.abs(car.prevVy));
@@ -4720,16 +5033,17 @@ window.__initTurboFutbol = function () {
       car.visual.bodyPivot.rotation.x += car.blastSpin * dt;
       car.visual.bodyPivot.rotation.z += car.blastSpin * 0.6 * dt;
     } else {
-      var targetRoll = -ctrl.steer * Math.min(1, Math.abs(fwdSpeed) / 16) * (car.drifting ? 0.26 : 0.15);
+      var targetRoll = -ctrl.steer * Math.min(1, Math.abs(fwdSpeed) / 14) * (car.drifting ? 0.30 : 0.19);
       var targetPitch = 0;
       if (!car.grounded) {
         targetPitch = car.airPitch;
       } else {
-        targetPitch = car.suspPitch - ctrl.throttle * 0.045 - (car.boosting ? 0.065 : 0);
+        var brakePitch = ((ctrl.throttle < -0.1 && fwdSpeed > 1) || (ctrl.throttle > 0.1 && fwdSpeed < -1)) ? 0.085 : 0;
+        targetPitch = car.suspPitch - ctrl.throttle * 0.052 - (car.boosting ? 0.075 : 0) + brakePitch;
       }
-      var pitchLerp = !car.grounded ? Math.min(1, dt * 18) : Math.min(1, dt * 12);
+      var pitchLerp = !car.grounded ? Math.min(1, dt * 18) : Math.min(1, dt * 13);
       car.visual.bodyPivot.rotation.x += (targetPitch - car.visual.bodyPivot.rotation.x) * pitchLerp;
-      car.visual.bodyPivot.rotation.z += (targetRoll - car.visual.bodyPivot.rotation.z) * Math.min(1, dt * 11);
+      car.visual.bodyPivot.rotation.z += (targetRoll - car.visual.bodyPivot.rotation.z) * Math.min(1, dt * 12);
     }
 
     // Spin & steer wheels
@@ -4871,7 +5185,7 @@ window.__initTurboFutbol = function () {
               for (var hs = 0; hs < 8; hs++) {
                 spawnParticle(mx, my, mz, (Math.random() - 0.5) * 14, 3 + Math.random() * 6, (Math.random() - 0.5) * 14, 0xffd54f, 0.32, 0.5, 14);
               }
-              playSfx('ballHit', 0.65);
+              playSfx('carBump', 0.55);
               if (a.isPlayer || b.isPlayer) cameraShake = Math.max(cameraShake, 0.22);
             }
           }
@@ -4887,8 +5201,18 @@ window.__initTurboFutbol = function () {
     var wallBounce = activeRuleKey === 'giantball' ? activeBallBounce : 0.82;
     var ceilBounce = activeRuleKey === 'giantball' ? activeBallBounce : 0.75;
 
-    // Gravity & drag
+    // Gravity, drag & subtle Magnus spin curve on high-spin strikes
     ball.vy -= activeGravity * 0.84 * dt;
+    if (Math.abs(ball.spinY) > 0.15) {
+      var bHoriz = Math.hypot(ball.vx, ball.vz);
+      if (bHoriz > 6) {
+        var mag = ball.spinY * 0.11 * dt;
+        var bDirX = ball.vx / bHoriz, bDirZ = ball.vz / bHoriz;
+        ball.vx += -bDirZ * mag * bHoriz * 0.18;
+        ball.vz +=  bDirX * mag * bHoriz * 0.18;
+      }
+      ball.spinY *= Math.pow(0.985, dt * 60);
+    }
     var airDrag = Math.pow(0.996, dt * 60);
     ball.vx *= airDrag;
     ball.vz *= airDrag;
@@ -5108,14 +5432,14 @@ window.__initTurboFutbol = function () {
           ball.vz = car.vz * 1.15 + cfZ * (car.boosting ? 7.0 : 3.0);
           shotPower = Math.max(12, carSpd * 1.1);
         } else if (isNoseDribble) {
-          // Buttery Tight Nose Dribble with subtle centering toward car's forward axis
-          var idealX = car.x + cfX * (CAR_R + bR + 0.12);
-          var idealZ = car.z + cfZ * (CAR_R + bR + 0.12);
-          var pullVx = car.vx * 1.06 + (idealX - ball.x) * 3.4;
-          var pullVz = car.vz * 1.06 + (idealZ - ball.z) * 3.4;
-          ball.vx += (pullVx - ball.vx) * 0.58;
-          ball.vz += (pullVz - ball.vz) * 0.58;
-          ball.vy = flatGroundHit ? Math.max(ball.vy * 0.35, 0.85) : Math.max(ball.vy * 0.45, 1.2);
+          // Natural Responsive Nose Dribble (reduced magnetic pull for earned feel!)
+          var idealX = car.x + cfX * (CAR_R + bR + 0.14);
+          var idealZ = car.z + cfZ * (CAR_R + bR + 0.14);
+          var pullVx = car.vx * 1.04 + (idealX - ball.x) * 1.9;
+          var pullVz = car.vz * 1.04 + (idealZ - ball.z) * 1.9;
+          ball.vx += (pullVx - ball.vx) * 0.34;
+          ball.vz += (pullVz - ball.vz) * 0.34;
+          ball.vy = flatGroundHit ? Math.max(ball.vy * 0.45, 0.65) : Math.max(ball.vy * 0.55, 1.0);
           shotPower = Math.max(8, carSpd * 0.65);
         } else if (isSoftDribble) {
           // Smooth controlled ground dribble ahead of the car
@@ -5127,17 +5451,25 @@ window.__initTurboFutbol = function () {
           ball.vy = flatGroundHit ? Math.max(ball.vy * 0.4, 1.0) : Math.max(ball.vy * 0.5, 1.4);
           shotPower = Math.max(8, carSpd * 0.7);
         } else {
-          // Natural predictable power-shot along (ballPos - carCenter) blended with car velocity
+          // Natural predictable power-shot along (ballPos - carCenter) blended with car velocity + flip power bonus
           car.hitCooldown = 0.08;
-          var flipBonus = car.flipTimer > 0 ? 15.5 : 0;
+          var flipMult = car.flipTimer > 0 ? 1.32 : 1.0;
+          var flipBonus = car.flipTimer > 0 ? 12.0 : 0;
           var boostBonus = car.boosting ? 7.5 : 0;
-          shotPower = Math.max(10, carSpd * 1.24 + flipBonus + boostBonus);
+          shotPower = Math.max(10, (carSpd * 1.24 + boostBonus) * flipMult + flipBonus);
           ball.vx = hnx * shotPower * 0.72 + car.vx * 0.56;
           ball.vz = hnz * shotPower * 0.72 + car.vz * 0.56;
+          // Impart authentic side-spin from lateral grazing contact
+          var latHit = (cfX * hnz - cfZ * hnx);
+          ball.spinY = Math.max(-8, Math.min(8, latHit * Math.min(10, carSpd * 0.28)));
           var targetPopY = flatGroundHit
-            ? (2.6 + (car.flipTimer > 0 ? 3.6 : 0) + Math.min(2.2, carSpd * 0.06))
-            : (Math.max(0, ny) * shotPower * 0.42 + 2.8 + (car.flipTimer > 0 ? 3.8 : 0));
+            ? (2.4 + (car.flipTimer > 0 ? 3.2 : 0) + Math.min(2.2, carSpd * 0.06))
+            : (Math.max(0, ny) * shotPower * 0.40 + 2.5 + (car.flipTimer > 0 ? 3.4 : 0));
           ball.vy = Math.max(ball.vy * 0.35, targetPopY);
+          // Crisp micro hit-stop + extra punch on hard power shots!
+          if (car.isPlayer && shotPower > 28 && gameState === 'playing') {
+            hitStopTimer = 0.024;
+          }
         }
 
         // Clamp ball speed
@@ -5151,7 +5483,9 @@ window.__initTurboFutbol = function () {
         ball.lastTouchCar = car;
 
         var hitIntensity = Math.min(1, shotPower / 32);
-        if (!onHood) playSfx('ballHit', isSoftDribble ? Math.min(0.4, hitIntensity) : hitIntensity);
+        if ((!onHood && !isNoseDribble) || relSpeed > 6.5) {
+          playSfx('ballHit', isSoftDribble ? Math.min(0.38, hitIntensity) : hitIntensity);
+        }
         if (car.isPlayer) {
           if (!onHood) stats.touches++;
           if (hitIntensity > 0.75) cameraShake = Math.max(cameraShake, 0.25);
@@ -5472,7 +5806,7 @@ window.__initTurboFutbol = function () {
     var carSpd = Math.hypot(playerCar.vx, playerCar.vy, playerCar.vz);
     var speedNorm = Math.min(1, carSpd / 42);
     // Subtle dynamic speed-zoom pull-back at high velocity
-    var dynDist = 12.4 + speedNorm * 2.1;
+    var dynDist = 12.2 + speedNorm * 2.4;
 
     // Toggle Player 3D Cockpit Dashboard & Hide Own Cabin Roof when in FPS mode
     var isFpsActive = (camMode === 'fps' && gameState !== 'replay' && gameState !== 'menu' && playerCar.demoTimer <= 0);
@@ -5526,17 +5860,29 @@ window.__initTurboFutbol = function () {
         var dx = ball.x - playerCar.x;
         var dz = ball.z - playerCar.z;
         var dist = Math.hypot(dx, dz);
-        var dirX = dist > 1.5 ? dx / dist : Math.sin(playerCar.yaw);
-        var dirZ = dist > 1.5 ? dz / dist : Math.cos(playerCar.yaw);
+        // Anti-Spin Ball Cam: freeze/damp horizontal axis when ball is directly overhead!
+        if (dist > 4.5) {
+          var wantX = dx / dist;
+          var wantZ = dz / dist;
+          var dirLerp = 1 - Math.exp(-10.0 * dt);
+          camBallDirX += (wantX - camBallDirX) * dirLerp;
+          camBallDirZ += (wantZ - camBallDirZ) * dirLerp;
+          var cLen = Math.hypot(camBallDirX, camBallDirZ) || 1;
+          camBallDirX /= cLen;
+          camBallDirZ /= cLen;
+        }
+        var dirX = camBallDirX;
+        var dirZ = camBallDirZ;
+        var overheadLift = dist < 10 ? Math.min(2.6, (10 - dist) * 0.26) : 0;
 
         targetPos.set(
           playerCar.x - dirX * dynDist,
-          Math.max(4.6, playerCar.y + 5.4),
+          Math.max(4.5, playerCar.y + 5.1 - overheadLift * 0.35),
           playerCar.z - dirZ * dynDist
         );
         targetLook.set(
           ball.x * 0.72 + playerCar.x * 0.28,
-          Math.min(18, ball.y * 0.65 + 1.5),
+          Math.min(22, ball.y * 0.70 + 1.5 + overheadLift * 0.4),
           ball.z * 0.72 + playerCar.z * 0.28
         );
       } else {
@@ -5562,15 +5908,19 @@ window.__initTurboFutbol = function () {
       targetPos.y = Math.min(CEILING_Y - 1.5, targetPos.y);
 
       // Subtle speed-reactive camera lag for crisp console feel
-      var followRate = 8.8 - speedNorm * 1.6;
+      var followRate = 9.4 - speedNorm * 1.5;
       var smooth = 1 - Math.exp(-followRate * dt);
       camPos.lerp(targetPos, smooth);
-      camLook.lerp(targetLook, 1 - Math.exp(-10.5 * dt));
+      camLook.lerp(targetLook, 1 - Math.exp(-11.2 * dt));
 
-      // Dynamic FOV kick on rocket boost & supersonic (60° -> 72° -> 76°)
-      var targetFov = playerCar.supersonic ? 76 : (playerCar.boosting ? 72 : 60 + speedNorm * 3.5);
+      // Dynamic FOV kick on rocket boost & supersonic (60° -> 70° -> 76°)
+      var targetFov = playerCar.supersonic ? 76 : (playerCar.boosting ? 70 : 60 + speedNorm * 3.8);
       camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
       camera.updateProjectionMatrix();
+
+      // Gentle camera bank during hard turns & powerslides
+      var targetBank = -playerCar.steerAngle * speedNorm * (playerCar.drifting ? 0.065 : 0.036);
+      camBank += (targetBank - camBank) * Math.min(1, dt * 7);
 
       // Camera Shake
       var shakeX = 0, shakeY = 0;
@@ -5582,6 +5932,7 @@ window.__initTurboFutbol = function () {
 
       camera.position.set(camPos.x + shakeX, camPos.y + shakeY, camPos.z);
       camera.lookAt(camLook);
+      if (Math.abs(camBank) > 0.001) camera.rotateZ(camBank);
     }
 
     // Floating 2D Car Nameplates
@@ -5778,6 +6129,9 @@ window.__initTurboFutbol = function () {
   function updateScoreboardUI() {
     scoreBlueEl.textContent = String(blueGoals);
     scoreOrangeEl.textContent = String(orangeGoals);
+    if (typeof updateJumbotronTex === 'function') {
+      updateJumbotronTex(blueGoals, orangeGoals, gameMode === 'freeplay' ? 'ANTRENMAN' : (isOvertime ? 'ALTIN GOL' : 'BABAVANCE'));
+    }
     if (gameMode === 'freeplay') {
       clockEl.textContent = '∞';
       clockEl.classList.remove('urgent');
@@ -5993,8 +6347,12 @@ window.__initTurboFutbol = function () {
     prevTime = now;
 
     // Brief 0.45s dramatic slow-mo freeze on Mega Goal Explosion (timeScale = 0.28)
+    // + ultra-crisp 0.024s micro hit-stop on hard power shots!
     var timeScale = 1.0;
-    if (gameState === 'goal' && goalSlowMoTimer > 0) {
+    if (hitStopTimer > 0) {
+      hitStopTimer = Math.max(0, hitStopTimer - rawDt);
+      timeScale = 0.14;
+    } else if (gameState === 'goal' && goalSlowMoTimer > 0) {
       goalSlowMoTimer = Math.max(0, goalSlowMoTimer - rawDt);
       timeScale = 0.28;
     }
@@ -6061,6 +6419,24 @@ window.__initTurboFutbol = function () {
     for (var tfI = 0; tfI < tribunFlags.length; tfI++) {
       var flObj = tribunFlags[tfI];
       flObj.mesh.rotation.y = flObj.baseRotY + Math.sin(tSecAnim * wSpeed + flObj.phase) * wAmp;
+    }
+
+    // Animate Cute 3D Animal Mascots & Cheering Human Spectators!
+    for (var mI = 0; mI < mascotAnimObjs.length; mI++) {
+      var mo = mascotAnimObjs[mI];
+      var mSpd = isExcited ? 10.5 : 3.2;
+      var mAmp = isExcited ? 1.85 : 0.42;
+      mo.root.position.y = mo.baseY + Math.abs(Math.sin(tSecAnim * mSpd + mo.phase)) * mAmp;
+      mo.head.rotation.z = Math.sin(tSecAnim * (isExcited ? 8.0 : 2.2) + mo.phase) * (isExcited ? 0.24 : 0.09);
+      mo.armL.rotation.x = -2.2 + Math.sin(tSecAnim * (isExcited ? 12.0 : 4.2) + mo.phase) * 0.55;
+      mo.armR.rotation.x = -2.2 - Math.sin(tSecAnim * (isExcited ? 12.0 : 4.2) + mo.phase) * 0.55;
+      if (mo.type === 'animal') {
+        mo.tail.rotation.z = Math.sin(tSecAnim * (isExcited ? 11.0 : 4.5) + mo.phase) * 0.48;
+        if (mo.earL && mo.earR) {
+          mo.earL.rotation.x = Math.sin(tSecAnim * 6.0 + mo.phase) * 0.14;
+          mo.earR.rotation.x = -Math.sin(tSecAnim * 6.0 + mo.phase) * 0.14;
+        }
+      }
     }
 
     // Update Shockwave & Flash Light

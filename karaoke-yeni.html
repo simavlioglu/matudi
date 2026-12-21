@@ -10,40 +10,42 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#151226; --card:#201b38; --card-2:#292347; --line:rgba(255,255,255,.1);
+  --bg:#151226; --card:#201b38; --card-2:#292347; --line:rgba(255,255,255,.11);
   --txt:#ffffff; --muted:#a9a2c9;
   --pink:#ff4d8d; --cyan:#38bdf8; --gold:#ffcf40; --green:#2ed573; --red:#ff5252; --purple:#8b5cf6;
 }
 *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
-html,body{min-height:100%; background:radial-gradient(ellipse 90% 45% at 50% 0%, #2a1d4f, var(--bg) 72%); background-color:var(--bg); color:var(--txt); font-family:'Plus Jakarta Sans', system-ui, sans-serif;}
+html,body{min-height:100%; background:#0c081a !important; color:var(--txt); font-family:'Plus Jakarta Sans', system-ui, sans-serif;}
 
-.app{max-width:480px; margin:0 auto; min-height:100vh; padding:calc(12px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));}
+#stage3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;touch-action:none}
+.app{position:relative; z-index:2; max-width:520px; margin:0 auto; min-height:100vh; padding:calc(12px + env(safe-area-inset-top)) 14px calc(36px + env(safe-area-inset-bottom));}
 
 /* Topbar */
 .top{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;}
 .back{
-  text-decoration:none; color:var(--txt); background:var(--card); border:1.5px solid var(--line);
-  padding:8px 13px; border-radius:14px; font-size:13px; font-weight:700;
+  text-decoration:none; color:var(--txt); background:rgba(32,27,56,.86); border:1.5px solid var(--line);
+  padding:8px 13px; border-radius:14px; font-size:13px; font-weight:700; backdrop-filter:blur(10px);
 }
 .title{font-family:'Fredoka', sans-serif; font-size:19px; font-weight:700;}
 .ibtn{
-  width:36px; height:36px; border-radius:12px; background:var(--card); border:1.5px solid var(--line);
+  width:36px; height:36px; border-radius:12px; background:rgba(32,27,56,.86); border:1.5px solid var(--line);
   color:var(--txt); font-size:15px; font-weight:800; display:grid; place-items:center; cursor:pointer;
 }
 
 /* Cards & Inputs */
 .card{
-  background:var(--card); border:1.5px solid var(--line); border-radius:22px;
-  padding:16px; margin-bottom:12px; box-shadow:0 10px 26px rgba(0,0,0,.3);
+  background:rgba(24,19,46,.82) !important; backdrop-filter:blur(12px);
+  border:1.5px solid var(--line); border-radius:22px;
+  padding:16px; margin-bottom:12px; box-shadow:0 12px 28px rgba(0,0,0,.35);
 }
 .card h2{font-family:'Fredoka', sans-serif; font-size:17px; margin-bottom:10px; color:var(--gold);}
 label{display:block; font-size:12px; font-weight:700; color:var(--muted); margin:10px 0 5px;}
 input[type=text], textarea{
-  width:100%; background:rgba(0,0,0,.28); border:1.5px solid var(--line); color:var(--txt);
-  border-radius:14px; padding:11px 13px; font-size:14px; font-weight:600; font-family:inherit; outline:none;
+  width:100%; background:rgba(0,0,0,.32); border:1.5px solid var(--line); color:var(--txt);
+  border-radius:14px; padding:10px 13px; font-size:13.5px; font-weight:600; font-family:inherit; outline:none;
 }
 input[type=text]:focus, textarea:focus{border-color:var(--pink);}
-textarea{min-height:92px; resize:vertical; line-height:1.45;}
+textarea{min-height:84px; resize:vertical; line-height:1.45;}
 
 .btn{
   width:100%; border:none; border-radius:16px; padding:13px 16px;
@@ -56,21 +58,79 @@ textarea{min-height:92px; resize:vertical; line-height:1.45;}
 .btn-pink{background:linear-gradient(145deg,#ff5c97,#d92672); color:#fff; box-shadow:0 4px 0 #94144b;}
 .btn-gold{background:#ffcf40; color:#1c1404; box-shadow:0 4px 0 #c7940a;}
 .btn-green{background:linear-gradient(145deg,#34d399,#10b981); color:#052216; box-shadow:0 4px 0 #047857;}
+.btn-cyan{background:linear-gradient(145deg,#38bdf8,#0284c7); color:#041e2e; box-shadow:0 4px 0 #075985;}
 .btn-sec{background:var(--card-2); color:var(--txt); border:1.5px solid var(--line); box-shadow:0 3px 0 #100d1f;}
-.btn-sm{width:auto; padding:8px 12px; font-size:12.5px; border-radius:12px; margin-top:0;}
+.btn-sm{width:auto; padding:8px 12px; font-size:12.5px; border-radius:12px; margin-top:0; white-space:nowrap;}
 .row{display:flex; gap:8px; align-items:center;}
 .row > *{flex:1;}
 
-/* Song Picker Chips */
-.song-list{display:flex; flex-direction:column; gap:7px; max-height:220px; overflow-y:auto; padding-right:2px;}
+/* Category Pills & Song List */
+.cat-pills{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cat-pills::-webkit-scrollbar{display:none}
+.cat-pill{flex:0 0 auto;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#e2e8f0;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.cat-pill.on{background:#f472b6;border-color:#f472b6;color:#111827}
+#songSearch{margin:0 0 8px !important;}
+.song-list{display:flex; flex-direction:column; gap:7px; max-height:290px; overflow-y:auto; padding-right:3px;}
 .song-item{
-  background:rgba(0,0,0,.24); border:1.5px solid var(--line); border-radius:14px;
-  padding:10px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px;
-  cursor:pointer; text-align:left; color:var(--txt); font-family:inherit;
+  background:rgba(0,0,0,.28); border:1.5px solid var(--line); border-radius:14px;
+  padding:9px 11px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  cursor:pointer; text-align:left; color:var(--txt); font-family:inherit; transition:border-color .12s, background .12s;
 }
-.song-item.on{border-color:var(--gold); background:rgba(255,207,64,.12);}
+.song-item:hover{border-color:rgba(255,255,255,.28);}
+.song-item.on{border-color:var(--gold); background:rgba(255,207,64,.14);}
 .song-item b{font-size:13.5px; display:block;}
-.song-item span{font-size:11.5px; color:var(--muted);}
+.song-item span.art{font-size:11.5px; color:var(--muted); display:block; margin-top:1px;}
+.s-badge{font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:999px; white-space:nowrap; flex-shrink:0; background:rgba(56,189,248,.16); border:1px solid rgba(56,189,248,.4); color:#bae6fd;}
+.song-empty{padding:16px;text-align:center;color:#94a3b8;font-size:13px}
+
+/* Shared Live Room Banner */
+.room-watch{
+  display:none; align-items:center; justify-content:space-between; gap:8px;
+  padding:10px 12px; border-radius:14px; margin-bottom:10px;
+  background:linear-gradient(135deg,rgba(255,77,141,.22),rgba(139,92,246,.22));
+  border:1.5px solid rgba(255,77,141,.5); font-size:12.5px; font-weight:700;
+}
+.room-watch.show{display:flex; flex-wrap:wrap;}
+
+/* In-Stage Shared Backing Track & Live Chord Deck */
+.backing-stage{
+  background:linear-gradient(180deg, rgba(16,12,34,.92), rgba(29,20,58,.9));
+  border:1.5px solid rgba(56,189,248,.38); border-radius:18px;
+  padding:11px 12px; margin-bottom:10px;
+}
+.bk-head{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;}
+.bk-title{font-size:12px; font-weight:800; color:var(--cyan); display:flex; align-items:center; gap:6px;}
+.beat-dots{display:flex; align-items:center; gap:4px;}
+.bdot{width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.18); transition:transform .08s, background .08s;}
+.bdot.on{background:var(--gold); transform:scale(1.35); box-shadow:0 0 8px var(--gold);}
+
+.chord-pills{display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:8px;}
+.cpill{
+  text-align:center; padding:8px 4px; border-radius:12px;
+  background:rgba(0,0,0,.35); border:1.5px solid rgba(255,255,255,.12);
+  font-family:'Fredoka', sans-serif; font-size:17px; font-weight:700; color:#cbd5e1;
+  transition:transform .12s, border-color .12s, background .12s, box-shadow .12s;
+}
+.cpill.now{
+  background:linear-gradient(135deg, rgba(255,77,141,.38), rgba(139,92,246,.38));
+  border-color:var(--gold); color:#fff; transform:scale(1.05);
+  box-shadow:0 0 16px rgba(255,207,64,.45);
+}
+
+.bk-controls{display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;}
+.trans-grp{display:flex; align-items:center; gap:4px; font-size:11px; color:var(--muted); font-weight:700;}
+.tp-btn{
+  background:rgba(255,255,255,.08); border:1px solid var(--line); color:#fff;
+  border-radius:8px; padding:4px 7px; font-size:11px; font-weight:800; cursor:pointer;
+}
+.tp-btn.on{background:var(--cyan); color:#041e2e; border-color:var(--cyan);}
+
+.stage-yt-bar{display:flex; gap:6px; align-items:center; margin-top:8px;}
+.stage-yt-bar input{padding:7px 10px; font-size:12px; border-radius:10px; flex:1;}
+.stage-yt-bar button{padding:7px 11px; font-size:12px; border-radius:10px; border:none; font-weight:800; background:linear-gradient(135deg,#ef4444,#b91c1c); color:#fff; cursor:pointer; white-space:nowrap;}
+.yt-wrap{position:relative; width:100%; aspect-ratio:16/9; border-radius:14px; overflow:hidden; background:#000; margin-top:8px; display:none; border:1px solid rgba(255,255,255,.15);}
+.yt-wrap.show{display:block;}
+.yt-wrap iframe{position:absolute; inset:0; width:100%; height:100%; border:0;}
 
 /* Stage: Live Synced Lyrics Prompter */
 .stage-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;}
@@ -83,43 +143,47 @@ textarea{min-height:92px; resize:vertical; line-height:1.45;}
 @keyframes pulse{0%,100%{opacity:1; transform:scale(1);} 50%{opacity:.3; transform:scale(.75);}}
 
 .lyrics-stage{
-  position:relative; min-height:220px; max-height:260px; overflow-y:auto;
+  position:relative; min-height:190px; max-height:230px; overflow-y:auto;
   background:linear-gradient(180deg, rgba(12,9,24,.9), rgba(24,18,46,.95));
-  border:1.5px solid rgba(255,77,141,.35); border-radius:20px;
-  padding:22px 16px; text-align:center; scroll-behavior:smooth;
+  border:1.5px solid rgba(255,77,141,.35); border-radius:18px;
+  padding:18px 14px; text-align:center; scroll-behavior:smooth;
 }
 .l-line{
-  padding:7px 8px; border-radius:12px; font-weight:700; line-height:1.38;
-  color:rgba(255,255,255,.32); transition:all .25s ease; cursor:pointer;
+  padding:6px 8px; border-radius:11px; font-weight:700; line-height:1.38;
+  color:rgba(255,255,255,.32); transition:all .22s ease; cursor:pointer;
 }
 .l-line.past{color:rgba(255,255,255,.22);}
 .l-line.now{
-  color:#ffffff; background:rgba(255,77,141,.18);
+  color:#ffffff; background:rgba(255,77,141,.2);
   text-shadow:0 0 18px rgba(255,77,141,.75);
-  transform:scale(1.04);
+  transform:scale(1.03);
 }
-.l-line.next{color:rgba(255,255,255,.68);}
+.l-line.next{color:rgba(255,255,255,.7);}
 
-.lyrics-bar{display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center; margin-top:10px;}
+.lyrics-bar{display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center; margin-top:9px;}
 .pill-mini{
   background:var(--card-2); border:1px solid var(--line); color:var(--txt);
   padding:6px 10px; border-radius:10px; font-size:11.5px; font-weight:700; cursor:pointer;
 }
 .pill-mini.on{background:var(--pink); border-color:transparent;}
+.pill-mini.bk-on{background:linear-gradient(135deg,#10b981,#059669); border-color:transparent; color:#022c22;}
 
 /* Audio Visualizer & Pitch Meter */
 .viz-box{
-  margin-top:10px; background:rgba(0,0,0,.3); border:1px solid var(--line);
-  border-radius:16px; padding:10px 12px;
+  margin-top:9px; background:rgba(0,0,0,.32); border:1px solid var(--line);
+  border-radius:16px; padding:9px 12px;
 }
-.viz-top{display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;}
+.viz-top{display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:5px;}
 .note-badge{background:rgba(56,189,248,.16); color:var(--cyan); padding:3px 9px; border-radius:999px; font-weight:800;}
-#waveCanvas{width:100%; height:48px; display:block; border-radius:10px;}
+#waveCanvas{width:100%; height:44px; display:block; border-radius:10px;}
 
-/* YouTube Optional Box */
-.yt-wrap{position:relative; width:100%; aspect-ratio:16/9; border-radius:16px; overflow:hidden; background:#000; margin-bottom:10px; display:none;}
-.yt-wrap.show{display:block;}
-.yt-wrap iframe{position:absolute; inset:0; width:100%; height:100%; border:0;}
+/* Room Leaderboard */
+.score-row{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:8px 11px; border-radius:12px; background:rgba(0,0,0,.28); border:1px solid var(--line);
+  margin-top:6px; font-size:13px;
+}
+.score-row b{color:var(--gold); font-family:'Fredoka',sans-serif; font-size:15px;}
 
 /* AI Objective Jury Report */
 .ai-hero{text-align:center; padding:8px 0 12px;}
@@ -160,13 +224,6 @@ textarea{min-height:92px; resize:vertical; line-height:1.45;}
   display:none; place-items:center; padding:16px;
 }
 .modal-bg.open{display:grid;}
-
-
-#stage3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;touch-action:none}
-.app{position:relative;z-index:2}
-html,body{background:#0c081a !important}
-.card,.panel,.song-card,.lyrics-box,.stage{background:rgba(28,22,52,0.78) !important;backdrop-filter:blur(10px)}
-
 </style>
 </head>
 <body>
@@ -179,6 +236,12 @@ html,body{background:#0c081a !important}
     <button class="ibtn" id="btnHelp" type="button" title="Nasıl çalışır?">?</button>
   </header>
 
+  <!-- Live Sync Banner if someone in the room starts singing -->
+  <div class="room-watch" id="roomWatchBanner">
+    <span id="roomWatchTxt">🎤 Sahnede canlı performans var!</span>
+    <button class="btn btn-cyan btn-sm" id="btnJoinWatch" type="button">Sahneye Geç &amp; İzle</button>
+  </div>
+
   <!-- SCREEN 1: SETUP / SONG PICK -->
   <section class="screen active" id="scrLobby">
     <div class="card">
@@ -186,20 +249,32 @@ html,body{background:#0c081a !important}
       <label for="inpNick">Adın</label>
       <input id="inpNick" type="text" maxlength="16" placeholder="Sahne adın...">
 
-      <label>Hazır Sözlü Şarkılar (Ekranda Canlı Akar)</label>
+      <label>Gerçek Sanatçılı Repertuar &amp; Güncel Hit (76 Şarkı)</label>
+      <div class="cat-pills" id="songCats">
+        <button class="cat-pill on" type="button" data-cat="all">Tümü (76)</button>
+        <button class="cat-pill" type="button" data-cat="guncel">🔥 Güncel Hit (18)</button>
+        <button class="cat-pill" type="button" data-cat="akor">🎸 Akor &amp; Repertuar (14)</button>
+        <button class="cat-pill" type="button" data-cat="pop">✨ Pop (10)</button>
+        <button class="cat-pill" type="button" data-cat="rock">⚡ Rock (11)</button>
+        <button class="cat-pill" type="button" data-cat="arabesk">💔 Arabesk (9)</button>
+        <button class="cat-pill" type="button" data-cat="rap">🎤 Rap (6)</button>
+        <button class="cat-pill" type="button" data-cat="global">🌍 Global (7)</button>
+        <button class="cat-pill" type="button" data-cat="serbest">🎙️ Serbest</button>
+      </div>
+      <input id="songSearch" type="text" placeholder="🔍 Şarkı, sanatçı veya akor ara... (Semicenk, Ati242, Son Arzum, Am)" autocomplete="off">
       <div class="song-list" id="songList"></div>
 
-      <label for="inpYt">İsteğe Bağlı YouTube Karaoke Linki</label>
-      <input id="inpYt" type="text" placeholder="https://youtube.com/watch?v=... (boş bırakabilirsin)">
+      <label for="inpYt">İsteğe Bağlı YouTube Karaoke Linki (Sahne İçinde Herkese Açılır)</label>
+      <input id="inpYt" type="text" placeholder="https://youtube.com/watch?v=... (boşsa dahili akorlu altyapı çalar)">
 
-      <label for="inpCustomLyrics">Şarkı Sözleri (Düzenleyebilir veya Kendi Sözünü Yapıştırabilirsin)</label>
+      <label for="inpCustomLyrics">Sahne Notları / Kendi Şarkı Sözlerin</label>
       <textarea id="inpCustomLyrics" placeholder="Her satıra bir dize yaz..."></textarea>
 
-      <button class="btn btn-pink" id="btnStartSolo" type="button">🎤 Sahneye Çık &amp; Söyle</button>
+      <button class="btn btn-pink" id="btnStartSolo" type="button">🎤 Sahneye Çık (Canlı Altyapı + Akor)</button>
     </div>
 
     <div class="card">
-      <h2>Arkadaşlarla Oda (Online)</h2>
+      <h2>Arkadaşlarla Yarışma Odası (Online)</h2>
       <div class="row">
         <button class="btn btn-gold" id="btnHost" type="button" style="margin-top:0;">Oda Kur</button>
         <input id="inpCode" type="text" maxlength="4" placeholder="Kod" style="text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:3px;">
@@ -212,24 +287,54 @@ html,body{background:#0c081a !important}
       <div class="err" id="lobbyErr"></div>
     </div>
 
+    <div class="card" id="roomScoresCard" style="display:none;">
+      <h2>🏆 Canlı Oda Skor Tablosu</h2>
+      <div id="roomScoresList"></div>
+    </div>
+
     <div class="card" id="savedCard" style="display:none;">
       <h2>🎧 Kayıtlarım (Tekrar Dinle)</h2>
       <div id="savedList"></div>
     </div>
   </section>
 
-  <!-- SCREEN 2: LIVE SINGING STAGE -->
+  <!-- SCREEN 2: LIVE SINGING STAGE (SHARED BACKING TRACK + CHORDS + EMBEDDED YT) -->
   <section class="screen" id="scrStage">
     <div class="card">
       <div class="stage-head">
-        <div>
-          <div style="font-weight:800;font-size:15px;" id="stSongTitle">Şarkı</div>
+        <div style="min-width:0">
+          <div style="font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="stSongTitle">Şarkı</div>
           <div style="font-size:12px;color:var(--muted);" id="stSinger">Oyuncu sahnede</div>
         </div>
         <div class="rec-pill" id="recPill"><span class="dot"></span><span id="recTimer">00:00</span></div>
       </div>
 
-      <div class="yt-wrap" id="ytWrap"><iframe id="ytFrame" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>
+      <!-- SHARED IN-STAGE BACKING TRACK & CHORD DECK -->
+      <div class="backing-stage" id="backingStage">
+        <div class="bk-head">
+          <span class="bk-title">🎹 Canlı Altyapı &amp; Akorlar · <span id="bpmLabel">96 BPM</span></span>
+          <div class="beat-dots" id="beatDots">
+            <span class="bdot"></span><span class="bdot"></span><span class="bdot"></span><span class="bdot"></span>
+          </div>
+        </div>
+        <div class="chord-pills" id="chordPills"></div>
+        <div class="bk-controls">
+          <button class="pill-mini" id="btnBeat" type="button">🎵 Altyapı: Kapalı</button>
+          <div class="trans-grp" id="transGrp">
+            <span>Ton:</span>
+            <button class="tp-btn" data-tr="-2" type="button">-2</button>
+            <button class="tp-btn" data-tr="-1" type="button">-1</button>
+            <button class="tp-btn on" data-tr="0" type="button">0</button>
+            <button class="tp-btn" data-tr="1" type="button">+1</button>
+            <button class="tp-btn" data-tr="2" type="button">+2</button>
+          </div>
+        </div>
+        <div class="stage-yt-bar" id="stageYtBar">
+          <input id="stageYtInp" type="text" placeholder="YouTube karaoke linki yapıştır (odadaki herkeste açılır)">
+          <button id="btnLoadYt" type="button">▶ Sahneye Yükle</button>
+        </div>
+        <div class="yt-wrap" id="ytWrap"><iframe id="ytFrame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+      </div>
 
       <div class="lyrics-stage" id="lyricsStage"></div>
 
@@ -240,7 +345,6 @@ html,body{background:#0c081a !important}
           <button class="pill-mini on" id="btnAutoLine" type="button">Oto Akış: Açık</button>
         </div>
         <div style="display:flex;gap:5px;">
-          <button class="pill-mini" id="btnBeat" type="button">🥁 Beat: Kapalı</button>
           <button class="pill-mini" id="btnSpeed" type="button">Hız: Normal</button>
           <button class="pill-mini" id="btnFontM" type="button">A-</button>
           <button class="pill-mini" id="btnFontP" type="button">A+</button>
@@ -252,7 +356,7 @@ html,body{background:#0c081a !important}
           <span id="micStatus">Mikrofon hazır — kayda başla!</span>
           <span class="note-badge" id="noteBadge">—</span>
         </div>
-        <canvas id="waveCanvas" width="420" height="48"></canvas>
+        <canvas id="waveCanvas" width="440" height="44"></canvas>
       </div>
 
       <div class="row" style="margin-top:10px;">
@@ -294,6 +398,11 @@ html,body{background:#0c081a !important}
 
       <div id="latestAudioBox" style="margin-top:14px;"></div>
 
+      <div id="resRoomBoard" style="display:none;margin-top:12px;">
+        <h2 style="font-size:15px;margin-bottom:4px;">🏆 Canlı Oda Sıralaması</h2>
+        <div id="resRoomScoresList"></div>
+      </div>
+
       <div class="row" style="margin-top:10px;">
         <button class="btn btn-pink" id="btnSingAgain" type="button">Tekrar Söyle</button>
         <button class="btn btn-sec" id="btnGoHome" type="button">Şarkı Seç</button>
@@ -304,140 +413,127 @@ html,body{background:#0c081a !important}
 
 <!-- Help Modal -->
 <div class="modal-bg" id="helpModal">
-  <div class="card" style="max-width:380px;width:100%;">
+  <div class="card" style="max-width:400px;width:100%;">
     <h2>Karaoke Nasıl Çalışır?</h2>
     <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:12px;">
-      1. Listeden hazır sözlü bir şarkı seç veya kendi sözlerini yapıştır (istersen YouTube karaoke linki de ekleyebilirsin).<br><br>
-      2. <b>Kayda Başla &amp; Söyle</b> tuşuna basınca mikrofon kaydı başlar, sözler ekranda satır satır vurgulanarak akar.<br><br>
-      3. <b>Bitir &amp; Yorumla</b> deyince Yapay Zeka Jürisi gerçek ses verini (detone/perde sapması, ses seviyesi, ritim akışı ve aktif söyleme süresi) objektif biçimde analiz edip puanlar; kaydını anında tekrar dinleyebilir veya indirebilirsin.
+      1. <b>76 gerçek sanatçılı</b> listeden (Semicenk, Ati242, Tutamıyorum Zamanı, Son Arzum, Repertuarım popüler akorlar...) bir şarkı seç.<br><br>
+      2. Sahneye çıktığında <b>canlı akorlu dahili altyapı</b> ve <b>ton/transpoze (-2/+2)</b> yarışmanın içinde herkesle paylaşılır; istersen YouTube karaoke linkini sahne içi oynatıcıya yükleyince odadaki herkeste aynı anda açılır.<br><br>
+      3. <b>Kayda Başla &amp; Söyle</b> ile mikrofon kaydı başlar; bitirince Yapay Zeka Jürisi sesini objektif olarak analiz edip oda skor tablosuna yazar.
     </p>
     <button class="btn btn-gold" id="btnCloseHelp" type="button">Tamam</button>
   </div>
 </div>
 
 <script>
-/* ---------- Built-in Public Domain Turkish Classics ---------- */
+/* ---------- 75 Real Named-Artist Songs + 1 Serbest Sahne = 76 Total (Zero Fake/Anonim, Zero Copyrighted Lyrics) ---------- */
+const STAGE_CUE_LINES = [
+  "[Giriş — Canlı akorları ve ritmi dinle, nefesini hazırla]",
+  "[1. Kıta — Sakin ve net gir, kelimeleri tane tane bas]",
+  "[Köprü — Tansiyon yükseliyor, diyaframdan güç al!]",
+  "[Nakarat — Sesini aç, sahne senin!]",
+  "[Ara Müzik — Akor akışını takip et, nefeslen]",
+  "[2. Kıta — Duyguyu ve vurguları artır]",
+  "[Büyük Nakarat — Tüm oda hep bir ağızdan!]",
+  "[Final — Alkışlar yükseliyor, güçlü bitir!]"
+];
+
 const SONGS = [
-  {
-    id:"uskudar", title:"Üsküdar'a Gider İken", artist:"Anonim İstanbul Türküsü", secPerLine:4.2,
-    lyrics:[
-      "Üsküdar'a gider iken aldı da bir yağmur",
-      "Üsküdar'a gider iken aldı da bir yağmur",
-      "Kâtibimin setresi uzun eteği çamur",
-      "Kâtibimin setresi uzun eteği çamur",
-      "Kâtip uykudan uyanmış gözleri mahmur",
-      "Kâtip benim ben kâtibin el ne karışır",
-      "Kâtibime kolalı da gömlek ne güzel yaraşır",
-      "Üsküdar'a gider iken bir mendil buldum",
-      "Mendilimin içine de lokum doldurdum",
-      "Kâtibimi arar iken yanımda buldum",
-      "Kâtip benim ben kâtibin el ne karışır",
-      "Kâtibime kolalı da gömlek ne güzel yaraşır"
-    ]
-  },
-  {
-    id:"canakkale", title:"Çanakkale Türküsü", artist:"Anonim Türkü", secPerLine:4.5,
-    lyrics:[
-      "Çanakkale içinde vurdular beni",
-      "Ölmeden mezara koydular beni",
-      "Of gençliğim eyvah",
-      "Çanakkale içinde aynalı çarşı",
-      "Ana ben gidiyom düşmana karşı",
-      "Of gençliğim eyvah",
-      "Çanakkale içinde bir uzun selvi",
-      "Kimimiz nişanlı kimimiz evli",
-      "Of gençliğim eyvah",
-      "Çanakkale içinde bir dolu testi",
-      "Analar babalar ümidi kesti",
-      "Of gençliğim eyvah"
-    ]
-  },
-  {
-    id:"sarigelin", title:"Sarı Gelin", artist:"Anonim Erzurum Türküsü", secPerLine:4.6,
-    lyrics:[
-      "Erzurum çarşı pazar leylim aman aman",
-      "İçinde bir kız gezer ay nenen ölsün sarı gelin aman",
-      "Elinde divit kalem leylim aman aman",
-      "Katlime ferman yazar ay nenen ölsün sarı gelin aman",
-      "Palandöken yüce dağ leylim aman aman",
-      "Altı mor sümbüllü bağ ay nenen ölsün sarı gelin aman",
-      "Seni vermem ellere leylim aman aman",
-      "Nice ki bu canım sağ ay nenen ölsün sarı gelin aman"
-    ]
-  },
-  {
-    id:"izmir", title:"İzmir Marşı", artist:"Klasik Marş", secPerLine:3.8,
-    lyrics:[
-      "İzmir'in dağlarında çiçekler açar",
-      "İzmir'in dağlarında çiçekler açar",
-      "Altın güneş orda sırmalar saçar",
-      "Altın güneş orda sırmalar saçar",
-      "Bozulmuş düşmanlar yel gibi kaçar",
-      "Yaşa Mustafa Kemal Paşa yaşa",
-      "Adın yazılacak mücevher taşa",
-      "İzmir'in dağlarında oturdum kaldım",
-      "Şehit olanları deftere yazdım",
-      "Öksüz yavruları bağrıma bastım",
-      "Kader böyle imiş ey garip ana",
-      "Kanım feda olsun güzel vatana"
-    ]
-  },
-  {
-    id:"hatirla", title:"Hatırla Sevgili", artist:"Klasik Nihavend", secPerLine:4.4,
-    lyrics:[
-      "Hatırla sevgili o mesut geceyi",
-      "Çamların altında verdiğin buseyi",
-      "Beni mecnun ettin sen de olasın",
-      "Aşkımı inkar edersen Allah'tan bulasın",
-      "Bana sen öğrettin aşkı sevdayı",
-      "Ne çabuk unuttun o güzel rüyayı",
-      "Beni mecnun ettin sen de olasın",
-      "Aşkımı inkar edersen Allah'tan bulasın"
-    ]
-  },
-  {
-    id:"uzunince", title:"Uzun İnce Bir Yoldayım", artist:"Aşık Veysel Klasiği", secPerLine:4.5,
-    lyrics:[
-      "Uzun ince bir yoldayım",
-      "Gidiyorum gündüz gece",
-      "Bilmiyorum ne haldayım",
-      "Gidiyorum gündüz gece",
-      "Dünyaya geldiğim anda",
-      "Yürüdüm aynı zamanda",
-      "İki kapılı bir handa",
-      "Gidiyorum gündüz gece"
-    ]
-  },
-  {
-    id:"drama", title:"Drama Köprüsü", artist:"Rumeli Türküsü", secPerLine:4.3,
-    lyrics:[
-      "Drama köprüsü bre Hasan dardır geçilmez",
-      "Soğuktur suları Hasan bir tas içilmez",
-      "Anadan geçilir bre Hasan yardan geçilmez",
-      "At martini Debreli Hasan dağlar inlesin",
-      "Drama mahpusunda bre Hasan dostlar dinlesin"
-    ]
-  },
-  {
-    id:"vardar", title:"Vardar Ovası", artist:"Rumeli Türküsü", secPerLine:4.2,
-    lyrics:[
-      "Mayadağ'dan kalkan kazlar",
-      "Al topuklu beyaz kızlar",
-      "Yarimin yüreği sızlar",
-      "Eğlenemem aldanamam",
-      "Vardar ovası Vardar ovası",
-      "Kazanamadım sıla parası"
-    ]
-  },
-  {
-    id:"custom", title:"Kendi Şarkım / Serbest Sahne", artist:"İstediğin sözleri aşağıya yapıştır", secPerLine:4.0,
-    lyrics:[
-      "Buraya kendi şarkı sözlerini yapıştırabilirsin",
-      "Her satır ekranda sırayla vurgulanır",
-      "İstersen yukarıya YouTube karaoke linki ekle",
-      "Mikrofonu aç, söyle ve kaydını dinle!"
-    ]
-  }
+  /* === 🔥 GÜNCEL HİT (18) === */
+  { id:"semicenk_pisman",    cat:"guncel", mode:"stage", title:"Pişman Değilim",               artist:"Semicenk & Doğu Swag",    bpm:96,  style:"pop",     chords:["Am","F","C","G"],     secPerLine:3.8, lyrics:STAGE_CUE_LINES },
+  { id:"semicenk_duser",     cat:"guncel", mode:"stage", title:"Düşer Aklıma",                 artist:"Semicenk",                bpm:92,  style:"pop",     chords:["Dm","Bb","F","C"],    secPerLine:3.9, lyrics:STAGE_CUE_LINES },
+  { id:"semicenk_canin",     cat:"guncel", mode:"stage", title:"Canın Sağ Olsun",              artist:"Semicenk & Rast",         bpm:98,  style:"pop",     chords:["Em","C","G","D"],     secPerLine:3.7, lyrics:STAGE_CUE_LINES },
+  { id:"semicenk_sevecek",   cat:"guncel", mode:"stage", title:"Sevecek Sandım",               artist:"Semicenk",                bpm:94,  style:"arabesk", chords:["Cm","Ab","Eb","Bb"],  secPerLine:3.9, lyrics:STAGE_CUE_LINES },
+  { id:"semicenk_unutmak",   cat:"guncel", mode:"stage", title:"Unutmak Öyle Kolay Mı Sandın", artist:"Semicenk",                bpm:88,  style:"arabesk", chords:["Am","Dm","G","C"],    secPerLine:4.1, lyrics:STAGE_CUE_LINES },
+  { id:"ati_25",             cat:"guncel", mode:"stage", title:"25",                           artist:"Ati242",                  bpm:118, style:"rap",     chords:["Am","F","Dm","E"],    secPerLine:3.2, lyrics:STAGE_CUE_LINES },
+  { id:"ati_degismene",      cat:"guncel", mode:"stage", title:"Değişmene Rağmen",             artist:"Ati242",                  bpm:108, style:"rap",     chords:["Em","C","Am","B"],    secPerLine:3.4, lyrics:STAGE_CUE_LINES },
+  { id:"ati_italy",          cat:"guncel", mode:"stage", title:"Italy Forma",                  artist:"Ati242",                  bpm:124, style:"rap",     chords:["Fm","Db","Eb","C"],   secPerLine:3.1, lyrics:STAGE_CUE_LINES },
+  { id:"ati_keske",          cat:"guncel", mode:"stage", title:"Keşke",                        artist:"Ati242",                  bpm:106, style:"rap",     chords:["Dm","Bb","Gm","A"],   secPerLine:3.4, lyrics:STAGE_CUE_LINES },
+  { id:"mert_atese",         cat:"guncel", mode:"stage", title:"Ateşe Düştüm",                 artist:"Mert Demir",              bpm:102, style:"pop",     chords:["Em","Am","D","G"],    secPerLine:3.8, lyrics:STAGE_CUE_LINES },
+  { id:"mabel_antidepresan", cat:"guncel", mode:"stage", title:"Antidepresan",                 artist:"Mabel Matiz & Mert Demir",bpm:104, style:"pop",     chords:["Am","G","F","E"],     secPerLine:3.7, lyrics:STAGE_CUE_LINES },
+  { id:"simge_askin",        cat:"guncel", mode:"stage", title:"Aşkın Olayım",                 artist:"Simge",                   bpm:98,  style:"pop",     chords:["Bm","G","D","A"],     secPerLine:3.8, lyrics:STAGE_CUE_LINES },
+  { id:"madrigal_seni",      cat:"guncel", mode:"stage", title:"Seni Dert Etmeler",            artist:"Madrigal",                bpm:112, style:"rock",    chords:["Em","C","G","D"],     secPerLine:3.6, lyrics:STAGE_CUE_LINES },
+  { id:"dedu_sakladigin",    cat:"guncel", mode:"stage", title:"Sakladığın Bir Şeyler Var",    artist:"Dedublüman",              bpm:84,  style:"akustik", chords:["Am","Dm","G","E"],    secPerLine:4.2, lyrics:STAGE_CUE_LINES },
+  { id:"dedu_belki",         cat:"guncel", mode:"stage", title:"Belki",                        artist:"Dedublüman",              bpm:86,  style:"akustik", chords:["Em","Am","C","B"],    secPerLine:4.2, lyrics:STAGE_CUE_LINES },
+  { id:"kofn_bitek",         cat:"guncel", mode:"stage", title:"Bi' Tek Ben Anlarım",          artist:"KÖFN",                    bpm:116, style:"pop",     chords:["Dm","Bb","F","C"],    secPerLine:3.4, lyrics:STAGE_CUE_LINES },
+  { id:"blok3_affetmem",     cat:"guncel", mode:"stage", title:"Affetmem",                     artist:"Blok3",                   bpm:112, style:"rap",     chords:["Am","F","G","E"],     secPerLine:3.3, lyrics:STAGE_CUE_LINES },
+  { id:"emir_alicabbar",     cat:"guncel", mode:"stage", title:"Ali Cabbar",                   artist:"Emir Can İğrek",          bpm:96,  style:"akustik", chords:["Am","Dm","G","C"],    secPerLine:3.9, lyrics:STAGE_CUE_LINES },
+
+  /* === 🎸 AKOR & REPERTUAR (14) === */
+  { id:"kenan_tutamiyorum",  cat:"akor", mode:"stage", title:"Tutamıyorum Zamanı",       artist:"Kenan Doğulu",            bpm:90,  style:"akustik", chords:["Am","Dm","G","C"],    secPerLine:4.0, lyrics:STAGE_CUE_LINES },
+  { id:"nilufer_sonarzum",   cat:"akor", mode:"stage", title:"Son Arzum",                artist:"Nilüfer",                 bpm:86,  style:"akustik", chords:["Em","Am","D","G"],    secPerLine:4.2, lyrics:STAGE_CUE_LINES },
+  { id:"haluk_akdeniz",      cat:"akor", mode:"stage", title:"Akdeniz Akşamları",        artist:"Haluk Levent",            bpm:98,  style:"akustik", chords:["Am","G","F","E"],     secPerLine:3.9, lyrics:STAGE_CUE_LINES },
+  { id:"haluk_elfida",       cat:"akor", mode:"stage", title:"Elfida",                   artist:"Haluk Levent",            bpm:82,  style:"akustik", chords:["Em","C","D","B"],     secPerLine:4.3, lyrics:STAGE_CUE_LINES },
+  { id:"yyk_dinlebeni",      cat:"akor", mode:"stage", title:"Dinle Beni Bi'",           artist:"Yüzyüzeyken Konuşuruz",   bpm:94,  style:"akustik", chords:["C","Am","F","G"],     secPerLine:3.9, lyrics:STAGE_CUE_LINES },
+  { id:"leyla_yoklugunda",   cat:"akor", mode:"stage", title:"Yokluğunda",               artist:"Leyla The Band",          bpm:88,  style:"akustik", chords:["Am","Dm","F","E"],    secPerLine:4.1, lyrics:STAGE_CUE_LINES },
+  { id:"halil_isyan",        cat:"akor", mode:"stage", title:"İsyan",                    artist:"Halil Sezai",             bpm:78,  style:"akustik", chords:["Am","Dm","G","E"],    secPerLine:4.4, lyrics:STAGE_CUE_LINES },
+  { id:"pinhani_benisen",    cat:"akor", mode:"stage", title:"Beni Sen İnandır",         artist:"Pinhani",                 bpm:102, style:"akustik", chords:["G","D","Em","C"],     secPerLine:3.8, lyrics:STAGE_CUE_LINES },
+  { id:"pinhani_helebi",     cat:"akor", mode:"stage", title:"Hele Bi Gel",              artist:"Pinhani",                 bpm:96,  style:"akustik", chords:["Em","D","C","B"],     secPerLine:3.9, lyrics:STAGE_CUE_LINES },
+  { id:"model_degmesin",     cat:"akor", mode:"stage", title:"Değmesin Ellerimiz",       artist:"Model",                   bpm:92,  style:"akustik", chords:["Am","F","C","G"],     secPerLine:4.0, lyrics:STAGE_CUE_LINES },
+  { id:"feridun_dusler",     cat:"akor", mode:"stage", title:"Düşler Sokağı",            artist:"Feridun Düzağaç",         bpm:84,  style:"akustik", chords:["Em","Am","B","Em"],   secPerLine:4.3, lyrics:STAGE_CUE_LINES },
+  { id:"mehmet_kimse",       cat:"akor", mode:"stage", title:"Kimse Bilmez",             artist:"Mehmet Güreli",           bpm:80,  style:"akustik", chords:["Am","Dm","E","Am"],   secPerLine:4.3, lyrics:STAGE_CUE_LINES },
+  { id:"yasar_kumralim",     cat:"akor", mode:"stage", title:"Kumralım",                 artist:"Yaşar",                   bpm:98,  style:"akustik", chords:["Am","G","F","E"],     secPerLine:3.8, lyrics:STAGE_CUE_LINES },
+  { id:"adamlar_ruyalarda",  cat:"akor", mode:"stage", title:"Rüyalarda Buruşmuşuz",     artist:"Adamlar",                 bpm:94,  style:"akustik", chords:["Em","C","Am","D"],    secPerLine:3.9, lyrics:STAGE_CUE_LINES },
+
+  /* === ✨ POP (10) === */
+  { id:"tarkan_simarik",     cat:"pop", mode:"stage", title:"Şımarık",               artist:"Tarkan",        bpm:120, style:"pop", chords:["Am","G","F","E"],    secPerLine:3.4, lyrics:STAGE_CUE_LINES },
+  { id:"tarkan_dudu",        cat:"pop", mode:"stage", title:"Dudu",                  artist:"Tarkan",        bpm:116, style:"pop", chords:["Dm","C","Bb","A"],   secPerLine:3.5, lyrics:STAGE_CUE_LINES },
+  { id:"tarkan_kuzukuzu",    cat:"pop", mode:"stage", title:"Kuzu Kuzu",             artist:"Tarkan",        bpm:118, style:"pop", chords:["Em","D","C","B"],    secPerLine:3.3, lyrics:STAGE_CUE_LINES },
+  { id:"sezen_gulumse",      cat:"pop", mode:"stage", title:"Gülümse",               artist:"Sezen Aksu",    bpm:82,  style:"akustik", chords:["Am","Dm","G","C"],secPerLine:4.3, lyrics:STAGE_CUE_LINES },
+  { id:"sezen_vazgectim",    cat:"pop", mode:"stage", title:"Vazgeçtim",             artist:"Sezen Aksu",    bpm:78,  style:"akustik", chords:["Em","Am","D","G"],secPerLine:4.4, lyrics:STAGE_CUE_LINES },
+  { id:"sertab_everyway",    cat:"pop", mode:"stage", title:"Everyway That I Can",   artist:"Sertab Erener", bpm:122, style:"pop", chords:["Dm","Gm","C","F"],   secPerLine:3.3, lyrics:STAGE_CUE_LINES },
+  { id:"mustafa_araba",      cat:"pop", mode:"stage", title:"Araba",                 artist:"Mustafa Sandal",bpm:120, style:"pop", chords:["Am","F","G","E"],    secPerLine:3.4, lyrics:STAGE_CUE_LINES },
+  { id:"gulsen_bangir",      cat:"pop", mode:"stage", title:"Bangır Bangır",         artist:"Gülşen",        bpm:124, style:"pop", chords:["Em","C","D","B"],    secPerLine:3.3, lyrics:STAGE_CUE_LINES },
+  { id:"edis_martilar",      cat:"pop", mode:"stage", title:"Martılar",              artist:"Edis",          bpm:122, style:"pop", chords:["Am","C","G","F"],    secPerLine:3.2, lyrics:STAGE_CUE_LINES },
+  { id:"yalin_kisen",        cat:"pop", mode:"stage", title:"Ki Sen",                artist:"Yalın",         bpm:96,  style:"akustik", chords:["C","G","Am","F"], secPerLine:3.8, lyrics:STAGE_CUE_LINES },
+
+  /* === ⚡ ROCK (11) === */
+  { id:"duman_senden",       cat:"rock", mode:"stage", title:"Senden Daha Güzel",            artist:"Duman",          bpm:116, style:"rock", chords:["Em","G","D","C"],    secPerLine:3.8, lyrics:STAGE_CUE_LINES },
+  { id:"duman_elleri",       cat:"rock", mode:"stage", title:"Elleri Ellerime",              artist:"Duman",          bpm:112, style:"rock", chords:["Am","C","G","F"],    secPerLine:3.9, lyrics:STAGE_CUE_LINES },
+  { id:"mvo_birderdim",      cat:"rock", mode:"stage", title:"Bir Derdim Var",               artist:"Mor ve Ötesi",   bpm:108, style:"rock", chords:["Em","C","D","Bm"],   secPerLine:4.0, lyrics:STAGE_CUE_LINES },
+  { id:"teoman_istanbul",    cat:"rock", mode:"stage", title:"İstanbul'da Sonbahar",         artist:"Teoman",         bpm:88,  style:"rock", chords:["Am","Dm","G","C"],   secPerLine:4.2, lyrics:STAGE_CUE_LINES },
+  { id:"manga_cevapsiz",     cat:"rock", mode:"stage", title:"Cevapsız Sorular",             artist:"maNga",          bpm:114, style:"rock", chords:["Dm","Bb","F","C"],   secPerLine:3.8, lyrics:STAGE_CUE_LINES },
+  { id:"baris_gulpembe",     cat:"rock", mode:"stage", title:"Gülpembe",                     artist:"Barış Manço",    bpm:84,  style:"rock", chords:["Am","G","F","E"],    secPerLine:4.4, lyrics:STAGE_CUE_LINES },
+  { id:"baris_daglar",       cat:"rock", mode:"stage", title:"Dağlar Dağlar",                artist:"Barış Manço",    bpm:92,  style:"rock", chords:["Em","D","C","B"],    secPerLine:4.2, lyrics:STAGE_CUE_LINES },
+  { id:"cem_tamirci",        cat:"rock", mode:"stage", title:"Tamirci Çırağı",               artist:"Cem Karaca",     bpm:96,  style:"rock", chords:["Am","Dm","F","E"],   secPerLine:4.2, lyrics:STAGE_CUE_LINES },
+  { id:"sebnem_silbastan",   cat:"rock", mode:"stage", title:"Sil Baştan",                   artist:"Şebnem Ferah",   bpm:86,  style:"rock", chords:["Em","Am","D","G"],   secPerLine:4.3, lyrics:STAGE_CUE_LINES },
+  { id:"ys_belki",           cat:"rock", mode:"stage", title:"Belki Üstümüzden Bir Kuş Geçer",artist:"Yüksek Sadakat",bpm:106, style:"rock", chords:["Am","F","C","G"],    secPerLine:3.9, lyrics:STAGE_CUE_LINES },
+  { id:"seksen_olurum",      cat:"rock", mode:"stage", title:"Ölürüm Hasretinle",            artist:"Seksendört",     bpm:112, style:"rock", chords:["Bm","G","D","A"],    secPerLine:3.8, lyrics:STAGE_CUE_LINES },
+
+  /* === 💔 ARABESK (9) === */
+  { id:"muslum_tutamiyorum", cat:"arabesk", mode:"stage", title:"Tutamıyorum Zamanı", artist:"Müslüm Gürses",    bpm:82, style:"arabesk", chords:["Am","Dm","G","E"],  secPerLine:4.3, lyrics:STAGE_CUE_LINES },
+  { id:"muslum_nilufer",     cat:"arabesk", mode:"stage", title:"Nilüfer",            artist:"Müslüm Gürses",    bpm:78, style:"arabesk", chords:["Em","Am","C","B"],  secPerLine:4.4, lyrics:STAGE_CUE_LINES },
+  { id:"muslum_affet",       cat:"arabesk", mode:"stage", title:"Affet",              artist:"Müslüm Gürses",    bpm:76, style:"arabesk", chords:["Dm","Gm","C","A"],  secPerLine:4.4, lyrics:STAGE_CUE_LINES },
+  { id:"ferdi_emmolu",       cat:"arabesk", mode:"stage", title:"Emmoğlu",            artist:"Ferdi Tayfur",     bpm:88, style:"arabesk", chords:["Am","G","F","E"],   secPerLine:4.2, lyrics:STAGE_CUE_LINES },
+  { id:"orhan_batsin",       cat:"arabesk", mode:"stage", title:"Batsın Bu Dünya",    artist:"Orhan Gencebay",   bpm:84, style:"arabesk", chords:["Em","D","C","B"],   secPerLine:4.4, lyrics:STAGE_CUE_LINES },
+  { id:"ibrahim_mavi",       cat:"arabesk", mode:"stage", title:"Mavi Mavi",          artist:"İbrahim Tatlıses", bpm:108,style:"arabesk", chords:["Am","Dm","G","C"],  secPerLine:3.7, lyrics:STAGE_CUE_LINES },
+  { id:"yildiz_delikanlim",  cat:"arabesk", mode:"stage", title:"Delikanlım",         artist:"Yıldız Tilbe",     bpm:94, style:"arabesk", chords:["Dm","Bb","Gm","A"], secPerLine:4.0, lyrics:STAGE_CUE_LINES },
+  { id:"ahmet_kumgibi",      cat:"arabesk", mode:"stage", title:"Kum Gibi",           artist:"Ahmet Kaya",       bpm:80, style:"arabesk", chords:["Am","Dm","F","E"],  secPerLine:4.4, lyrics:STAGE_CUE_LINES },
+  { id:"neset_gonuldagi",    cat:"arabesk", mode:"stage", title:"Gönül Dağı",         artist:"Neşet Ertaş",      bpm:86, style:"arabesk", chords:["Em","Am","D","Em"], secPerLine:4.3, lyrics:STAGE_CUE_LINES },
+
+  /* === 🎤 RAP (6) === */
+  { id:"ceza_holocaust",     cat:"rap", mode:"stage", title:"Holocaust",    artist:"Ceza",           bpm:112, style:"rap", chords:["Am","F","Dm","E"], secPerLine:2.8, lyrics:STAGE_CUE_LINES },
+  { id:"ceza_suspus",        cat:"rap", mode:"stage", title:"Suspus",       artist:"Ceza",           bpm:102, style:"rap", chords:["Em","C","D","B"],  secPerLine:2.9, lyrics:STAGE_CUE_LINES },
+  { id:"ezhel_geceler",      cat:"rap", mode:"stage", title:"Geceler",      artist:"Ezhel",          bpm:96,  style:"rap", chords:["Am","G","F","E"],  secPerLine:3.4, lyrics:STAGE_CUE_LINES },
+  { id:"sagopa_baytar",      cat:"rap", mode:"stage", title:"Baytar",       artist:"Sagopa Kajmer",  bpm:90,  style:"rap", chords:["Dm","Bb","Gm","A"],secPerLine:3.8, lyrics:STAGE_CUE_LINES },
+  { id:"reynmen_derdim",     cat:"rap", mode:"stage", title:"Derdim Olsun", artist:"Reynmen",        bpm:98,  style:"rap", chords:["Cm","Ab","Eb","Bb"],secPerLine:3.5,lyrics:STAGE_CUE_LINES },
+  { id:"uzi_krvn",           cat:"rap", mode:"stage", title:"Krvn",         artist:"Uzi",            bpm:120, style:"rap", chords:["Em","C","Am","B"], secPerLine:3.1, lyrics:STAGE_CUE_LINES },
+
+  /* === 🌍 GLOBAL (7) === */
+  { id:"queen_bohemian",     cat:"global", mode:"stage", title:"Bohemian Rhapsody",   artist:"Queen",       bpm:76,  style:"rock", chords:["Bb","Gm","Cm","F"],  secPerLine:4.2, lyrics:STAGE_CUE_LINES },
+  { id:"adele_rolling",      cat:"global", mode:"stage", title:"Rolling in the Deep", artist:"Adele",       bpm:105, style:"pop",  chords:["Cm","Gm","Bb","Ab"], secPerLine:3.6, lyrics:STAGE_CUE_LINES },
+  { id:"ed_shape",           cat:"global", mode:"stage", title:"Shape of You",        artist:"Ed Sheeran",  bpm:96,  style:"pop",  chords:["Cm","Fm","Ab","Bb"], secPerLine:3.5, lyrics:STAGE_CUE_LINES },
+  { id:"weeknd_blinding",    cat:"global", mode:"stage", title:"Blinding Lights",     artist:"The Weeknd",  bpm:126, style:"pop",  chords:["Fm","Cm","Eb","Bb"], secPerLine:3.2, lyrics:STAGE_CUE_LINES },
+  { id:"coldplay_viva",      cat:"global", mode:"stage", title:"Viva La Vida",        artist:"Coldplay",    bpm:120, style:"pop",  chords:["Db","Eb","Ab","Fm"], secPerLine:3.7, lyrics:STAGE_CUE_LINES },
+  { id:"bruno_just",         cat:"global", mode:"stage", title:"Just the Way You Are",artist:"Bruno Mars",  bpm:109, style:"pop",  chords:["F","Dm","Bb","F"],   secPerLine:3.6, lyrics:STAGE_CUE_LINES },
+  { id:"eminem_lose",        cat:"global", mode:"stage", title:"Lose Yourself",       artist:"Eminem",      bpm:94,  style:"rap",  chords:["Dm","Bb","Gm","A"],  secPerLine:3.0, lyrics:STAGE_CUE_LINES },
+
+  /* === ✨ SERBEST SAHNE (1) === */
+  { id:"custom", cat:"serbest", mode:"stage", title:"Kendi Şarkım / Serbest Sahne", artist:"İstediğin sözleri aşağıya yapıştır", bpm:96, style:"akustik", chords:["Am","F","C","G"], secPerLine:4.0, lyrics:[
+    "Buraya kendi şarkı sözlerini veya notlarını yapıştırabilirsin",
+    "Üstteki canlı akorlu altyapı veya YouTube oynatıcı hep açık kalır",
+    "Ton tuşlarıyla (-2/+2) kendi sesine göre transpoze et",
+    "Mikrofonu aç, söyle ve kaydını dinle!"
+  ]}
 ];
 
 /* ---------- Wake Lock ---------- */
@@ -450,7 +546,9 @@ let curLineIdx = 0;
 let autoLine = true;
 const SPEEDS = [{ lbl:"Yavaş", mul:1.35 }, { lbl:"Normal", mul:1.0 }, { lbl:"Hızlı", mul:0.72 }];
 let speedIdx = 1;
-let fontSize = 19;
+let fontSize = 18;
+let transposeSteps = 0;
+let activeYtId = "";
 
 let recording = false;
 let isPaused = false;
@@ -466,9 +564,10 @@ let recStartTime = 0;
 let timerInt = null;
 let lineTimer = null;
 
-// Real Acoustic Metrics collected during performance
 let metrics = null;
-let savedRecordings = []; // { title, singer, score, url, mime, date }
+let savedRecordings = [];
+let roomScores = []; // { singer, song, score }
+let latestRoomSync = null;
 
 // PeerJS Room
 let peer = null, conns = [], isHost = false, roomPlayers = [];
@@ -488,41 +587,247 @@ function showScreen(id) {
 }
 function extractYouTubeId(url) {
   if (!url) return "";
-  const m = String(url).match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+  const raw = String(url).trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(raw)) return raw;
+  const m = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
   return m ? m[1] : "";
 }
 function fmtTime(sec) {
   const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
   return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
 }
+function trNorm(str){
+  return String(str || "").toLocaleLowerCase("tr-TR")
+    .replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u")
+    .replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c");
+}
 
-/* ---------- Song List UI ---------- */
+/* ---------- Musical Chord Parser & Transposer ---------- */
+const CHROM = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+const NOTE_IDX = { C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11 };
+function parseChord(ch) {
+  const m = String(ch || "Am").match(/^([A-G][#b]?)(m?)(.*)$/);
+  if (!m) return { root:9, minor:true };
+  return { root: NOTE_IDX[m[1]] !== undefined ? NOTE_IDX[m[1]] : 9, minor: m[2] === "m" };
+}
+function transposeChordName(ch, steps) {
+  const p = parseChord(ch);
+  const nr = (p.root + steps + 24) % 12;
+  return CHROM[nr] + (p.minor ? "m" : "");
+}
+function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+/* ---------- Song List UI (Category + Search incl. Chords) ---------- */
 const songListEl = document.getElementById("songList");
 const inpCustomLyrics = document.getElementById("inpCustomLyrics");
+const songSearchEl = document.getElementById("songSearch");
+let activeSongCat = "all";
 
 function renderSongList() {
   songListEl.innerHTML = "";
-  SONGS.forEach(s => {
+  const q = trNorm((songSearchEl && songSearchEl.value) || "").trim();
+  const list = SONGS.filter(s => {
+    if (activeSongCat !== "all" && s.cat !== activeSongCat) return false;
+    if (q) {
+      const hay = trNorm(s.title + " " + s.artist + " " + (s.chords || []).join(" ") + " " + s.style);
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  if (!list.length) {
+    songListEl.innerHTML = '<div class="song-empty">Aramana uygun şarkı bulunamadı.</div>';
+    return;
+  }
+  list.forEach(s => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "song-item" + (selectedSong.id === s.id ? " on" : "");
-    b.innerHTML = '<div><b></b><span></span></div><span style="font-size:12px;font-weight:800;color:var(--gold);">Seç</span>';
+    const firstChord = (s.chords && s.chords[0]) || "Am";
+    b.innerHTML = '<div style="min-width:0"><b></b><span class="art"></span></div><span class="s-badge"></span>';
     b.querySelector("b").textContent = s.title;
-    b.querySelector("span").textContent = s.artist;
+    b.querySelector(".art").textContent = s.artist + " · " + (s.chords || []).join(" – ");
+    b.querySelector(".s-badge").textContent = "🎹 " + firstChord + " · " + s.bpm;
     b.onclick = () => {
       selectedSong = s;
+      transposeSteps = 0;
       inpCustomLyrics.value = s.lyrics.join("\n");
       renderSongList();
     };
     songListEl.appendChild(b);
   });
 }
+document.querySelectorAll("#songCats .cat-pill").forEach(btn => {
+  btn.onclick = () => {
+    activeSongCat = btn.dataset.cat || "all";
+    document.querySelectorAll("#songCats .cat-pill").forEach(x => x.classList.toggle("on", x === btn));
+    renderSongList();
+  };
+});
+if (songSearchEl) songSearchEl.addEventListener("input", renderSongList);
 inpCustomLyrics.value = selectedSong.lyrics.join("\n");
 renderSongList();
 
+/* ---------- In-Stage Chord Deck & Transpose ---------- */
+function renderChordDeck(activeChordIdx) {
+  const box = document.getElementById("chordPills");
+  const chords = (selectedSong && selectedSong.chords) || ["Am","F","C","G"];
+  document.getElementById("bpmLabel").textContent = (selectedSong.bpm || 96) + " BPM · " + (selectedSong.style || "pop").toUpperCase();
+  box.innerHTML = "";
+  chords.forEach((ch, idx) => {
+    const d = document.createElement("div");
+    d.className = "cpill" + (idx === activeChordIdx ? " now" : "");
+    d.textContent = transposeChordName(ch, transposeSteps);
+    box.appendChild(d);
+  });
+  document.querySelectorAll("#transGrp .tp-btn").forEach(b => {
+    b.classList.toggle("on", Number(b.dataset.tr) === transposeSteps);
+  });
+}
+function setBeatDot(beatIdx) {
+  document.querySelectorAll("#beatDots .bdot").forEach((d, i) => d.classList.toggle("on", i === beatIdx));
+}
+document.querySelectorAll("#transGrp .tp-btn").forEach(btn => {
+  btn.onclick = () => {
+    transposeSteps = Number(btn.dataset.tr) || 0;
+    renderChordDeck(bkOn ? curChordIdx : -1);
+    sendStageSync();
+  };
+});
+
+/* ---------- Polyphonic Web Audio Backing Track Engine ---------- */
+let bkOn = false, bkInt = null, bkCtx = null, bkStep = 0, curChordIdx = 0;
+function stopBacking() {
+  bkOn = false;
+  if (bkInt) { clearInterval(bkInt); bkInt = null; }
+  const b = document.getElementById("btnBeat");
+  if (b) { b.classList.remove("bk-on"); b.textContent = "🎵 Altyapı: Kapalı"; }
+  setBeatDot(-1);
+  renderChordDeck(-1);
+}
+function playChordHit(ctx, t, chordName, style, stepInBar, dur) {
+  const p = parseChord(chordName);
+  const rootMidi = 48 + ((p.root + transposeSteps + 24) % 12); // C3..B3 range
+  const third = p.minor ? 3 : 4;
+  const chordMidis = [rootMidi, rootMidi + third, rootMidi + 7];
+
+  // Bass on beat 0 & beat 2
+  if (stepInBar === 0 || (stepInBar === 2 && style !== "akustik")) {
+    const bo = ctx.createOscillator(), bg = ctx.createGain();
+    bo.type = "sine";
+    bo.frequency.setValueAtTime(midiToFreq(rootMidi - 12), t);
+    bg.gain.setValueAtTime(0.18, t);
+    bg.gain.exponentialRampToValueAtTime(0.001, t + dur * 1.4);
+    bo.connect(bg); bg.connect(ctx.destination);
+    bo.start(t); bo.stop(t + dur * 1.45);
+  }
+
+  // Warm filtered chord strum/pad on beat 0 (and gentle comp on beat 2)
+  if (stepInBar === 0 || stepInBar === 2 || style === "akustik") {
+    const vol = stepInBar === 0 ? 0.055 : 0.028;
+    const wave = style === "rock" ? "sawtooth" : style === "akustik" ? "triangle" : "triangle";
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(style === "rock" ? 1350 : 1050, t);
+    filter.connect(ctx.destination);
+    chordMidis.forEach((m, i) => {
+      const co = ctx.createOscillator(), cg = ctx.createGain();
+      co.type = wave;
+      co.frequency.setValueAtTime(midiToFreq(m), t + i * (style === "akustik" ? 0.022 : 0.008));
+      cg.gain.setValueAtTime(0.0001, t);
+      cg.gain.linearRampToValueAtTime(vol, t + 0.03 + i * 0.02);
+      cg.gain.exponentialRampToValueAtTime(0.001, t + dur * (stepInBar === 0 ? 1.85 : 0.95));
+      co.connect(cg); cg.connect(filter);
+      co.start(t + i * 0.01); co.stop(t + dur * 1.9);
+    });
+  }
+
+  // Style-matched Drum Groove (Kick / Snare / Hat)
+  const isKick = stepInBar === 0 || (style === "rap" && stepInBar === 3) || (style === "rock" && stepInBar === 2);
+  const isSnare = stepInBar === 2 || (style === "pop" && stepInBar === 2);
+  if (isKick) {
+    const ko = ctx.createOscillator(), kg = ctx.createGain();
+    ko.type = "sine";
+    ko.frequency.setValueAtTime(135, t);
+    ko.frequency.exponentialRampToValueAtTime(42, t + 0.11);
+    kg.gain.setValueAtTime(style === "akustik" ? 0.14 : 0.24, t);
+    kg.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+    ko.connect(kg); kg.connect(ctx.destination);
+    ko.start(t); ko.stop(t + 0.14);
+  }
+  if (isSnare && style !== "akustik") {
+    const so = ctx.createOscillator(), sg = ctx.createGain();
+    so.type = "triangle";
+    so.frequency.setValueAtTime(220, t);
+    so.frequency.exponentialRampToValueAtTime(95, t + 0.08);
+    sg.gain.setValueAtTime(0.11, t);
+    sg.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    so.connect(sg); sg.connect(ctx.destination);
+    so.start(t); so.stop(t + 0.1);
+  }
+  // Subtle hi-hat tick every beat
+  const ho = ctx.createOscillator(), hg = ctx.createGain();
+  ho.type = "square";
+  ho.frequency.setValueAtTime(style === "arabesk" ? 1200 : 1950, t);
+  hg.gain.setValueAtTime(0.015, t);
+  hg.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
+  ho.connect(hg); hg.connect(ctx.destination);
+  ho.start(t); ho.stop(t + 0.04);
+}
+function startBacking() {
+  stopBacking();
+  bkOn = true;
+  const b = document.getElementById("btnBeat");
+  if (b) { b.classList.add("bk-on"); b.textContent = "🎵 Altyapı: Açık"; }
+  if (!bkCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) bkCtx = new AC(); }
+  if (bkCtx && bkCtx.state === "suspended") bkCtx.resume();
+  bkStep = 0;
+  const bpm = (selectedSong && selectedSong.bpm) || 96;
+  const beatMs = Math.round((60 / bpm) * 1000);
+  const beatSec = beatMs / 1000;
+  const tick = () => {
+    if (!bkOn || !bkCtx) return;
+    const chords = (selectedSong && selectedSong.chords) || ["Am","F","C","G"];
+    const stepInBar = bkStep % 4;
+    curChordIdx = Math.floor(bkStep / 4) % chords.length;
+    setBeatDot(stepInBar);
+    renderChordDeck(curChordIdx);
+    playChordHit(bkCtx, bkCtx.currentTime, chords[curChordIdx], selectedSong.style || "pop", stepInBar, beatSec);
+    bkStep++;
+  };
+  tick();
+  bkInt = setInterval(tick, beatMs);
+}
+document.getElementById("btnBeat").onclick = () => { if (bkOn) stopBacking(); else startBacking(); };
+
+/* ---------- In-Stage Embedded YouTube Player (No Separate Tab!) ---------- */
+function applyStageYt(ytId, autoplay) {
+  activeYtId = ytId || "";
+  const ytWrap = document.getElementById("ytWrap");
+  const ytFrame = document.getElementById("ytFrame");
+  if (activeYtId) {
+    ytFrame.src = "https://www.youtube-nocookie.com/embed/" + activeYtId + "?rel=0&playsinline=1" + (autoplay ? "&autoplay=1" : "");
+    ytWrap.classList.add("show");
+    stopBacking();
+  } else {
+    ytFrame.src = "";
+    ytWrap.classList.remove("show");
+  }
+}
+document.getElementById("btnLoadYt").onclick = () => {
+  const url = (document.getElementById("stageYtInp").value || "").trim();
+  const id = extractYouTubeId(url);
+  if (!id) {
+    document.getElementById("stageErr").textContent = "Geçerli bir YouTube linki veya video ID yapıştır.";
+    return;
+  }
+  document.getElementById("stageErr").textContent = "";
+  document.getElementById("inpYt").value = url;
+  applyStageYt(id, true);
+  sendStageSync();
+};
+
 /* ---------- Lyrics Prompter ---------- */
 const lyricsStage = document.getElementById("lyricsStage");
-
 function renderLyricsStage() {
   lyricsStage.innerHTML = "";
   currentLines.forEach((line, idx) => {
@@ -535,7 +840,6 @@ function renderLyricsStage() {
   });
   scrollToActiveLine();
 }
-
 function updateActiveLine() {
   const els = lyricsStage.querySelectorAll(".l-line");
   els.forEach((el, idx) => {
@@ -544,7 +848,6 @@ function updateActiveLine() {
   });
   scrollToActiveLine();
 }
-
 function scrollToActiveLine() {
   const active = lyricsStage.querySelector(".l-line.now");
   if (active) {
@@ -552,21 +855,15 @@ function scrollToActiveLine() {
     lyricsStage.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
   }
 }
-
 function startLineAutoAdvance() {
   stopLineAutoAdvance();
   if (!autoLine) return;
-  const ms = Math.round((selectedSong.secPerLine || 4.2) * SPEEDS[speedIdx].mul * 1000);
+  const ms = Math.round((selectedSong.secPerLine || 4.0) * SPEEDS[speedIdx].mul * 1000);
   lineTimer = setInterval(() => {
-    if (curLineIdx < currentLines.length - 1) {
-      curLineIdx++;
-      updateActiveLine();
-    }
+    if (curLineIdx < currentLines.length - 1) { curLineIdx++; updateActiveLine(); }
   }, ms);
 }
-function stopLineAutoAdvance() {
-  if (lineTimer) { clearInterval(lineTimer); lineTimer = null; }
-}
+function stopLineAutoAdvance() { if (lineTimer) { clearInterval(lineTimer); lineTimer = null; } }
 
 document.getElementById("btnPrevLine").onclick = () => { if (curLineIdx > 0) { curLineIdx--; updateActiveLine(); } };
 document.getElementById("btnNextLine").onclick = () => { if (curLineIdx < currentLines.length - 1) { curLineIdx++; updateActiveLine(); } };
@@ -596,7 +893,6 @@ function detectPitch(buf, sampleRate) {
   for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
   rms = Math.sqrt(rms / buf.length);
   if (rms < 0.02) return { freq: 0, rms };
-
   const minLag = Math.floor(sampleRate / 900);
   const maxLag = Math.min(Math.floor(sampleRate / 85), Math.floor(buf.length / 2));
   let bestLag = -1, bestCorr = 0;
@@ -623,12 +919,7 @@ async function startRecording() {
   document.getElementById("stageErr").textContent = "";
   const AC = window.AudioContext || window.webkitAudioContext;
   if (audioCtx) { try { audioCtx.close(); } catch(e) {} audioCtx = null; }
-  if (AC) {
-    audioCtx = new AC();
-    if (audioCtx.state === "suspended") {
-      try { audioCtx.resume(); } catch(e) {}
-    }
-  }
+  if (AC) { audioCtx = new AC(); if (audioCtx.state === "suspended") { try { audioCtx.resume(); } catch(e) {} } }
   try {
     mediaStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true } });
   } catch(e) {
@@ -636,20 +927,13 @@ async function startRecording() {
     document.getElementById("stageErr").textContent = "Mikrofon izni verilmedi. Tarayıcı ayarından mikrofona izin ver.";
     return;
   }
-
   if (!audioCtx && AC) audioCtx = new AC();
-  if (audioCtx && audioCtx.state === "suspended") {
-    try { await audioCtx.resume(); } catch(e) {}
-  }
+  if (audioCtx && audioCtx.state === "suspended") { try { await audioCtx.resume(); } catch(e) {} }
   const src = audioCtx.createMediaStreamSource(mediaStream);
-  analyser = audioCtx.createAnalyser();
-  analyser.fftSize = 2048;
-  src.connect(analyser);
+  analyser = audioCtx.createAnalyser(); analyser.fftSize = 2048; src.connect(analyser);
 
-  // Pick supported MediaRecorder MIME type
   let mime = "";
-  const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
-  for (const c of candidates) {
+  for (const c of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]) {
     if (window.MediaRecorder && MediaRecorder.isTypeSupported(c)) { mime = c; break; }
   }
   recordedChunks = [];
@@ -657,26 +941,11 @@ async function startRecording() {
   mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
   mediaRecorder.start(250);
 
-  metrics = {
-    totalFrames: 0,
-    activeFrames: 0,
-    clippedFrames: 0,
-    rmsValues: [],
-    pitches: [],
-    semitoneDiffs: [],
-    lastMidi: null,
-    onsetCount: 0,
-    prevRms: 0
-  };
-
-  recording = true;
-  isPaused = false;
-  pausedAt = 0;
-  totalPausedMs = 0;
-  recStartTime = Date.now();
-  curLineIdx = 0;
-  updateActiveLine();
+  metrics = { totalFrames:0, activeFrames:0, clippedFrames:0, rmsValues:[], pitches:[], semitoneDiffs:[], lastMidi:null, onsetCount:0, prevRms:0 };
+  recording = true; isPaused = false; pausedAt = 0; totalPausedMs = 0; recStartTime = Date.now();
+  curLineIdx = 0; updateActiveLine();
   if (autoLine) startLineAutoAdvance();
+  if (!activeYtId && !bkOn) startBacking();
 
   document.getElementById("recPill").classList.add("live");
   document.getElementById("micStatus").textContent = "Kaydediliyor ve analiz ediliyor...";
@@ -684,25 +953,19 @@ async function startRecording() {
   document.getElementById("btnFinish").disabled = false;
 
   timerInt = setInterval(() => {
-    if (!isPaused) {
-      document.getElementById("recTimer").textContent = fmtTime((Date.now() - recStartTime - totalPausedMs) / 1000);
-    }
+    if (!isPaused) document.getElementById("recTimer").textContent = fmtTime((Date.now() - recStartTime - totalPausedMs) / 1000);
   }, 300);
 
   const timeBuf = new Float32Array(analyser.fftSize);
   let lastSample = 0;
-
   function drawAndAnalyze(ts) {
     if (!recording) return;
     rafId = requestAnimationFrame(drawAndAnalyze);
     if (isPaused) return;
     analyser.getFloatTimeDomainData(timeBuf);
 
-    // Draw clean waveform
     waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
-    waveCtx.strokeStyle = "#ff4d8d";
-    waveCtx.lineWidth = 2;
-    waveCtx.beginPath();
+    waveCtx.strokeStyle = "#ff4d8d"; waveCtx.lineWidth = 2; waveCtx.beginPath();
     const step = Math.floor(timeBuf.length / waveCanvas.width);
     for (let x = 0; x < waveCanvas.width; x++) {
       const v = timeBuf[x * step] || 0;
@@ -711,34 +974,21 @@ async function startRecording() {
     }
     waveCtx.stroke();
 
-    // Sample acoustic metrics ~12 times/sec
     if (ts - lastSample > 80) {
       lastSample = ts;
       metrics.totalFrames++;
       let peak = 0;
-      for (let i = 0; i < timeBuf.length; i++) {
-        const a = Math.abs(timeBuf[i]);
-        if (a > peak) peak = a;
-      }
+      for (let i = 0; i < timeBuf.length; i++) { const a = Math.abs(timeBuf[i]); if (a > peak) peak = a; }
       if (peak > 0.94) metrics.clippedFrames++;
-
       const { freq, rms } = detectPitch(timeBuf, audioCtx.sampleRate);
       metrics.rmsValues.push(rms);
-
-      if (rms > 0.025) {
-        metrics.activeFrames++;
-        if (rms - metrics.prevRms > 0.04) metrics.onsetCount++;
-      }
+      if (rms > 0.025) { metrics.activeFrames++; if (rms - metrics.prevRms > 0.04) metrics.onsetCount++; }
       metrics.prevRms = rms;
-
       if (freq > 85 && freq < 880) {
         metrics.pitches.push(freq);
         const midi = 12 * Math.log2(freq / 440) + 69;
         document.getElementById("noteBadge").textContent = freqToNote(freq) + " · " + Math.round(freq) + " Hz";
-        if (metrics.lastMidi !== null) {
-          const diff = Math.abs(midi - metrics.lastMidi);
-          if (diff < 7) metrics.semitoneDiffs.push(diff);
-        }
+        if (metrics.lastMidi !== null) { const diff = Math.abs(midi - metrics.lastMidi); if (diff < 7) metrics.semitoneDiffs.push(diff); }
         metrics.lastMidi = midi;
       } else {
         document.getElementById("noteBadge").textContent = rms > 0.025 ? "Ses var" : "Sessiz";
@@ -750,53 +1000,35 @@ async function startRecording() {
 
 function stopRecordingAndEvaluate() {
   if (!recording && !mediaRecorder) return;
-  if (isPaused) {
-    totalPausedMs += Date.now() - pausedAt;
-    isPaused = false;
-  }
-  recording = false;
-  stopLineAutoAdvance(); stopBeat();
-  clearInterval(timerInt);
-  cancelAnimationFrame(rafId);
+  if (isPaused) { totalPausedMs += Date.now() - pausedAt; isPaused = false; }
+  recording = false; stopLineAutoAdvance(); stopBacking(); clearInterval(timerInt); cancelAnimationFrame(rafId);
   document.getElementById("recPill").classList.remove("live");
-
   const durationSec = Math.max(1, (Date.now() - recStartTime - totalPausedMs) / 1000);
-
   const finalize = () => {
     const mime = (mediaRecorder && mediaRecorder.mimeType) || "audio/webm";
     const blob = new Blob(recordedChunks, { type: mime });
     const url = URL.createObjectURL(blob);
-
     if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
     if (audioCtx) { try { audioCtx.close(); } catch(e) {} audioCtx = null; }
-
-    const report = buildObjectiveAIReport(metrics, durationSec);
-    showResults(report, url, mime);
+    showResults(buildObjectiveAIReport(metrics, durationSec), url, mime);
   };
-
-  if (mediaRecorder && mediaRecorder.state !== "inactive") {
-    mediaRecorder.onstop = finalize;
-    mediaRecorder.stop();
-  } else {
-    finalize();
-  }
+  if (mediaRecorder && mediaRecorder.state !== "inactive") { mediaRecorder.onstop = finalize; mediaRecorder.stop(); }
+  else finalize();
 }
 
 /* ---------- Objective Acoustic AI Jury Engine ---------- */
 function buildObjectiveAIReport(m, durationSec) {
   const total = Math.max(1, m.totalFrames);
-  const activeRatio = m.activeFrames / total; // 0..1
+  const activeRatio = m.activeFrames / total;
   const clipRatio = m.clippedFrames / total;
   const avgRms = m.rmsValues.length ? m.rmsValues.reduce((a, b) => a + b, 0) / m.rmsValues.length : 0;
 
-  // 1. Breath / Continuity score (ideal singing active ratio 0.35 - 0.85)
   let breathScore = 0;
   if (durationSec < 4) breathScore = Math.round(activeRatio * 45);
   else if (activeRatio < 0.12) breathScore = Math.round(activeRatio * 140);
   else if (activeRatio <= 0.85) breathScore = Math.min(100, Math.round(45 + activeRatio * 68));
   else breathScore = 88;
 
-  // 2. Volume & Clarity score (ideal avgRms 0.045 - 0.22, penalize heavy clipping)
   let volScore = 0;
   if (avgRms < 0.012) volScore = Math.round(avgRms * 1200);
   else if (avgRms < 0.045) volScore = Math.round(25 + ((avgRms - 0.012) / 0.033) * 45);
@@ -804,20 +1036,12 @@ function buildObjectiveAIReport(m, durationSec) {
   else volScore = 78;
   volScore = Math.max(5, Math.min(100, volScore - Math.round(clipRatio * 120)));
 
-  // 3. Pitch Stability score (measured from actual autocorrelation semitone jitter)
   let pitchScore = 15;
-  let avgJitter = 2.5;
   if (m.pitches.length >= 6 && m.semitoneDiffs.length >= 4) {
-    avgJitter = m.semitoneDiffs.reduce((a, b) => a + b, 0) / m.semitoneDiffs.length;
-    // Lower semitone jitter between consecutive frames = steadier, less detone voice
+    const avgJitter = m.semitoneDiffs.reduce((a, b) => a + b, 0) / m.semitoneDiffs.length;
     pitchScore = Math.round(Math.max(18, Math.min(98, 100 - avgJitter * 28)));
-  } else if (m.activeFrames > 5) {
-    pitchScore = 30;
-  } else {
-    pitchScore = 10;
-  }
+  } else if (m.activeFrames > 5) pitchScore = 30; else pitchScore = 10;
 
-  // 4. Rhythm & Phrase Dynamics score
   const onsetsPerSec = m.onsetCount / durationSec;
   let rhythmScore = 15;
   if (activeRatio >= 0.12) {
@@ -826,31 +1050,22 @@ function buildObjectiveAIReport(m, durationSec) {
     else rhythmScore = Math.max(45, Math.round(92 - (onsetsPerSec - 3.2) * 10));
   }
 
-  // Weighted final objective score
   let overall = Math.round(pitchScore * 0.36 + volScore * 0.22 + rhythmScore * 0.22 + breathScore * 0.20);
   if (activeRatio < 0.10) overall = Math.min(overall, 22);
   if (durationSec < 3.5) overall = Math.min(overall, 35);
 
-  // Build brutally honest, data-grounded Turkish AI commentary
   const notes = [];
-  if (durationSec < 4) {
-    notes.push("Kayıt sadece " + durationSec.toFixed(1) + " saniye sürdü; objektif bir yorum için en az bir nakarat söylemen gerekir.");
+  if (durationSec < 4) notes.push("Kayıt sadece " + durationSec.toFixed(1) + " saniye sürdü; objektif yorum için en az bir nakarat söylemelisin.");
+  if (activeRatio < 0.12) notes.push("Kaydın %" + Math.round((1 - activeRatio) * 100) + "'i sessiz geçti.");
+  else {
+    if (pitchScore >= 80) notes.push("Perde istikrarın oldukça temiz: detone neredeyse yok.");
+    else if (pitchScore >= 58) notes.push("Genel melodi anlaşılıyor; uzun notalarda perdeyi biraz daha sabit tutabilirsin.");
+    else notes.push("Frekans sapması yüksek çıktı; daha sakin bir tempoda tek tek hecelere basmak işe yarar.");
+    if (clipRatio > 0.08) notes.push("Mikrofon patlama yaptı; biraz daha uzak dur.");
+    else if (volScore < 48) notes.push("Ses seviyen biraz çekingen kaldı; diyaframdan destekle.");
+    else notes.push("Ses projeksiyonun dengeli ve net ulaştı.");
+    notes.push(rhythmScore >= 75 ? "Vurgu ve ritim akışın canlıydı." : "Ritim vurgularına biraz daha dinamizm katabilirsin.");
   }
-  if (activeRatio < 0.12) {
-    notes.push("Kaydın %" + Math.round((1 - activeRatio) * 100) + "'i sessiz geçti. Mikrofon kapalı kalmış ya da çok kısık fısıldamış olabilirsin.");
-  } else {
-    if (pitchScore >= 80) notes.push("Perde istikrarın oldukça temiz: notalar arasında gereksiz kayma düşük, kulak tırmalayan detone neredeyse yok.");
-    else if (pitchScore >= 58) notes.push("Genel melodi anlaşılıyor ama geçişlerde yer yer perde kayması (hafif detone) ölçtüm; uzun notaları biraz daha sabit tutabilirsin.");
-    else notes.push("Dürüst olalım: frekans sapması yüksek çıktı, tonu sabit tutmakta zorlandın. Daha sakin bir tempoda tek tek hecelere basmak işe yarar.");
-
-    if (clipRatio > 0.08) notes.push("Mikrofon bazı anlarda patladı (clipping); biraz daha uzak durarak söylersen sesin çok daha net çıkar.");
-    else if (volScore < 48) notes.push("Ses seviyen biraz çekingen kaldı; diyaframdan biraz daha özgüvenli çıkarabilirsin.");
-    else notes.push("Ses projeksiyonun dengeli, patlama yapmadan net ulaştı.");
-
-    if (rhythmScore >= 75) notes.push("Vurgu ve ritim akışın canlıydı, monotonluğa düşmedin.");
-    else notes.push("Ritim vurguları biraz düz kaldı; kelimelerin temposuna biraz daha dinamizm katabilirsin.");
-  }
-
   let grade = "Geliştirilmeli";
   if (overall >= 85) grade = "Sahne Yıldızı (Objektif Onay)";
   else if (overall >= 70) grade = "Sağlam Performans";
@@ -861,153 +1076,158 @@ function buildObjectiveAIReport(m, durationSec) {
   return { overall, grade, comment: notes.join(" "), pitchScore, volScore, rhythmScore, breathScore };
 }
 
+function recordRoomScore(entry) {
+  roomScores.push(entry);
+  roomScores.sort((a, b) => b.score - a.score);
+  if (roomScores.length > 12) roomScores.length = 12;
+  renderRoomScores();
+}
+function renderRoomScores() {
+  const lobbyCard = document.getElementById("roomScoresCard");
+  const lobbyList = document.getElementById("roomScoresList");
+  const resBoard = document.getElementById("resRoomBoard");
+  const resList = document.getElementById("resRoomScoresList");
+  if (!roomScores.length) {
+    if (lobbyCard) lobbyCard.style.display = "none";
+    if (resBoard) resBoard.style.display = "none";
+    return;
+  }
+  const html = roomScores.map((s, i) => {
+    const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "#" + (i + 1);
+    return `<div class="score-row"><span>${medal} ${s.singer} — <small style="color:var(--muted)">${s.song}</small></span><b>${s.score}/100</b></div>`;
+  }).join("");
+  if (lobbyCard && lobbyList) { lobbyCard.style.display = "block"; lobbyList.innerHTML = html; }
+  if (resBoard && resList) { resBoard.style.display = "block"; resList.innerHTML = html; }
+}
+
 function showResults(rep, audioUrl, mime) {
   showScreen("scrResult");
   document.getElementById("resScore").textContent = rep.overall;
   document.getElementById("resGrade").textContent = rep.grade;
-  document.getElementById("resComment").textContent = rep.comment; try{window.parent.postMessage({type:"bv_finish",game:"karaoke",title:"Karaoke Gecesi",score:(rep&&rep.overall)||100,win:((rep&&rep.overall)||0)>=60},"*");}catch(_){}
+  document.getElementById("resComment").textContent = rep.comment;
+  try { window.parent.postMessage({ type:"bv_finish", game:"karaoke", title:"Karaoke Gecesi", score:(rep && rep.overall) || 100, win:((rep && rep.overall) || 0) >= 60 }, "*"); } catch(_) {}
 
-  const setM = (idV, idB, val) => {
-    document.getElementById(idV).textContent = val + "/100";
-    document.getElementById(idB).style.width = val + "%";
-  };
-  setM("mPitchVal", "mPitchBar", rep.pitchScore);
-  setM("mVolVal", "mVolBar", rep.volScore);
-  setM("mRhythmVal", "mRhythmBar", rep.rhythmScore);
-  setM("mBreathVal", "mBreathBar", rep.breathScore);
+  const setM = (v, b, val) => { document.getElementById(v).textContent = val + "/100"; document.getElementById(b).style.width = val + "%"; };
+  setM("mPitchVal","mPitchBar",rep.pitchScore); setM("mVolVal","mVolBar",rep.volScore);
+  setM("mRhythmVal","mRhythmBar",rep.rhythmScore); setM("mBreathVal","mBreathBar",rep.breathScore);
 
   const ext = mime.includes("mp4") ? "m4a" : "webm";
   const singer = getNick();
-  const entry = { title: selectedSong.title, singer, score: rep.overall, url: audioUrl, ext };
-  savedRecordings.unshift(entry);
+  savedRecordings.unshift({ title:selectedSong.title, singer, score:rep.overall, url:audioUrl, ext });
   renderSavedRecordings();
 
-  const box = document.getElementById("latestAudioBox");
-  box.innerHTML = "";
-  const wrap = document.createElement("div");
-  wrap.className = "rec-item";
-  const top = document.createElement("div");
-  top.className = "rec-item-top";
-  const lbl = document.createElement("strong");
-  lbl.style.fontSize = "13px";
-  lbl.textContent = "🎧 Kendi Kaydını Dinle";
-  const dl = document.createElement("a");
-  dl.className = "dl-link";
-  dl.href = audioUrl;
-  dl.download = "babavance-karaoke." + ext;
-  dl.textContent = "⬇ İndir";
+  const box = document.getElementById("latestAudioBox"); box.innerHTML = "";
+  const wrap = document.createElement("div"); wrap.className = "rec-item";
+  const top = document.createElement("div"); top.className = "rec-item-top";
+  const lbl = document.createElement("strong"); lbl.style.fontSize = "13px"; lbl.textContent = "🎧 Kendi Kaydını Dinle";
+  const dl = document.createElement("a"); dl.className = "dl-link"; dl.href = audioUrl; dl.download = "babavance-karaoke." + ext; dl.textContent = "⬇ İndir";
   top.append(lbl, dl);
+  const audio = document.createElement("audio"); audio.controls = true; audio.src = audioUrl;
+  wrap.append(top, audio); box.appendChild(wrap);
 
-  const audio = document.createElement("audio");
-  audio.controls = true;
-  audio.src = audioUrl;
-  wrap.append(top, audio);
-  box.appendChild(wrap);
-
-  // Broadcast score to room if online
-  broadcastRoom({ t:"score", singer, song:selectedSong.title, score:rep.overall, comment:rep.comment });
+  recordRoomScore({ singer, song:selectedSong.title, score:rep.overall });
+  broadcastRoom({ t:"score", singer, song:selectedSong.title, score:rep.overall });
 }
 
 function renderSavedRecordings() {
-  const card = document.getElementById("savedCard");
-  const list = document.getElementById("savedList");
+  const card = document.getElementById("savedCard"), list = document.getElementById("savedList");
   if (!savedRecordings.length) { card.style.display = "none"; return; }
-  card.style.display = "block";
-  list.innerHTML = "";
+  card.style.display = "block"; list.innerHTML = "";
   savedRecordings.forEach(r => {
-    const item = document.createElement("div");
-    item.className = "rec-item";
-    const top = document.createElement("div");
-    top.className = "rec-item-top";
-    const info = document.createElement("div");
-    info.style.fontSize = "12.5px";
-    info.style.fontWeight = "700";
-    info.textContent = r.title + " · " + r.score + "/100";
-    const dl = document.createElement("a");
-    dl.className = "dl-link";
-    dl.href = r.url;
-    dl.download = "karaoke-" + r.score + "." + r.ext;
-    dl.textContent = "⬇ İndir";
+    const item = document.createElement("div"); item.className = "rec-item";
+    const top = document.createElement("div"); top.className = "rec-item-top";
+    const info = document.createElement("div"); info.style.fontSize = "12.5px"; info.style.fontWeight = "700"; info.textContent = r.title + " · " + r.score + "/100";
+    const dl = document.createElement("a"); dl.className = "dl-link"; dl.href = r.url; dl.download = "karaoke-" + r.score + "." + r.ext; dl.textContent = "⬇ İndir";
     top.append(info, dl);
-
-    const audio = document.createElement("audio");
-    audio.controls = true;
-    audio.src = r.url;
-    item.append(top, audio);
-    list.appendChild(item);
+    const audio = document.createElement("audio"); audio.controls = true; audio.src = r.url;
+    item.append(top, audio); list.appendChild(item);
   });
 }
 
-/* ---------- Enter Stage ---------- */
-function enterStage() {
+/* ---------- Enter Stage (Broadcasts Shared Backing & YT to Everyone in Room!) ---------- */
+function enterStage(fromSync) {
   const raw = (inpCustomLyrics.value || "").trim();
   currentLines = raw ? raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean) : [...selectedSong.lyrics];
   curLineIdx = 0;
 
   document.getElementById("stSongTitle").textContent = selectedSong.title;
-  document.getElementById("stSinger").textContent = getNick() + " sahnede";
+  document.getElementById("stSinger").textContent = fromSync ? (fromSync.singer + " sahnede (Canlı Eşzamanlı)") : (getNick() + " sahnede");
   document.getElementById("recTimer").textContent = "00:00";
   document.getElementById("micStatus").textContent = "Mikrofon hazır — kayda başla!";
   document.getElementById("noteBadge").textContent = "—";
   document.getElementById("btnRecToggle").textContent = "🔴 Kayda Başla & Söyle";
   document.getElementById("btnFinish").disabled = true;
+  document.getElementById("stageErr").textContent = "";
 
-  const ytId = extractYouTubeId(document.getElementById("inpYt").value.trim());
-  const ytWrap = document.getElementById("ytWrap");
-  const ytFrame = document.getElementById("ytFrame");
-  if (ytId) {
-    ytFrame.src = "https://www.youtube.com/embed/" + ytId + "?rel=0";
-    ytWrap.classList.add("show");
-  } else {
-    ytFrame.src = "";
-    ytWrap.classList.remove("show");
-  }
-
+  const ytUrl = fromSync ? (fromSync.ytId || "") : document.getElementById("inpYt").value.trim();
+  const ytId = extractYouTubeId(ytUrl);
+  document.getElementById("stageYtInp").value = ytId ? ("https://youtu.be/" + ytId) : "";
+  applyStageYt(ytId, !!fromSync);
+  renderChordDeck(-1);
   renderLyricsStage();
   showScreen("scrStage");
+  document.getElementById("roomWatchBanner").classList.remove("show");
+
+  if (!fromSync) sendStageSync();
 }
 
-document.getElementById("btnStartSolo").onclick = enterStage;
+function sendStageSync() {
+  broadcastRoom({
+    t:"stageSync",
+    songId: selectedSong.id,
+    title: selectedSong.title,
+    artist: selectedSong.artist,
+    chords: selectedSong.chords,
+    bpm: selectedSong.bpm,
+    style: selectedSong.style,
+    transpose: transposeSteps,
+    ytId: activeYtId,
+    singer: getNick()
+  });
+}
+
+document.getElementById("btnStartSolo").onclick = () => enterStage(null);
+document.getElementById("btnJoinWatch").onclick = () => {
+  if (!latestRoomSync) return;
+  const found = SONGS.find(s => s.id === latestRoomSync.songId);
+  selectedSong = found || { id:"sync", cat:"guncel", mode:"stage", title:latestRoomSync.title, artist:latestRoomSync.artist, bpm:latestRoomSync.bpm||96, style:latestRoomSync.style||"pop", chords:latestRoomSync.chords||["Am","F","C","G"], secPerLine:3.8, lyrics:STAGE_CUE_LINES };
+  transposeSteps = latestRoomSync.transpose || 0;
+  inpCustomLyrics.value = selectedSong.lyrics.join("\n");
+  enterStage(latestRoomSync);
+};
+
 document.getElementById("btnRecToggle").onclick = () => {
-  if (!recording) {
-    startRecording();
-  } else {
-    // Pause/resume line scroll & recording
-    if (mediaRecorder && mediaRecorder.state === "recording") {
-      mediaRecorder.pause();
-      isPaused = true;
-      pausedAt = Date.now();
-      stopLineAutoAdvance();
-      document.getElementById("recPill").classList.remove("live");
-      document.getElementById("btnRecToggle").textContent = "▶ Devam Et";
-      document.getElementById("micStatus").textContent = "Duraklatıldı";
-    } else if (mediaRecorder && mediaRecorder.state === "paused") {
-      if (audioCtx && audioCtx.state === "suspended") { try { audioCtx.resume(); } catch(e) {} }
-      if (isPaused) { totalPausedMs += Date.now() - pausedAt; isPaused = false; }
-      mediaRecorder.resume();
-      if (autoLine) startLineAutoAdvance();
-      document.getElementById("recPill").classList.add("live");
-      document.getElementById("btnRecToggle").textContent = "⏸ Kaydı Duraklat";
-      document.getElementById("micStatus").textContent = "Kaydediliyor ve analiz ediliyor...";
-    }
+  if (!recording) startRecording();
+  else if (mediaRecorder && mediaRecorder.state === "recording") {
+    mediaRecorder.pause(); isPaused = true; pausedAt = Date.now();
+    stopLineAutoAdvance();
+    document.getElementById("recPill").classList.remove("live");
+    document.getElementById("btnRecToggle").textContent = "▶ Devam Et";
+    document.getElementById("micStatus").textContent = "Duraklatıldı";
+  } else if (mediaRecorder && mediaRecorder.state === "paused") {
+    if (audioCtx && audioCtx.state === "suspended") { try { audioCtx.resume(); } catch(e) {} }
+    if (isPaused) { totalPausedMs += Date.now() - pausedAt; isPaused = false; }
+    mediaRecorder.resume(); if (autoLine) startLineAutoAdvance();
+    document.getElementById("recPill").classList.add("live");
+    document.getElementById("btnRecToggle").textContent = "⏸ Kaydı Duraklat";
+    document.getElementById("micStatus").textContent = "Kaydediliyor ve analiz ediliyor...";
   }
 };
 document.getElementById("btnFinish").onclick = stopRecordingAndEvaluate;
 document.getElementById("btnBackLobby").onclick = () => {
-  recording = false;
-  isPaused = false;
-  stopLineAutoAdvance(); stopBeat(); clearInterval(timerInt); cancelAnimationFrame(rafId);
+  recording = false; isPaused = false;
+  stopLineAutoAdvance(); stopBacking(); clearInterval(timerInt); cancelAnimationFrame(rafId);
   document.getElementById("recPill").classList.remove("live");
   if (mediaRecorder && mediaRecorder.state !== "inactive") try { mediaRecorder.stop(); } catch(e) {}
   if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
   if (audioCtx) { try { audioCtx.close(); } catch(e) {} audioCtx = null; }
-  document.getElementById("ytFrame").src = "";
+  applyStageYt("", false);
   showScreen("scrLobby");
 };
-document.getElementById("btnSingAgain").onclick = enterStage;
+document.getElementById("btnSingAgain").onclick = () => enterStage(null);
 document.getElementById("btnGoHome").onclick = () => showScreen("scrLobby");
 
-/* ---------- Online Room (PeerJS) ---------- */
+/* ---------- Online Room (PeerJS Shared Stage & Leaderboard) ---------- */
 function genCode() {
   const ch = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let s = ""; for (let i = 0; i < 4; i++) s += ch[Math.floor(Math.random() * ch.length)];
@@ -1016,11 +1236,41 @@ function genCode() {
 function broadcastRoom(msg) {
   conns.forEach(c => { if (c.open) try { c.send(msg); } catch(e) {} });
 }
+function handleRoomMessage(d, fromConn) {
+  if (!d) return;
+  if (isHost && (d.t === "stageSync" || d.t === "score")) {
+    conns.forEach(oc => { if (oc !== fromConn && oc.open) try { oc.send(d); } catch(e) {} });
+  }
+  if (d.t === "join" && isHost) {
+    roomPlayers.push(String(d.nick || "Oyuncu").slice(0, 16));
+    document.getElementById("roomPlayersTxt").textContent = "Oyuncular: " + roomPlayers.join(", ");
+    broadcastRoom({ t:"roster", players: roomPlayers });
+    if (latestRoomSync) try { fromConn.send(latestRoomSync); } catch(e) {}
+  } else if (d.t === "roster") {
+    document.getElementById("roomPlayersTxt").textContent = "Oyuncular: " + d.players.join(", ");
+  } else if (d.t === "score") {
+    recordRoomScore({ singer: String(d.singer || "Oyuncu"), song: String(d.song || ""), score: Number(d.score) || 0 });
+  } else if (d.t === "stageSync") {
+    latestRoomSync = d;
+    const onStage = document.getElementById("scrStage").classList.contains("active");
+    if (onStage && !recording) {
+      const found = SONGS.find(s => s.id === d.songId);
+      if (found) selectedSong = found;
+      transposeSteps = d.transpose || 0;
+      document.getElementById("stSongTitle").textContent = d.title || selectedSong.title;
+      document.getElementById("stSinger").textContent = (d.singer || "Oyuncu") + " sahnede (Ortak Altyapı)";
+      renderChordDeck(bkOn ? curChordIdx : -1);
+      if ((d.ytId || "") !== activeYtId) applyStageYt(d.ytId || "", true);
+    } else if (!onStage) {
+      document.getElementById("roomWatchTxt").textContent = "🎤 " + (d.singer || "Oyuncu") + " sahnede: " + (d.title || "");
+      document.getElementById("roomWatchBanner").classList.add("show");
+    }
+  }
+}
+
 document.getElementById("btnHost").onclick = () => {
-  const code = genCode();
-  const nick = getNick();
-  roomPlayers = [nick];
-  isHost = true;
+  const code = genCode(); const nick = getNick();
+  roomPlayers = [nick]; isHost = true;
   document.getElementById("lobbyErr").textContent = "";
   document.getElementById("roomInfo").style.display = "block";
   document.getElementById("roomCodeTxt").textContent = code;
@@ -1029,13 +1279,7 @@ document.getElementById("btnHost").onclick = () => {
   peer = new Peer("bv-karaoke-" + code);
   peer.on("connection", c => {
     conns.push(c);
-    c.on("data", d => {
-      if (d && d.t === "join") {
-        roomPlayers.push(String(d.nick || "Oyuncu").slice(0, 16));
-        document.getElementById("roomPlayersTxt").textContent = "Oyuncular: " + roomPlayers.join(", ");
-        broadcastRoom({ t:"roster", players: roomPlayers });
-      }
-    });
+    c.on("data", d => handleRoomMessage(d, c));
   });
   peer.on("error", () => { document.getElementById("lobbyErr").textContent = "Oda kurulurken hata oluştu."; });
 };
@@ -1043,6 +1287,7 @@ document.getElementById("btnHost").onclick = () => {
 document.getElementById("btnJoin").onclick = () => {
   const code = (document.getElementById("inpCode").value || "").trim().toUpperCase();
   if (code.length < 4) { document.getElementById("lobbyErr").textContent = "4 haneli oda kodunu yaz."; return; }
+  isHost = false;
   document.getElementById("lobbyErr").textContent = "Bağlanılıyor...";
   if (peer) try { peer.destroy(); } catch(e) {}
   peer = new Peer();
@@ -1055,47 +1300,9 @@ document.getElementById("btnJoin").onclick = () => {
       document.getElementById("roomCodeTxt").textContent = code;
       c.send({ t:"join", nick: getNick() });
     });
-    c.on("data", d => {
-      if (d && d.t === "roster") {
-        document.getElementById("roomPlayersTxt").textContent = "Oyuncular: " + d.players.join(", ");
-      }
-    });
+    c.on("data", d => handleRoomMessage(d, c));
   });
   peer.on("error", () => { document.getElementById("lobbyErr").textContent = "Oda bulunamadı."; });
-};
-
-
-/* ---------- Synthesized Backing Beat (Web Audio) ---------- */
-let beatOn = false, beatInt = null, beatCtx = null, beatStep = 0;
-function stopBeat() {
-  beatOn = false;
-  if (beatInt) { clearInterval(beatInt); beatInt = null; }
-  const b = document.getElementById("btnBeat");
-  if (b) { b.classList.remove("on"); b.textContent = "🥁 Beat: Kapalı"; }
-}
-document.getElementById("btnBeat").onclick = () => {
-  if (beatOn) { stopBeat(); return; }
-  beatOn = true;
-  const b = document.getElementById("btnBeat");
-  b.classList.add("on"); b.textContent = "🥁 Beat: Açık";
-  if (!beatCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) beatCtx = new AC(); }
-  if (beatCtx && beatCtx.state === "suspended") beatCtx.resume();
-  beatStep = 0;
-  beatInt = setInterval(() => {
-    if (!beatCtx) return;
-    const t = beatCtx.currentTime;
-    const o = beatCtx.createOscillator(), g = beatCtx.createGain();
-    const isKick = beatStep % 4 === 0;
-    const isSnare = beatStep % 4 === 2;
-    o.type = isKick ? "sine" : "triangle";
-    o.frequency.setValueAtTime(isKick ? 125 : isSnare ? 260 : 880, t);
-    o.frequency.exponentialRampToValueAtTime(isKick ? 42 : 90, t + 0.09);
-    g.gain.setValueAtTime(isKick ? 0.22 : isSnare ? 0.12 : 0.05, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-    o.connect(g); g.connect(beatCtx.destination);
-    o.start(t); o.stop(t + 0.11);
-    beatStep++;
-  }, 280);
 };
 
 /* ---------- Help Modal ---------- */
@@ -1106,7 +1313,6 @@ document.getElementById("helpModal").onclick = e => { if (e.target.id === "helpM
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>if(typeof THREE==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');}</script>
 <script>
-
 (function(){
   try{
     const c = document.getElementById('stage3d');
@@ -1124,14 +1330,12 @@ document.getElementById("helpModal").onclick = e => { if (e.target.id === "helpM
     const p1 = new THREE.PointLight(0xff4d8d, 2.6, 28); p1.position.set(-5, 6, 4); sc.add(p1);
     const p2 = new THREE.PointLight(0x38bdf8, 2.6, 28); p2.position.set(5, 6, 4); sc.add(p2);
 
-    // Stage Floor
     const floor = new THREE.Mesh(
       new THREE.CylinderGeometry(10, 10, 0.4, 42),
       new THREE.MeshStandardMaterial({color:0x15102b, roughness:0.25, metalness:0.7})
     );
     floor.position.y = -0.2; sc.add(floor);
 
-    // 16 Neon 3D Equalizer Pillars
     const eqGeo = new THREE.BoxGeometry(0.45, 1, 0.45);
     const eqs = [];
     for(let i=0;i<16;i++){
@@ -1142,7 +1346,6 @@ document.getElementById("helpModal").onclick = e => { if (e.target.id === "helpM
       sc.add(m); eqs.push(m);
     }
 
-    // Floating 3D Studio Mic
     const mic = new THREE.Group();
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.48, 16, 16), new THREE.MeshStandardMaterial({color:0xe2e8f0, metalness:0.85, roughness:0.2, wireframe:true}));
     head.position.y = 3.1; mic.add(head);
@@ -1152,7 +1355,6 @@ document.getElementById("helpModal").onclick = e => { if (e.target.id === "helpM
     stand.position.y = 1.1; mic.add(stand);
     sc.add(mic);
 
-    // Sweeping Concert Spotlights
     const cones = [];
     [-4.5, 4.5].forEach((x,i)=>{
       const cone = new THREE.Mesh(
@@ -1162,7 +1364,6 @@ document.getElementById("helpModal").onclick = e => { if (e.target.id === "helpM
       cone.position.set(x, 6.5, -2.5); sc.add(cone); cones.push(cone);
     });
 
-    // Crowd Glowsticks
     const ptsGeo = new THREE.BufferGeometry();
     const pos = [], cols = [];
     for(let i=0;i<140;i++){
@@ -1196,7 +1397,6 @@ document.getElementById("helpModal").onclick = e => { if (e.target.id === "helpM
     requestAnimationFrame(anim);
   }catch(e){}
 })();
-
 </script>
 </body>
 </html>

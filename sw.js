@@ -1,5 +1,5 @@
-const CACHE = "babavance-v28";
-const SHELL = ["./", "./index.html", "./manifest.json", "./bv-sdk.js"];
+const CACHE = "babavance-v41";
+const SHELL = ["./", "./index.html", "./manifest.json", "./bv-sdk.js", "./bv-menu.css"];
 const ALLOWED_CDNS = ["cdnjs.cloudflare.com", "cdn.jsdelivr.net"];
 
 self.addEventListener("install", e => {
