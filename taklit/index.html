@@ -951,7 +951,15 @@ async function beginRecordingFlow(){
 
 async function startActualRecording(){
   try{
-    recStream = await navigator.mediaDevices.getUserMedia({ audio:true });
+    // echoCancellation/noiseSuppression/autoGainControl KAPALI: bunlar telefon-görüşmesi için
+    // ayarlanmış işlemciler, sesi "derinden/boğuk" çıkarıp tizleri kısıyor. Doğal ses için kapattık.
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false, channelCount:1, sampleRate:48000 }
+      });
+    } catch(e0) {
+      recStream = await navigator.mediaDevices.getUserMedia({ audio:true });
+    }
   }catch(e){
     recState = "error"; recError = "Mikrofon izni verilmedi ya da mikrofon bulunamadı. Bu turu atlayabilirsin.";
     render(); return;
