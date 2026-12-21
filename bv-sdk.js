@@ -9,14 +9,16 @@
     table: 'emerald',
     trail: 'gold',
     cardBack: 'classic',
-    confetti: 'classic'
+    confetti: 'classic',
+    goalFx: 'classic'
   };
 
   var VALID_COSMETICS = {
     table: ['emerald', 'cyber', 'royal', 'midnight'],
     trail: ['gold', 'plasma', 'emerald', 'crimson'],
     cardBack: ['classic', 'gold', 'cyber'],
-    confetti: ['classic', 'neon', 'gold']
+    confetti: ['classic', 'neon', 'gold'],
+    goalFx: ['classic', 'meteor', 'vortex', 'dragon', 'galaxy']
   };
 
   var DAILY_MODS = [
@@ -69,7 +71,8 @@
       table: DEFAULT_COSMETICS.table,
       trail: DEFAULT_COSMETICS.trail,
       cardBack: DEFAULT_COSMETICS.cardBack,
-      confetti: DEFAULT_COSMETICS.confetti
+      confetti: DEFAULT_COSMETICS.confetti,
+      goalFx: DEFAULT_COSMETICS.goalFx
     };
     try {
       var raw = lsGet(COSMETICS_KEY);

@@ -870,10 +870,12 @@ body.theme-emerald{
 .bv-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:13px 16px;margin:0 0 10px;border-radius:18px;background:linear-gradient(135deg,rgba(99,102,241,.26),rgba(56,189,248,.16));border:1.5px solid var(--rim);box-shadow:0 10px 26px -12px rgba(0,0,0,.45),inset 0 1px 0 var(--rim-hi)}
 .bv-hero h1{font-family:'Fredoka',sans-serif;font-size:18px;line-height:1.15;color:var(--ink);letter-spacing:-.02em}
 .bv-hero p{font-size:12px;color:var(--muted);margin-top:3px;font-weight:700}
-.bv-hero-cta{display:flex;gap:8px;flex-shrink:0}
-.bv-cta-3d,.bv-cta-pick{border:none;border-radius:12px;padding:9px 14px;font-family:'Fredoka',sans-serif;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:transform .12s,filter .12s}
+.bv-hero-cta{display:flex;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.bv-cta-3d,.bv-cta-pick,.bv-cta-shop{border:none;border-radius:12px;padding:9px 14px;font-family:'Fredoka',sans-serif;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:transform .12s,filter .12s}
 .bv-cta-3d{background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;box-shadow:0 4px 0 #312e81}
 .bv-cta-3d:active{transform:translateY(2px);box-shadow:0 2px 0 #312e81}
+.bv-cta-shop{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;box-shadow:0 4px 0 #9d174d}
+.bv-cta-shop:active{transform:translateY(2px);box-shadow:0 2px 0 #9d174d}
 .bv-cta-pick{background:rgba(255,255,255,.1);color:var(--ink);border:1px solid var(--line)}
 .quick-pick{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .quick-pick::-webkit-scrollbar{display:none}
@@ -1867,6 +1869,25 @@ body.web-mode .web-sidebar{
 .legal-foot{
   background:var(--glass);border:1px solid var(--line);border-radius:18px;box-shadow:var(--glass-hi);
 }
+/* ===== v28 Soft Streaming Look (override layer) ===== */
+html:not([data-theme="light"]):not([data-theme="cyber"]):not([data-theme="emerald"]){
+  --outer:#0b0c12; --bg:#0f1016; --bg-top:#171926; --panel:#161822; --panel-h:#1d2030;
+  --line:rgba(255,255,255,.07); --muted:#9aa0b8;
+}
+.logo{background:none !important; box-shadow:none !important; width:34px; height:34px; display:grid; place-items:center}
+.brand-name{letter-spacing:-.02em; font-weight:700}
+.tile, .hero-card, .ico-btn, .nick-pill, .coin-pill, .search-box{box-shadow:0 6px 18px -10px rgba(0,0,0,.55) !important}
+.tile{border:1px solid rgba(255,255,255,.08) !important; border-radius:16px !important; transition:transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease, border-color .25s ease}
+.tile:hover{transform:translateY(-3px) scale(1.035); z-index:3; box-shadow:0 16px 34px -14px rgba(0,0,0,.7) !important; border-color:rgba(255,255,255,.2) !important}
+.bv-hero{border-radius:22px !important; border:1px solid rgba(255,255,255,.08) !important; box-shadow:0 18px 40px -22px rgba(0,0,0,.75) !important}
+.bv-hero h1{letter-spacing:-.03em}
+.bv-hero-cta button{border-radius:999px !important; box-shadow:none !important; transition:transform .18s ease, background .18s ease}
+.bv-hero-cta button:hover{transform:scale(1.04)}
+#btnRand3d{background:#fff !important; color:#0f1016 !important}
+.shelf-head{margin-top:6px}
+.shelf-title{font-size:17px; letter-spacing:-.02em}
+.shelf-more{opacity:.75; transition:opacity .2s}.shelf-more:hover{opacity:1}
+.carousel,.recent-row{scroll-behavior:smooth}
 </style>
 <script src="bv-sdk.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
@@ -1924,7 +1945,7 @@ body.web-mode .web-sidebar{
 
   <header class="app-bar">
     <a class="brand" href="index.html">
-      <div class="logo">B</div>
+      <div class="logo"><svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true"><defs><linearGradient id="bvLg" x1="0" y1="0" x2="36" y2="36"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs><rect width="36" height="36" rx="10" fill="url(#bvLg)"/><path d="M11 10h9.5c3 0 5 1.7 5 4.3 0 1.8-1 3.1-2.5 3.6 2 .5 3.2 2 3.2 4.1 0 3-2.3 5-5.7 5H11V10zm4.4 6.5h4.2c1.2 0 1.9-.6 1.9-1.6s-.7-1.5-1.9-1.5h-4.2v3.1zm0 7.1h4.8c1.4 0 2.2-.7 2.2-1.8 0-1.2-.8-1.9-2.2-1.9h-4.8v3.7z" fill="#fff"/></svg></div>
       <span class="brand-name">Babavance</span>
     </a>
     <div class="bar-actions">
@@ -1961,10 +1982,11 @@ body.web-mode .web-sidebar{
   <main class="feed">
     <section class="bv-hero" id="bvHero">
       <div>
-        <h1>Kurulumsuz, Ücretsiz 73 Oyun</h1>
-        <p id="heroStats">73 oyun · 46 gerçek 3D · Seçkin Koleksiyon &amp; Günlük Arenalar</p>
+        <h1>Kurulumsuz, Ücretsiz 74 Oyun</h1>
+        <p id="heroStats">74 oyun · 47 gerçek 3D · Seçkin Koleksiyon &amp; Günlük Arenalar</p>
       </div>
       <div class="bv-hero-cta">
+        <button class="bv-cta-shop" id="btnShopHero" type="button">🛍️ Mağaza</button>
         <button class="bv-cta-3d" id="btnRand3d" type="button">🧊 Rastgele 3D</button>
         <button class="bv-cta-pick" id="btnHeroMood" type="button">✨ 10 sn'de Seç</button>
       </div>
@@ -2272,6 +2294,7 @@ body.web-mode .web-sidebar{
         <option value="bilardo.html">🎱 3D Mobil Bilardo</option>
           <option value="okey3d.html">🀄 3D Okey (Istakalı)</option>
           <option value="turbofutbol3d.html">🚀 3D Turbo Futbol</option>
+          <option value="kutuacma.html">📦 3D Garaj Paket Açma</option>
           <option value="sumo3d.html">🥊 Çarpışan Sumo 3D</option>
           <option value="kafatopu.html">⚽ Süper Kafa Futbolu</option>
           <option value="diskfutbol.html">⚽ Disk Futbol Arena</option>
@@ -2487,6 +2510,8 @@ const GAMES = {
       icon:'<rect x="4" y="4" width="16" height="3.2" rx="1.5" fill="#fff"/><rect x="4" y="10.4" width="12" height="3.2" rx="1.5" fill="#e0f2fe"/><rect x="4" y="16.8" width="8" height="3.2" rx="1.5" fill="#bae6fd"/>' },
     { featured:true, is3d:true, badge:"YENİ 3D", href:"turbofutbol3d.html", title:"3D Turbo Futbol", sub:"Roketli araba & dev top arenası!", players:"1-4", c1:"#38bdf8", c2:"#f97316", lip:"#c2410c",
       icon:'<circle cx="12" cy="12" r="9" fill="#fff"/><path d="M12 5l4 7h-3v7l-4-7h3z" fill="#f97316"/>' },
+    { featured:true, is3d:true, badge:"YENİ 3D", href:"kutuacma.html", title:"3D Garaj Paket Açma", sub:"5 nadirlikte 24 süper araba walkout!", players:"1", c1:"#f59e0b", c2:"#7c3aed", lip:"#5b21b6",
+      icon:'<rect x="4" y="8" width="16" height="12" rx="2" fill="#fff"/><path d="M4 12h16M12 8v12" stroke="#7c3aed" stroke-width="1.8"/><path d="M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0" fill="none" stroke="#fde047" stroke-width="1.8" stroke-linecap="round"/>' },
     { featured:true, is3d:true, badge:"YENİ 3D", href:"sumo3d.html", title:"Çarpışan Sumo 3D", sub:"Daralan 3D arena, Dash & 4'lü kaos!", players:"1-2", c1:"#f97316", c2:"#dc2626", lip:"#991b1b",
       icon:'<circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="#fff"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="#fde047" stroke-width="2" stroke-linecap="round"/>' },
     { featured:true, badge:"YENİ", href:"kafatopu.html", title:"Süper Kafa Futbolu", sub:"Güçlendirmeli 1v1 & 2P kafa topu!", players:"1-2", c1:"#22c55e", c2:"#0284c7", lip:"#0369a1",
@@ -2582,7 +2607,7 @@ window.BV_DYNAMIC = (function(){
   ];
 
   const EMOJI_MAP = {
-    'blackjack3d.html':'🃏','bilardo.html':'🎱','okey3d.html':'🀄','sumo3d.html':'🥊','kafatopu.html':'⚽','turbofutbol3d.html':'🚀','diskfutbol.html':'⚽','penalti3d.html':'⚽','futbol.html':'⚽',
+    'blackjack3d.html':'🃏','bilardo.html':'🎱','okey3d.html':'🀄','kutuacma.html':'📦','sumo3d.html':'🥊','kafatopu.html':'⚽','turbofutbol3d.html':'🚀','diskfutbol.html':'⚽','penalti3d.html':'⚽','futbol.html':'⚽',
     'tavla3d.html':'🎲','golf3d.html':'⛳','pinpon3d.html':'🏓','helix3d.html':'🌀','okculuk3d.html':'🏹',
     'boks3d.html':'🥊','tank3d.html':'🛡️','meyve3d.html':'🍉','satranc3d.html':'♟️','uzay3d.html':'🚀',
     'kosu3d.html':'🏃‍♂️','drift3d.html':'🏎️','araba3d.html':'🏎️','blok3d.html':'🧱','dart3d.html':'🎯',
@@ -3226,6 +3251,10 @@ render();
       {id:'cos_trail_gold',     cat:'cosmetic', slot:'trail',    val:'gold',     slotLabel:'3D İz Efekti',name:'👑 Altın Parıltı İzi',        price:650,  desc:'3D oyunlarda altın ışıltı izi'},
       {id:'cos_card_gold',      cat:'cosmetic', slot:'cardBack', val:'gold',     slotLabel:'Kart Arkası', name:'✨ Siyah-Altın Kraliyet Destesi', price:500, desc:'3D kart oyunlarında altın deste'},
       {id:'cos_card_cyber',     cat:'cosmetic', slot:'cardBack', val:'cyber',    slotLabel:'Kart Arkası', name:'⚡ Siber Neon Deste',         price:550,  desc:'3D kart oyunlarında neon deste'},
+      {id:'gfx_meteor',         cat:'cosmetic', slot:'goalFx',   val:'meteor',   slotLabel:'Gol Sevinci', name:'☄️ Meteor Yağmuru',           price:350,  desc:'Turbo Futbol gol sevinci: gökyüzünden alevli meteorlar!'},
+      {id:'gfx_vortex',         cat:'cosmetic', slot:'goalFx',   val:'vortex',   slotLabel:'Gol Sevinci', name:'🌀 Kara Delik Girdabı',       price:550,  desc:'Turbo Futbol gol sevinci: mor çekim girdabı patlaması!'},
+      {id:'gfx_dragon',         cat:'cosmetic', slot:'goalFx',   val:'dragon',   slotLabel:'Gol Sevinci', name:'🐉 Ejderha Alevi',            price:750,  desc:'Turbo Futbol gol sevinci: yükselen altın-kırmızı alev sütunu!'},
+      {id:'gfx_galaxy',         cat:'cosmetic', slot:'goalFx',   val:'galaxy',   slotLabel:'Gol Sevinci', name:'🌌 Süpernova Galaksi',        price:1000, desc:'Turbo Futbol gol sevinci: kozmik çift halka & yıldız fırtınası!'},
       // Profile & Leaderboard Titles
       {id:'t_caylak',   cat:'title', slotLabel:'Ünvan', name:'☕ Kahvehane Ustası', price:250,  desc:'Lider tablosunda ünvan'},
       {id:'t_discord',  cat:'title', slotLabel:'Ünvan', name:'🎧 Discord Efsanesi', price:400,  desc:'Gece 03:00 tayfa rozeti'},
@@ -3661,6 +3690,7 @@ render();
     bindOpen('btnLbTop', openLeaderboard);
     bindOpen('wsLb', openLeaderboard);
     bindOpen('btnCoinTop', () => { renderShop(); document.getElementById('shopModal').classList.add('open'); });
+    bindOpen('btnShopHero', () => { renderShop(); document.getElementById('shopModal').classList.add('open'); });
     bindOpen('wsShop', () => { renderShop(); document.getElementById('shopModal').classList.add('open'); });
     bindOpen('btnLbShop', () => {
       document.getElementById('lbModal').classList.remove('open');
@@ -4691,7 +4721,7 @@ render();
       {
         title: '🔥 En Yeni & Popüler 3D',
         moreFilter: '3d',
-        hrefs: ['turbofutbol3d.html','sumo3d.html','kafatopu.html','diskfutbol.html','halisaha.html','penalti3d.html','okey3d.html','satranc3d.html']
+        hrefs: ['turbofutbol3d.html','kutuacma.html','sumo3d.html','kafatopu.html','diskfutbol.html','halisaha.html','penalti3d.html','okey3d.html','satranc3d.html']
       },
       {
         title: '👥 Arkadaşlarla Gece',
