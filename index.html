@@ -3108,6 +3108,81 @@ body.web-mode .search-drawer.open{display:block !important}
 .shelf-title{font-size:18px !important;font-weight:700 !important;letter-spacing:-.025em !important}
 .shelves-wrap{gap:30px !important}
 .recent-sec,.recent{margin-bottom:22px !important}
+
+/* ===== v42 Mobile Ergonomics & Fullscreen Stage ===== */
+html, body {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+button, a, .tile, .sub-pill, .rec-chip, .gs-btn, .gs-back {
+  touch-action: manipulation;
+}
+.shelf-row {
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.shelf-row .tile {
+  scroll-snap-align: start;
+}
+.gs-bar-toggle {
+  display: none;
+  position: fixed;
+  top: max(6px, env(safe-area-inset-top));
+  right: 8px;
+  z-index: 1005;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(10,14,26,.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: .82;
+}
+#gameStage.gs-bar-collapsed .gs-bar { display: none !important; }
+@media (max-width: 900px), (pointer: coarse) {
+  #gameStage.open.gs-bar-collapsed .gs-bar-toggle { display: flex !important; }
+}
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px !important; }
+  .sub-pill {
+    min-height: 40px !important;
+    padding: 8px 14px !important;
+    font-size: 13px !important;
+    display: inline-flex;
+    align-items: center;
+  }
+  .rec-chip { min-height: 38px; padding: 8px 13px; }
+  .modal {
+    max-height: 88dvh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    width: calc(100vw - 24px) !important;
+  }
+  .gs-bar {
+    padding: max(4px, env(safe-area-inset-top)) 8px 4px !important;
+    gap: 6px !important;
+    min-height: 44px;
+  }
+  .gs-back {
+    padding: 7px 11px !important;
+    min-height: 36px;
+    font-size: 12px !important;
+  }
+  .gs-title { font-size: 13.5px !important; max-width: 40vw; }
+  .gs-btn { min-width: 36px; height: 36px !important; padding: 0 9px !important; }
+  #gsFinish, #gsExt { display: none !important; }
+  #gsCoinPill { font-size: 11.5px !important; padding: 4px 8px !important; }
+}
+@media (max-height: 500px) and (pointer: coarse) {
+  .gs-bar { min-height: 36px !important; padding: 2px 8px !important; }
+}
 </style>
 <script src="bv-sdk.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
@@ -3374,10 +3449,12 @@ body.web-mode .search-drawer.open{display:block !important}
       <span class="gs-coin" id="gsCoinPill">🪙 500</span>
       <button class="gs-btn" id="gsFinish" type="button" title="Lobiye Dön">🏠 Lobiye Dön</button>
       <button class="gs-btn" id="gsReload" type="button" title="Yenile">🔄</button>
+      <button class="gs-btn" id="gsHideBar" type="button" title="Üst Barı Gizle">▲</button>
       <button class="gs-btn" id="gsFull" type="button" title="Tam Ekran"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
       <a class="gs-btn" id="gsExt" href="#" target="_blank" rel="noopener" title="Yeni Sekme">↗</a>
     </div>
   </div>
+  <button class="gs-bar-toggle" id="gsBarToggle" type="button" aria-label="Menüyü Göster" title="Menüyü Göster">☰</button>
   <div class="gs-loader" id="gsLoader"><div class="gs-spin"></div><span>Oyun Yükleniyor...</span></div>
   <iframe class="gs-frame" id="gsFrame" allow="autoplay; microphone; fullscreen; encrypted-media"></iframe>
 </div>
@@ -6290,6 +6367,19 @@ render();
     // 2. Game Stage Loading Spinner + Auto-hide duplicate in-game back button inside iframe
     const frame = document.getElementById('gsFrame');
     const loader = document.getElementById('gsLoader');
+    const stageEl = document.getElementById('gameStage');
+    const hideBarBtn = document.getElementById('gsHideBar');
+    const barToggleBtn = document.getElementById('gsBarToggle');
+    const gsBackBtn = document.getElementById('gsBack');
+    if(stageEl && hideBarBtn){
+      hideBarBtn.addEventListener('click', () => stageEl.classList.add('gs-bar-collapsed'));
+    }
+    if(stageEl && barToggleBtn){
+      barToggleBtn.addEventListener('click', () => stageEl.classList.remove('gs-bar-collapsed'));
+    }
+    if(stageEl && gsBackBtn){
+      gsBackBtn.addEventListener('click', () => stageEl.classList.remove('gs-bar-collapsed'));
+    }
     if(frame && loader){
       document.addEventListener('click', e => {
         const a = e.target.closest('a[href]');
@@ -6313,6 +6403,34 @@ render();
                 el.style.display = 'none';
               }
             });
+            if(!doc.getElementById('bv-mob-ux')){
+              let vp = doc.querySelector('meta[name="viewport"]');
+              if(!vp && doc.head){
+                vp = doc.createElement('meta');
+                vp.name = 'viewport';
+                doc.head.appendChild(vp);
+              }
+              if(vp){
+                vp.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+              }
+              const st = doc.createElement('style');
+              st.id = 'bv-mob-ux';
+              st.textContent = [
+                'html, body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }',
+                'canvas { touch-action: none; }',
+                'button, a, [role="button"] { touch-action: manipulation; }',
+                'body { -webkit-user-select: none; user-select: none; }',
+                'input, textarea, select { -webkit-user-select: text; user-select: text; }',
+                '@media (max-width: 900px), (pointer: coarse) {',
+                '  input, textarea, select { font-size: 16px !important; }',
+                '  .overlay > *, .modal-backdrop > *, .modal-bg > *, .modal-card, .start-card { max-height: 90dvh !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; max-width: calc(100vw - 20px) !important; box-sizing: border-box !important; }',
+                '  .primary-btn, .secondary-btn, .start-btn, .btn-start, .btn-main, .btn-primary, .seg-btn, .mode-btn, .opt-btn, .pill-btn { min-height: 44px; }',
+                '  .m-btn, .mob-btn, .act-btn, .touch-btn { min-width: 56px; min-height: 50px; touch-action: none; }',
+                '  .joy-zone, .joy-base, #joystick-zone { touch-action: none; }',
+                '}'
+              ].join('\n');
+              if(doc.head) doc.head.appendChild(st);
+            }
           }
         }catch(_){}
       });

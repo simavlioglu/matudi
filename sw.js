@@ -1,4 +1,4 @@
-const CACHE = "babavance-v41";
+const CACHE = "babavance-v42";
 const SHELL = ["./", "./index.html", "./manifest.json", "./bv-sdk.js", "./bv-menu.css"];
 const ALLOWED_CDNS = ["cdnjs.cloudflare.com", "cdn.jsdelivr.net"];
 
