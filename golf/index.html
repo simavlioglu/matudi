@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Mini Golf Turnuvası</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg0:#0a1f14; --bg1:#0e3322; --bg2:#06140d;
+  --pA:#4ade80; --pB:#ffd166; --gold:#ffd166; --gold2:#ffb703;
+  --good:#2ec4b6; --bad:#ff4d6d; --ink:#eefff4;
+  --panel:rgba(8,30,18,.72); --panel2:rgba(16,50,30,.55); --glass-b:rgba(255,255,255,.14);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0; font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif; color:var(--ink);
+  background:
+    radial-gradient(circle at 10% 0%, rgba(74,222,128,.25), transparent 50%),
+    radial-gradient(circle at 90% 15%, rgba(255,209,102,.18), transparent 45%),
+    linear-gradient(170deg,var(--bg0),var(--bg1) 55%,var(--bg2));
+  min-height:100%; overflow-x:hidden;
+}
+#app{max-width:520px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; position:relative; padding-bottom:14px;}
+.topbar{display:flex; align-items:center; justify-content:space-between; padding:10px 12px 2px;}
+.backlink{color:var(--gold); text-decoration:none; font-size:13px; font-weight:700; opacity:.9; display:flex; align-items:center; gap:4px;}
+.backlink:active{opacity:.5;}
+.icon-btn{background:var(--panel2); border:1px solid var(--glass-b); color:var(--gold); width:36px;height:36px;border-radius:50%; font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer;}
+.icon-btn:active{transform:scale(.92);}
+.hidden{display:none !important;}
+.screen{padding:8px 16px 30px; flex:1; display:flex; flex-direction:column; animation:fadein .35s ease;}
+@keyframes fadein{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+h1.logo{
+  text-align:center; font-size:32px; margin:10px 0 2px; letter-spacing:.5px; font-weight:900;
+  background:linear-gradient(90deg,var(--pA),var(--gold),#22d3ee);
+  background-size:200% auto; -webkit-background-clip:text; background-clip:text; color:transparent;
+  animation:shine 5s linear infinite;
+}
+@keyframes shine{to{background-position:200% center;}}
+.subtitle{text-align:center; color:#bdf5d2; font-size:13px; margin-bottom:16px; opacity:.85;}
+.card-panel{
+  background:var(--panel); border:1px solid var(--glass-b); border-radius:18px;
+  padding:16px; box-shadow:0 10px 30px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(8px); margin-bottom:14px;
+}
+input[type=text]{
+  width:100%; padding:13px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.18);
+  background:rgba(0,0,0,.3); color:var(--ink); font-size:16px; outline:none;
+}
+input[type=text]:focus{border-color:var(--pA);}
+label.field-label{font-size:12px; color:#bdf5d2; margin:0 0 6px 2px; display:block; font-weight:700; text-transform:uppercase; letter-spacing:.5px;}
+.btn{
+  display:block; width:100%; text-align:center; border:none; border-radius:14px; padding:15px 16px;
+  font-size:16px; font-weight:800; cursor:pointer; margin-top:10px; transition:transform .1s;
+  box-shadow:0 6px 16px rgba(0,0,0,.35);
+}
+.btn:active{transform:scale(.97);}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2)); color:#07140d;}
+.btn-felt{background:rgba(255,255,255,.08); color:var(--ink); border:1px solid var(--glass-b);}
+.btn-ghost{background:transparent; color:var(--pA); border:1px solid rgba(74,222,128,.4); box-shadow:none;}
+.btn:disabled{opacity:.4; cursor:not-allowed; transform:none;}
+.tabbar{display:flex; gap:8px; margin-bottom:14px;}
+.tabbar button{flex:1; padding:10px; border-radius:12px; border:1px solid var(--glass-b); background:rgba(0,0,0,.25); color:#bdf5d2; font-weight:700; cursor:pointer;}
+.tabbar button.active{background:linear-gradient(135deg,var(--pA),#1aa672); color:#06220f; border-color:transparent;}
+.err{color:var(--bad); font-size:13px; margin-top:8px; min-height:16px;}
+.hint{color:#8fcda7; font-size:12px; margin-top:6px; text-align:center;}
+.code-display{
+  font-size:40px; letter-spacing:10px; text-align:center; font-weight:900; color:var(--gold);
+  background:rgba(0,0,0,.3); border-radius:14px; padding:14px 8px; margin:10px 0; border:1px dashed rgba(255,209,102,.5);
+}
+.player-list{list-style:none; margin:0; padding:0;}
+.player-list li{display:flex; align-items:center; gap:10px; padding:10px 12px; background:rgba(0,0,0,.22); border-radius:12px; margin-bottom:8px; font-weight:700;}
+.avatar{width:32px;height:32px;border-radius:50%; display:flex;align-items:center;justify-content:center; font-size:14px; font-weight:900; border:2px solid rgba(255,255,255,.2); color:#06220f; flex-shrink:0;}
+.crown{color:var(--gold); margin-left:auto; font-size:16px;}
+.loading{display:flex; align-items:center; justify-content:center; gap:10px; padding:20px; color:#bdf5d2;}
+.spinner{width:22px;height:22px;border-radius:50%; border:3px solid rgba(255,255,255,.15); border-top-color:var(--pA); animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.link-row{display:flex; gap:8px; margin-top:8px;}
+.link-row input{flex:1; font-size:12px; padding:10px;}
+.link-row button{width:auto; padding:0 14px; margin:0;}
+.stepper{display:flex; align-items:center; justify-content:center; gap:14px; margin:8px 0;}
+.stepper button{width:40px;height:40px; border-radius:50%; border:none; background:var(--panel2); color:var(--gold); font-size:20px; font-weight:800; cursor:pointer;}
+.stepper .val{font-size:22px; font-weight:900; min-width:34px; text-align:center;}
+.round-badge{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12.5px; color:#bdf5d2; font-weight:700;}
+.cat-badge{background:rgba(0,0,0,.3); padding:4px 12px; border-radius:20px; border:1px solid var(--glass-b);}
+.arena-wrap{position:relative; border-radius:16px; overflow:hidden; border:2px solid rgba(74,222,128,.35); box-shadow:0 14px 34px rgba(0,0,0,.45); margin-bottom:10px; background:#0b2a1a; touch-action:none;}
+#golfCanvas{display:block; width:100%; height:auto;}
+.turn-banner{text-align:center; font-weight:800; font-size:14px; margin-bottom:8px; padding:8px; border-radius:12px; background:rgba(0,0,0,.25);}
+.turn-banner.me{background:linear-gradient(90deg,rgba(255,209,102,.25),rgba(0,0,0,.2)); border:1px solid var(--gold);}
+.power-wrap{margin-bottom:8px;}
+.power-track{height:16px; background:rgba(255,255,255,.1); border-radius:10px; overflow:hidden;}
+.power-fill{height:100%; width:0%; background:linear-gradient(90deg,#4ade80,#ffd166,#ff4d6d); border-radius:10px; transition:width .05s linear;}
+.scorerow{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;}
+.scorechip{display:flex; align-items:center; gap:6px; background:rgba(0,0,0,.3); border-radius:20px; padding:5px 10px; font-size:12px; font-weight:800; border:1px solid var(--glass-b);}
+.scorechip .dot{width:10px;height:10px;border-radius:50%;}
+.scorechip.done{opacity:.55;}
+.scoreboard{list-style:none; margin:0; padding:0;}
+.scoreboard li{display:flex; align-items:center; gap:10px; background:rgba(0,0,0,.22); border-radius:12px; padding:10px 12px; margin-bottom:8px;}
+.scoreboard li.top{background:linear-gradient(90deg,rgba(255,209,102,.2),rgba(0,0,0,.18)); border:1px solid var(--gold);}
+.pill{padding:3px 9px; border-radius:20px; font-size:11px; font-weight:700; background:rgba(255,255,255,.1); margin-left:auto;}
+.modal-overlay{position:fixed; inset:0; background:rgba(0,0,0,.65); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px; backdrop-filter:blur(2px);}
+.modal{background:linear-gradient(180deg,#0e3322,#061409); border:1px solid rgba(255,209,102,.3); border-radius:18px; padding:20px; max-width:440px; width:100%; max-height:84vh; overflow-y:auto; box-shadow:0 20px 50px rgba(0,0,0,.6);}
+.modal h2{margin-top:0; color:var(--gold); font-size:20px;}
+.modal p, .modal li{font-size:14px; line-height:1.5; color:#eefff4;}
+.modal ul{padding-left:20px;}
+.toast{
+  position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:rgba(5,15,9,.95); color:var(--ink);
+  padding:12px 20px; border-radius:14px; border:1px solid rgba(255,209,102,.4); font-weight:700; z-index:60; max-width:90%;
+  text-align:center; box-shadow:0 10px 24px rgba(0,0,0,.5); animation:toastin .25s ease;
+}
+@keyframes toastin{from{opacity:0; transform:translate(-50%,10px);}to{opacity:1; transform:translate(-50%,0);}}
+.confetti{position:fixed; inset:0; pointer-events:none; z-index:40; overflow:hidden;}
+.confetti span{position:absolute; top:-10px; width:8px;height:14px; opacity:.9; animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg); opacity:.3;}}
+footer.credit{text-align:center; font-size:10.5px; color:#4f8064; margin-top:auto; padding-top:14px;}
+::-webkit-scrollbar{width:6px;} ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2); border-radius:4px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <a class="backlink" href="../index.html">&larr; Oyunlar</a>
+    <div style="display:flex; gap:8px;">
+      <button class="icon-btn" id="btnRules" title="Kurallar">?</button>
+      <button class="icon-btn" id="btnSound" title="Ses">🔊</button>
+    </div>
+  </div>
+
+  <div class="screen" id="scr-lobi">
+    <h1 class="logo">⛳ Mini Golf Turnuvası</h1>
+    <div class="subtitle">Sırayla vur, en az vuruşla bitir</div>
+    <div class="card-panel">
+      <label class="field-label">Adın</label>
+      <input type="text" id="inpName" maxlength="14" placeholder="Oyunda görünecek isim">
+    </div>
+    <div class="card-panel">
+      <div class="tabbar">
+        <button id="tabHost" class="active">Oda Kur</button>
+        <button id="tabJoin">Odaya Katıl</button>
+      </div>
+      <div id="paneHost">
+        <p class="hint">Yeni bir oda aç, kodu arkadaşlarınla paylaş.</p>
+        <button class="btn btn-gold" id="btnHost">Odayı Kur</button>
+      </div>
+      <div id="paneJoin" class="hidden">
+        <label class="field-label">Oda Kodu</label>
+        <input type="text" id="inpCode" maxlength="8" placeholder="ör. PARTI" style="text-transform:uppercase; letter-spacing:4px; text-align:center; font-weight:800;">
+        <button class="btn btn-gold" id="btnJoin">Odaya Katıl</button>
+      </div>
+      <div class="err" id="lobiErr"></div>
+      <div class="loading hidden" id="lobiLoading"><div class="spinner"></div><span>Bağlanılıyor…</span></div>
+    </div>
+    <div class="card-panel">
+      <p class="hint">İnternet ya da arkadaş yok mu? Hiç sorun değil:</p>
+      <button class="btn btn-felt" id="btnSolo">🤖 Botlarla Tek Başına Dene</button>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="scr-oda">
+    <h1 class="logo" style="font-size:26px;">Oda Hazır</h1>
+    <div class="card-panel">
+      <div class="code-display" id="odaKod">----</div>
+      <div class="link-row">
+        <input type="text" id="inpInviteLink" readonly>
+        <button class="btn btn-ghost" id="btnCopyLink" style="margin:0;">Kopyala</button>
+      </div>
+      <div class="hint">Ev sahibi telefonu ekranı açık tutsun 💡</div>
+    </div>
+    <div class="card-panel">
+      <label class="field-label">Katılımcılar</label>
+      <ul class="player-list" id="odaOyuncular"></ul>
+    </div>
+    <div id="odaHostPanel"></div>
+    <div id="odaBeklemeNotu" class="hint hidden">Ev sahibinin oyunu başlatması bekleniyor…</div>
+  </div>
+
+  <div class="screen hidden" id="scr-kurulum">
+    <h1 class="logo" style="font-size:24px;">Oyunu Ayarla</h1>
+    <div class="card-panel">
+      <label class="field-label">Delik Sayısı</label>
+      <div class="stepper"><button id="turMinus">−</button><div class="val" id="turVal">7</div><button id="turPlus">+</button></div>
+    </div>
+    <div class="card-panel hidden" id="ayarBot">
+      <label class="field-label">Bot Sayısı</label>
+      <div class="stepper"><button id="botMinus">−</button><div class="val" id="botVal">2</div><button id="botPlus">+</button></div>
+    </div>
+    <button class="btn btn-gold" id="btnBaslat">Oyunu Başlat</button>
+    <button class="btn btn-ghost" id="btnKuralGorSetup">Kuralları Gör</button>
+  </div>
+
+  <div class="screen hidden" id="scr-bekleme-setup">
+    <h1 class="logo" style="font-size:24px;">Hazırlanıyor…</h1>
+    <div class="card-panel" style="text-align:center;">
+      <div class="loading"><div class="spinner"></div><span>Ev sahibi oyunu ayarlıyor…</span></div>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="scr-oyun">
+    <div class="round-badge">
+      <span id="holeNo">Delik 1 / 7</span>
+      <span class="cat-badge" id="parBadge">Par 3</span>
+    </div>
+    <div class="scorerow" id="liveScores"></div>
+    <div class="turn-banner" id="turnBanner">Bekleniyor…</div>
+    <div class="arena-wrap">
+      <canvas id="golfCanvas" width="300" height="520"></canvas>
+    </div>
+    <div class="power-wrap">
+      <div class="power-track"><div class="power-fill" id="powerFill"></div></div>
+    </div>
+    <div class="hint" id="aimHint">Topu sürükleyip bırak, vuruş yönünü ve gücünü ayarla</div>
+  </div>
+
+  <div class="screen hidden" id="scr-delik-sonu">
+    <h1 class="logo" style="font-size:26px;">🏁 Delik Bitti</h1>
+    <div class="card-panel" id="delikOzet" style="text-align:center;"></div>
+    <div class="card-panel">
+      <ul class="scoreboard" id="delikListe"></ul>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="scr-skor">
+    <h1 class="logo" style="font-size:28px;">🏆 Final</h1>
+    <div class="card-panel" id="skorOzet" style="text-align:center;"></div>
+    <div class="card-panel">
+      <ul class="scoreboard" id="skorListe"></ul>
+    </div>
+    <button class="btn btn-gold" id="btnTekrarOyna">Tekrar Oyna</button>
+    <button class="btn btn-ghost" id="btnLobiyeDon">Lobiye Dön</button>
+  </div>
+
+  <div class="screen hidden" id="scr-koptu">
+    <h1 class="logo" style="font-size:24px;">Bağlantı Koptu</h1>
+    <div class="card-panel" id="koptuMetin" style="text-align:center;">Ev sahibi odadan ayrıldı.</div>
+    <button class="btn btn-gold" id="btnKoptuGeri">Lobiye Dön</button>
+  </div>
+
+  <footer class="credit">Mini Golf Turnuvası · hesapsız, linkle oynanır</footer>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+/* ======================================================================
+ * 1) Net kütüphanesi (net.js içeriği AYNEN kopyalandı)
+ * ==================================================================== */
+const Net = (() => {
+  let gid = "oyun", peer = null, hostConn = null, conns = {}, myId = null, hostId = null, roomCode = null;
+  let amHost = false, myName = "", mine = {}, roster = [], state = null, secretObj = null;
+  const L = { update: [], action: [], whisper: [], close: [], topics: {} };
+  const PREFIX = "dcoyun-v1-";
+  const clean = (s, n = 16) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, n);
+  const fire = (arr, ...a) => arr.forEach(fn => { try { fn(...a); } catch (e) { console.error(e); } });
+  const pid = code => PREFIX + gid + "-" + String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+  function init(gameId) { gid = String(gameId || "oyun").toLowerCase().replace(/[^a-z0-9]/g, ""); return typeof Peer !== "undefined"; }
+
+  function makePeer(id) {
+    return new Promise((res, rej) => {
+      if (typeof Peer === "undefined") return rej(new Error("Bağlantı kütüphanesi yüklenemedi. İnternetini kontrol et."));
+      const p = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 });
+      const t = setTimeout(() => { rej(new Error("Sunucuya bağlanılamadı, tekrar dene.")); try { p.destroy(); } catch (e) {} }, 15000);
+      p.on("open", i => { clearTimeout(t); res(p); });
+      p.on("error", e => { clearTimeout(t); rej(e); });
+    });
+  }
+
+  /* ---------- host ---------- */
+  function rosterPublic() { return roster.map(r => ({ peer: r.peer, name: r.name, mine: r.mine || {} })); }
+  function broadcast(msg, except) { Object.entries(conns).forEach(([id, c]) => { if (id !== except && c.open) { try { c.send(msg); } catch (e) {} } }); }
+  function sendRoster() { broadcast({ k: "r", r: rosterPublic() }); fire(L.update); }
+
+  async function host(name, code) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = true;
+    let tries = code ? 1 : 6, last;
+    while (tries-- > 0) {
+      const c = code ? String(code).toUpperCase() : randomCode();
+      try { peer = await makePeer(pid(c)); roomCode = c; break; }
+      catch (e) { last = e; if (e && e.type === "unavailable-id") { if (code) throw new Error("Bu kodla zaten bir oda var."); continue; } throw new Error(e && e.message || "Oda kurulamadı"); }
+    }
+    if (!peer) throw last || new Error("Oda kurulamadı");
+    myId = peer.id; hostId = myId;
+    roster = [{ peer: myId, name: myName, mine }];
+    peer.on("connection", conn => {
+      conn.on("open", () => {
+        conn.on("data", d => onHostData(conn, d));
+      });
+      conn.on("close", () => dropPeer(conn.peer));
+      conn.on("error", () => dropPeer(conn.peer));
+    });
+    peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    fire(L.update);
+    return roomCode;
+  }
+  function dropPeer(id) {
+    if (!conns[id]) return;
+    delete conns[id]; roster = roster.filter(r => r.peer !== id);
+    fire(L.action, id, { t: "_leave" }); sendRoster();
+  }
+  function onHostData(conn, d) {
+    if (!d || typeof d !== "object") return;
+    const id = conn.peer;
+    if (d.k === "hello") {
+      if (roster.length >= 16) { try { conn.send({ k: "full" }); } catch (e) {} setTimeout(() => conn.close(), 300); return; }
+      conns[id] = conn;
+      let nm = clean(d.name) || "Oyuncu"; const base = nm; let i = 2;
+      while (roster.some(r => r.name === nm)) nm = base.slice(0, 13) + " " + (i++);
+      roster = roster.filter(r => r.peer !== id).concat([{ peer: id, name: nm, mine: {} }]);
+      conn.send({ k: "welcome", me: id, host: myId, r: rosterPublic(), s: state });
+      sendRoster(); fire(L.action, id, { t: "_join" });
+      return;
+    }
+    if (!conns[id]) return;
+    if (d.k === "a") fire(L.action, id, d.a || {});
+    else if (d.k === "m") { const r = roster.find(x => x.peer === id); if (r) { r.mine = Object.assign({}, r.mine, d.m || {}); sendRoster(); } }
+  }
+
+  /* ---------- client ---------- */
+  async function join(code, name) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = false;
+    roomCode = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (roomCode.length < 3) throw new Error("Oda kodunu yaz.");
+    peer = await makePeer();
+    myId = peer.id;
+    return new Promise((res, rej) => {
+      let done = false;
+      const t = setTimeout(() => { if (!done) { done = true; rej(new Error("Oda bulunamadı ya da bağlantı kurulamadı.")); leave(); } }, 15000);
+      peer.on("error", e => { if (!done && e && e.type === "peer-unavailable") { done = true; clearTimeout(t); rej(new Error("Bu kodla oda yok.")); leave(); } });
+      const c = peer.connect(pid(roomCode), { reliable: true });
+      hostConn = c;
+      c.on("open", () => c.send({ k: "hello", name: myName }));
+      c.on("data", d => {
+        if (!d || typeof d !== "object") return;
+        if (d.k === "full") { if (!done) { done = true; clearTimeout(t); rej(new Error("Oda dolu.")); } return; }
+        if (d.k === "welcome") { hostId = d.host; roster = d.r || []; state = d.s; if (!done) { done = true; clearTimeout(t); res(true); } fire(L.update); return; }
+        if (d.k === "r") { roster = d.r || []; fire(L.update); }
+        else if (d.k === "s") { state = d.s; fire(L.update); }
+        else if (d.k === "e") { fire(L.topics[d.t] || [], d.d); }
+        else if (d.k === "w") { secretObj = d.w; fire(L.whisper, d.w); fire(L.update); }
+      });
+      c.on("close", () => { if (done) fire(L.close, "Ev sahibiyle bağlantı koptu."); });
+      peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    });
+  }
+
+  function leave() {
+    try { if (hostConn) hostConn.close(); } catch (e) {}
+    Object.values(conns).forEach(c => { try { c.close(); } catch (e) {} });
+    try { if (peer) peer.destroy(); } catch (e) {}
+    peer = null; hostConn = null; conns = {}; roster = []; state = null; secretObj = null; amHost = false; hostId = null; myId = null; mine = {};
+  }
+
+  /* ---------- ortak ---------- */
+  function publish(s) { if (!amHost) return; state = s; broadcast({ k: "s", s }); fire(L.update); }
+  function emit(topic, data) { if (!amHost) return; broadcast({ k: "e", t: topic, d: data }); fire(L.topics[topic] || [], data); }
+  function act(obj) {
+    if (amHost) { queueMicrotask(() => fire(L.action, myId, obj || {})); return; }
+    if (hostConn && hostConn.open) { try { hostConn.send({ k: "a", a: obj }); } catch (e) {} }
+  }
+  function whisper(id, obj) {
+    if (!amHost) return;
+    if (id === myId) { secretObj = obj; fire(L.whisper, obj); fire(L.update); return; }
+    const c = conns[id]; if (c && c.open) { try { c.send({ k: "w", w: obj }); } catch (e) {} }
+  }
+  function setMine(patch) {
+    mine = Object.assign({}, mine, patch);
+    if (amHost) { const r = roster.find(x => x.peer === myId); if (r) r.mine = Object.assign({}, r.mine, patch); sendRoster(); }
+    else if (hostConn && hostConn.open) { try { hostConn.send({ k: "m", m: patch }); } catch (e) {} }
+  }
+  function players() { return roster.map(r => ({ peer: r.peer, name: clean(r.name), isMe: r.peer === myId, isHost: r.peer === hostId, mine: r.mine || {} })); }
+  function randomCode() { return Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPRSTUVYZ"[Math.floor(Math.random() * 21)]).join(""); }
+  function inviteLink(code) { const u = new URL(location.href); u.searchParams.set("oda", code || roomCode || ""); return u.toString(); }
+  function codeFromUrl() { try { return (new URL(location.href).searchParams.get("oda") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); } catch (e) { return ""; } }
+
+  return {
+    init, host, join, leave, publish, emit, act, whisper, setMine, players, randomCode, inviteLink, codeFromUrl,
+    isHost: () => amHost, me: () => myId, code: () => roomCode, connected: () => !!(amHost ? peer : (hostConn && hostConn.open)),
+    state: () => state, secret: () => secretObj,
+    onUpdate: f => L.update.push(f), onAction: f => L.action.push(f), onWhisper: f => L.whisper.push(f), onClose: f => L.close.push(f),
+    on: (t, f) => (L.topics[t] = L.topics[t] || []).push(f)
+  };
+})();
+/* =================== /Net =================== */
+
+/* ======================================================================
+ * 2) Saf fizik / parkur mantığı (DOM'dan bağımsız, host ve client AYNI
+ *    fonksiyonu çağırır -> deterministik, rastgelelik YOK)
+ * ==================================================================== */
+const CW = 300, CH = 520;
+const BALL_R = 7, FRICTION = 0.985, DT = 1 / 60, STOP_SPEED = 4, MAX_SPEED = 320, MAX_STEPS = 1200, WALL_REST = 0.75, OBST_REST = 0.8;
+
+const COURSES = [
+  { name: "Düz Yol", par: 2, start: { x: 150, y: 470 }, hole: { x: 150, y: 60, r: 14 }, walls: [] },
+  { name: "Kapı Bekçisi", par: 3, start: { x: 60, y: 470 }, hole: { x: 240, y: 60, r: 14 },
+    walls: [ { x: 0, y: 260, w: 120, h: 18 }, { x: 180, y: 260, w: 120, h: 18 } ] },
+  { name: "Zikzak", par: 3, start: { x: 50, y: 470 }, hole: { x: 250, y: 50, r: 13 },
+    walls: [ { x: 0, y: 150, w: 200, h: 18 }, { x: 100, y: 330, w: 200, h: 18 } ] },
+  { name: "Köşe Bankı", par: 3, start: { x: 40, y: 470 }, hole: { x: 260, y: 50, r: 13 },
+    walls: [ { x: 125, y: 230, w: 50, h: 60 } ] },
+  { name: "Dar Geçit", par: 3, start: { x: 150, y: 470 }, hole: { x: 150, y: 60, r: 13 },
+    walls: [ { x: 0, y: 150, w: 110, h: 18 }, { x: 190, y: 150, w: 110, h: 18 } ] },
+  { name: "Üçlü Viraj", par: 4, start: { x: 50, y: 500 }, hole: { x: 250, y: 40, r: 13 },
+    walls: [ { x: 0, y: 140, w: 160, h: 18 }, { x: 140, y: 270, w: 160, h: 18 }, { x: 0, y: 400, w: 160, h: 18 } ] },
+  { name: "Direk Avı", par: 2, start: { x: 150, y: 480 }, hole: { x: 40, y: 50, r: 14 },
+    walls: [ { x: 130, y: 250, w: 40, h: 40 } ] },
+];
+COURSES.forEach(c => { c.w = CW; c.h = CH; });
+
+/** Belirlenimci vuruş simülasyonu: aynı girdi (start, açı, güç) HER ZAMAN aynı yolu üretir. */
+function simulateShot(course, start, angle, power) {
+  let vx = Math.cos(angle) * power * MAX_SPEED;
+  let vy = Math.sin(angle) * power * MAX_SPEED;
+  let x = start.x, y = start.y;
+  const path = [{ x, y }];
+  let sunk = false;
+  for (let i = 0; i < MAX_STEPS; i++) {
+    x += vx * DT; y += vy * DT;
+    const dxh = x - course.hole.x, dyh = y - course.hole.y;
+    if (Math.sqrt(dxh * dxh + dyh * dyh) < course.hole.r - BALL_R * 0.3) {
+      sunk = true; x = course.hole.x; y = course.hole.y; path.push({ x, y }); break;
+    }
+    if (x < BALL_R) { x = BALL_R; vx = -vx * WALL_REST; }
+    if (x > course.w - BALL_R) { x = course.w - BALL_R; vx = -vx * WALL_REST; }
+    if (y < BALL_R) { y = BALL_R; vy = -vy * WALL_REST; }
+    if (y > course.h - BALL_R) { y = course.h - BALL_R; vy = -vy * WALL_REST; }
+    for (let w = 0; w < course.walls.length; w++) {
+      const rect = course.walls[w];
+      const cx = Math.max(rect.x, Math.min(x, rect.x + rect.w));
+      const cy = Math.max(rect.y, Math.min(y, rect.y + rect.h));
+      const ddx = x - cx, ddy = y - cy;
+      const dist = Math.sqrt(ddx * ddx + ddy * ddy);
+      if (dist < BALL_R) {
+        if (dist > 1e-6) {
+          const nx = ddx / dist, ny = ddy / dist;
+          x = cx + nx * BALL_R; y = cy + ny * BALL_R;
+          const vn = vx * nx + vy * ny;
+          vx = (vx - 2 * vn * nx) * OBST_REST;
+          vy = (vy - 2 * vn * ny) * OBST_REST;
+        } else {
+          vx = -vx * OBST_REST; vy = -vy * OBST_REST;
+        }
+      }
+    }
+    vx *= FRICTION; vy *= FRICTION;
+    const speed = Math.sqrt(vx * vx + vy * vy);
+    path.push({ x, y });
+    if (speed < STOP_SPEED) { vx = 0; vy = 0; break; }
+  }
+  return { path, final: { x, y }, sunk };
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { CW, CH, BALL_R, COURSES, simulateShot };
+}
+
+/* ======================================================================
+ * 3) Yardımcılar (DOM)
+ * ==================================================================== */
+const esc = s => {
+  const m = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+  return String(s == null ? "" : s).replace(/[&<>"']/g, ch => m[ch]);
+};
+const $ = id => document.getElementById(id);
+function toast(msg) {
+  const el = document.createElement("div"); el.className = "toast"; el.textContent = msg;
+  $("toastRoot").appendChild(el); setTimeout(() => el.remove(), 2600);
+}
+function confetti() {
+  const wrap = document.createElement("div"); wrap.className = "confetti";
+  const colors = ["#4ade80","#ffd166","#ffb703","#2ec4b6","#ff4d6d"];
+  for (let i = 0; i < 70; i++) {
+    const s = document.createElement("span");
+    s.style.left = Math.random() * 100 + "%";
+    s.style.background = colors[i % colors.length];
+    s.style.animationDuration = (1.6 + Math.random() * 1.4) + "s";
+    s.style.animationDelay = (Math.random() * .4) + "s";
+    s.style.borderRadius = Math.random() < .5 ? "50%" : "2px";
+    wrap.appendChild(s);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(() => wrap.remove(), 3200);
+}
+let audioCtx = null, soundOn = true;
+function ac() { if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return audioCtx; }
+function beep(freq, dur, type, vol) {
+  if (!soundOn) return;
+  const c = ac(); if (!c) return;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type || "sine"; o.frequency.value = freq;
+  g.gain.value = vol == null ? .08 : vol;
+  o.connect(g); g.connect(c.destination);
+  const t0 = c.currentTime;
+  g.gain.setValueAtTime(g.gain.value, t0);
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + (dur || .2));
+  o.start(t0); o.stop(t0 + (dur || .2) + .02);
+}
+function sndClick() { beep(520, .06, "square", .05); }
+function sndHit() { beep(300, .08, "triangle", .09); }
+function sndSink() { [660, 880, 1100].forEach((f, i) => setTimeout(() => beep(f, .18, "sine", .08), i * 90)); }
+function sndWin() { [440, 554, 659, 880].forEach((f, i) => setTimeout(() => beep(f, .25, "triangle", .08), i * 110)); }
+$("btnSound").onclick = () => { soundOn = !soundOn; $("btnSound").textContent = soundOn ? "🔊" : "🔇"; };
+
+try { if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {}
+
+const PLAYER_COLORS = ["#4ade80","#22d3ee","#ff5ec4","#ffd166","#9d6bff","#ff8a3d","#4dd0e1","#f25f5c"];
+
+/* ======================================================================
+ * 4) Lobi / kurulum (diğer oyunlarla aynı iskelet)
+ * ==================================================================== */
+const ready = Net.init("golf");
+let myName = "", soloMode = false;
+let cfg = { holes: 7, bots: 2 };
+let hostGame = null;
+let lastRenderedPhase = "", lastHole = -1, lastShotId = -1;
+let animReq = null;
+let localState = null; // solo modda Net yerine kullanılan yerel durum
+
+/* Ağ olmadan da (PeerJS yüklenemese dahi) çalışan soyutlama katmanı:
+ * solo modda gerçek P2P yerine tamamen yerel bir "sahte host" kullanılır. */
+function amHost() { return soloMode ? true : Net.isHost(); }
+function myPeerId() { return soloMode ? "me" : Net.me(); }
+function getPlayers() { return soloMode ? [{ peer: "me", name: myName || "Sen", isMe: true, isHost: true, mine: {} }] : Net.players(); }
+function getState() { return soloMode ? localState : Net.state(); }
+function pubState(s) { if (soloMode) { localState = s; handleStateUpdate(); } else { Net.publish(s); } }
+function sendAct(obj) { if (soloMode) { handleAction(myPeerId(), obj); } else { Net.act(obj); } }
+
+try { myName = localStorage.getItem("dcoyun_name") || ""; } catch (e) {}
+$("inpName").value = myName;
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+  $(id).classList.remove("hidden");
+}
+$("tabHost").onclick = () => { $("tabHost").classList.add("active"); $("tabJoin").classList.remove("active"); $("paneHost").classList.remove("hidden"); $("paneJoin").classList.add("hidden"); };
+$("tabJoin").onclick = () => { $("tabJoin").classList.add("active"); $("tabHost").classList.remove("active"); $("paneJoin").classList.remove("hidden"); $("paneHost").classList.add("hidden"); };
+
+const urlCode = Net.codeFromUrl();
+if (urlCode) { $("tabJoin").click(); $("inpCode").value = urlCode; }
+
+function saveName() { myName = ($("inpName").value || "").trim().slice(0, 14); try { localStorage.setItem("dcoyun_name", myName); } catch (e) {} }
+
+$("btnHost").onclick = async () => {
+  saveName(); $("lobiErr").textContent = ""; $("lobiLoading").classList.remove("hidden"); sndClick();
+  try {
+    if (!ready) toast("Bağlantı kütüphanesi yüklenemedi, yine de dener.");
+    const code = await Net.host(myName || "Oyuncu");
+    soloMode = false;
+    enterRoom(code);
+  } catch (e) { $("lobiErr").textContent = e.message || "Oda kurulamadı."; }
+  $("lobiLoading").classList.add("hidden");
+};
+$("btnJoin").onclick = async () => {
+  saveName(); $("lobiErr").textContent = ""; $("lobiLoading").classList.remove("hidden"); sndClick();
+  try {
+    await Net.join($("inpCode").value, myName || "Oyuncu");
+    soloMode = false;
+    enterRoom(Net.code());
+  } catch (e) { $("lobiErr").textContent = e.message || "Katılamadı."; }
+  $("lobiLoading").classList.add("hidden");
+};
+$("btnSolo").onclick = () => {
+  saveName(); sndClick();
+  Net.leave();
+  soloMode = true;
+  myName = myName || "Sen";
+  enterRoom("SOLO");
+};
+
+function enterRoom(code) {
+  $("odaKod").textContent = code;
+  $("inpInviteLink").value = soloMode ? (location.href.split("?")[0]) : Net.inviteLink(code);
+  showScreen("scr-oda");
+  renderRoom();
+}
+$("btnCopyLink").onclick = () => {
+  const v = $("inpInviteLink").value;
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(() => toast("Davet linki kopyalandı!")).catch(() => fallbackCopy(v));
+  else fallbackCopy(v);
+};
+function fallbackCopy(v) { $("inpInviteLink").select(); try { document.execCommand("copy"); toast("Kopyalandı!"); } catch (e) { toast("Kopyalanamadı, elle seç."); } }
+
+function renderRoom() {
+  const players = getPlayers();
+  const ul = $("odaOyuncular"); ul.innerHTML = "";
+  players.forEach((p, i) => {
+    const li = document.createElement("li");
+    const av = document.createElement("div"); av.className = "avatar"; av.style.background = PLAYER_COLORS[i % PLAYER_COLORS.length];
+    av.textContent = (p.name || "?").slice(0, 1).toUpperCase();
+    const nm = document.createElement("span"); nm.textContent = p.name + (p.isMe ? " (sen)" : "");
+    li.appendChild(av); li.appendChild(nm);
+    if (p.isHost) { const c = document.createElement("span"); c.className = "crown"; c.textContent = "👑"; li.appendChild(c); }
+    ul.appendChild(li);
+  });
+  const hostPanel = $("odaHostPanel"); const waitNote = $("odaBeklemeNotu");
+  if (amHost()) {
+    waitNote.classList.add("hidden");
+    if (!hostPanel.querySelector("button")) {
+      hostPanel.innerHTML = "";
+      const b = document.createElement("button"); b.className = "btn btn-gold"; b.textContent = "Devam Et → Ayarlar";
+      b.onclick = () => { sndClick(); showScreen("scr-kurulum"); $("ayarBot").classList.toggle("hidden", !soloMode); };
+      hostPanel.appendChild(b);
+    }
+  } else { hostPanel.innerHTML = ""; waitNote.classList.remove("hidden"); }
+}
+Net.onUpdate(() => {
+  if (!$("scr-oda").classList.contains("hidden")) renderRoom();
+  handleStateUpdate();
+});
+function handleAction(peer, act) {
+  if (!amHost()) return;
+  if (act.t === "_leave") { if (hostGame) onPlayerLeft(peer); }
+  else if (act.t === "shot") { onHostShot(peer, act.angle, act.power); }
+}
+Net.onAction(handleAction);
+Net.onClose(reason => { $("koptuMetin").textContent = reason || "Ev sahibi odadan ayrıldı."; showScreen("scr-koptu"); });
+$("btnKoptuGeri").onclick = () => location.reload();
+
+function stepper(idVal, minusId, plusId, min, max, step) {
+  let v = parseInt($(idVal).textContent, 10);
+  $(minusId).onclick = () => { v = Math.max(min, v - step); $(idVal).textContent = v; sndClick(); };
+  $(plusId).onclick = () => { v = Math.min(max, v + step); $(idVal).textContent = v; sndClick(); };
+}
+stepper("turVal", "turMinus", "turPlus", 3, COURSES.length, 1);
+stepper("botVal", "botMinus", "botPlus", 1, 5, 1);
+
+$("btnBaslat").onclick = () => {
+  cfg.holes = parseInt($("turVal").textContent, 10);
+  cfg.bots = parseInt($("botVal").textContent, 10);
+  sndClick();
+  startMatch();
+};
+$("btnKuralGorSetup").onclick = () => showRules();
+function showRules() {
+  sndClick();
+  const ov = document.createElement("div"); ov.className = "modal-overlay";
+  ov.innerHTML = `<div class="modal">
+    <h2>Nasıl Oynanır?</h2>
+    <ul>
+      <li>Her delikte sırayla vuruş yaparsınız. Topu sürükleyip bırakarak yön ve gücü ayarlarsın.</li>
+      <li>Sıra herkese sırayla gelir; topu deliğe sokan oyuncu o delikte bekler.</li>
+      <li>Fizik belirlenimcidir: duvardan sekme ve sürtünme her zaman aynı kurallarla işler, hile mümkün değildir.</li>
+      <li>Her delikte en az vuruşla bitiren iyi puan alır (golfte düşük skor iyidir).</li>
+      <li>Tüm delikler bitince en düşük toplam vuruşa sahip oyuncu turnuvayı kazanır!</li>
+    </ul>
+  </div>`;
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.querySelector(".modal").onclick = e => e.stopPropagation();
+  document.body.appendChild(ov);
+}
+$("btnRules").onclick = showRules;
+
+/* ======================================================================
+ * 5) Host-authoritative maç yönetimi
+ * ==================================================================== */
+function startMatch() {
+  if (!amHost()) return;
+  const players = getPlayers();
+  const entries = players.map(p => ({ id: p.peer, name: p.name, bot: false }));
+  if (soloMode) {
+    const botNames = ["Bot Ayşe", "Bot Mehmet", "Bot Can", "Bot Elif", "Bot Deniz"];
+    for (let i = 0; i < cfg.bots; i++) entries.push({ id: "bot_" + i, name: botNames[i % botNames.length], bot: true });
+  }
+  hostGame = {
+    holeIdx: -1, holes: cfg.holes, entries,
+    totals: {}, names: {}, shotSeq: 0, worst: null, holesInOne: {},
+  };
+  entries.forEach(e => { hostGame.totals[e.id] = 0; hostGame.names[e.id] = e.name; hostGame.holesInOne[e.id] = 0; });
+  startHole();
+}
+function startHole() {
+  hostGame.holeIdx++;
+  if (hostGame.holeIdx >= hostGame.holes) return endMatch();
+  const course = COURSES[hostGame.holeIdx % COURSES.length];
+  const order = hostGame.entries.map(e => e.id);
+  hostGame.hole = {
+    course, order, turnPtr: 0, strokes: {}, pos: {}, done: {}, lastShot: null,
+  };
+  hostGame.hole.pos = {};
+  order.forEach(id => { hostGame.hole.strokes[id] = 0; hostGame.hole.pos[id] = { x: course.start.x, y: course.start.y }; hostGame.hole.done[id] = false; });
+  publishGolfState();
+  maybeBotShoot();
+}
+function activeOrder() {
+  const h = hostGame.hole;
+  return h.order.filter(id => !h.done[id]);
+}
+function currentTurnId() {
+  const act = activeOrder();
+  if (!act.length) return null;
+  const h = hostGame.hole;
+  return act[h.turnPtr % act.length];
+}
+function onPlayerLeft(peer) {
+  if (!hostGame || !hostGame.hole) return;
+  hostGame.hole.done[peer] = true;
+}
+function onHostShot(peer, angle, power) {
+  if (!hostGame || !hostGame.hole) return;
+  if (currentTurnId() !== peer) return; // sırası değilse yok say
+  if (hostGame.hole.done[peer]) return;
+  performShot(peer, angle, power);
+}
+function performShot(id, angle, power) {
+  const h = hostGame.hole;
+  const course = h.course;
+  const start = h.pos[id];
+  power = Math.max(0.05, Math.min(1, power));
+  const result = simulateShot(course, start, angle, power);
+  h.strokes[id] = (h.strokes[id] || 0) + 1;
+  h.pos[id] = result.final;
+  hostGame.shotSeq++;
+  h.lastShot = { id, path: result.path, seq: hostGame.shotSeq };
+  if (result.sunk || h.strokes[id] >= 8) {
+    h.done[id] = true;
+    hostGame.totals[id] = (hostGame.totals[id] || 0) + h.strokes[id];
+    if (result.sunk && h.strokes[id] === 1) hostGame.holesInOne[id] = (hostGame.holesInOne[id] || 0) + 1;
+    if (!hostGame.worst || h.strokes[id] > hostGame.worst.strokes) hostGame.worst = { id, strokes: h.strokes[id], hole: h.course.name };
+  } else {
+    const act = activeOrder();
+    const idx = act.indexOf(id);
+    h.turnPtr = (idx + 1);
+  }
+  publishGolfState();
+  if (activeOrder().length === 0) {
+    setTimeout(() => {
+      pubState(Object.assign({ phase: "holeend" }, golfPayload()));
+      setTimeout(() => { if (hostGame) startHole(); }, 3800);
+    }, 900);
+  } else {
+    setTimeout(() => maybeBotShoot(), 1000);
+  }
+}
+function maybeBotShoot() {
+  if (!hostGame || !hostGame.hole) return;
+  const id = currentTurnId();
+  if (!id) return;
+  const entry = hostGame.entries.find(e => e.id === id);
+  if (!entry || !entry.bot) return;
+  const h = hostGame.hole, course = h.course;
+  const pos = h.pos[id];
+  const dx = course.hole.x - pos.x, dy = course.hole.y - pos.y;
+  let angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.35;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  let power = Math.max(0.15, Math.min(0.95, dist / 420 + (Math.random() - 0.5) * 0.12));
+  setTimeout(() => { if (hostGame && hostGame.hole && currentTurnId() === id) performShot(id, angle, power); }, 900 + Math.random() * 600);
+}
+function golfPayload() {
+  const h = hostGame.hole;
+  return {
+    holeIdx: hostGame.holeIdx, holes: hostGame.holes, course: { name: h.course.name, par: h.course.par, hole: h.course.hole, walls: h.course.walls, start: h.course.start },
+    strokes: h.strokes, pos: h.pos, done: h.done, order: h.order, turn: currentTurnId(),
+    totals: hostGame.totals, names: hostGame.names, lastShot: h.lastShot,
+  };
+}
+function publishGolfState() {
+  pubState(Object.assign({ phase: "playing" }, golfPayload()));
+}
+function endMatch() {
+  pubState({ phase: "final", totals: hostGame.totals, names: hostGame.names, worst: hostGame.worst, holesInOne: hostGame.holesInOne });
+}
+
+/* ======================================================================
+ * 6) İstemci: giriş (sürükle-bırak) ve render
+ * ==================================================================== */
+let dragging = false, dragStart = null, dragCur = null, animatingBall = null;
+const canvas = $("golfCanvas");
+function canvasPoint(evt) {
+  const rect = canvas.getBoundingClientRect();
+  const cx = (evt.touches ? evt.touches[0].clientX : evt.clientX) - rect.left;
+  const cy = (evt.touches ? evt.touches[0].clientY : evt.clientY) - rect.top;
+  return { x: cx * (CW / rect.width), y: cy * (CH / rect.height) };
+}
+function myBallPos() {
+  const s = getState();
+  if (!s || !s.pos) return null;
+  return s.pos[myPeerId()] || null;
+}
+function isMyTurn() {
+  const s = getState();
+  return s && s.phase === "playing" && s.turn === myPeerId() && !(s.done && s.done[myPeerId()]);
+}
+function onPointerDown(e) {
+  if (!isMyTurn()) return;
+  const p = myBallPos(); if (!p) return;
+  dragging = true; dragStart = p; dragCur = canvasPoint(e);
+  e.preventDefault();
+}
+function onPointerMove(e) {
+  if (!dragging) return;
+  dragCur = canvasPoint(e);
+  const p = dragStart;
+  const dx = p.x - dragCur.x, dy = p.y - dragCur.y;
+  const dist = Math.min(160, Math.sqrt(dx * dx + dy * dy));
+  $("powerFill").style.width = Math.round((dist / 160) * 100) + "%";
+  e.preventDefault();
+}
+function onPointerUp(e) {
+  if (!dragging) return;
+  dragging = false;
+  const p = dragStart;
+  const dx = p.x - dragCur.x, dy = p.y - dragCur.y;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  if (dist < 6) { $("powerFill").style.width = "0%"; return; }
+  const angle = Math.atan2(dy, dx);
+  const power = Math.max(0.08, Math.min(1, dist / 160));
+  sndHit();
+  sendAct({ t: "shot", angle, power });
+  $("powerFill").style.width = "0%";
+}
+canvas.addEventListener("mousedown", onPointerDown);
+window.addEventListener("mousemove", onPointerMove);
+window.addEventListener("mouseup", onPointerUp);
+canvas.addEventListener("touchstart", onPointerDown, { passive: false });
+canvas.addEventListener("touchmove", onPointerMove, { passive: false });
+canvas.addEventListener("touchend", onPointerUp, { passive: false });
+
+function handleStateUpdate() {
+  const s = getState();
+  if (!s) return;
+  if (s.phase === "playing") renderPlaying(s);
+  else if (s.phase === "holeend") renderHoleEnd(s);
+  else if (s.phase === "final") renderFinal(s);
+}
+function renderPlaying(s) {
+  if (lastRenderedPhase !== "playing" || lastHole !== s.holeIdx) {
+    showScreen("scr-oyun");
+    lastRenderedPhase = "playing"; lastHole = s.holeIdx; lastShotId = -1;
+  }
+  $("holeNo").textContent = "Delik " + (s.holeIdx + 1) + " / " + s.holes;
+  $("parBadge").textContent = s.course.name + " · Par " + s.course.par;
+  const myTurn = s.turn === myPeerId();
+  const turnName = s.names[s.turn] || "—";
+  $("turnBanner").textContent = myTurn ? "Senin sıran! Topu sürükleyip bırak." : (turnName + "'nin sırası…");
+  $("turnBanner").classList.toggle("me", myTurn);
+  $("aimHint").classList.toggle("hidden", !myTurn);
+
+  const chipWrap = $("liveScores"); chipWrap.innerHTML = "";
+  s.order.forEach((id, i) => {
+    const chip = document.createElement("div"); chip.className = "scorechip" + (s.done[id] ? " done" : "");
+    const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = PLAYER_COLORS[i % PLAYER_COLORS.length];
+    const nm = document.createElement("span"); nm.textContent = (s.names[id] || "?") + ": " + (s.strokes[id] || 0);
+    chip.appendChild(dot); chip.appendChild(nm);
+    chipWrap.appendChild(chip);
+  });
+
+  if (s.lastShot && s.lastShot.seq !== lastShotId) {
+    lastShotId = s.lastShot.seq;
+    animateShot(s);
+  } else if (!animatingBall) {
+    drawCourse(s, s.pos);
+  }
+}
+function animateShot(s) {
+  const path = s.lastShot.path;
+  const ballId = s.lastShot.id;
+  const others = {}; s.order.forEach(id => { if (id !== ballId) others[id] = s.pos[id]; });
+  let i = 0;
+  cancelAnimationFrame(animReq);
+  animatingBall = ballId;
+  const stepsPerFrame = Math.max(1, Math.ceil(path.length / 90));
+  function frame() {
+    const drawPos = Object.assign({}, others);
+    drawPos[ballId] = path[Math.min(i, path.length - 1)];
+    drawCourse(s, drawPos);
+    i += stepsPerFrame;
+    if (i < path.length) { animReq = requestAnimationFrame(frame); }
+    else { animatingBall = null; if (s.lastShot && path.length > 1 && path[path.length-1].x === s.course.hole.x && path[path.length-1].y === s.course.hole.y) sndSink(); drawCourse(s, s.pos); }
+  }
+  frame();
+}
+function drawCourse(s, positions) {
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, CW, CH);
+  // çim
+  ctx.fillStyle = "#0e3b24"; ctx.fillRect(0, 0, CW, CH);
+  ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 1;
+  for (let x = 0; x <= CW; x += 20) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CH); ctx.stroke(); }
+  for (let y = 0; y <= CH; y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(CW, y); ctx.stroke(); }
+  // duvarlar
+  ctx.fillStyle = "#7a4a2b";
+  (s.course.walls || []).forEach(w => { ctx.fillRect(w.x, w.y, w.w, w.h); });
+  // delik
+  ctx.save();
+  ctx.fillStyle = "#040c07";
+  ctx.beginPath(); ctx.arc(s.course.hole.x, s.course.hole.y, s.course.hole.r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+  // toplar
+  (s.order || []).forEach((id, i) => {
+    const p = positions[id]; if (!p) return;
+    ctx.save();
+    ctx.fillStyle = PLAYER_COLORS[i % PLAYER_COLORS.length];
+    ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 4;
+    ctx.beginPath(); ctx.arc(p.x, p.y, BALL_R, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = "rgba(0,0,0,.4)"; ctx.stroke();
+    ctx.restore();
+    if (id === s.turn) {
+      ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.x, p.y, BALL_R + 5, 0, Math.PI * 2); ctx.stroke();
+    }
+  });
+  // sürükleme çizgisi
+  if (dragging && dragStart && dragCur) {
+    ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(dragStart.x, dragStart.y); ctx.lineTo(dragCur.x, dragCur.y); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+function renderHoleEnd(s) {
+  if (lastRenderedPhase !== "holeend" || lastHole !== s.holeIdx) {
+    showScreen("scr-delik-sonu");
+    lastRenderedPhase = "holeend"; lastHole = s.holeIdx;
+  }
+  $("delikOzet").innerHTML = "<b>" + esc(s.course.name) + "</b> tamamlandı (Par " + s.course.par + ")";
+  const ul = $("delikListe"); ul.innerHTML = "";
+  const entries = s.order.map(id => ({ id, name: s.names[id] || "?", strokes: s.strokes[id] || 0, total: s.totals[id] || 0 }));
+  entries.sort((a, b) => a.strokes - b.strokes);
+  entries.forEach((e, i) => {
+    const li = document.createElement("li");
+    if (i === 0) li.classList.add("top");
+    const nm = document.createElement("span"); nm.style.flex = "1"; nm.textContent = e.name;
+    const pill = document.createElement("span"); pill.className = "pill"; pill.textContent = e.strokes + " vuruş (toplam " + e.total + ")";
+    li.appendChild(nm); li.appendChild(pill);
+    ul.appendChild(li);
+  });
+}
+function renderFinal(s) {
+  if (lastRenderedPhase !== "final") {
+    showScreen("scr-skor");
+    lastRenderedPhase = "final";
+    confetti(); sndWin();
+  }
+  const entries = Object.keys(s.totals).map(id => ({ id, name: s.names[id] || "?", total: s.totals[id] || 0, hio: (s.holesInOne && s.holesInOne[id]) || 0 }));
+  entries.sort((a, b) => a.total - b.total); // golfte düşük skor kazanır
+  const worst = s.worst;
+  $("skorOzet").innerHTML = entries.length ? ("⛳ <b>" + esc(entries[0].name) + "</b> en az vuruşla turnuvayı kazandı! 🎉" + (worst ? ("<br><span style=\"font-size:12.5px; color:#bdf5d2;\">🌪️ Kum Fırtınası Ödülü: <b>" + esc(s.names[worst.id] || "?") + "</b> (" + esc(worst.hole) + "'da " + worst.strokes + " vuruş)</span>") : "")) : "";
+  const ul = $("skorListe"); ul.innerHTML = "";
+  entries.forEach((e, i) => {
+    const li = document.createElement("li");
+    if (i === 0) li.classList.add("top");
+    const nm = document.createElement("span"); nm.style.flex = "1"; nm.textContent = (i === 0 ? "⛳ " : "") + e.name + (e.hio > 0 ? (" (🕳️×" + e.hio + ")") : "");
+    const pill = document.createElement("span"); pill.className = "pill"; pill.textContent = e.total + " vuruş";
+    li.appendChild(nm); li.appendChild(pill);
+    ul.appendChild(li);
+  });
+}
+$("btnTekrarOyna").onclick = () => {
+  sndClick();
+  if (amHost()) { showScreen("scr-kurulum"); $("ayarBot").classList.toggle("hidden", !soloMode); hostGame = null; lastRenderedPhase = ""; }
+};
+$("btnLobiyeDon").onclick = () => location.reload();
+</script>
+</body>
+</html>
