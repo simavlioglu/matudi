@@ -420,19 +420,71 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
     };
   }
 
+  // --- YouTube IFrame API: videoyu kaldığı yerden devam ettirmek için ---
+  // Eskiden her hover'da iframe src'si sıfırdan yazılıyordu, bu yüzden video her seferinde
+  // baştan başlıyordu. Artık YT.Player ile gerçek oynatma konumu (saniye) klip id'sine göre
+  // hafızada tutuluyor ve video tekrar açıldığında (hover ile ya da ekrana dönünce) o saniyeden
+  // devam ediyor.
+  let ytApiReady = false, ytApiLoading = false;
+  const ytApiCallbacks = [];
+  const ytPlayers = {};   // sideId -> YT.Player
+  const clipTimes = {};   // yt video id -> son bilinen saniye
+
+  function ensureYTApi(cb){
+    if(window.YT && window.YT.Player){ cb(); return; }
+    ytApiCallbacks.push(cb);
+    if(ytApiLoading) return;
+    ytApiLoading = true;
+    const prevReady = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if(typeof prevReady === 'function') try{ prevReady(); }catch(e){}
+      ytApiCallbacks.splice(0).forEach(f => { try{ f(); }catch(e){} });
+    };
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+  }
+
+  function destroyPlayer(sideId){
+    const p = ytPlayers[sideId];
+    if(!p) return;
+    try{
+      if(p._ytid && typeof p.getCurrentTime === 'function'){
+        const t = p.getCurrentTime();
+        if(t > 0.3) clipTimes[p._ytid] = t;
+      }
+    }catch(e){}
+    try{ p.destroy(); }catch(e){}
+    delete ytPlayers[sideId];
+  }
+
   function startVideoIn(container, item, sideId){
     if(!item || !item.yt) return;
-    if(container.querySelector('iframe')) return;
+    if(container.querySelector('.yt-player-mount')) return;
     if(sideId === 'L') stopVideoIn('mediaR', roundPool[matchIdx * 2 + 1], 'R');
     if(sideId === 'R') stopVideoIn('mediaL', roundPool[matchIdx * 2], 'L');
     const muteParam = hoverMuted ? 1 : 0;
-    container.innerHTML = `<iframe src="https://www.youtube.com/embed/${item.yt}?autoplay=1&mute=${muteParam}&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+    const mountId = 'ytmount_' + sideId;
+    container.innerHTML = `<div id="${mountId}" class="yt-player-mount" style="width:100%;height:100%;"></div>`;
+    const startAt = Math.max(0, Math.floor(clipTimes[item.yt] || 0));
+    ensureYTApi(() => {
+      if(!document.getElementById(mountId)) return; // kullanıcı hover'dan hızlıca çıktıysa
+      const player = new YT.Player(mountId, {
+        videoId: item.yt,
+        playerVars: { autoplay:1, mute:muteParam, rel:0, playsinline:1, start:startAt, modestbranding:1 },
+        events: { onReady: e => { try{ e.target.playVideo(); }catch(err){} } }
+      });
+      player._ytid = item.yt;
+      ytPlayers[sideId] = player;
+    });
   }
 
   function stopVideoIn(elId, item, sideId){
     clearTimeout(hoverTimers[sideId]);
+    const hadPlayer = !!ytPlayers[sideId];
+    destroyPlayer(sideId);
     const el = document.getElementById(elId);
-    if(el && el.querySelector('iframe') && item){
+    if(el && hadPlayer && item){
       renderMedia(el, item, sideId);
     }
   }
@@ -592,7 +644,8 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
     nextPool.push(winner);
 
     setTimeout(() => {
-      // Clear active iframes so audio stops cleanly between rounds
+      // Aktif oynatıcıları kapat ki ses turlar arasında net kesilsin (konumları yine de kayıtlı kalır)
+      destroyPlayer('L'); destroyPlayer('R');
       document.getElementById('mediaL').innerHTML = '';
       document.getElementById('mediaR').innerHTML = '';
       matchIdx++;
