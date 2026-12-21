@@ -181,6 +181,10 @@ textarea{min-height:92px; resize:vertical; line-height:1.45;}
       <label>Hazır Sözlü Şarkılar (Ekranda Canlı Akar)</label>
       <div class="song-list" id="songList"></div>
 
+      <label>Popüler Şarkı Önerileri (Geniş Repertuar — YouTube'da Ara)</label>
+      <div class="row" id="suggestCatRow" style="flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+      <div class="song-list" id="suggestSongList" style="max-height:160px;"></div>
+
       <label for="inpYt">İsteğe Bağlı YouTube Karaoke Linki</label>
       <input id="inpYt" type="text" placeholder="https://youtube.com/watch?v=... (boş bırakabilirsin)">
 
@@ -432,6 +436,114 @@ const SONGS = [
   }
 ];
 
+/* ---------- Geniş Repertuar: Popüler Şarkı Önerileri ----------
+   Gerçek, var olan popüler/bilinen Türkçe şarkılar (sadece başlık + sanatçı).
+   Telif nedeniyle sözleri burada YOK ve sahte video ID uydurulmuyor: tıklanınca
+   sadece YouTube arama sekmesi açılır; kullanıcı oradan videosunu bulup linkini
+   yukarıya yapıştırır ve sözleri kendi yazar/yapıştırır. */
+const SONG_SUGGESTIONS = {
+  "Pop": [
+    ["Kuzu Kuzu","Tarkan"],["Şımarık","Tarkan"],["Dudu","Tarkan"],["Kış Güneşi","Tarkan"],["Adımı Kalbine Yaz","Tarkan"],
+    ["Kaç Yıl Geçti","Sezen Aksu"],["Gülümse","Sezen Aksu"],["Vazgeçtim","Sezen Aksu"],
+    ["Aşk","Sertab Erener"],["Everyway That I Can","Sertab Erener"],
+    ["Düm Tek Tek","Hadise"],["Evlenmeliyiz","Hadise"],
+    ["Aşk Sarhoşu","Murat Boz"],["Geri Dön","Murat Boz"],["Sen Olsan Bari","Murat Boz"],
+    ["Şans","Kenan Doğulu"],["Aşk Kadın Ruhudur","Kenan Doğulu"],
+    ["Bangır Bangır","Gülşen"],["Yalnız Çiçek","Gülşen"],
+    ["Nagehan","Demet Akalın"],["Bebeğim","Ebru Gündeş"],["Cevapsız Çınlama","Aleyna Tilki"],
+    ["Haydi Söyle","Simge"],["Islak Islak","Mabel Matiz"],["Her Nefeste","Mabel Matiz"],
+    ["Mükemmel Değilim","Edis"],["Kendimden Kaçar Gibi","Edis"],["Hop De","Ajda Pekkan"],
+    ["Belalım","Nilüfer"],["Yolun Açık Olsun","Yalın"],["Bu Akşam","Yalın"],
+    ["Bu Ara","Gökhan Özen"],["Delisin Sen","Levent Yüksel"],["Bu Akşam Ben Çıldırsam","İzel"],
+    ["Yalnızlık Senfonisi","Simge"]
+  ],
+  "Arabesk/Taverna": [
+    ["Mavi Mavi","İbrahim Tatlıses"],["Yalan Dünya","İbrahim Tatlıses"],
+    ["Nilüfer","Müslüm Gürses"],["Bir Gün Mutlaka","Müslüm Gürses"],
+    ["Bir Teselli Ver","Orhan Gencebay"],["Batsın Bu Dünya","Orhan Gencebay"],
+    ["Acı","Ferdi Tayfur"],["Sarıl Bana","Ferdi Tayfur"],
+    ["Vay Be","Bergen"],["Kahır Mektubu","Kibariye"],["Zalim","Azer Bülbül"],
+    ["Gidenler Mutlu Olsun","Mahsun Kırmızıgül"],["Sarı Sıcak","Mahsun Kırmızıgül"],
+    ["Sevemedim Gitti","Emrah"],["Haram Geceler","Yıldız Tilbe"],["Delikanlım","Yıldız Tilbe"],
+    ["Ben Gidersem","Volkan Konak"],["Çok Ayıp","Hakan Altun"],
+    ["Herkes Kendi Aşkını Yaşasın","Ferhat Göçer"],["Sazlı Sözlü","Zara"]
+  ],
+  "Rap": [
+    ["Suspus","Ceza"],["Holocaust","Ceza"],["Nerdesin","Sagopa Kajmer"],
+    ["Felaket","Ezhel"],["Geceler","Ezhel"],["Rüya","Ezhel"],
+    ["Yalnız Kurt","Şanışer"],["Sarmaşık","Norm Ender"],["Benden Selam Söyle","Allame"],
+    ["Olacak O Kadar","Gazapizm"],["Harbiden","Server Uraz"],["Sen Yoksan","Patron"],["Her An","Ben Fero"]
+  ],
+  "Rock": [
+    ["Eski Köprünün Altında","Duman"],["Her Şeyi Yak","Duman"],
+    ["Beni Benimle Bırak","maNga"],["Dünyaya Gel","maNga"],
+    ["Bir Derdim Var","Mor ve Ötesi"],["Cambaz","Mor ve Ötesi"],
+    ["Burçak Tarlası","Athena"],["Sakatatçı","Kıraç"],
+    ["Unutursun Elbet","Teoman"],["Her Şey Çok Güzel Olacak","Teoman"],
+    ["Sigara","Şebnem Ferah"],["Sen Türkülerini Söyle","Şebnem Ferah"],["Güzelim","Bulutsuzluk Özlemi"]
+  ],
+  "Nostalji (90lar-2000ler)": [
+    ["Araba","Mustafa Sandal"],["İsyan","Mustafa Sandal"],
+    ["Yaz Dedim","Rafet El Roman"],["Sor Kendine","Rafet El Roman"],
+    ["Gel Gel","Burak Kut"],["Hayat Bu İşte","Burak Kut"],
+    ["Yaparım Bildiğimi","Emre Altuğ"],["Aşk Rüzgarı","Emre Altuğ"],
+    ["Padişah Gibi","Sibel Can"],["Bodrum Bodrum","Sibel Can"],
+    ["Dönence","Ajda Pekkan"],["Hooop","Candan Erçetin"],["Aşk Bu Değil mi","Candan Erçetin"],
+    ["Dolunay","Kayahan"],["Nilgün","Kayahan"],["Unuttun mu Beni","Sezen Aksu"],
+    ["Abone","Yonca Evcimik"],["Deli Oğlan","Yonca Evcimik"],["Yaparım Bilirsin","Harun Kolçak"],
+    ["İsyankar","Bengü"],["Adaletsiz Düzen","Petek Dinçöz"],["Bitmeyen Sonbahar","Funda Arar"],
+    ["Sarsak","Funda Arar"],["Hipnoz","Hande Yener"]
+  ],
+  "Yeni Viral/TikTok": [
+    ["Nazar","Edis"],["Bir Derdim Var","Reynmen"],["Yalan","Reynmen"],
+    ["Haketmedim","Melike Şahin"],["Fikrimin İnce Gülü","Melike Şahin"],
+    ["Olmuyor","Semicenk"],["Yak","Zeynep Bastık"],["Sakıncasızdır","Zeynep Bastık"],
+    ["Beni Benden Alsan da","Güneş"],["Elimi Kolumu Bağlasalar","Güneş"],
+    ["Dibine Kadar","Mabel Matiz"],["Çakkıdı","Mabel Matiz"],
+    ["Sen Yoksun","Derya Uluğ"],["Haberin Olsun","Derya Uluğ"],["Belki","Emir Can İğrek"]
+  ]
+};
+let currentSuggestCat = "Pop";
+function renderSuggestCategories() {
+  const row = document.getElementById("suggestCatRow"); if (!row) return;
+  row.innerHTML = "";
+  Object.keys(SONG_SUGGESTIONS).forEach(cat => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = cat;
+    b.style.cssText = "border:1px solid " + (cat === currentSuggestCat ? "var(--pink)" : "rgba(255,255,255,.18)") +
+      ";background:" + (cat === currentSuggestCat ? "rgba(244,114,182,.22)" : "rgba(255,255,255,.06)") +
+      ";color:#fff;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer;";
+    b.onclick = () => { currentSuggestCat = cat; renderSuggestCategories(); renderSuggestSongs(); };
+    row.appendChild(b);
+  });
+}
+function renderSuggestSongs() {
+  const box = document.getElementById("suggestSongList"); if (!box) return;
+  box.innerHTML = "";
+  (SONG_SUGGESTIONS[currentSuggestCat] || []).forEach(([title, artist]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "song-item";
+    b.innerHTML = '<div><b></b><span></span></div><span style="font-size:12px;font-weight:800;color:var(--gold);">YouTube\'da Ara ↗</span>';
+    b.querySelector("b").textContent = title;
+    b.querySelector("span").textContent = artist;
+    b.onclick = () => {
+      const q = encodeURIComponent(title + " " + artist + " karaoke sözleri");
+      window.open("https://www.youtube.com/results?search_query=" + q, "_blank", "noopener");
+      // Seçilen öneriyi "özel şarkı" olarak işaretle, eski sözleri temizle ki karışmasın
+      selectedSong = SONGS[SONGS.length - 1];
+      document.getElementById("inpCustomLyrics").value = "";
+      document.getElementById("inpCustomLyrics").placeholder = title + " için sözleri buraya yapıştır (her satır bir dize)...";
+      document.getElementById("ytLyricsHint").style.display = "block";
+      renderSongList();
+    };
+    box.appendChild(b);
+  });
+}
+renderSuggestCategories();
+renderSuggestSongs();
+
 /* ---------- Wake Lock ---------- */
 (async () => { try { if ("wakeLock" in navigator) await navigator.wakeLock.request("screen"); } catch(e) {} })();
 
@@ -508,6 +620,31 @@ function renderSongList() {
 }
 inpCustomLyrics.value = selectedSong.lyrics.join("\n");
 renderSongList();
+
+/* ---------- YouTube linki girilince eski/uyumsuz sözleri temizle ---------- */
+// Not: telif nedeniyle gerçek şarkı sözlerini otomatik çekemiyoruz. Önceden sorun şuydu:
+// kullanıcı bir YouTube linki yapıştırdığında kutuda hâlâ varsayılan/başka bir şarkının
+// sözleri duruyordu ("sözler çıkmıyor" şikayeti aslında linkle alakasız sözlerin kalmasıydı).
+// Artık geçerli bir link yapıştırılınca, kutu hâlâ otomatik-dolu bir şarkının sözleriyse
+// temizlenip kullanıcıya kendi sözlerini eklemesi için net bir uyarı gösteriliyor.
+function isAutoFilledLyrics() {
+  const cur = inpCustomLyrics.value.trim();
+  return SONGS.some(s => s.lyrics.join("\n").trim() === cur);
+}
+const inpYtEl = document.getElementById("inpYt");
+const ytLyricsHint = document.createElement("div");
+ytLyricsHint.id = "ytLyricsHint";
+ytLyricsHint.style.cssText = "display:none;margin:-6px 0 10px;font-size:12px;color:var(--gold);line-height:1.5;";
+ytLyricsHint.textContent = "🔗 Link eklendi. Telif nedeniyle sözleri otomatik çekemiyoruz — ekrana akması için sözleri yukarıdaki kutuya kendin yapıştır.";
+inpCustomLyrics.insertAdjacentElement("beforebegin", ytLyricsHint);
+inpYtEl.addEventListener("input", () => {
+  const has = !!extractYouTubeId(inpYtEl.value.trim());
+  ytLyricsHint.style.display = has ? "block" : "none";
+  if (has && isAutoFilledLyrics()) {
+    inpCustomLyrics.value = "";
+    inpCustomLyrics.placeholder = "Linklediğin şarkının sözlerini buraya yapıştır (her satır bir dize)...";
+  }
+});
 
 /* ---------- Lyrics Prompter ---------- */
 const lyricsStage = document.getElementById("lyricsStage");
@@ -611,7 +748,23 @@ const waveCtx = waveCanvas.getContext("2d");
 async function startRecording() {
   document.getElementById("stageErr").textContent = "";
   try {
-    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true } });
+    // Not: echoCancellation/noiseSuppression/autoGainControl KAPALI — bunlar telefon-görüşmesi
+    // için ayarlanmış işlemciler olup sesi "derinden/boğuk" çıkarıp tizleri kısar. Doğal, net ses
+    // için kapatıyoruz. Bazı eski tarayıcılar bu kısıtlamaları reddedebilir, o yüzden önce zengin
+    // kısıtlarla deneyip olmazsa sade bir istekle tekrar deniyoruz.
+    try {
+      mediaStream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+          channelCount: 1,
+          sampleRate: 48000
+        }
+      });
+    } catch (e1) {
+      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    }
   } catch(e) {
     document.getElementById("stageErr").textContent = "Mikrofon izni verilmedi. Tarayıcı ayarından mikrofona izin ver.";
     return;
@@ -909,7 +1062,16 @@ function renderSavedRecordings() {
 /* ---------- Enter Stage ---------- */
 function enterStage() {
   const raw = (inpCustomLyrics.value || "").trim();
-  currentLines = raw ? raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean) : [...selectedSong.lyrics];
+  const ytLinked = !!extractYouTubeId(inpYtEl.value.trim());
+  if (raw) {
+    currentLines = raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+  } else if (ytLinked) {
+    // Linklenen video için söz girilmedi: eski/uyumsuz şarkının sözlerini SESSİZCE göstermek
+    // yerine bunu açıkça belirtiyoruz, serbest söylemeye devam edilebilir.
+    currentLines = ["🎵 Bu video için söz eklemedin — serbest söyle!", "(İstersen 'Şarkı Seç'e dönüp sözleri yapıştırabilirsin.)"];
+  } else {
+    currentLines = [...selectedSong.lyrics];
+  }
   curLineIdx = 0;
 
   document.getElementById("stSongTitle").textContent = selectedSong.title;
