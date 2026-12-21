@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>3D Batak — Babavance</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
+<style>
+:root{
+  --bg:#06110e; --glass:rgba(8,22,17,.86); --line:rgba(255,255,255,.15);
+  --gold:#fbbf24; --pri:#38bdf8; --ok:#22c55e; --bad:#ef4444;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+#canvasWrap{position:fixed;inset:0;z-index:1;touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+
+.hud-top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:max(10px,env(safe-area-inset-top)) 12px 8px;background:linear-gradient(180deg,rgba(4,12,9,.9) 0%,rgba(4,12,9,0) 100%);pointer-events:none}
+.hud-top>*{pointer-events:auto}
+.hl,.hr{display:flex;align-items:center;gap:6px}
+.pbtn{background:var(--glass);border:1px solid var(--line);color:#fff;padding:7px 11px;border-radius:12px;font-weight:800;font-size:12px;text-decoration:none;cursor:pointer;backdrop-filter:blur(8px)}
+.koz-pill{background:linear-gradient(135deg,rgba(251,191,36,.22),rgba(217,119,6,.18));border:1px solid rgba(251,191,36,.5);color:#fde68a;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:900;backdrop-filter:blur(8px)}
+
+.seats-hud{position:fixed;top:54px;left:10px;right:10px;z-index:16;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
+.seat-tag{background:rgba(5,14,10,.82);border:1px solid var(--line);padding:4px 9px;border-radius:10px;font-size:11px;font-weight:800;color:#cbd5e1;backdrop-filter:blur(6px)}
+.seat-tag.turn{border-color:#fbbf24;color:#fef08a;box-shadow:0 0 12px rgba(251,191,36,.35)}
+
+.banner{position:fixed;top:40%;left:50%;transform:translate(-50%,-50%) scale(.8);z-index:30;background:rgba(6,16,12,.94);border:2px solid #fbbf24;border-radius:20px;padding:12px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.65);opacity:0;pointer-events:none;transition:all .22s}
+.banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.banner h2{font-size:20px;font-weight:900;color:#fde047}
+.banner p{font-size:12.5px;color:#e2e8f0;margin-top:2px}
+
+/* Bottom Interactive Hand Dock */
+.hand-dock{position:fixed;bottom:0;left:0;right:0;z-index:25;padding:8px 8px max(12px,env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(4,12,9,.97) 62%,rgba(4,12,9,0) 100%);display:flex;flex-direction:column;align-items:center;gap:7px}
+.turn-hint{font-size:12px;font-weight:800;color:#fde68a;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.35);padding:4px 12px;border-radius:999px}
+.hand-scroll{display:flex;justify-content:center;gap:4px;width:100%;max-width:740px;overflow-x:auto;padding:10px 4px 4px;scrollbar-width:none}
+.hand-scroll::-webkit-scrollbar{display:none}
+.hcard{flex:0 0 auto;width:54px;height:86px;border-radius:10px;background:linear-gradient(180deg,#ffffff,#f1f5f9);border:2px solid #cbd5e1;color:#0f172a;display:flex;flex-direction:column;justify-content:space-between;padding:5px;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.45);transition:transform .14s,opacity .14s,border-color .14s}
+@media(min-width:600px){.hcard{width:62px;height:96px}}
+.hcard.red{color:#dc2626}
+.hcard.playable{border-color:#fbbf24;transform:translateY(-6px);box-shadow:0 0 16px rgba(251,191,36,.45),0 8px 16px rgba(0,0,0,.5)}
+.hcard.playable:hover{transform:translateY(-12px)}
+.hcard:disabled{opacity:.38;cursor:not-allowed;transform:none}
+.hcard .tl{font-size:14px;font-weight:900;line-height:1;text-align:left}
+.hcard .mid{font-size:24px;line-height:1;text-align:center}
+
+/* Bid / Trump Prompt Bar */
+.bid-bar{display:none;flex-direction:column;align-items:center;gap:8px;background:rgba(10,22,18,.94);border:1.5px solid #fbbf24;border-radius:18px;padding:12px 14px;max-width:440px;width:100%}
+.bid-bar.show{display:flex}
+.bid-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.bbtn{background:linear-gradient(135deg,#fbbf24,#d97706);color:#0f172a;border:none;padding:8px 13px;border-radius:11px;font-weight:900;font-size:13px;cursor:pointer}
+.bbtn.pas{background:rgba(255,255,255,.12);color:#fff;border:1px solid var(--line)}
+.bbtn:disabled{opacity:.3;cursor:not-allowed}
+
+.ov{position:fixed;inset:0;z-index:40;background:rgba(4,12,9,.86);backdrop-filter:blur(10px);display:none;place-items:center;padding:16px}
+.ov.show{display:grid}
+.card-ov{background:linear-gradient(180deg,#0f2920,#071410);border:1.5px solid rgba(251,191,36,.45);border-radius:26px;padding:24px 20px;max-width:400px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.card-ov h2{font-size:24px;font-weight:900;background:linear-gradient(135deg,#fde047,#f59e0b);-webkit-background-clip:text;color:transparent;margin:6px 0}
+.card-ov p{font-size:13px;color:#cbd5e1;line-height:1.45;margin-bottom:14px}
+.btn-go{width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,#fbbf24,#d97706);color:#0f172a;font-weight:900;font-size:15px;cursor:pointer}
+.sum-box{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:12.5px;text-align:left;line-height:1.65}
+</style>
+</head>
+<body>
+<div id="canvasWrap"></div>
+
+<div class="hud-top">
+  <div class="hl">
+    <a class="pbtn" href="index.html">← Babavance</a>
+    <button class="pbtn" id="btnCam" type="button">🎥 Kamera</button>
+  </div>
+  <div class="koz-pill" id="kozPill">İhale Bekleniyor</div>
+  <div class="hr">
+    <button class="pbtn" id="btnSfx" type="button">🔊</button>
+  </div>
+</div>
+
+<div class="seats-hud">
+  <div class="seat-tag" id="st1">🤖 Kaan · 0 el</div>
+  <div class="seat-tag" id="st2">🤖 Merve · 0 el</div>
+  <div class="seat-tag" id="st3">🤖 Efe · 0 el</div>
+  <div class="seat-tag" id="st0" style="color:#38bdf8">👤 Sen · 0 el</div>
+</div>
+
+<div class="banner" id="banner">
+  <h2 id="banTitle">KOZ: ♠ MAÇA</h2>
+  <p id="banSub">İhale: 7 El</p>
+</div>
+
+<div class="hand-dock">
+  <div class="bid-bar" id="bidBar">
+    <div style="font-size:13px;font-weight:900;color:#fde047" id="bidPrompt">İhaleye kaç el diyorsun?</div>
+    <div class="bid-row" id="bidBtns"></div>
+  </div>
+  <div class="turn-hint" id="turnHint">Kartlar dağıtılıyor...</div>
+  <div class="hand-scroll" id="handRow"></div>
+</div>
+
+<div class="ov show" id="startOv">
+  <div class="card-ov">
+    <div style="font-size:46px">♣️</div>
+    <h2>3D İHALELİ BATAK</h2>
+    <p>4 kişilik gerçek 3D kahvehane masası! İhaleyi aç, kozunu belirle, yükseltme ve koz çakma kurallarıyla rakipleri batır!</p>
+    <button class="btn-go" id="btnStart" type="button">🃏 Masaya Otur (13 Kart)</button>
+  </div>
+</div>
+
+<div class="ov" id="endOv">
+  <div class="card-ov">
+    <div style="font-size:46px" id="endEm">🏆</div>
+    <h2 id="endTitle">El Tamamlandı!</h2>
+    <div class="sum-box" id="endSum"></div>
+    <button class="btn-go" id="btnReplay" type="button">🔄 Yeni El Dağıt</button>
+  </div>
+</div>
+
+<script>
+let AC = null, sfxOn = true;
+function tone(f, d=.08, t='triangle', v=.07, f2=null){
+  if(!sfxOn) return;
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = t; o.frequency.setValueAtTime(f, AC.currentTime);
+    if(f2) o.frequency.exponentialRampToValueAtTime(f2, AC.currentTime + d);
+    g.gain.setValueAtTime(v, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime + d);
+  }catch(_){}
+}
+function sfxCard(){ tone(310, .06, 'triangle', .06, 580); }
+function sfxWin(){ tone(523,.1,'triangle',.08); setTimeout(()=>tone(784,.15,'triangle',.08), 90); }
+function sfxBatak(){ tone(220,.28,'sawtooth',.07,130); }
+
+// === Three.js 3D 4-Seat Kahvehane Scene ===
+let scene, camera, renderer, camMode = 0;
+const CAMS = [
+  {p:[0, 6.4, 5.6], l:[0, 0, 0.1]},
+  {p:[0, 4.6, 4.4], l:[0, 0, -0.2]},
+  {p:[0, 8.8, 1.4], l:[0, 0, 0]}
+];
+const camPosT = new THREE.Vector3(...CAMS[0].p);
+const camLookT = new THREE.Vector3(...CAMS[0].l);
+const camLookC = new THREE.Vector3(...CAMS[0].l);
+
+const anims = [], trickMeshes = [], faceCache = {};
+let backTex = null, cardGeo = null, cardEdgeMat = null, cardBotMat = null;
+
+function disposeCardMesh(m){
+  if(!m) return;
+  scene.remove(m);
+  if(Array.isArray(m.material) && m.material[2]){
+    m.material[2].dispose();
+  }
+}
+function clearFaceCache(){
+  Object.keys(faceCache).forEach(k => {
+    faceCache[k].dispose();
+    delete faceCache[k];
+  });
+}
+
+function makeFeltTex(){
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(512,512,60,512,512,560);
+  g.addColorStop(0,'#13754c'); g.addColorStop(0.7,'#0b4d31'); g.addColorStop(1,'#052e1d');
+  x.fillStyle = g; x.fillRect(0,0,1024,1024);
+  x.strokeStyle = 'rgba(251,191,36,0.34)'; x.lineWidth = 6; x.strokeRect(110,110,804,804);
+  x.fillStyle = 'rgba(253,224,71,0.22)'; x.font = 'bold 34px system-ui'; x.textAlign = 'center';
+  x.fillText('BABAVANCE 3D BATAK', 512, 520);
+  const tex = new THREE.CanvasTexture(c);
+  tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+function makeBackTex(){
+  if(backTex) return backTex;
+  const c = document.createElement('canvas'); c.width=256; c.height=360;
+  const x = c.getContext('2d');
+  x.fillStyle='#fff'; x.fillRect(0,0,256,360);
+  x.fillStyle='#1e3a8a'; x.fillRect(12,12,232,336);
+  x.strokeStyle='#fbbf24'; x.lineWidth=5; x.strokeRect(20,20,216,320);
+  x.fillStyle='#fde047'; x.font='900 44px system-ui'; x.textAlign='center'; x.textBaseline='middle';
+  x.fillText('B', 128, 180);
+  backTex = new THREE.CanvasTexture(c);
+  backTex.encoding = THREE.sRGBEncoding;
+  return backTex;
+}
+function makeFaceTex(r, s){
+  const k = r + s; if(faceCache[k]) return faceCache[k];
+  const c = document.createElement('canvas'); c.width=256; c.height=360;
+  const x = c.getContext('2d');
+  x.fillStyle='#fcfbf7'; x.fillRect(0,0,256,360);
+  x.strokeStyle='#e2e8f0'; x.lineWidth=6; x.strokeRect(4,4,248,352);
+  x.fillStyle = (s==='♥'||s==='♦') ? '#dc2626' : '#0f172a';
+  x.font='900 46px system-ui'; x.textAlign='left'; x.textBaseline='top';
+  x.fillText(r,18,16); x.font='40px system-ui'; x.fillText(s,20,66);
+  x.font='118px system-ui'; x.textAlign='center'; x.textBaseline='middle';
+  x.fillText(s,128,184);
+  const t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding;
+  faceCache[k] = t; return t;
+}
+
+function init3D(){
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x06110e);
+  scene.fog = new THREE.FogExp2(0x06110e, 0.042);
+
+  camera = new THREE.PerspectiveCamera(46, window.innerWidth/window.innerHeight, 0.1, 60);
+  camera.position.copy(camPosT); camera.lookAt(camLookC);
+
+  renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+
+  cardGeo = new THREE.BoxGeometry(0.96, 0.025, 1.36);
+  cardEdgeMat = new THREE.MeshStandardMaterial({color:0xf1f5f9});
+  cardBotMat = new THREE.MeshStandardMaterial({map:makeBackTex()});
+  scene.add(new THREE.AmbientLight(0xdcfce7, 0.6));
+  const lamp = new THREE.SpotLight(0xfffbeb, 1.3, 30, Math.PI/3, 0.45, 1);
+  lamp.position.set(0, 10, 2); scene.add(lamp);
+
+  const felt = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.24, 7.6), new THREE.MeshStandardMaterial({map:makeFeltTex(), roughness:0.86}));
+  felt.position.y = -0.12; scene.add(felt);
+  const wood = new THREE.MeshStandardMaterial({color:0x451a03, roughness:0.42});
+  [[0,0.08,-3.95,9.2,0.4,0.35],[0,0.08,3.95,9.2,0.4,0.35],[-4.45,0.08,0,0.35,0.4,8.2],[4.45,0.08,0,0.35,0.4,8.2]].forEach(([x,y,z,w,h,d])=>{
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), wood); m.position.set(x,y,z); scene.add(m);
+  });
+
+  // Decorative 3D opponent card stacks at Left, Top, Right seats
+  [[-3.1, 0.15, -0.2, Math.PI/2], [0, 0.15, -2.7, 0], [3.1, 0.15, -0.2, -Math.PI/2]].forEach(([x,y,z,ry])=>{
+    const blk = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.18, 1.48), new THREE.MeshStandardMaterial({map:makeBackTex(), roughness:0.5}));
+    blk.position.set(x,y,z); blk.rotation.y = ry; scene.add(blk);
+  });
+
+  document.getElementById('canvasWrap').appendChild(renderer.domElement);
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let lt = performance.now();
+  function loop(now){
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - lt)/1000); lt = now;
+    camera.position.lerp(camPosT, dt*4.5);
+    camLookC.lerp(camLookT, dt*4.5);
+    camera.lookAt(camLookC);
+    for(let i=anims.length-1; i>=0; i--){
+      const a = anims[i]; a.t += dt / a.dur;
+      const p = Math.min(1, a.t), e = 1 - Math.pow(1 - p, 3);
+      a.mesh.position.lerpVectors(a.from, a.to, e);
+      a.mesh.position.y += Math.sin(p*Math.PI) * a.arc;
+      a.mesh.rotation.y = a.ry0 + (a.ry1 - a.ry0)*e;
+      if(p >= 1){ if(a.onDone) a.onDone(); anims.splice(i,1); }
+    }
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(loop);
+}
+
+function throwCard3D(seat, card){
+  const starts = [new THREE.Vector3(0,0.5,3.2), new THREE.Vector3(-3.2,0.5,0), new THREE.Vector3(0,0.5,-2.8), new THREE.Vector3(3.2,0.5,0)];
+  const targets = [new THREE.Vector3(0,0.06,0.72), new THREE.Vector3(-0.92,0.08,0), new THREE.Vector3(0,0.1,-0.72), new THREE.Vector3(0.92,0.12,0)];
+  const top = new THREE.MeshStandardMaterial({map:makeFaceTex(card.r, card.s), roughness:0.35});
+  const m = new THREE.Mesh(cardGeo, [cardEdgeMat,cardEdgeMat,top,cardBotMat,cardEdgeMat,cardEdgeMat]);
+  m.position.copy(starts[seat]);
+  scene.add(m);
+  trickMeshes.push(m);
+  sfxCard();
+  anims.push({mesh:m, from:starts[seat], to:targets[seat], arc:0.6, ry0:0, ry1:(seat===1||seat===3)?0.18:0, t:0, dur:0.32});
+}
+
+// === Authentic Turkish İhaleli Batak Engine ===
+const SUITS = ['♠','♥','♦','♣'];
+const SUIT_NAMES = {'♠':'♠ Maça','♥':'♥ Kupa','♦':'♦ Karo','♣':'♣ Sinek'};
+const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const NAMES = ['Sen','Kaan','Merve','Efe'];
+const RVAL = r => RANKS.indexOf(r);
+
+let hands = [[],[],[],[]], tricksWon = [0,0,0,0], totals = [0,0,0,0];
+let koz = null, bidder = 0, bidVal = 5, turn = 0, trick = [], busy = false;
+let phase = 'idle'; // bid | koz | play | over
+
+function showBanner(t, s, ms=1600){
+  const b = document.getElementById('banner');
+  document.getElementById('banTitle').textContent = t;
+  document.getElementById('banSub').textContent = s;
+  b.classList.add('show');
+  setTimeout(() => b.classList.remove('show'), ms);
+}
+
+function updateHUD(){
+  for(let i=0;i<4;i++){
+    const el = document.getElementById('st'+i);
+    if(!el) continue;
+    el.classList.toggle('turn', phase === 'play' && turn === i);
+    const crown = (i === bidder && koz) ? ' 👑' : '';
+    el.textContent = `${i===0?'👤':'🤖'} ${NAMES[i]}${crown} · ${tricksWon[i]} el`;
+  }
+  document.getElementById('kozPill').textContent = koz ? `Koz: ${SUIT_NAMES[koz]} · İhale: ${bidVal} (${NAMES[bidder]})` : 'İhale Aşaması';
+  renderMyHand();
+}
+
+function legalCards(hand){
+  if(trick.length === 0) return hand;
+  const led = trick[0].card.s;
+  const sameSuit = hand.filter(c => c.s === led);
+  if(sameSuit.length){
+    const trumped = trick.some(x => x.card.s === koz && koz !== led);
+    if(!trumped){
+      const maxLed = Math.max(...trick.filter(x => x.card.s === led).map(x => RVAL(x.card.r)));
+      const higher = sameSuit.filter(c => RVAL(c.r) > maxLed);
+      if(higher.length) return higher;
+    }
+    return sameSuit;
+  }
+  const trumps = hand.filter(c => c.s === koz);
+  if(trumps.length){
+    const existingTrumps = trick.filter(x => x.card.s === koz);
+    if(existingTrumps.length){
+      const maxT = Math.max(...existingTrumps.map(x => RVAL(x.card.r)));
+      const higherT = trumps.filter(c => RVAL(c.r) > maxT);
+      if(higherT.length) return higherT;
+    }
+    return trumps;
+  }
+  return hand;
+}
+
+function renderMyHand(){
+  const row = document.getElementById('handRow');
+  row.innerHTML = '';
+  const leg = (phase === 'play' && turn === 0 && !busy) ? new Set(legalCards(hands[0])) : new Set();
+  document.getElementById('turnHint').textContent =
+    phase === 'bid' ? 'İhale teklifini seç!' :
+    phase === 'koz' ? 'Koz rengini belirle!' :
+    (turn === 0 ? 'Sıra Sende — Parlayan kartlardan birini at!' : `🤖 ${NAMES[turn]} oynuyor...`);
+
+  hands[0].forEach((c, idx) => {
+    const can = leg.has(c);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'hcard' + ((c.s==='♥'||c.s==='♦')?' red':'') + (can?' playable':'');
+    b.disabled = !can;
+    b.innerHTML = `<div class="tl">${c.r}${c.s}</div><div class="mid">${c.s}</div>`;
+    b.onclick = () => playCard(0, idx);
+    row.appendChild(b);
+  });
+}
+
+function startDeal(){
+  const toClear = new Set(trickMeshes);
+  anims.forEach(a => { if(a.mesh) toClear.add(a.mesh); });
+  toClear.forEach(m => disposeCardMesh(m));
+  trickMeshes.length = 0;
+  anims.length = 0;
+  clearFaceCache();
+  const deck = [];
+  for(const s of SUITS) for(const r of RANKS) deck.push({r, s});
+  for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [deck[i],deck[j]]=[deck[j],deck[i]]; }
+  hands = [[],[],[],[]]; tricksWon = [0,0,0,0]; trick = []; koz = null; busy = false;
+  for(let i=0;i<52;i++) hands[i%4].push(deck[i]);
+  hands.forEach(h => h.sort((a,b) => SUITS.indexOf(a.s) - SUITS.indexOf(b.s) || RVAL(a.r) - RVAL(b.r)));
+
+  document.getElementById('startOv').classList.remove('show');
+  document.getElementById('endOv').classList.remove('show');
+  runBidding();
+}
+
+function evalBotBid(hand){
+  let bestSuit = '♠', bestScore = 0;
+  for(const s of SUITS){
+    const sc = hand.filter(c => c.s === s).reduce((acc, c) => acc + (RVAL(c.r) >= 10 ? 1.2 : 0.45), 0);
+    if(sc > bestScore){ bestScore = sc; bestSuit = s; }
+  }
+  const highOff = hand.filter(c => c.s !== bestSuit && RVAL(c.r) >= 11).length * 0.7;
+  return {bid: Math.min(9, Math.round(bestScore + highOff)), suit: bestSuit};
+}
+
+function runBidding(){
+  phase = 'bid';
+  // Bots estimate their bids first, then player can outbid or pass
+  let botHigh = 0, botWho = -1, botSuit = '♠';
+  for(let i=1;i<4;i++){
+    const ev = evalBotBid(hands[i]);
+    if(ev.bid >= 5 && ev.bid > botHigh){ botHigh = ev.bid; botWho = i; botSuit = ev.suit; }
+  }
+  const minMyBid = Math.max(5, botHigh + 1);
+  const bb = document.getElementById('bidBar');
+  const btns = document.getElementById('bidBtns');
+  document.getElementById('bidPrompt').textContent = botWho > 0
+    ? `🤖 ${NAMES[botWho]} ihalede ${botHigh} dedi! Üstüne çıkar mısın?`
+    : 'İhaleyi aç! Kaç el alırsın?';
+  btns.innerHTML = '';
+
+  const pasBtn = document.createElement('button');
+  pasBtn.className = 'bbtn pas'; pasBtn.type = 'button'; pasBtn.textContent = 'Pas Geç';
+  pasBtn.onclick = () => {
+    bb.classList.remove('show');
+    if(botWho > 0){ bidder = botWho; bidVal = botHigh; koz = botSuit; }
+    else { bidder = 1; bidVal = 5; koz = evalBotBid(hands[1]).suit; }
+    startPlayPhase();
+  };
+  btns.appendChild(pasBtn);
+
+  for(let v=minMyBid; v<=10; v++){
+    const b = document.createElement('button');
+    b.className = 'bbtn'; b.type = 'button'; b.textContent = `${v} El`;
+    b.onclick = () => {
+      bidder = 0; bidVal = v;
+      askPlayerKoz();
+    };
+    btns.appendChild(b);
+  }
+  bb.classList.add('show');
+  updateHUD();
+}
+
+function askPlayerKoz(){
+  phase = 'koz';
+  const btns = document.getElementById('bidBtns');
+  document.getElementById('bidPrompt').textContent = `İhale sende (${bidVal} El)! Koz rengini seç:`;
+  btns.innerHTML = '';
+  SUITS.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'bbtn'; b.type = 'button'; b.textContent = SUIT_NAMES[s];
+    b.onclick = () => {
+      koz = s;
+      document.getElementById('bidBar').classList.remove('show');
+      startPlayPhase();
+    };
+    btns.appendChild(b);
+  });
+  updateHUD();
+}
+
+function startPlayPhase(){
+  phase = 'play'; turn = bidder;
+  showBanner(`KOZ: ${SUIT_NAMES[koz]}`, `İhale: ${bidVal} El (${NAMES[bidder]})`, 1700);
+  updateHUD();
+  if(turn !== 0) setTimeout(botPlay, 700);
+}
+
+function playCard(who, idx){
+  if(phase !== 'play' || busy || turn !== who) return;
+  busy = true;
+  const card = hands[who].splice(idx, 1)[0];
+  trick.push({who, card});
+  throwCard3D(who, card);
+  updateHUD();
+
+  if(trick.length === 4){
+    setTimeout(resolveTrick, 720);
+  } else {
+    turn = (turn + 1) % 4;
+    busy = false;
+    updateHUD();
+    if(turn !== 0) setTimeout(botPlay, 480);
+  }
+}
+
+function botPlay(){
+  if(phase !== 'play' || busy || turn === 0) return;
+  const leg = legalCards(hands[turn]);
+  // Simple smart heuristic: try to win with lowest winning card, else dump lowest card
+  let chosen = leg[0];
+  if(trick.length === 0){
+    // Lead highest trump or Ace/King
+    chosen = [...leg].sort((a,b) => RVAL(b.r) - RVAL(a.r))[0];
+  } else {
+    const led = trick[0].card.s;
+    const trumpsIn = trick.filter(x => x.card.s === koz);
+    let winCard = trumpsIn.length
+      ? trumpsIn.sort((a,b) => RVAL(b.card.r) - RVAL(a.card.r))[0].card
+      : trick.filter(x => x.card.s === led).sort((a,b) => RVAL(b.card.r) - RVAL(a.card.r))[0].card;
+    const winners = leg.filter(c =>
+      (c.s === winCard.s && RVAL(c.r) > RVAL(winCard.r)) || (c.s === koz && winCard.s !== koz)
+    ).sort((a,b) => RVAL(a.r) - RVAL(b.r));
+    chosen = winners.length ? winners[0] : [...leg].sort((a,b) => RVAL(a.r) - RVAL(b.r))[0];
+  }
+  const idx = hands[turn].indexOf(chosen);
+  playCard(turn, idx);
+}
+
+function resolveTrick(){
+  const led = trick[0].card.s;
+  let winEntry = trick[0];
+  for(const e of trick.slice(1)){
+    if(e.card.s === koz && winEntry.card.s !== koz) winEntry = e;
+    else if(e.card.s === winEntry.card.s && RVAL(e.card.r) > RVAL(winEntry.card.r)) winEntry = e;
+  }
+  const w = winEntry.who;
+  tricksWon[w]++;
+  if(w === 0) sfxWin();
+  const dests = [new THREE.Vector3(0,0.2,3.4), new THREE.Vector3(-3.4,0.2,0), new THREE.Vector3(0,0.2,-3.2), new THREE.Vector3(3.4,0.2,0)];
+  const moving = trickMeshes.splice(0);
+  moving.forEach(m => anims.push({mesh:m, from:m.position.clone(), to:dests[w], arc:0.45, ry0:m.rotation.y, ry1:0, t:0, dur:0.35, onDone:()=>disposeCardMesh(m)}));
+  trick = [];
+
+  setTimeout(() => {
+    if(hands[0].length === 0){
+      finishHand();
+    } else {
+      turn = w; busy = false;
+      updateHUD();
+      if(turn !== 0) setTimeout(botPlay, 520);
+    }
+  }, 420);
+}
+
+function finishHand(){
+  phase = 'over';
+  const roundPts = [0,0,0,0];
+  for(let i=0;i<4;i++){
+    if(i === bidder){
+      roundPts[i] = tricksWon[i] >= bidVal ? tricksWon[i]*10 : -bidVal*10;
+    } else {
+      roundPts[i] = tricksWon[i] === 0 ? -bidVal*10 : tricksWon[i]*10;
+    }
+    totals[i] += roundPts[i];
+  }
+  const myRank = [...totals].sort((a,b)=>b-a).indexOf(totals[0]) + 1;
+  const batti = bidder === 0 && tricksWon[0] < bidVal;
+  if(batti) sfxBatak(); else sfxWin();
+
+  document.getElementById('endEm').textContent = batti ? '💥' : (myRank === 1 ? '🏆' : '👏');
+  document.getElementById('endTitle').textContent = batti ? 'BATTIN! (-' + (bidVal*10) + ')' : (myRank === 1 ? 'ELİN LİDERİSİN!' : 'El Tamamlandı!');
+  document.getElementById('endSum').innerHTML = [0,1,2,3].map(i =>
+    `<div><b>${NAMES[i]}${i===bidder?' (İhale '+bidVal+')':''}:</b> ${tricksWon[i]} el → <b>${roundPts[i]>=0?'+':''}${roundPts[i]}</b> (Toplam: ${totals[i]})</div>`
+  ).join('');
+  document.getElementById('endOv').classList.add('show');
+
+  try{
+    if(window.parent && window.parent !== window){
+      window.parent.postMessage({type:'bv_finish', game:'3D Batak', score:Math.max(100, Math.min(360, 140 + Math.max(0, roundPts[0])*2)), win:!batti && myRank<=2}, '*');
+    }
+  }catch(_){}
+}
+
+document.getElementById('btnStart').onclick = startDeal;
+document.getElementById('btnReplay').onclick = startDeal;
+document.getElementById('btnCam').onclick = () => {
+  camMode = (camMode + 1) % CAMS.length;
+  camPosT.set(...CAMS[camMode].p);
+  camLookT.set(...CAMS[camMode].l);
+};
+document.getElementById('btnSfx').onclick = function(){ sfxOn = !sfxOn; this.textContent = sfxOn ? '🔊' : '🔇'; };
+
+init3D();
+</script>
+</body>
+</html>

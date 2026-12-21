@@ -123,9 +123,16 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Pl
   background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;
   font-family:'Fredoka',sans-serif;font-size:16px;font-weight:700;cursor:pointer;
 }
+
+
+#stage3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.app{position:relative;z-index:2}
+html,body{background:#0b0714 !important}
+
 </style>
 </head>
 <body>
+<canvas id="stage3d"></canvas>
 <div class="app">
   <div class="top">
     <a class="ibtn" href="index.html" title="Ana Sayfa">←</a>
@@ -436,6 +443,62 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Pl
 
   startMatch();
 })();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>if(typeof THREE==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');}</script>
+<script>
+
+(function(){
+  try{
+    const c = document.getElementById('stage3d');
+    const r = new THREE.WebGLRenderer({canvas:c, antialias:true, alpha:true});
+    r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    r.setSize(window.innerWidth, window.innerHeight);
+    r.outputEncoding = THREE.sRGBEncoding;
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    const sc = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(48, window.innerWidth/window.innerHeight, 0.1, 80);
+    cam.position.set(0, 3.8, 10.5); cam.lookAt(0, 1.2, 0);
+    sc.add(new THREE.AmbientLight(0xfbbf24, 0.55));
+    const sp = new THREE.PointLight(0xfbbf24, 2.4, 24); sp.position.set(0, 7, 4); sc.add(sp);
+
+    // Pedestal & Rotating Golden Mystery Artifact
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 1.4, 24), new THREE.MeshStandardMaterial({color:0x1e1433, roughness:0.35, metalness:0.5}));
+    ped.position.y = -0.4; sc.add(ped);
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(1.15, 0), new THREE.MeshStandardMaterial({color:0xfbbf24, emissive:0xb45309, emissiveIntensity:0.55, roughness:0.12, metalness:0.85}));
+    gem.position.y = 1.9; sc.add(gem);
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(1.8, 0.05, 10, 48), new THREE.MeshBasicMaterial({color:0x38bdf8, transparent:true, opacity:0.5}));
+    halo.position.y = 1.9; sc.add(halo);
+
+    // 3D Auction Gavel that slams on any button click
+    const gavel = new THREE.Group();
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 2.2, 10), new THREE.MeshStandardMaterial({color:0x78350f, roughness:0.4}));
+    handle.position.y = 1.1; gavel.add(handle);
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.1, 14), new THREE.MeshStandardMaterial({color:0xb45309, metalness:0.55, roughness:0.25}));
+    head.rotation.z = Math.PI/2; head.position.y = 2.1; gavel.add(head);
+    gavel.position.set(3.2, 0.2, 1.2);
+    gavel.rotation.z = 0.5;
+    sc.add(gavel);
+
+    let slamT = 0;
+    window.addEventListener('pointerdown', e=>{ if(e.target.closest('button')) slamT = 1; });
+    window.addEventListener('resize', ()=>{
+      cam.aspect = window.innerWidth/window.innerHeight; cam.updateProjectionMatrix();
+      r.setPixelRatio(Math.min(window.devicePixelRatio, 2)); r.setSize(window.innerWidth, window.innerHeight);
+    });
+    function anim(now){
+      requestAnimationFrame(anim);
+      const t = now*0.001;
+      gem.rotation.y = t*1.1; gem.position.y = 1.9 + Math.sin(t*2)*0.18;
+      halo.rotation.x = t*0.8; halo.rotation.y = t*0.5;
+      if(slamT > 0){ slamT = Math.max(0, slamT - 0.08); gavel.rotation.z = 0.5 + Math.sin(slamT*Math.PI)*0.85; }
+      else gavel.rotation.z = 0.5 + Math.sin(t*1.5)*0.08;
+      r.render(sc, cam);
+    }
+    requestAnimationFrame(anim);
+  }catch(e){}
+})();
+
 </script>
 </body>
 </html>

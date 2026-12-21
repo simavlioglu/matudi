@@ -2,252 +2,322 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Kim Dedi? — Babavance</title>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kim Dedi? Stüdyo — Babavance</title>
 <style>
-:root{
-  --bg:#131629; --card:#1e233d; --card2:#282f52; --line:rgba(255,255,255,.1);
-  --txt:#ffffff; --muted:#9da7cc;
-  --gold:#ffcf40; --cyan:#38bdf8; --green:#2ed573; --red:#ff4d6d;
-}
-*{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
-html,body{min-height:100%; background:radial-gradient(ellipse 95% 42% at 50% 0%, #243063, var(--bg) 70%); background-color:var(--bg); color:var(--txt); font-family:'Plus Jakarta Sans', system-ui, sans-serif;}
-.app{max-width:460px; margin:0 auto; min-height:100dvh; padding:calc(12px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));}
+  :root{
+    --bg:#090818;--card:rgba(19,17,42,.9);--line:rgba(255,255,255,.12);
+    --gold:#fbbf24;--pink:#f43f5e;--cyan:#38bdf8;--green:#10b981;--text:#f8fafc;--muted:#94a3b8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  #bgCv{position:fixed;inset:0;width:100%;height:100%;z-index:0}
 
-.top{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;}
-.back{text-decoration:none; color:#fff; background:var(--card); border:1.5px solid var(--line); padding:8px 13px; border-radius:14px; font-size:13px; font-weight:700;}
-.title{font-family:'Fredoka', sans-serif; font-size:19px;}
-.pill-score{background:rgba(255,207,64,.16); border:1px solid var(--gold); color:var(--gold); padding:6px 12px; border-radius:999px; font-size:13px; font-weight:800;}
+  .app{position:relative;z-index:5;display:flex;flex-direction:column;height:100%;max-width:560px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;color:var(--text);text-decoration:none;cursor:pointer}
+  .pill.gold{border-color:rgba(251,191,36,.5);color:#fde68a}
 
-.card{background:var(--card); border:1.5px solid var(--line); border-radius:22px; padding:16px; margin-bottom:12px; box-shadow:0 10px 26px rgba(0,0,0,.3);}
-.card h2{font-family:'Fredoka', sans-serif; font-size:18px; color:var(--gold); margin-bottom:8px;}
-label{display:block; font-size:12px; font-weight:700; color:var(--muted); margin:8px 0 5px;}
-input[type=text]{
-  width:100%; background:rgba(0,0,0,.28); border:1.5px solid var(--line); color:#fff;
-  border-radius:14px; padding:11px 13px; font-size:14px; font-weight:600; outline:none;
-}
+  .hud-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .timer-wrap{position:relative;width:54px;height:54px;flex-shrink:0}
+  .timer-wrap svg{transform:rotate(-90deg);width:54px;height:54px}
+  .timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:var(--gold)}
+  .meta-pills{display:flex;gap:8px;flex:1;justify-content:flex-end}
+  .mbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 12px;text-align:center}
+  .mbox b{display:block;font-size:15px;color:var(--cyan)}
+  .mbox span{font-size:10px;color:var(--muted);font-weight:700}
 
-.btn{
-  width:100%; border:none; border-radius:16px; padding:13px 16px;
-  font-family:'Fredoka', sans-serif; font-size:15.5px; font-weight:700;
-  cursor:pointer; margin-top:8px; transition:transform .08s;
-}
-.btn:active{transform:translateY(2px);}
-.btn-cyan{background:linear-gradient(145deg,#38bdf8,#2563eb); color:#fff; box-shadow:0 4px 0 #1d4ed8;}
-.btn-gold{background:#ffcf40; color:#1c1404; box-shadow:0 4px 0 #c7940a;}
-.btn-sec{background:var(--card2); color:#fff; border:1.5px solid var(--line);}
+  .quote-stage{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+  .q-card{background:linear-gradient(155deg,rgba(30,27,66,.94),rgba(15,14,34,.96));border:1.5px solid rgba(251,191,36,.42);border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 18px 46px rgba(0,0,0,.55);position:relative}
+  .q-cat{display:inline-block;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(56,189,248,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.35);margin-bottom:10px}
+  .q-txt{font-size:21px;font-weight:900;line-height:1.38;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+  .q-src{font-size:12px;color:var(--gold);font-weight:800;margin-top:10px;min-height:18px}
 
-.tbar{height:8px; background:rgba(255,255,255,.1); border-radius:999px; overflow:hidden; margin-bottom:12px;}
-.tfill{height:100%; width:100%; background:linear-gradient(90deg, var(--green), var(--gold), var(--red)); transition:width .1s linear;}
+  .lifelines{display:flex;justify-content:center;gap:8px}
+  .lbtn{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.16);color:#e2e8f0;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer;transition:.14s}
+  .lbtn:active{transform:scale(.95)}
+  .lbtn:disabled{opacity:.32;cursor:not-allowed}
+  .lbtn.active{border-color:var(--gold);background:rgba(251,191,36,.2);color:#fde68a}
 
-.quote-box{
-  background:linear-gradient(145deg, rgba(56,189,248,.14), rgba(139,92,246,.14));
-  border:1.5px solid rgba(56,189,248,.38); border-radius:20px; padding:22px 16px;
-  text-align:center; margin-bottom:14px;
-}
-.q-cat{font-size:11px; font-weight:800; letter-spacing:.06em; color:var(--cyan); text-transform:uppercase;}
-.q-txt{font-family:'Fredoka', sans-serif; font-size:21px; line-height:1.32; margin-top:8px;}
-.combo{display:inline-block; margin-top:8px; font-size:12px; font-weight:800; color:var(--gold);}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opt{background:linear-gradient(155deg,#1f1d45,#14132e);border:2px solid rgba(255,255,255,.14);border-radius:16px;padding:15px 12px;color:#fff;font-size:14px;font-weight:800;cursor:pointer;transition:.15s;text-align:center;min-height:60px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .opt:active:not(:disabled){transform:scale(.96)}
+  .opt.correct{background:linear-gradient(135deg,#10b981,#047857);border-color:#6ee7b7;box-shadow:0 0 24px rgba(16,185,129,.55)}
+  .opt.wrong{background:linear-gradient(135deg,#f43f5e,#be123c);border-color:#fda4af}
+  .opt.elim{opacity:.18;pointer-events:none}
 
-.opts{display:flex; flex-direction:column; gap:9px;}
-.opt{
-  background:var(--card2); border:1.5px solid var(--line); color:#fff;
-  padding:14px 16px; border-radius:16px; font-size:15px; font-weight:700;
-  cursor:pointer; text-align:left; font-family:inherit; transition:transform .08s, border-color .15s, background .15s;
-}
-.opt:active{transform:scale(.98);}
-.opt.correct{background:rgba(46,213,115,.22); border-color:var(--green); color:#6ee7b7;}
-.opt.wrong{background:rgba(255,77,109,.22); border-color:var(--red); color:#ff8fa3;}
-.opt:disabled{cursor:default;}
-
-.joker-row{display:flex; justify-content:space-between; align-items:center; margin-top:12px;}
-.jbtn{
-  background:rgba(255,207,64,.16); border:1.5px solid var(--gold); color:var(--gold);
-  padding:7px 13px; border-radius:999px; font-size:12px; font-weight:800; cursor:pointer;
-}
-.jbtn:disabled{opacity:.35; cursor:not-allowed;}
-
-.screen{display:none;}
-.screen.active{display:block;}
-.podium-score{font-family:'Fredoka', sans-serif; font-size:52px; color:var(--gold); text-align:center; margin:8px 0;}
+  .modal-bg{position:fixed;inset:0;z-index:40;background:rgba(6,5,16,.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal-bg.hide{display:none}
+  .modal{width:100%;max-width:400px;background:linear-gradient(160deg,#1a173d,#0d0c22);border:1px solid rgba(251,191,36,.35);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+  .modal h1{font-size:25px;font-weight:900;margin-bottom:8px;background:linear-gradient(90deg,#fde68a,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .modal p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px}
+  .btn-main{width:100%;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:900;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#111;cursor:pointer}
 </style>
 </head>
 <body>
+<canvas id="bgCv"></canvas>
+
 <div class="app">
-  <header class="top">
-    <a class="back" href="index.html">← Oyunlar</a>
-    <span class="title">💬 Kim Dedi?</span>
-    <span class="pill-score" id="scorePill">0 puan</span>
-  </header>
+  <div class="top">
+    <a class="pill" href="index.html">← Lobi</a>
+    <div class="pill gold">🎬 Kim Dedi? Stüdyo</div>
+    <button class="pill" id="btnSfx">🔊</button>
+  </div>
 
-  <section class="screen active" id="scrHome">
-    <div class="card">
-      <h2>Efsane Replikler &amp; Türk Kültürü</h2>
-      <p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin-bottom:12px;">
-        Yeşilçam, unutulmaz Türk dizileri ve internet efsanelerinden 10 hızlı soru! Seri yakaladıkça kombo puanı katlanır.
-      </p>
-      <label for="inpNick">Oyuncu Adın</label>
-      <input id="inpNick" type="text" maxlength="16" placeholder="Adını yaz...">
-      <button class="btn btn-cyan" id="btnPlay" type="button">🚀 Yarışmayı Başlat (10 Soru)</button>
+  <div class="hud-bar">
+    <div class="timer-wrap">
+      <svg viewBox="0 0 54 54">
+        <circle cx="27" cy="27" r="23" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="5"/>
+        <circle id="tRing" cx="27" cy="27" r="23" fill="none" stroke="#fbbf24" stroke-width="5" stroke-dasharray="144.5" stroke-dashoffset="0" stroke-linecap="round"/>
+      </svg>
+      <div class="timer-num" id="tNum">15</div>
     </div>
-  </section>
+    <div class="meta-pills">
+      <div class="mbox"><b id="stQ">1/10</b><span>Soru</span></div>
+      <div class="mbox"><b id="stStreak" style="color:#34d399">x1</b><span>Seri</span></div>
+      <div class="mbox"><b id="stScore" style="color:#fbbf24">0</b><span>Puan</span></div>
+    </div>
+  </div>
 
-  <section class="screen" id="scrGame">
-    <div class="tbar"><div class="tfill" id="tFill"></div></div>
-    <div class="quote-box">
-      <div class="q-cat" id="qCat">REPLİK · 1/10</div>
-      <div class="q-txt" id="qTxt"></div>
-      <div class="combo" id="comboTxt"></div>
+  <div class="quote-stage">
+    <div class="q-card">
+      <div class="q-cat" id="qCat">Yeşilçam</div>
+      <div class="q-txt" id="qTxt">"Replik yükleniyor..."</div>
+      <div class="q-src" id="qSrc"></div>
     </div>
-    <div class="opts" id="optsBox"></div>
-    <div class="joker-row">
-      <button class="jbtn" id="btnFifty" type="button">⚡ 50/50 Joker (1)</button>
-      <span id="qProg" style="font-size:12px;color:var(--muted);font-weight:700;">1 / 10</span>
-    </div>
-  </section>
 
-  <section class="screen" id="scrEnd">
-    <div class="card" style="text-align:center;">
-      <h2 id="endTitle">Yarışma Bitti!</h2>
-      <div class="podium-score" id="finalScore">0</div>
-      <p id="endStats" style="font-size:14px;color:var(--muted);margin-bottom:14px;"></p>
-      <button class="btn btn-gold" id="btnAgain" type="button">Tekrar Oyna</button>
-      <button class="btn btn-sec" id="btnHome" type="button">Ana Menü</button>
+    <div class="lifelines">
+      <button class="lbtn" id="lf50">⚡ 50/50</button>
+      <button class="lbtn" id="lfTime">⏱️ +10s</button>
+      <button class="lbtn" id="lf2x">🔥 2× Puan</button>
     </div>
-  </section>
+
+    <div class="opts" id="opts"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="startModal">
+  <div class="modal">
+    <div style="font-size:50px;margin-bottom:6px">🎬</div>
+    <h1>Kim Dedi? Stüdyo</h1>
+    <p>Türk sinema, dizi ve efsane repliklerini 15 saniye içinde tahmin et! 3 stüdyo jokeri (50/50, +10s, 2× Puan) ve seri çarpanıyla rekor kır!</p>
+    <button class="btn-main" id="btnStart">Yarışmayı Başlat</button>
+  </div>
+</div>
+
+<div class="modal-bg hide" id="endModal">
+  <div class="modal">
+    <div style="font-size:50px;margin-bottom:6px" id="endIco">🏆</div>
+    <h1 id="endTitle">Yarışma Bitti!</h1>
+    <p id="endDesc">Skorun hesaplandı.</p>
+    <button class="btn-main" id="btnAgain">Yeni Tur Oyna</button>
+  </div>
 </div>
 
 <script>
-const QUESTIONS = [
-  { cat:"Yeşilçam", q:"“Sevgi neydi? Sevgi iyilikti, dostluktu, sevgi emekti.”", opts:["Selvi Boylum Al Yazmalım","Hababam Sınıfı","Tosun Paşa","Çöpçüler Kralı"], a:0 },
-  { cat:"Yeşilçam", q:"“Senin annen bir melekti yavrum.”", opts:["Neşeli Günler","Süt Kardeşler","Bizim Aile","Gülen Gözler"], a:0 },
-  { cat:"Yeşilçam", q:"“Benim adım Cemil, ben de severim!”", opts:["Şabanoğlu Şaban","Mavi Boncuk","Kibar Feyzo","Sakar Şakir"], a:1 },
-  { cat:"Dizi Repliği", q:"“O gemi bir gün gelecek.”", opts:["Leyla ile Mecnun","Behzat Ç.","Ezel","Avrupa Yakası"], a:0 },
-  { cat:"Dizi Repliği", q:"“İki kişinin bildiği sır değildir.”", opts:["Kurtlar Vadisi","İçerde","Çukur","Aşk-ı Memnu"], a:0 },
-  { cat:"Dizi Repliği", q:"“Mesele sevmek değil azizim, kime sorsan herkes seviyor.”", opts:["Ezel (Ramiz Dayı)","Kuzey Güney","Poyraz Karayel","Suskunlar"], a:0 },
-  { cat:"Dizi Repliği", q:"“Beni beni, Bihter'ini!”", opts:["Aşk-ı Memnu","Yaprak Dökümü","Fatmagül'ün Suçu Ne","Öyle Bir Geçer Zaman Ki"], a:0 },
-  { cat:"Dizi Repliği", q:"“Amaan Ali Rıza Bey, ağzımızın tadı kaçmasın.”", opts:["Yaprak Dökümü","Aşk-ı Memnu","Süper Baba","İkinci Bahar"], a:0 },
-  { cat:"Komedi", q:"“Ben aslında yoğum.”", opts:["Gibi (Yılmaz)","Avrupa Yakası (Burhan)","İşler Güçler","Kardeş Payı"], a:0 },
-  { cat:"Komedi", q:"“Nişantaşı çocuğuyum ben, benim burada ne işim var?”", opts:["Avrupa Yakası (Burhan Altıntop)","Yalan Dünya","Jet Sosyete","Çok Güzel Hareketler"], a:0 },
-  { cat:"Komedi", q:"“İlkkan, ben senin hiçbir şeyin değilim.”", opts:["Gibi","Prens","Var Bunlar","Ayak İşleri"], a:0 },
-  { cat:"Sinema", q:"“Komutan Logar, bir cisim yaklaşıyor efendim!”", opts:["G.O.R.A.","A.R.O.G.","Yahşi Batı","Pek Yakında"], a:0 },
-  { cat:"Sinema", q:"“Alevli meyve tabağı geliyor!”", opts:["Kolpaçino","Kutsal Damacana","Recep İvedik","Organize İşler"], a:0 },
-  { cat:"Sinema", q:"“Hallederiz Kadir!” repliği hangi unutulmaz karakterle özdeşleşmiştir?", opts:["Organize İşler","Vizontele","Babam ve Oğlum","Eşkıya"], a:0 },
-  { cat:"İnternet Kültürü", q:"“Yüzde yüz yerli, yüzde yüz doğal, nereden baksan kral hareket” hangi Türk sosyal medya kalıbının parçasıdır?", opts:["Nereden baksan kral hareket","Aynen kardeşim Aras Kargo","Çay koydum gel","Burası çok önemli"], a:0 },
-  { cat:"Yeşilçam", q:"“Hakiki Tosun Paşa benim!”", opts:["Tosun Paşa","Şaban Oğlu Şaban","Süt Kardeşler","Çarıklı Milyoner"], a:0 },
-  { cat:"Dizi Repliği", q:"“Saçma sapan konuşma la!”", opts:["Behzat Ç.","Kurtlar Vadisi","Kuzey Güney","Arka Sokaklar"], a:0 },
-  { cat:"Dizi Repliği", q:"“Oğlum bak git!” hangi yılın unutulmaz Türk viral videosudur?", opts:["2012","2006","2018","2021"], a:0 },
-  { cat:"Sinema", q:"“Zeki Müren de bizi görecek mi?”", opts:["Vizontele","G.O.R.A.","Hokkabaz","Eyyvah Eyvah"], a:0 },
-  { cat:"Dizi Repliği", q:"“İsmail Abi!” diye bağıran karakter kimdir?", opts:["Mecnun","Yavuz","Erdal Bakkal","İskender"], a:0 }
+(function(){
+'use strict';
+
+/* ===== ANIMATED STUDIO SPOTLIGHT CANVAS ===== */
+const cv=document.getElementById('bgCv'), ctx=cv.getContext('2d');
+const sparks=[];
+function resize(){ cv.width=window.innerWidth; cv.height=window.innerHeight; }
+window.addEventListener('resize',resize); resize();
+function spawnConfetti(col){
+  for(let i=0;i<36;i++){
+    const a=Math.random()*Math.PI*2, sp=2+Math.random()*6;
+    sparks.push({x:cv.width/2,y:cv.height*0.42,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-3,life:1,col});
+  }
+}
+let bgT=0;
+function drawBg(){
+  requestAnimationFrame(drawBg);
+  bgT+=0.015;
+  ctx.fillStyle='#090818';
+  ctx.fillRect(0,0,cv.width,cv.height);
+  // Sweeping stage beams
+  for(let i=0;i<3;i++){
+    const ang=Math.sin(bgT*(0.6+i*0.25)+i*2)*0.55;
+    const bx=cv.width*(0.2+i*0.3);
+    const g=ctx.createLinearGradient(bx,0,bx+Math.sin(ang)*500,cv.height);
+    g.addColorStop(0,i===1?'rgba(251,191,36,0.14)':'rgba(139,92,246,0.13)');
+    g.addColorStop(1,'rgba(9,8,24,0)');
+    ctx.fillStyle=g;
+    ctx.beginPath();
+    ctx.moveTo(bx-20,0); ctx.lineTo(bx+20,0);
+    ctx.lineTo(bx+Math.sin(ang)*520+130,cv.height);
+    ctx.lineTo(bx+Math.sin(ang)*520-130,cv.height);
+    ctx.closePath(); ctx.fill();
+  }
+  for(let i=sparks.length-1;i>=0;i--){
+    const p=sparks[i];
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.15; p.life-=0.02;
+    ctx.globalAlpha=Math.max(0,p.life);
+    ctx.fillStyle=p.col;
+    ctx.fillRect(p.x,p.y,7,7);
+    if(p.life<=0) sparks.splice(i,1);
+  }
+  ctx.globalAlpha=1;
+}
+drawBg();
+
+/* ===== AUDIO ===== */
+let actx=null, sfxOn=true;
+function ensureAudio(){
+  if(!actx) try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  if(actx && actx.state==='suspended') actx.resume().catch(()=>{});
+}
+function beep(f,d,t='triangle',v=.11,dl=0){
+  if(!sfxOn) return; ensureAudio(); if(!actx) return;
+  const now=actx.currentTime+dl;
+  const o=actx.createOscillator(), g=actx.createGain();
+  o.type=t; o.frequency.setValueAtTime(f,now);
+  g.gain.setValueAtTime(.001,now);
+  g.gain.exponentialRampToValueAtTime(v,now+.01);
+  g.gain.exponentialRampToValueAtTime(.001,now+d);
+  o.connect(g); g.connect(actx.destination);
+  o.start(now); o.stop(now+d+.02);
+}
+function sfxOk(){ [523,659,784].forEach((f,i)=>beep(f,.12,'triangle',.12,i*.06)); }
+function sfxBad(){ beep(200,.2,'sawtooth',.1); beep(150,.22,'sawtooth',.09,.08); }
+
+/* ===== QUOTES BANK (20 ICONIC TURKISH QUOTES) ===== */
+const BANK=[
+  {cat:'Yeşilçam', q:'"Sevgi neydi? Sevgi iyilikti, dostluktu, sevgi emekti."', a:'Selvi Boylum Al Yazmalım', opts:['Selvi Boylum Al Yazmalım','Tosun Paşa','Hababam Sınıfı','Neşeli Günler']},
+  {cat:'Sinema', q:'"Bir cisim yaklaşıyor efendim!"', a:'G.O.R.A.', opts:['G.O.R.A.','A.R.O.G','Yahşi Batı','Vizontele']},
+  {cat:'Dizi', q:'"O gemi bir gün gelecek!"', a:'Leyla ile Mecnun', opts:['Leyla ile Mecnun','Behzat Ç.','Ezel','Kardeş Payı']},
+  {cat:'Dizi', q:'"Öyleyse git, ama bil ki döndüğünde ben burada olmayacağım... Yok ya olurum, nereye gideceğim?"', a:'Gibi (Yılmaz)', opts:['Gibi (Yılmaz)','Avrupa Yakası','İşler Güçler','Prens']},
+  {cat:'Yeşilçam', q:'"Okul sadece dört yanı duvarlarla çevrili, tepesinde dam olan yer değildir!"', a:'Mahmut Hoca', opts:['Mahmut Hoca','Yaşar Usta','Vecihi','Şaban']},
+  {cat:'Dizi', q:'"Bazen öyle bir an gelir ki, kimin dost kimin düşman olduğunu sadece zaman söyler."', a:'Ramiz Dayı (Ezel)', opts:['Ramiz Dayı (Ezel)','Polat Alemdar','Süleyman Çakır','Behzat Amir']},
+  {cat:'Sinema', q:'"Zeki Müren de bizi görecek mi?"', a:'Vizontele', opts:['Vizontele','G.O.R.A.','Babam ve Oğlum','Eşkıya']},
+  {cat:'Dizi', q:'"Beni neden sevmedin? Çünkü ben fakirdim..."', a:'Burhan Altıntop', opts:['Burhan Altıntop','İsmail Abi','Erdal Bakkal','Kubilay']},
+  {cat:'Yeşilçam', q:'"Bak beyim, sana iki çift lafım var!"', a:'Yaşar Usta', opts:['Yaşar Usta','Mahmut Hoca','Badi Ekrem','Kibar Feyzo']},
+  {cat:'Sinema', q:'"Komutan Logar, bir cisim yaklaşıyor!"', a:'Tihulu (G.O.R.A.)', opts:['Tihulu (G.O.R.A.)','Arif Işık','Bob Marley Faruk','Ceku']},
+  {cat:'Dizi', q:'"İki kişinin bildiği sır değildir!"', a:'Kurtlar Vadisi', opts:['Kurtlar Vadisi','Ezel','Çukur','İçerde']},
+  {cat:'Dizi', q:'"Hoop! İsmail Abi!"', a:'Leyla ile Mecnun', opts:['Leyla ile Mecnun','Kardeş Payı','Gibi','Avrupa Yakası']},
+  {cat:'Sinema', q:'"Korkma, sadece toprağa gideceksin... Sonra toprak olacaksın."', a:'Eşkıya', opts:['Eşkıya','Babam ve Oğlum','Ayla','Kış Uykusu']},
+  {cat:'Dizi', q:'"Saçma sapan konuşma la!"', a:'Behzat Ç.', opts:['Behzat Ç.','Ezel','Gibi','Kurtlar Vadisi']},
+  {cat:'Yeşilçam', q:'"Seviyorum ulen! Var mı diyeceğin?"', a:'Vecihi', opts:['Vecihi','Tosun Paşa','Şaban','Züğürt Ağa']},
+  {cat:'Sinema', q:'"Ona küçük sürprizler yapın."', a:'Kibar Feyzo', opts:['Kibar Feyzo','Tosun Paşa','Süt Kardeşler','Çöpçüler Kralı']},
+  {cat:'Dizi', q:'"Benim adım Burhan Altıntop, Nişantaşı çocuğuyum!"', a:'Avrupa Yakası', opts:['Avrupa Yakası','Yalan Dünya','Jet Sosyete','Seksenler']},
+  {cat:'Sinema', q:'"Bana bir oda verin baba, içine sığabileceğim bir oda!"', a:'Babam ve Oğlum', opts:['Babam ve Oğlum','Eşkıya','Vizontele','Issız Adam']}
 ];
 
-let deck = [], idx = 0, score = 0, correctCount = 0, combo = 0, fiftyUsed = false, timerInt = null, locked = false;
+let deck=[], qIdx=0, score=0, correct=0, streak=0, timeLeft=15, timerId=null, locked=false, dblActive=false;
+let used50=false, usedTime=false, used2x=false;
 
-const inpNick = document.getElementById("inpNick");
-try { inpNick.value = localStorage.getItem("dc_name") || ""; } catch(e) {}
+function shuffle(a){ return [...a].sort(()=>Math.random()-.5); }
 
-function showScr(id) {
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-}
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-}
-
-function startGame() {
-  const n = (inpNick.value || "").trim().slice(0, 16) || "Oyuncu";
-  try { localStorage.setItem("dc_name", n); } catch(e) {}
-  deck = shuffle(QUESTIONS).slice(0, 10);
-  idx = 0; score = 0; correctCount = 0; combo = 0; fiftyUsed = false;
-  document.getElementById("scorePill").textContent = "0 puan";
-  document.getElementById("btnFifty").disabled = false;
-  document.getElementById("btnFifty").textContent = "⚡ 50/50 Joker (1)";
-  showScr("scrGame");
-  renderQ();
+function startGame(){
+  deck=shuffle(BANK).slice(0,10);
+  qIdx=0; score=0; correct=0; streak=0; used50=false; usedTime=false; used2x=false;
+  document.getElementById('startModal').classList.add('hide');
+  document.getElementById('endModal').classList.add('hide');
+  ['lf50','lfTime','lf2x'].forEach(id=>{ const b=document.getElementById(id); b.disabled=false; b.classList.remove('active'); });
+  loadQ();
 }
 
-function renderQ() {
-  clearInterval(timerInt);
-  locked = false;
-  const item = deck[idx];
-  document.getElementById("qCat").textContent = item.cat + " · " + (idx + 1) + "/10";
-  document.getElementById("qTxt").textContent = item.q;
-  document.getElementById("qProg").textContent = (idx + 1) + " / 10";
-  document.getElementById("comboTxt").textContent = combo >= 2 ? ("🔥 " + combo + "x Kombo!") : "";
+function loadQ(){
+  if(qIdx>=deck.length){ endGame(); return; }
+  locked=false; dblActive=false; timeLeft=15;
+  document.getElementById('lf2x').classList.remove('active');
+  const item=deck[qIdx];
+  document.getElementById('stQ').textContent=`${qIdx+1}/${deck.length}`;
+  document.getElementById('stStreak').textContent='x'+Math.min(4,1+Math.floor(streak/2));
+  document.getElementById('stScore').textContent=score;
+  document.getElementById('qCat').textContent=item.cat;
+  document.getElementById('qTxt').textContent=item.q;
+  document.getElementById('qSrc').textContent='';
 
-  const indexed = item.opts.map((t, i) => ({ t, isAns: i === item.a }));
-  const mixed = shuffle(indexed);
-  const box = document.getElementById("optsBox");
-  box.innerHTML = "";
-  mixed.forEach(o => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "opt"; b.textContent = o.t;
-    b.dataset.ans = o.isAns ? "1" : "0";
-    b.onclick = () => pick(b, o.isAns);
+  const box=document.getElementById('opts');
+  box.innerHTML='';
+  shuffle(item.opts).forEach(opt=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.textContent=opt;
+    b.dataset.ok=(opt===item.a?'1':'0');
+    b.onclick=()=>pick(b, item.a);
     box.appendChild(b);
   });
 
-  let left = 120; // 12 seconds
-  const fill = document.getElementById("tFill");
-  fill.style.width = "100%";
-  timerInt = setInterval(() => {
-    left--;
-    fill.style.width = Math.max(0, (left / 120) * 100) + "%";
-    if (left <= 0) { clearInterval(timerInt); pick(null, false); }
-  }, 100);
+  updateTimerUI();
+  clearInterval(timerId);
+  timerId=setInterval(()=>{
+    timeLeft--;
+    updateTimerUI();
+    if(timeLeft<=0){ clearInterval(timerId); timeoutQ(item.a); }
+  },1000);
 }
 
-function pick(btn, ok) {
-  if (locked) return;
-  locked = true;
-  clearInterval(timerInt);
-  const all = document.querySelectorAll(".opt");
-  all.forEach(b => {
-    b.disabled = true;
-    if (b.dataset.ans === "1") b.classList.add("correct");
-  });
-  if (ok) {
-    combo++; correctCount++;
-    score += 100 + Math.min(100, (combo - 1) * 25);
-    if (navigator.vibrate) navigator.vibrate(12);
+function updateTimerUI(){
+  document.getElementById('tNum').textContent=timeLeft;
+  const off=144.5*(1 - Math.max(0,timeLeft)/15);
+  document.getElementById('tRing').setAttribute('stroke-dashoffset', off.toFixed(1));
+}
+
+function pick(btn, ans){
+  if(locked) return;
+  locked=true; clearInterval(timerId);
+  const isOk=btn.dataset.ok==='1';
+  if(isOk){
+    btn.classList.add('correct');
+    correct++; streak++;
+    const mult=Math.min(4,1+Math.floor(streak/2))*(dblActive?2:1);
+    const pts=(80 + timeLeft*6)*mult;
+    score+=pts;
+    sfxOk(); spawnConfetti('#34d399');
+    document.getElementById('qSrc').textContent=`✅ Doğru! +${pts} Puan`;
   } else {
-    combo = 0;
-    if (btn) btn.classList.add("wrong");
+    btn.classList.add('wrong');
+    streak=0;
+    sfxBad();
+    document.querySelectorAll('.opt').forEach(o=>{ if(o.dataset.ok==='1') o.classList.add('correct'); });
+    document.getElementById('qSrc').textContent=`❌ Doğru cevap: ${ans}`;
   }
-  document.getElementById("scorePill").textContent = score + " puan";
-
-  setTimeout(() => {
-    idx++;
-    if (idx >= deck.length) finishGame();
-    else renderQ();
-  }, 1050);
+  document.getElementById('stScore').textContent=score;
+  setTimeout(()=>{ qIdx++; loadQ(); }, 1350);
 }
 
-document.getElementById("btnFifty").onclick = () => {
-  if (fiftyUsed || locked) return;
-  fiftyUsed = true;
-  document.getElementById("btnFifty").disabled = true;
-  document.getElementById("btnFifty").textContent = "⚡ 50/50 Kullanıldı";
-  const wrongs = [...document.querySelectorAll(".opt")].filter(b => b.dataset.ans === "0");
-  shuffle(wrongs).slice(0, 2).forEach(b => { b.style.visibility = "hidden"; b.disabled = true; });
+function timeoutQ(ans){
+  if(locked) return;
+  locked=true; streak=0; sfxBad();
+  document.querySelectorAll('.opt').forEach(o=>{ if(o.dataset.ok==='1') o.classList.add('correct'); });
+  document.getElementById('qSrc').textContent=`⏰ Süre doldu! Cevap: ${ans}`;
+  setTimeout(()=>{ qIdx++; loadQ(); }, 1350);
+}
+
+function endGame(){
+  clearInterval(timerId);
+  const win=(correct>=6);
+  document.getElementById('endIco').textContent = win ? '🏆' : '🎬';
+  document.getElementById('endTitle').textContent = win ? 'Replik Profesörü!' : 'Yarışma Bitti!';
+  document.getElementById('endDesc').textContent = `${correct} / ${deck.length} doğru cevap • Toplam ${score} Puan!`;
+  document.getElementById('endModal').classList.remove('hide');
+  if(win){ sfxOk(); spawnConfetti('#fbbf24'); }
+  try{ window.parent.postMessage({type:'bv_finish',game:'kimdedi',title:'Kim Dedi? Stüdyo',score,win},'*'); }catch(_){}
+}
+
+document.getElementById('lf50').onclick=()=>{
+  if(used50 || locked) return;
+  used50=true; document.getElementById('lf50').disabled=true;
+  const wrongs=[...document.querySelectorAll('.opt')].filter(o=>o.dataset.ok==='0');
+  shuffle(wrongs).slice(0,2).forEach(o=>o.classList.add('elim'));
+  sfxOk();
+};
+document.getElementById('lfTime').onclick=()=>{
+  if(usedTime || locked) return;
+  usedTime=true; document.getElementById('lfTime').disabled=true;
+  timeLeft=Math.min(25,timeLeft+10); updateTimerUI(); sfxOk();
+};
+document.getElementById('lf2x').onclick=()=>{
+  if(used2x || locked) return;
+  used2x=true; dblActive=true;
+  const b=document.getElementById('lf2x'); b.disabled=true; b.classList.add('active'); sfxOk();
 };
 
-function finishGame() {
-  showScr("scrEnd");
-  document.getElementById("finalScore").textContent = score + " puan";
-  document.getElementById("endStats").textContent = correctCount + " / 10 doğru cevap! " +
-    (correctCount >= 8 ? "Türk dizi-sinema profesörüsün kral!" : correctCount >= 5 ? "Gayet sağlam genel kültür!" : "Biraz daha Yeşilçam maratonu lazım!");
-}
-
-document.getElementById("btnPlay").onclick = startGame;
-document.getElementById("btnAgain").onclick = startGame;
-document.getElementById("btnHome").onclick = () => showScr("scrHome");
+document.getElementById('btnStart').onclick=()=>{ ensureAudio(); startGame(); };
+document.getElementById('btnAgain').onclick=()=>{ ensureAudio(); startGame(); };
+document.getElementById('btnSfx').onclick=()=>{ sfxOn=!sfxOn; document.getElementById('btnSfx').textContent=sfxOn?'🔊':'🔇'; };
+})();
 </script>
 </body>
 </html>

@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>3D Neon Yılan Arenası — Babavance</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#050814;font-family:'Segoe UI',system-ui,sans-serif;color:#fff;touch-action:none}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .hud{position:fixed;top:0;left:0;right:0;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;z-index:10;flex-wrap:wrap}
+  .back-btn{pointer-events:auto;background:rgba(15,23,42,.78);border:1px solid rgba(56,189,248,.35);color:#fff;padding:7px 12px;border-radius:10px;font-weight:700;font-size:13px;text-decoration:none;backdrop-filter:blur(8px)}
+  .pills{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pill{background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.15);padding:6px 12px;border-radius:10px;font-weight:800;font-size:13px;backdrop-filter:blur(6px)}
+  .dpad{position:fixed;bottom:16px;right:16px;display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);gap:6px;z-index:12}
+  .dbtn{border:1px solid rgba(56,189,248,.35);border-radius:14px;background:rgba(15,23,42,.72);color:#fff;font-size:20px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+  .dbtn:active{background:rgba(56,189,248,.5);transform:scale(.92)}
+  .d-up{grid-column:2;grid-row:1}.d-left{grid-column:1;grid-row:2}.d-right{grid-column:3;grid-row:2}.d-down{grid-column:2;grid-row:3}
+  .boost-btn{position:fixed;bottom:24px;left:18px;width:76px;height:76px;border-radius:50%;border:2px solid rgba(251,191,36,.6);background:radial-gradient(circle at 35% 35%,#f59e0b,#b45309);color:#fff;font-weight:900;font-size:13px;cursor:pointer;z-index:12;box-shadow:0 8px 24px rgba(245,158,11,.45)}
+  .boost-btn:active{transform:scale(.92)}
+  .overlay{position:fixed;inset:0;background:rgba(5,8,20,.88);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:30;padding:18px}
+  .overlay.hide{display:none}
+  .card{background:linear-gradient(160deg,#111a33,#090d1c);border:1px solid rgba(56,189,248,.28);border-radius:22px;padding:24px;max-width:420px;width:100%;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.65)}
+  .card h1{font-size:26px;font-weight:900;margin-bottom:8px;background:linear-gradient(90deg,#38bdf8,#4ade80,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .card p{font-size:14px;color:#cbd5e1;line-height:1.5;margin-bottom:14px}
+  .skins{display:flex;gap:8px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+  .skin{padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+  .skin.active{border-color:#38bdf8;background:rgba(56,189,248,.25);box-shadow:0 0 12px rgba(56,189,248,.4)}
+  .start-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#10b981);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(14,165,233,.4)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud">
+  <a class="back-btn" href="index.html">← Lobi</a>
+  <div class="pills">
+    <div class="pill" style="color:#4ade80" id="lenPill">BOY: 4</div>
+    <div class="pill" style="color:#fbbf24" id="scorePill">0 PUAN</div>
+    <div class="pill" style="color:#38bdf8" id="bestPill">REKOR: 0</div>
+  </div>
+</div>
+
+<button class="boost-btn" id="boostBtn">⚡<br>TURBO</button>
+<div class="dpad">
+  <button class="dbtn d-up" data-d="0,-1">▲</button>
+  <button class="dbtn d-left" data-d="-1,0">◀</button>
+  <button class="dbtn d-right" data-d="1,0">▶</button>
+  <button class="dbtn d-down" data-d="0,1">▼</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <h1 id="ovTitle">🐍 3D NEON YILAN ARENASI</h1>
+    <p id="ovDesc">Işıltılı 3D siber arenada enerji kürelerini ve altın elmasları topla! Kaydır, yön tuşlarını veya D-Pad'i kullan, duvarlara ve kendine çarpma.</p>
+    <div class="skins" id="skinBox">
+      <button class="skin active" data-s="cyber">💎 Siber Mavi</button>
+      <button class="skin" data-s="emerald">🐉 Zümrüt</button>
+      <button class="skin" data-s="magma">🔥 Magma</button>
+      <button class="skin" data-s="gold">👑 Altın</button>
+    </div>
+    <button class="start-btn" id="startBtn">ARENAYA GİR</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if(typeof THREE==='undefined'){
+  document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+}
+</script>
+<script>
+(function(){
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let actx = null;
+  function sfx(type){
+    try{
+      if(!actx) actx = new AudioCtx();
+      if(actx.state==='suspended') actx.resume();
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.connect(g); g.connect(actx.destination);
+      if(type==='eat'){
+        o.type='sine'; o.frequency.setValueAtTime(520,now); o.frequency.exponentialRampToValueAtTime(920,now+0.09);
+        g.gain.setValueAtTime(0.24,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.11);
+        o.start(now); o.stop(now+0.12);
+      } else if(type==='gem'){
+        o.type='triangle'; o.frequency.setValueAtTime(740,now); o.frequency.exponentialRampToValueAtTime(1480,now+0.18);
+        g.gain.setValueAtTime(0.3,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.2);
+        o.start(now); o.stop(now+0.22);
+      } else if(type==='crash'){
+        o.type='sawtooth'; o.frequency.setValueAtTime(180,now); o.frequency.exponentialRampToValueAtTime(38,now+0.35);
+        g.gain.setValueAtTime(0.35,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.38);
+        o.start(now); o.stop(now+0.4);
+      }
+    }catch(e){}
+  }
+
+  const SKINS = {
+    cyber: { head:0x38bdf8, body:0x0284c7, emissive:0x0c4a6e },
+    emerald: { head:0x4ade80, body:0x16a34a, emissive:0x064e3b },
+    magma: { head:0xfb923c, body:0xdc2626, emissive:0x7f1d1d },
+    gold: { head:0xfef08a, body:0xeab308, emissive:0x713f12 }
+  };
+  let curSkin = 'cyber';
+
+  // Procedural neon grid floor texture
+  function makeFloorTex(){
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    const x = c.getContext('2d');
+    x.fillStyle = '#091024'; x.fillRect(0,0,512,512);
+    x.strokeStyle = 'rgba(56,189,248,0.22)'; x.lineWidth = 2;
+    for(let i=0;i<=512;i+=32){
+      x.beginPath(); x.moveTo(i,0); x.lineTo(i,512); x.stroke();
+      x.beginPath(); x.moveTo(0,i); x.lineTo(512,i); x.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2,2);
+    return tex;
+  }
+
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x050814);
+  scene.fog = new THREE.FogExp2(0x050814, 0.022);
+
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.set(0, 21, 15);
+  camera.lookAt(0, 0, 1);
+
+  scene.add(new THREE.AmbientLight(0x94a3b8, 0.8));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.35);
+  dl.position.set(10, 22, 12);
+  scene.add(dl);
+  const pl = new THREE.PointLight(0x38bdf8, 1.8, 30);
+  pl.position.set(0, 6, 0);
+  scene.add(pl);
+
+  const GRID = 20;
+  const HALF = GRID / 2;
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(GRID, GRID),
+    new THREE.MeshStandardMaterial({map:makeFloorTex(), roughness:0.45, metalness:0.3})
+  );
+  floor.rotation.x = -Math.PI/2;
+  scene.add(floor);
+
+  // Glowing neon border walls
+  const wallMat = new THREE.MeshStandardMaterial({color:0x38bdf8, emissive:0x0284c7, emissiveIntensity:0.65, roughness:0.2, metalness:0.7});
+  [[0,-HALF-0.25,GRID+1,0.5],[0,HALF+0.25,GRID+1,0.5],[-HALF-0.25,0,0.5,GRID+1],[HALF+0.25,0,0.5,GRID+1]].forEach(w=>{
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w[2], 0.75, w[3]), wallMat);
+    m.position.set(w[0], 0.375, w[1]);
+    scene.add(m);
+  });
+
+  // Shared geometries & materials to prevent memory leaks
+  const segGeo = new THREE.BoxGeometry(0.86, 0.72, 0.86);
+  const eyeGeo = new THREE.SphereGeometry(0.11, 8, 8);
+  const eyeMat = new THREE.MeshBasicMaterial({color:0xffffff});
+  const foodGeo = new THREE.SphereGeometry(0.42, 16, 16);
+  const foodMat = new THREE.MeshStandardMaterial({color:0xf43f5e, emissive:0xe11d48, emissiveIntensity:0.7, roughness:0.2});
+  const gemGeo = new THREE.OctahedronGeometry(0.48, 0);
+  const gemMat = new THREE.MeshStandardMaterial({color:0xfbbf24, emissive:0xd97706, emissiveIntensity:0.8, roughness:0.15, metalness:0.6});
+  const sparkGeo = new THREE.BoxGeometry(0.18,0.18,0.18);
+
+  const foodMesh = new THREE.Mesh(foodGeo, foodMat);
+  scene.add(foodMesh);
+  const gemMesh = new THREE.Mesh(gemGeo, gemMat);
+  gemMesh.visible = false;
+  scene.add(gemMesh);
+
+  let headMat = new THREE.MeshStandardMaterial({color:SKINS.cyber.head, emissive:SKINS.cyber.emissive, roughness:0.2, metalness:0.4});
+  let bodyMat = new THREE.MeshStandardMaterial({color:SKINS.cyber.body, emissive:SKINS.cyber.emissive, roughness:0.3, metalness:0.35});
+
+  let snake = [], segMeshes = [], sparks = [];
+  let dir = {x:1, z:0}, nextDir = {x:1, z:0};
+  let food = {x:5, z:0}, gem = null, gemTimer = 0;
+  let state = 'menu', score = 0, best = Number(localStorage.getItem('bv_yilan3d_best')||0);
+  let stepAcc = 0, boost = false;
+
+  const lenPill = document.getElementById('lenPill');
+  const scorePill = document.getElementById('scorePill');
+  const bestPill = document.getElementById('bestPill');
+  const overlay = document.getElementById('overlay');
+  bestPill.textContent = 'REKOR: ' + best;
+
+  function gridToWorld(gx, gz){ return { x: gx - HALF + 0.5, z: gz - HALF + 0.5 }; }
+
+  function spawnSparks(wx, wz, color){
+    const mat = new THREE.MeshBasicMaterial({color});
+    for(let i=0;i<10;i++){
+      const m = new THREE.Mesh(sparkGeo, mat);
+      m.position.set(wx, 0.5, wz);
+      scene.add(m);
+      sparks.push({mesh:m, mat, vx:(Math.random()-0.5)*8, vy:Math.random()*5+2, vz:(Math.random()-0.5)*8, life:0.45});
+    }
+  }
+
+  function freeCell(){
+    for(let t=0;t<120;t++){
+      const x = Math.floor(Math.random()*GRID), z = Math.floor(Math.random()*GRID);
+      if(!snake.some(s=>s.x===x && s.z===z) && (!gem || gem.x!==x || gem.z!==z)) return {x, z};
+    }
+    return {x:0, z:0};
+  }
+
+  function rebuildMeshes(){
+    segMeshes.forEach(m=>scene.remove(m));
+    segMeshes = [];
+    snake.forEach((s, i)=>{
+      const g = new THREE.Group();
+      const box = new THREE.Mesh(segGeo, i===0 ? headMat : bodyMat);
+      const sc = i===0 ? 1.06 : Math.max(0.68, 1 - i*0.008);
+      box.scale.set(sc, sc, sc);
+      g.add(box);
+      if(i===0){
+        const e1 = new THREE.Mesh(eyeGeo, eyeMat); e1.position.set(-0.22, 0.25, 0.35); g.add(e1);
+        const e2 = new THREE.Mesh(eyeGeo, eyeMat); e2.position.set(0.22, 0.25, 0.35); g.add(e2);
+      }
+      const w = gridToWorld(s.x, s.z);
+      g.position.set(w.x, 0.42, w.z);
+      scene.add(g);
+      segMeshes.push(g);
+    });
+  }
+
+  function syncPositions(){
+    while(segMeshes.length < snake.length){
+      const box = new THREE.Mesh(segGeo, bodyMat);
+      const g = new THREE.Group(); g.add(box);
+      scene.add(g);
+      segMeshes.push(g);
+    }
+    snake.forEach((s,i)=>{
+      const w = gridToWorld(s.x, s.z);
+      segMeshes[i].position.set(w.x, 0.42, w.z);
+      if(i===0) segMeshes[i].rotation.y = Math.atan2(dir.x, dir.z);
+    });
+    const fw = gridToWorld(food.x, food.z);
+    foodMesh.position.set(fw.x, 0.55, fw.z);
+    if(gem){
+      const gw = gridToWorld(gem.x, gem.z);
+      gemMesh.position.set(gw.x, 0.65, gw.z);
+      gemMesh.visible = true;
+    } else gemMesh.visible = false;
+  }
+
+  function updateHUD(){
+    lenPill.textContent = 'BOY: ' + snake.length;
+    scorePill.textContent = score + ' PUAN';
+    if(score > best){ best = score; localStorage.setItem('bv_yilan3d_best', best); }
+    bestPill.textContent = 'REKOR: ' + best;
+  }
+
+  function startGame(){
+    const sk = SKINS[curSkin];
+    headMat.color.setHex(sk.head); headMat.emissive.setHex(sk.emissive);
+    bodyMat.color.setHex(sk.body); bodyMat.emissive.setHex(sk.emissive);
+    snake = [{x:10,z:10},{x:9,z:10},{x:8,z:10},{x:7,z:10}];
+    dir = {x:1,z:0}; nextDir = {x:1,z:0};
+    score = 0; stepAcc = 0; gem = null; gemTimer = 0;
+    food = freeCell();
+    rebuildMeshes();
+    syncPositions();
+    updateHUD();
+    state = 'play';
+    overlay.classList.add('hide');
+  }
+
+  function endGame(){
+    state = 'end';
+    sfx('crash');
+    const hw = gridToWorld(snake[0].x, snake[0].z);
+    spawnSparks(hw.x, hw.z, 0xf43f5e);
+    try{
+      window.parent.postMessage({ type:'bv_finish', game:'yilan', title:'3D Neon Yılan', score, win: score >= 120 }, '*');
+    }catch(e){}
+    document.getElementById('ovTitle').textContent = '💥 ARENA SONA ERDİ!';
+    document.getElementById('ovDesc').textContent = `Yılan boyu: ${snake.length} • Toplam skor: ${score} puan (Rekor: ${best})`;
+    document.getElementById('startBtn').textContent = 'TEKRAR OYNA';
+    overlay.classList.remove('hide');
+  }
+
+  function setDir(nx, nz){
+    if(nx === -dir.x && nz === -dir.z) return;
+    nextDir = {x:nx, z:nz};
+  }
+
+  // Skin selector
+  document.querySelectorAll('.skin').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.skin').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      curSkin = btn.dataset.s;
+    });
+  });
+
+  document.querySelectorAll('.dbtn').forEach(b=>{
+    b.addEventListener('pointerdown', ()=>{
+      const [x,z] = b.dataset.d.split(',').map(Number);
+      setDir(x, z);
+    });
+  });
+
+  const boostBtn = document.getElementById('boostBtn');
+  boostBtn.addEventListener('pointerdown', ()=>{ boost = true; });
+  window.addEventListener('pointerup', ()=>{ boost = false; });
+
+  window.addEventListener('keydown', e=>{
+    const k = e.key.toLowerCase();
+    if(k==='arrowup'||k==='w') setDir(0,-1);
+    else if(k==='arrowdown'||k==='s') setDir(0,1);
+    else if(k==='arrowleft'||k==='a') setDir(-1,0);
+    else if(k==='arrowright'||k==='d') setDir(1,0);
+    else if(k===' ') boost = true;
+  });
+  window.addEventListener('keyup', e=>{ if(e.key===' ') boost = false; });
+
+  // Swipe support
+  let tx=0, ty=0;
+  window.addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; ty=e.touches[0].clientY; }, {passive:true});
+  window.addEventListener('touchend', e=>{
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    if(Math.hypot(dx,dy) > 28){
+      if(Math.abs(dx) > Math.abs(dy)) setDir(dx>0?1:-1, 0);
+      else setDir(0, dy>0?1:-1);
+    }
+  }, {passive:true});
+
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let last = performance.now();
+  function loop(now){
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - last)/1000);
+    last = now;
+
+    foodMesh.rotation.y += 2.5*dt;
+    foodMesh.position.y = 0.52 + Math.sin(now*0.006)*0.12;
+    if(gem){
+      gemMesh.rotation.y += 4*dt;
+      gemMesh.position.y = 0.65 + Math.sin(now*0.008)*0.16;
+    }
+
+    if(state === 'play'){
+      const baseStep = Math.max(0.075, 0.145 - snake.length*0.0018);
+      const stepTime = boost ? baseStep * 0.58 : baseStep;
+      stepAcc += dt;
+      if(gem){ gemTimer -= dt; if(gemTimer <= 0){ gem = null; gemMesh.visible = false; } }
+
+      if(stepAcc >= stepTime){
+        stepAcc = 0;
+        dir = nextDir;
+        const nh = { x: snake[0].x + dir.x, z: snake[0].z + dir.z };
+        if(nh.x < 0 || nh.x >= GRID || nh.z < 0 || nh.z >= GRID || snake.some(s=>s.x===nh.x && s.z===nh.z)){
+          endGame();
+        } else {
+          snake.unshift(nh);
+          let grew = false;
+          if(nh.x === food.x && nh.z === food.z){
+            grew = true;
+            score += 15;
+            sfx('eat');
+            const fw = gridToWorld(food.x, food.z);
+            spawnSparks(fw.x, fw.z, 0xf43f5e);
+            food = freeCell();
+            if(!gem && Math.random() < 0.35){ gem = freeCell(); gemTimer = 7.5; }
+          } else if(gem && nh.x === gem.x && nh.z === gem.z){
+            grew = true;
+            score += 50;
+            sfx('gem');
+            const gw = gridToWorld(gem.x, gem.z);
+            spawnSparks(gw.x, gw.z, 0xfbbf24);
+            gem = null;
+          }
+          if(!grew) snake.pop();
+          syncPositions();
+          updateHUD();
+        }
+      }
+      const hw = gridToWorld(snake[0].x, snake[0].z);
+      pl.position.set(hw.x, 4, hw.z);
+      camera.position.lerp(new THREE.Vector3(hw.x*0.28, 20.5, 14.5 + hw.z*0.22), 3.5*dt);
+      camera.lookAt(hw.x*0.2, 0, hw.z*0.2);
+    }
+
+    for(let i=sparks.length-1;i>=0;i--){
+      const s = sparks[i];
+      s.life -= dt; s.vy -= 16*dt;
+      s.mesh.position.x += s.vx*dt; s.mesh.position.y += s.vy*dt; s.mesh.position.z += s.vz*dt;
+      s.mesh.scale.setScalar(Math.max(0.01, s.life*2));
+      if(s.life <= 0){ scene.remove(s.mesh); s.mat.dispose(); sparks.splice(i,1); }
+    }
+
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

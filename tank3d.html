@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>3D Tank Savaşı — Babavance</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0a0f1c;font-family:'Segoe UI',system-ui,sans-serif;color:#fff;touch-action:none}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+
+  .hud{position:fixed;top:0;left:0;right:0;padding:max(10px,env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;z-index:10;flex-wrap:wrap}
+  .hud-left,.stats{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  .back-btn{pointer-events:auto;background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.2);color:#fff;padding:7px 12px;border-radius:10px;font-weight:700;font-size:13px;text-decoration:none;backdrop-filter:blur(6px)}
+  .pill{background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.16);padding:6px 11px;border-radius:10px;font-weight:800;font-size:12.5px;backdrop-filter:blur(6px);white-space:nowrap}
+  .biome-pill{color:#e2e8f0;border-color:rgba(255,255,255,.22)}
+  .hp-wrap{width:116px;height:12px;background:rgba(255,255,255,.14);border-radius:999px;overflow:hidden;position:relative}
+  .hp-bar{height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#84cc16);transition:width .15s}
+  .sh-bar{position:absolute;inset:0;height:100%;width:0%;background:linear-gradient(90deg,rgba(56,189,248,.85),rgba(129,140,248,.9));transition:width .15s;box-shadow:0 0 8px rgba(56,189,248,.8)}
+
+  .sub-hud{position:fixed;top:max(54px,calc(env(safe-area-inset-top) + 46px));left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;pointer-events:none;z-index:10;width:92%}
+  .buff-pill{background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.24);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;display:none;align-items:center;gap:5px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  .buff-pill.show{display:inline-flex}
+  .mod-pill{background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.45);color:#fde68a;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;display:none;backdrop-filter:blur(4px)}
+  .mod-pill.show{display:inline-flex}
+
+  .mobile-ctrls{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:0;right:0;padding:0 18px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:12}
+  .joy{pointer-events:auto;width:118px;height:118px;border-radius:50%;background:rgba(15,23,42,.55);border:2px solid rgba(255,255,255,.24);position:relative;touch-action:none;backdrop-filter:blur(4px)}
+  .knob{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#2563eb);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(56,189,248,.5)}
+  .fire-btn{pointer-events:auto;width:86px;height:86px;border-radius:50%;border:2px solid rgba(255,255,255,.32);background:radial-gradient(circle at 35% 35%,#fb923c,#dc2626);color:#fff;font-size:28px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(220,38,38,.55);touch-action:none}
+  .fire-btn:active{transform:scale(.92)}
+
+  .overlay{position:fixed;inset:0;background:rgba(6,10,18,.84);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:30;padding:18px}
+  .overlay.hide{display:none}
+  .card{background:linear-gradient(160deg,#151f36,#0c1222);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:24px;max-width:420px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  .card h1{font-size:26px;font-weight:900;margin-bottom:8px;background:linear-gradient(90deg,#4ade80,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .biome-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.35);color:#bae6fd;font-size:12.5px;font-weight:800;margin-bottom:12px}
+  .card p{font-size:13.5px;color:#cbd5e1;line-height:1.55;margin-bottom:14px}
+  .tips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:16px;text-align:left}
+  .tip{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:6px 8px;font-size:11.5px;color:#e2e8f0;font-weight:600}
+  .start-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#22c55e,#0284c7);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(2,132,199,.4)}
+  .start-btn:active{transform:scale(.98)}
+
+  .wave-banner{position:fixed;top:22%;left:50%;transform:translateX(-50%) scale(.92);text-align:center;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:15;width:90%}
+  .wave-banner.show{opacity:1;transform:translateX(-50%) scale(1)}
+  .wave-title{font-size:clamp(22px,5vw,40px);font-weight:900;color:#fbbf24;text-shadow:0 4px 20px rgba(0,0,0,.85);letter-spacing:.5px}
+  .wave-sub{margin-top:4px;font-size:clamp(13px,2.8vw,18px);font-weight:800;color:#e2e8f0;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+
+  .toast{position:fixed;bottom:118px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.9);border:1px solid rgba(255,255,255,.22);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:800;color:#fff;opacity:0;transition:opacity .22s,transform .22s;pointer-events:none;z-index:16;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud">
+  <div class="hud-left">
+    <a class="back-btn" href="index.html">← Lobi</a>
+    <div class="pill biome-pill" id="biomePill">🏜️ Çöl Fırtınası</div>
+  </div>
+  <div class="stats">
+    <div class="pill" id="wavePill">DALGA 1</div>
+    <div class="pill" style="color:#fbbf24" id="scorePill">0 PUAN</div>
+    <div class="pill" style="display:flex;align-items:center;gap:6px">❤️ <div class="hp-wrap"><div class="hp-bar" id="hpBar"></div><div class="sh-bar" id="shBar"></div></div></div>
+  </div>
+</div>
+
+<div class="sub-hud">
+  <div class="mod-pill" id="modPill">⚡ Hızlı Akın</div>
+  <div class="buff-pill" id="rapidPill" style="color:#fde047;border-color:rgba(250,204,21,.45)">⚡ <span id="rapidTxt">6.0s</span></div>
+  <div class="buff-pill" id="triplePill" style="color:#c084fc;border-color:rgba(192,132,252,.45)">🔱 <span id="tripleTxt">6.0s</span></div>
+  <div class="buff-pill" id="shieldPill" style="color:#38bdf8;border-color:rgba(56,189,248,.45)">🛡️ <span id="shieldTxt">50</span></div>
+</div>
+
+<div class="wave-banner" id="waveBanner">
+  <div class="wave-title" id="waveTitle">DALGA 1</div>
+  <div class="wave-sub" id="waveSub"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="mobile-ctrls">
+  <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
+  <button class="fire-btn" id="fireBtn" aria-label="Ateş">💥</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <h1 id="ovTitle">🛡️ 3D TANK SAVAŞI</h1>
+    <div class="biome-tag" id="ovBiome">🏜️ Sıradaki Bölge: Çöl Fırtınası</div>
+    <p id="ovDesc">Her maçta yeni 3D biyom ve prosedürel harita! Sandıkları parçalayarak güçlendirmeleri kap, düşman dalgalarını yok et. Masaüstünde WASD + Space/Tık, mobilde joystick + ateş butonu.</p>
+    <div class="tips">
+      <div class="tip">❤️ Tamir Kiti (+30 Can)</div>
+      <div class="tip">⚡ Hızlı Atış (6 sn)</div>
+      <div class="tip">🔱 Üçlü Top (6 sn)</div>
+      <div class="tip">🛡️ Enerji Kalkanı</div>
+    </div>
+    <button class="start-btn" id="startBtn">SAVAŞA BAŞLA</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if(typeof THREE==='undefined'){
+  document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+}
+</script>
+<script>
+(function(){
+  // === AUDIO ===
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let actx = null;
+  function sfx(type){
+    try{
+      if(!actx) actx = new AudioCtx();
+      if(actx.state==='suspended') actx.resume();
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.connect(g); g.connect(actx.destination);
+      if(type==='fire'){
+        o.type='sawtooth'; o.frequency.setValueAtTime(210,now); o.frequency.exponentialRampToValueAtTime(52,now+0.11);
+        g.gain.setValueAtTime(0.24,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.13);
+        o.start(now); o.stop(now+0.14);
+      } else if(type==='boom'){
+        o.type='square'; o.frequency.setValueAtTime(115,now); o.frequency.exponentialRampToValueAtTime(24,now+0.3);
+        g.gain.setValueAtTime(0.32,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.32);
+        o.start(now); o.stop(now+0.34);
+      } else if(type==='crate'){
+        o.type='triangle'; o.frequency.setValueAtTime(280,now); o.frequency.exponentialRampToValueAtTime(75,now+0.14);
+        g.gain.setValueAtTime(0.24,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.16);
+        o.start(now); o.stop(now+0.17);
+      } else if(type==='heal'){
+        o.type='sine'; o.frequency.setValueAtTime(520,now); o.frequency.exponentialRampToValueAtTime(920,now+0.18);
+        g.gain.setValueAtTime(0.22,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.21);
+        o.start(now); o.stop(now+0.22);
+      } else if(type==='power'){
+        o.type='triangle'; o.frequency.setValueAtTime(420,now); o.frequency.setValueAtTime(660,now+0.07); o.frequency.exponentialRampToValueAtTime(1040,now+0.22);
+        g.gain.setValueAtTime(0.24,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.25);
+        o.start(now); o.stop(now+0.26);
+      } else if(type==='shield'){
+        o.type='sine'; o.frequency.setValueAtTime(340,now); o.frequency.exponentialRampToValueAtTime(190,now+0.12);
+        g.gain.setValueAtTime(0.22,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.14);
+        o.start(now); o.stop(now+0.15);
+      }
+    }catch(e){}
+  }
+
+  // === RENDERER & SCENE ===
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 110);
+  camera.position.set(0, 22, 16);
+  camera.lookAt(0, 0, 0);
+
+  // Lights
+  const hemiLight = new THREE.HemisphereLight(0xbfe0ff, 0x1e293b, 0.75);
+  scene.add(hemiLight);
+
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.35);
+  dirLight.position.set(14, 26, 14);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.set(1024, 1024);
+  dirLight.shadow.camera.near = 4;
+  dirLight.shadow.camera.far = 65;
+  dirLight.shadow.camera.left = -22;
+  dirLight.shadow.camera.right = 22;
+  dirLight.shadow.camera.top = 22;
+  dirLight.shadow.camera.bottom = -22;
+  dirLight.shadow.bias = -0.0008;
+  scene.add(dirLight);
+
+  const accentLight = new THREE.PointLight(0x38bdf8, 0.8, 38);
+  accentLight.position.set(-10, 9, -10);
+  scene.add(accentLight);
+
+  // Night-ops searchlight (activated only in nightops biome)
+  const searchLight = new THREE.SpotLight(0xd9f99d, 0, 42, Math.PI/5.5, 0.55, 1.1);
+  searchLight.position.set(0, 18, 0);
+  scene.add(searchLight);
+  scene.add(searchLight.target);
+
+  // Reusable muzzle flash light & mesh
+  const muzzleLight = new THREE.PointLight(0xffb74d, 0, 9);
+  scene.add(muzzleLight);
+  let muzzleLightLife = 0;
+
+  const ARENA = 16;
+
+  // === PROCEDURAL BIOME TEXTURES ===
+  function makeBiomeTexture(id){
+    const cv = document.createElement('canvas');
+    cv.width = 512; cv.height = 512;
+    const ctx = cv.getContext('2d');
+
+    if(id === 'desert'){
+      // Warm sand dunes
+      const g = ctx.createLinearGradient(0,0,512,512);
+      g.addColorStop(0,'#d4a359'); g.addColorStop(0.5,'#c68f45'); g.addColorStop(1,'#b87d35');
+      ctx.fillStyle = g; ctx.fillRect(0,0,512,512);
+      // Wind ripples
+      for(let y=0;y<512;y+=16){
+        ctx.beginPath();
+        ctx.strokeStyle = y%32===0 ? 'rgba(255,232,185,0.22)' : 'rgba(110,64,20,0.16)';
+        ctx.lineWidth = 5;
+        for(let x=0;x<=512;x+=16){
+          const wy = y + Math.sin(x*0.035 + y*0.05)*5;
+          if(x===0) ctx.moveTo(x,wy); else ctx.lineTo(x,wy);
+        }
+        ctx.stroke();
+      }
+      // Subtle pebbles & grit
+      for(let i=0;i<600;i++){
+        ctx.fillStyle = i%2 ? 'rgba(255,244,214,0.22)' : 'rgba(92,52,18,0.2)';
+        ctx.fillRect(Math.random()*512, Math.random()*512, 2+Math.random()*3, 2+Math.random()*2);
+      }
+    } else if(id === 'glacier'){
+      // Cracked ice & snow
+      const g = ctx.createLinearGradient(0,0,512,512);
+      g.addColorStop(0,'#dbeafe'); g.addColorStop(0.5,'#bfdbfe'); g.addColorStop(1,'#93c5fd');
+      ctx.fillStyle = g; ctx.fillRect(0,0,512,512);
+      // Snow drifts
+      for(let i=0;i<36;i++){
+        const rx = Math.random()*512, ry = Math.random()*512, rr = 30+Math.random()*70;
+        const rg = ctx.createRadialGradient(rx,ry,4,rx,ry,rr);
+        rg.addColorStop(0,'rgba(255,255,255,0.45)'); rg.addColorStop(1,'rgba(255,255,255,0)');
+        ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(rx,ry,rr,0,Math.PI*2); ctx.fill();
+      }
+      // Ice cracks
+      ctx.strokeStyle = 'rgba(30,64,125,0.28)'; ctx.lineWidth = 1.6;
+      for(let i=0;i<22;i++){
+        let cx = Math.random()*512, cy = Math.random()*512;
+        ctx.beginPath(); ctx.moveTo(cx,cy);
+        for(let s=0;s<5;s++){ cx += (Math.random()-0.5)*70; cy += (Math.random()-0.5)*70; ctx.lineTo(cx,cy); }
+        ctx.stroke();
+      }
+      // Frost grid plates
+      ctx.strokeStyle = 'rgba(56,189,248,0.18)'; ctx.lineWidth = 2;
+      for(let p=0;p<=512;p+=128){
+        ctx.beginPath(); ctx.moveTo(p,0); ctx.lineTo(p,512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0,p); ctx.lineTo(512,p); ctx.stroke();
+      }
+    } else if(id === 'cyber'){
+      // Dark hex-grid asphalt
+      ctx.fillStyle = '#090b16'; ctx.fillRect(0,0,512,512);
+      // Asphalt grain
+      for(let i=0;i<900;i++){
+        ctx.fillStyle = i%3 ? 'rgba(255,255,255,0.03)' : 'rgba(6,182,212,0.04)';
+        ctx.fillRect(Math.random()*512, Math.random()*512, 2, 2);
+      }
+      // Hex grid
+      const r = 32, h = r * Math.sqrt(3);
+      for(let row=-1;row<512/h+2;row++){
+        for(let col=-1;col<512/(r*1.5)+2;col++){
+          const cx = col * r * 1.5;
+          const cy = row * h + (col%2 ? h/2 : 0);
+          ctx.beginPath();
+          for(let k=0;k<6;k++){
+            const a = k * Math.PI / 3;
+            const px = cx + Math.cos(a)*(r-2), py = cy + Math.sin(a)*(r-2);
+            if(k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = ((row+col)%5===0) ? 'rgba(217,70,239,0.42)' : 'rgba(6,182,212,0.28)';
+          ctx.lineWidth = ((row+col)%5===0) ? 2 : 1.2;
+          ctx.stroke();
+        }
+      }
+    } else {
+      // Tactical forest/mud camo (nightops)
+      ctx.fillStyle = '#1b261c'; ctx.fillRect(0,0,512,512);
+      const colors = ['#243525','#151f17','#2d2a1e','#1d2e20'];
+      for(let i=0;i<75;i++){
+        ctx.fillStyle = colors[i%colors.length];
+        ctx.beginPath();
+        ctx.ellipse(Math.random()*512, Math.random()*512, 22+Math.random()*55, 16+Math.random()*40, Math.random()*Math.PI, 0, Math.PI*2);
+        ctx.fill();
+      }
+      // Tactical contour grid
+      ctx.strokeStyle = 'rgba(132,204,22,0.12)'; ctx.lineWidth = 1.2;
+      for(let p=0;p<=512;p+=64){
+        ctx.beginPath(); ctx.moveTo(p,0); ctx.lineTo(p,512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0,p); ctx.lineTo(512,p); ctx.stroke();
+      }
+    }
+
+    const tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4, 4);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  const BIOMES = [
+    {
+      id:'desert', name:'🏜️ Çöl Fırtınası',
+      bg:0x2b1d12, fog:0x2b1d12,
+      hemiSky:0xffedd5, hemiGround:0x78350f, hemiInt:0.85,
+      dirColor:0xffd89b, dirInt:1.45, accentColor:0xf59e0b, accentInt:0.65,
+      wallColor:0x92623a, wallTrim:0xfbbf24,
+      bunkerColor:0xb07d4f, bunkerCap:0x7c4f2b, bunkerGlow:0xf59e0b,
+      crateColor:0x9a5b25, crateBand:0x451a03, crateGlow:0xfbbf24,
+      floorRough:0.92, floorMetal:0.04, searchInt:0
+    },
+    {
+      id:'glacier', name:'❄️ Buzul Üssü',
+      bg:0x0b1a2e, fog:0x0b1a2e,
+      hemiSky:0xe0f2fe, hemiGround:0x1e3a5f, hemiInt:0.9,
+      dirColor:0xdbeafe, dirInt:1.4, accentColor:0x38bdf8, accentInt:0.85,
+      wallColor:0x475569, wallTrim:0x7dd3fc,
+      bunkerColor:0x64748b, bunkerCap:0xbae6fd, bunkerGlow:0x38bdf8,
+      crateColor:0x3b82f6, crateBand:0x1e3a8a, crateGlow:0x7dd3fc,
+      floorRough:0.32, floorMetal:0.18, searchInt:0
+    },
+    {
+      id:'cyber', name:'🌆 Neon Siber Şehir',
+      bg:0x070514, fog:0x070514,
+      hemiSky:0x38bdf8, hemiGround:0x3b0764, hemiInt:0.7,
+      dirColor:0xe0e7ff, dirInt:1.05, accentColor:0xd946ef, accentInt:1.25,
+      wallColor:0x1e1b4b, wallTrim:0x06b6d4,
+      bunkerColor:0x1e293b, bunkerCap:0x0f172a, bunkerGlow:0xd946ef,
+      crateColor:0x312e81, crateBand:0x06b6d4, crateGlow:0x22d3ee,
+      floorRough:0.55, floorMetal:0.35, searchInt:0
+    },
+    {
+      id:'nightops', name:'🌲 Gece Operasyonu',
+      bg:0x07100c, fog:0x07100c,
+      hemiSky:0x86efac, hemiGround:0x0c1a12, hemiInt:0.52,
+      dirColor:0xbae6fd, dirInt:0.85, accentColor:0x84cc16, accentInt:0.55,
+      wallColor:0x2d3a2e, wallTrim:0x84cc16,
+      bunkerColor:0x364935, bunkerCap:0x1f2d1f, bunkerGlow:0xa3e635,
+      crateColor:0x5c4d28, crateBand:0x292524, crateGlow:0x84cc16,
+      floorRough:0.88, floorMetal:0.1, searchInt:2.2
+    }
+  ];
+
+  const BIOME_STORAGE_KEY = 'bv_tank3d_biome_idx';
+  function getInitialBiomeIdx(){
+    try{
+      const saved = localStorage.getItem(BIOME_STORAGE_KEY);
+      if(saved !== null && !isNaN(parseInt(saved, 10))){
+        return ((parseInt(saved, 10) % BIOMES.length) + BIOMES.length) % BIOMES.length;
+      }
+    }catch(e){}
+    return Math.floor(Date.now() / 86400000) % BIOMES.length;
+  }
+  let biomeIdx = getInitialBiomeIdx();
+  let matchCount = 0;
+
+  // === SHARED GEOMETRIES & MATERIALS (REUSED TO AVOID LEAKS) ===
+  const GEO = {
+    floor: new THREE.PlaneGeometry(ARENA*2, ARENA*2),
+    wallH: new THREE.BoxGeometry(ARENA*2+1.2, 1.7, 1.1),
+    wallV: new THREE.BoxGeometry(1.1, 1.7, ARENA*2+1.2),
+    wallTrimH: new THREE.BoxGeometry(ARENA*2+1.2, 0.16, 1.18),
+    wallTrimV: new THREE.BoxGeometry(1.18, 0.16, ARENA*2+1.2),
+    bunkerBase: new THREE.BoxGeometry(2.7, 0.45, 2.7),
+    bunkerBody: new THREE.BoxGeometry(2.35, 1.2, 2.35),
+    bunkerCap: new THREE.BoxGeometry(2.0, 0.25, 2.0),
+    bunkerStrip: new THREE.BoxGeometry(2.42, 0.12, 2.42),
+    crateBox: new THREE.BoxGeometry(1.45, 1.3, 1.45),
+    crateBand: new THREE.BoxGeometry(1.52, 0.2, 1.52),
+    crateCore: new THREE.BoxGeometry(0.45, 0.45, 1.54),
+    bulletPlayer: new THREE.SphereGeometry(0.22, 10, 10),
+    bulletEnemy: new THREE.SphereGeometry(0.2, 10, 10),
+    spark: new THREE.BoxGeometry(0.26, 0.26, 0.26),
+    flash: new THREE.SphereGeometry(0.36, 8, 8),
+    pickupOct: new THREE.OctahedronGeometry(0.52),
+    pickupRing: new THREE.TorusGeometry(0.68, 0.07, 8, 20),
+    shieldSphere: new THREE.SphereGeometry(1.55, 20, 16),
+    // Tank parts (unit scale, scaled per tank)
+    tankHull: new THREE.BoxGeometry(1.36, 0.56, 1.95),
+    tankGlacis: new THREE.BoxGeometry(1.28, 0.36, 0.65),
+    tankTrack: new THREE.BoxGeometry(0.34, 0.46, 2.12),
+    tankWheel: new THREE.CylinderGeometry(0.18, 0.18, 0.38, 10),
+    tankCore: new THREE.BoxGeometry(0.62, 0.2, 0.28),
+    tankLight: new THREE.BoxGeometry(0.22, 0.14, 0.12),
+    tankTurret: new THREE.BoxGeometry(0.98, 0.44, 1.08),
+    tankHatch: new THREE.CylinderGeometry(0.24, 0.28, 0.14, 10),
+    tankBarrel: new THREE.CylinderGeometry(0.1, 0.12, 1.48, 10),
+    tankMuzzle: new THREE.CylinderGeometry(0.14, 0.14, 0.22, 10)
+  };
+
+  const SHARED_MAT = {
+    track: new THREE.MeshStandardMaterial({color:0x1e293b, roughness:0.85, metalness:0.25}),
+    wheel: new THREE.MeshStandardMaterial({color:0x475569, roughness:0.5, metalness:0.6}),
+    barrel: new THREE.MeshStandardMaterial({color:0xe2e8f0, metalness:0.75, roughness:0.22}),
+    muzzle: new THREE.MeshStandardMaterial({color:0x334155, metalness:0.8, roughness:0.25}),
+    headlight: new THREE.MeshBasicMaterial({color:0xfef08a}),
+    bulletPlayer: new THREE.MeshBasicMaterial({color:0x38bdf8}),
+    bulletTriple: new THREE.MeshBasicMaterial({color:0xc084fc}),
+    bulletEnemy: new THREE.MeshBasicMaterial({color:0xf97316}),
+    bulletSniper: new THREE.MeshBasicMaterial({color:0xf43f5e}),
+    flash: new THREE.MeshBasicMaterial({color:0xfef08a, transparent:true, opacity:0.9}),
+    shield: new THREE.MeshBasicMaterial({color:0x38bdf8, transparent:true, opacity:0.24, wireframe:false}),
+    pickupHeal: new THREE.MeshStandardMaterial({color:0x22c55e, emissive:0x16a34a, emissiveIntensity:0.6, roughness:0.25}),
+    pickupRapid: new THREE.MeshStandardMaterial({color:0xfacc15, emissive:0xeab308, emissiveIntensity:0.65, roughness:0.25}),
+    pickupTriple: new THREE.MeshStandardMaterial({color:0xc084fc, emissive:0x9333ea, emissiveIntensity:0.65, roughness:0.25}),
+    pickupShield: new THREE.MeshStandardMaterial({color:0x38bdf8, emissive:0x0284c7, emissiveIntensity:0.7, roughness:0.2}),
+    ringHeal: new THREE.MeshBasicMaterial({color:0x4ade80}),
+    ringRapid: new THREE.MeshBasicMaterial({color:0xfde047}),
+    ringTriple: new THREE.MeshBasicMaterial({color:0xd8b4fe}),
+    ringShield: new THREE.MeshBasicMaterial({color:0x7dd3fc})
+  };
+
+  // Spark material cache by hex color
+  const sparkMatCache = {};
+  function getSparkMat(hex){
+    if(!sparkMatCache[hex]) sparkMatCache[hex] = new THREE.MeshBasicMaterial({color:hex});
+    return sparkMatCache[hex];
+  }
+
+  // Biome-dynamic materials (updated in place on biome change)
+  const biomeMats = {
+    floor: new THREE.MeshStandardMaterial({color:0xffffff, roughness:0.85, metalness:0.1}),
+    wall: new THREE.MeshStandardMaterial({color:0x334155, roughness:0.55, metalness:0.35}),
+    wallTrim: new THREE.MeshBasicMaterial({color:0x38bdf8}),
+    bunker: new THREE.MeshStandardMaterial({color:0x475569, roughness:0.6, metalness:0.25}),
+    bunkerCap: new THREE.MeshStandardMaterial({color:0x334155, roughness:0.5, metalness:0.35}),
+    bunkerGlow: new THREE.MeshBasicMaterial({color:0x38bdf8}),
+    crate: new THREE.MeshStandardMaterial({color:0x9a5b25, roughness:0.75, metalness:0.1}),
+    crateBand: new THREE.MeshStandardMaterial({color:0x334155, roughness:0.5, metalness:0.4}),
+    crateGlow: new THREE.MeshBasicMaterial({color:0xfbbf24})
+  };
+
+  // Floor & Arena Walls
+  const floor = new THREE.Mesh(GEO.floor, biomeMats.floor);
+  floor.rotation.x = -Math.PI/2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  const wallDefs = [
+    {geo:GEO.wallH, trim:GEO.wallTrimH, x:0, z:-ARENA},
+    {geo:GEO.wallH, trim:GEO.wallTrimH, x:0, z:ARENA},
+    {geo:GEO.wallV, trim:GEO.wallTrimV, x:-ARENA, z:0},
+    {geo:GEO.wallV, trim:GEO.wallTrimV, x:ARENA, z:0}
+  ];
+  wallDefs.forEach(w=>{
+    const m = new THREE.Mesh(w.geo, biomeMats.wall);
+    m.position.set(w.x, 0.85, w.z);
+    m.castShadow = true; m.receiveShadow = true;
+    scene.add(m);
+    const t = new THREE.Mesh(w.trim, biomeMats.wallTrim);
+    t.position.set(w.x, 1.72, w.z);
+    scene.add(t);
+  });
+
+  // Procedural map group
+  const mapGroup = new THREE.Group();
+  scene.add(mapGroup);
+  let obstacles = []; // {x, z, r, destructible, hp, mesh, hitFlash}
+
+  let currentFloorTex = null;
+  function applyBiome(idx){
+    const b = BIOMES[idx];
+    scene.background = new THREE.Color(b.bg);
+    scene.fog = new THREE.Fog(b.fog, 28, 66);
+
+    hemiLight.color.setHex(b.hemiSky);
+    hemiLight.groundColor.setHex(b.hemiGround);
+    hemiLight.intensity = b.hemiInt;
+    dirLight.color.setHex(b.dirColor);
+    dirLight.intensity = b.dirInt;
+    accentLight.color.setHex(b.accentColor);
+    accentLight.intensity = b.accentInt;
+    searchLight.intensity = b.searchInt;
+
+    if(currentFloorTex) currentFloorTex.dispose();
+    currentFloorTex = makeBiomeTexture(b.id);
+    biomeMats.floor.map = currentFloorTex;
+    biomeMats.floor.roughness = b.floorRough;
+    biomeMats.floor.metalness = b.floorMetal;
+    biomeMats.floor.needsUpdate = true;
+
+    biomeMats.wall.color.setHex(b.wallColor);
+    biomeMats.wallTrim.color.setHex(b.wallTrim);
+    biomeMats.bunker.color.setHex(b.bunkerColor);
+    biomeMats.bunkerCap.color.setHex(b.bunkerCap);
+    biomeMats.bunkerGlow.color.setHex(b.bunkerGlow);
+    biomeMats.crate.color.setHex(b.crateColor);
+    biomeMats.crateBand.color.setHex(b.crateBand);
+    biomeMats.crateGlow.color.setHex(b.crateGlow);
+
+    document.getElementById('biomePill').textContent = b.name;
+    document.getElementById('ovBiome').textContent = b.name;
+  }
+
+  function makeBunkerMesh(x, z){
+    const g = new THREE.Group();
+    const base = new THREE.Mesh(GEO.bunkerBase, biomeMats.bunkerCap);
+    base.position.y = 0.225; base.castShadow = true; base.receiveShadow = true;
+    const body = new THREE.Mesh(GEO.bunkerBody, biomeMats.bunker);
+    body.position.y = 0.95; body.castShadow = true; body.receiveShadow = true;
+    const strip = new THREE.Mesh(GEO.bunkerStrip, biomeMats.bunkerGlow);
+    strip.position.y = 1.48;
+    const cap = new THREE.Mesh(GEO.bunkerCap, biomeMats.bunkerCap);
+    cap.position.y = 1.65; cap.castShadow = true;
+    g.add(base, body, strip, cap);
+    g.position.set(x, 0, z);
+    return g;
+  }
+
+  function makeCrateMesh(x, z){
+    const g = new THREE.Group();
+    const box = new THREE.Mesh(GEO.crateBox, biomeMats.crate);
+    box.position.y = 0.65; box.castShadow = true; box.receiveShadow = true;
+    const band = new THREE.Mesh(GEO.crateBand, biomeMats.crateBand);
+    band.position.y = 0.65;
+    const core = new THREE.Mesh(GEO.crateCore, biomeMats.crateGlow);
+    core.position.y = 0.65;
+    g.add(box, band, core);
+    g.position.set(x, 0, z);
+    return g;
+  }
+
+  // Symmetrical procedural arena generator
+  const LAYOUTS = [
+    { // Cross Fortress
+      bunkers: [[-6,-5],[6,-5],[-6,5],[6,5],[0,0]],
+      crates: [[-9,0],[9,0],[0,-5.5],[0,4.2],[-3.2,-2.5],[3.2,-2.5],[-3.2,2.5],[3.2,2.5]]
+    },
+    { // Twin Corridors
+      bunkers: [[-5.5,-6],[5.5,-6],[-5.5,0],[5.5,0],[-5.5,6],[5.5,6]],
+      crates: [[0,-6],[0,0],[0,4.5],[-10,-3],[10,-3],[-10,3],[10,3]]
+    },
+    { // Diamond Ring
+      bunkers: [[0,-6.5],[-7,0],[7,0],[-4.5,4.8],[4.5,4.8]],
+      crates: [[-3.8,-3.8],[3.8,-3.8],[0,0],[-9,-5.5],[9,-5.5],[-9,5.5],[9,5.5]]
+    },
+    { // Bastion Arena
+      bunkers: [[-7.5,-6.5],[7.5,-6.5],[-7.5,5.5],[7.5,5.5],[-2.8,-1.5],[2.8,-1.5]],
+      crates: [[0,-6.5],[0,3.2],[-7.5,-0.5],[7.5,-0.5],[-3.5,4.5],[3.5,4.5]]
+    }
+  ];
+  let lastLayoutIdx = -1;
+
+  function generateArena(){
+    while(mapGroup.children.length > 0) mapGroup.remove(mapGroup.children[0]);
+    obstacles = [];
+
+    let lIdx = Math.floor(Math.random() * LAYOUTS.length);
+    if(lIdx === lastLayoutIdx) lIdx = (lIdx + 1) % LAYOUTS.length;
+    lastLayoutIdx = lIdx;
+    const layout = LAYOUTS[lIdx];
+    const jitter = (Math.random() - 0.5) * 0.9;
+
+    layout.bunkers.forEach(p=>{
+      const bx = p[0] + (p[0]===0 ? 0 : Math.sign(p[0])*jitter*0.4);
+      const bz = p[1] + (p[1]===0 ? 0 : Math.sign(p[1])*jitter*0.4);
+      const mesh = makeBunkerMesh(bx, bz);
+      mapGroup.add(mesh);
+      obstacles.push({x:bx, z:bz, r:1.55, destructible:false, hp:9999, mesh});
+    });
+
+    layout.crates.forEach(p=>{
+      // Keep player spawn (0, 8.5) clear
+      if(Math.hypot(p[0], p[1] - 8.5) < 3.0) return;
+      const mesh = makeCrateMesh(p[0], p[1]);
+      mapGroup.add(mesh);
+      obstacles.push({x:p[0], z:p[1], r:0.95, destructible:true, hp:30, mesh, hitTimer:0});
+    });
+  }
+
+  // === UPGRADED 3D TANK MODEL ===
+  function makeTank(color, opts={}){
+    const isBoss = !!opts.isBoss;
+    const isPlayer = !!opts.isPlayer;
+    const g = new THREE.Group();
+    const s = isBoss ? 1.48 : 1;
+
+    const hullMat = new THREE.MeshStandardMaterial({color, roughness:0.32, metalness:0.48});
+    const turretMat = new THREE.MeshStandardMaterial({color, roughness:0.24, metalness:0.56});
+    const coreColor = isPlayer ? 0x38bdf8 : (isBoss ? 0xfbbf24 : 0xf43f5e);
+    const coreMat = new THREE.MeshBasicMaterial({color:coreColor});
+
+    // Left & Right Treads/Tracks + wheels
+    [-0.76, 0.76].forEach(side=>{
+      const track = new THREE.Mesh(GEO.tankTrack, SHARED_MAT.track);
+      track.position.set(side*s, 0.25*s, 0);
+      track.scale.setScalar(s);
+      track.castShadow = true; track.receiveShadow = true;
+      g.add(track);
+      for(let wz=-0.75; wz<=0.76; wz+=0.5){
+        const wh = new THREE.Mesh(GEO.tankWheel, SHARED_MAT.wheel);
+        wh.rotation.z = Math.PI/2;
+        wh.position.set(side*s, 0.22*s, wz*s);
+        wh.scale.setScalar(s);
+        g.add(wh);
+      }
+    });
+
+    // Main Hull
+    const hull = new THREE.Mesh(GEO.tankHull, hullMat);
+    hull.position.y = 0.48*s;
+    hull.scale.setScalar(s);
+    hull.castShadow = true; hull.receiveShadow = true;
+    g.add(hull);
+
+    // Sloped Front Armor Glacis
+    const glacis = new THREE.Mesh(GEO.tankGlacis, hullMat);
+    glacis.position.set(0, 0.44*s, 1.02*s);
+    glacis.rotation.x = 0.42;
+    glacis.scale.setScalar(s);
+    glacis.castShadow = true;
+    g.add(glacis);
+
+    // Glowing Rear Core + Front Headlights
+    const core = new THREE.Mesh(GEO.tankCore, coreMat);
+    core.position.set(0, 0.56*s, -0.96*s);
+    core.scale.setScalar(s);
+    g.add(core);
+
+    [-0.44, 0.44].forEach(lx=>{
+      const hl = new THREE.Mesh(GEO.tankLight, SHARED_MAT.headlight);
+      hl.position.set(lx*s, 0.54*s, 1.15*s);
+      hl.scale.setScalar(s);
+      g.add(hl);
+    });
+
+    // Turret Group
+    const turret = new THREE.Group();
+    turret.position.y = 0.92*s;
+
+    const head = new THREE.Mesh(GEO.tankTurret, turretMat);
+    head.scale.setScalar(s);
+    head.castShadow = true; head.receiveShadow = true;
+    turret.add(head);
+
+    const hatch = new THREE.Mesh(GEO.tankHatch, SHARED_MAT.muzzle);
+    hatch.position.set(-0.16*s, 0.26*s, -0.1*s);
+    hatch.scale.setScalar(s);
+    turret.add(hatch);
+
+    // Barrel Pivot (for recoil animation)
+    const barrelPivot = new THREE.Group();
+    const barrelOffsets = isBoss ? [-0.24*s, 0.24*s] : [0];
+    barrelOffsets.forEach(bx=>{
+      const barrel = new THREE.Mesh(GEO.tankBarrel, SHARED_MAT.barrel);
+      barrel.rotation.x = Math.PI/2;
+      barrel.position.set(bx, 0.02*s, 0.96*s);
+      barrel.scale.setScalar(s);
+      barrel.castShadow = true;
+      barrelPivot.add(barrel);
+
+      const muzzle = new THREE.Mesh(GEO.tankMuzzle, SHARED_MAT.muzzle);
+      muzzle.rotation.x = Math.PI/2;
+      muzzle.position.set(bx, 0.02*s, 1.66*s);
+      muzzle.scale.setScalar(s);
+      barrelPivot.add(muzzle);
+    });
+    turret.add(barrelPivot);
+
+    // Muzzle flash sphere
+    const flashMesh = new THREE.Mesh(GEO.flash, SHARED_MAT.flash);
+    flashMesh.position.set(0, 0.02*s, 1.82*s);
+    flashMesh.visible = false;
+    turret.add(flashMesh);
+
+    g.add(turret);
+
+    // Energy shield sphere for player
+    let shieldMesh = null;
+    if(isPlayer){
+      shieldMesh = new THREE.Mesh(GEO.shieldSphere, SHARED_MAT.shield);
+      shieldMesh.position.y = 0.72;
+      shieldMesh.visible = false;
+      g.add(shieldMesh);
+    }
+
+    g.userData = {
+      turret, barrelPivot, flashMesh, shieldMesh,
+      hullMat, turretMat, coreMat,
+      recoil: 0, flashLife: 0, hitFlash: 0, scale: s
+    };
+    return g;
+  }
+
+  function disposeTankMaterials(tank){
+    const u = tank.userData;
+    if(!u) return;
+    if(u.hullMat) u.hullMat.dispose();
+    if(u.turretMat) u.turretMat.dispose();
+    if(u.coreMat) u.coreMat.dispose();
+  }
+
+  const player = makeTank(0x0ea5e9, {isPlayer:true});
+  scene.add(player);
+
+  // === WAVE MODIFIERS ===
+  const MODIFIERS = [
+    { id:'rush',   label:'⚡ Hızlı Akın',        desc:'Düşman tankları %35 daha hızlı!',         speedMult:1.35, hpMult:0.9,  bulletSpd:1.05, cdMult:0.95, doubleBoss:false, scoreMult:1.15 },
+    { id:'armor',  label:'🛡️ Ağır Zırh',         desc:'Düşman zırhları %45 daha dayanıklı!',     speedMult:0.86, hpMult:1.45, bulletSpd:1.0,  cdMult:1.05, doubleBoss:false, scoreMult:1.25 },
+    { id:'sniper', label:'🎯 Keskin Nişancılar', desc:'Yüksek hızlı mermiler ve uzak menzil!',   speedMult:0.95, hpMult:1.0,  bulletSpd:1.45, cdMult:0.92, doubleBoss:false, scoreMult:1.2  },
+    { id:'double', label:'👑 Çift Boss',         desc:'İki dev çift namlulu Boss sahada!',       speedMult:1.0,  hpMult:0.88, bulletSpd:1.08, cdMult:1.0,  doubleBoss:true,  scoreMult:1.35 }
+  ];
+
+  let enemies = [], bullets = [], sparks = [], pickups = [];
+  let state = 'menu', wave = 1, score = 0, hp = 100, shield = 0, fireCd = 0;
+  let rapidTimer = 0, tripleTimer = 0;
+  let currentMod = null;
+  let camShake = 0;
+  const keys = {};
+  let joyVec = {x:0, y:0};
+  let fireHeld = false;
+
+  const hpBar = document.getElementById('hpBar');
+  const shBar = document.getElementById('shBar');
+  const scorePill = document.getElementById('scorePill');
+  const wavePill = document.getElementById('wavePill');
+  const waveBanner = document.getElementById('waveBanner');
+  const waveTitle = document.getElementById('waveTitle');
+  const waveSub = document.getElementById('waveSub');
+  const modPill = document.getElementById('modPill');
+  const rapidPill = document.getElementById('rapidPill');
+  const rapidTxt = document.getElementById('rapidTxt');
+  const triplePill = document.getElementById('triplePill');
+  const tripleTxt = document.getElementById('tripleTxt');
+  const shieldPill = document.getElementById('shieldPill');
+  const shieldTxt = document.getElementById('shieldTxt');
+  const toastEl = document.getElementById('toast');
+  const overlay = document.getElementById('overlay');
+
+  let bannerTimer = null, toastTimer = null;
+  function showWave(title, sub=''){
+    waveTitle.textContent = title;
+    waveSub.textContent = sub;
+    waveBanner.classList.add('show');
+    if(bannerTimer) clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(()=>waveBanner.classList.remove('show'), 1800);
+  }
+  function showToast(txt){
+    toastEl.textContent = txt;
+    toastEl.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>toastEl.classList.remove('show'), 1350);
+  }
+
+  function spawnExplosion(pos, color, count=14, speedScale=1){
+    const mat = getSparkMat(color);
+    for(let i=0;i<count;i++){
+      const m = new THREE.Mesh(GEO.spark, mat);
+      m.position.copy(pos);
+      m.position.y = Math.max(0.35, m.position.y);
+      scene.add(m);
+      sparks.push({
+        mesh:m,
+        vx:(Math.random()-0.5)*11*speedScale,
+        vy:(Math.random()*6.5+2.5)*speedScale,
+        vz:(Math.random()-0.5)*11*speedScale,
+        rx:(Math.random()-0.5)*10,
+        ry:(Math.random()-0.5)*10,
+        life:0.45 + Math.random()*0.2
+      });
+    }
+  }
+
+  const PICKUP_TYPES = [
+    {type:'heal',   mat:SHARED_MAT.pickupHeal,   ring:SHARED_MAT.ringHeal,   label:'❤️ +30 Tamir Kiti!'},
+    {type:'rapid',  mat:SHARED_MAT.pickupRapid,  ring:SHARED_MAT.ringRapid,  label:'⚡ Hızlı Atış (6 sn)!'},
+    {type:'triple', mat:SHARED_MAT.pickupTriple, ring:SHARED_MAT.ringTriple, label:'🔱 Üçlü Top (6 sn)!'},
+    {type:'shield', mat:SHARED_MAT.pickupShield, ring:SHARED_MAT.ringShield, label:'🛡️ +50 Enerji Kalkanı!'}
+  ];
+
+  function spawnPickup(x, z, forcedType=null){
+    let def;
+    if(forcedType){
+      def = PICKUP_TYPES.find(p=>p.type===forcedType) || PICKUP_TYPES[0];
+    } else {
+      // Bias toward heal if low HP
+      if(hp < 55 && Math.random() < 0.45) def = PICKUP_TYPES[0];
+      else def = PICKUP_TYPES[Math.floor(Math.random()*PICKUP_TYPES.length)];
+    }
+    const g = new THREE.Group();
+    const core = new THREE.Mesh(GEO.pickupOct, def.mat);
+    const ring = new THREE.Mesh(GEO.pickupRing, def.ring);
+    ring.rotation.x = Math.PI/2;
+    g.add(core, ring);
+    g.position.set(x, 0.78, z);
+    scene.add(g);
+    pickups.push({mesh:g, core, type:def.type, label:def.label, life:16});
+  }
+
+  function triggerMuzzleVFX(tank, worldX, worldZ){
+    const u = tank.userData;
+    u.recoil = 0.32 * u.scale;
+    u.flashLife = 0.075;
+    u.flashMesh.visible = true;
+    muzzleLight.position.set(worldX, 1.25, worldZ);
+    muzzleLight.intensity = 3.2;
+    muzzleLightLife = 0.08;
+  }
+
+  function findClearSpawn(ang, dist){
+    for(let attempt=0; attempt<10; attempt++){
+      const a = ang + attempt*0.25;
+      const d = dist - (attempt%3)*1.2;
+      const x = Math.max(-ARENA+2, Math.min(ARENA-2, Math.cos(a)*d));
+      const z = Math.max(-ARENA+2, Math.min(ARENA-2, Math.sin(a)*d));
+      if(!blocked(x, z, 1.35) && Math.hypot(x - player.position.x, z - player.position.z) > 6.5){
+        return {x, z};
+      }
+    }
+    return {x: Math.cos(ang)*11, z: Math.sin(ang)*11};
+  }
+
+  function spawnWave(w){
+    wave = w;
+    wavePill.textContent = 'DALGA ' + w;
+
+    const isBossWave = (w % 3 === 0);
+    // Pick wave modifier
+    if(w === 1){
+      currentMod = null;
+      modPill.classList.remove('show');
+      showWave(`DALGA ${w}`, BIOMES[biomeIdx].name);
+    } else if(isBossWave){
+      currentMod = (w >= 6 || Math.random() < 0.45) ? MODIFIERS[3] : MODIFIERS[Math.floor(Math.random()*3)];
+      modPill.textContent = currentMod.label;
+      modPill.classList.add('show');
+      showWave(`⚠️ BOSS DALGASI ${w}!`, `${currentMod.label} — ${currentMod.desc}`);
+    } else {
+      currentMod = MODIFIERS[(w - 2) % 3];
+      if(w > 4) currentMod = MODIFIERS[Math.floor(Math.random()*3)];
+      modPill.textContent = currentMod.label;
+      modPill.classList.add('show');
+      showWave(`DALGA ${w}`, `${currentMod.label} — ${currentMod.desc}`);
+    }
+
+    const mod = currentMod || {speedMult:1, hpMult:1, bulletSpd:1, cdMult:1, doubleBoss:false, scoreMult:1, id:'normal'};
+    const count = 2 + Math.min(5, w);
+    const bossCount = isBossWave ? (mod.doubleBoss ? 2 : 1) : 0;
+
+    for(let i=0;i<count;i++){
+      const isBoss = (i < bossCount);
+      const ang = (i/count)*Math.PI*2 + Math.random()*0.4;
+      const pos = findClearSpawn(ang, 12.2);
+      const tankColor = isBoss ? 0xf59e0b : (mod.id==='sniper' ? 0xe11d48 : (mod.id==='armor' ? 0x991b1b : 0xef4444));
+      const t = makeTank(tankColor, {isBoss});
+      t.position.set(pos.x, 0, pos.z);
+      scene.add(t);
+      enemies.push({
+        mesh:t,
+        hp: Math.round((isBoss ? (125 + w*22) : (42 + w*9)) * mod.hpMult),
+        speed: (isBoss ? 2.75 : (3.45 + Math.min(2.1, w*0.24))) * mod.speedMult,
+        cd: (1.0 + Math.random()*0.9) * mod.cdMult,
+        isBoss,
+        sniper: mod.id === 'sniper',
+        bulletSpd: (isBoss ? 14.5 : 13.5) * mod.bulletSpd,
+        cdBase: (isBoss ? 1.15 : 1.8) * mod.cdMult,
+        scoreVal: Math.round((isBoss ? 360 : 120) * mod.scoreMult),
+        strafeDir: Math.random() < 0.5 ? 1 : -1
+      });
+    }
+  }
+
+  function fireBullet(origin, angle, fromPlayer, dmg=25, opts={}){
+    const isTriple = !!opts.triple;
+    const isSniper = !!opts.sniper;
+    const mat = fromPlayer ? (isTriple ? SHARED_MAT.bulletTriple : SHARED_MAT.bulletPlayer)
+                           : (isSniper ? SHARED_MAT.bulletSniper : SHARED_MAT.bulletEnemy);
+    const m = new THREE.Mesh(fromPlayer ? GEO.bulletPlayer : GEO.bulletEnemy, mat);
+    const side = opts.sideOffset || 0;
+    const perpX = Math.cos(angle) * side;
+    const perpZ = -Math.sin(angle) * side;
+    const bx = origin.x + Math.sin(angle)*1.55 + perpX;
+    const bz = origin.z + Math.cos(angle)*1.55 + perpZ;
+    m.position.set(bx, 0.94, bz);
+    scene.add(m);
+    const spd = opts.speed || (fromPlayer ? 24 : 13.5);
+    bullets.push({
+      mesh:m, vx:Math.sin(angle)*spd, vz:Math.cos(angle)*spd,
+      fromPlayer, dmg, life:2.2
+    });
+    return {bx, bz};
+  }
+
+  function clearEntities(){
+    enemies.forEach(e=>{ scene.remove(e.mesh); disposeTankMaterials(e.mesh); }); enemies=[];
+    bullets.forEach(b=>scene.remove(b.mesh)); bullets=[];
+    pickups.forEach(p=>scene.remove(p.mesh)); pickups=[];
+  }
+
+  function startGame(){
+    // Rotate biome automatically on every new match (keep initial daily biome on very first match)
+    if(matchCount > 0){
+      biomeIdx = (biomeIdx + 1) % BIOMES.length;
+    }
+    matchCount++;
+    try{ localStorage.setItem(BIOME_STORAGE_KEY, String((biomeIdx + 1) % BIOMES.length)); }catch(e){}
+
+    applyBiome(biomeIdx);
+    clearEntities();
+    generateArena();
+
+    score = 0; hp = 100; shield = 0; wave = 1;
+    rapidTimer = 0; tripleTimer = 0; fireCd = 0; camShake = 0;
+    player.position.set(0, 0, 8.5);
+    player.rotation.y = Math.PI;
+    player.userData.turret.rotation.y = 0;
+    player.userData.shieldMesh.visible = false;
+    state = 'play';
+    overlay.classList.add('hide');
+    updateHUD();
+    spawnWave(1);
+  }
+
+  function endGame(){
+    state = 'end';
+    sfx('boom');
+    camShake = 0.65;
+    spawnExplosion(player.position, 0x38bdf8, 22, 1.3);
+    try{
+      window.parent.postMessage({ type:'bv_finish', game:'tank3d', title:'3D Tank Savaşı', score, win: wave >= 3 }, '*');
+    }catch(e){}
+    const nextBiome = BIOMES[(biomeIdx + 1) % BIOMES.length];
+    document.getElementById('ovTitle').textContent = '💥 TANK İMHA EDİLDİ!';
+    document.getElementById('ovBiome').textContent = 'Sıradaki Bölge: ' + nextBiome.name;
+    document.getElementById('ovDesc').textContent = `Dalga ${wave}'e ulaştın ve ${score} puan topladın! Yeni maçta ${nextBiome.name} seni bekliyor.`;
+    document.getElementById('startBtn').textContent = 'TEKRAR OYNA';
+    overlay.classList.remove('hide');
+  }
+
+  function updateHUD(){
+    hpBar.style.width = Math.max(0, Math.min(100, hp)) + '%';
+    shBar.style.width = Math.max(0, Math.min(100, shield * 2)) + '%';
+    scorePill.textContent = score + ' PUAN';
+
+    rapidPill.classList.toggle('show', rapidTimer > 0);
+    if(rapidTimer > 0) rapidTxt.textContent = rapidTimer.toFixed(1) + 's';
+
+    triplePill.classList.toggle('show', tripleTimer > 0);
+    if(tripleTimer > 0) tripleTxt.textContent = tripleTimer.toFixed(1) + 's';
+
+    shieldPill.classList.toggle('show', shield > 0);
+    if(shield > 0) shieldTxt.textContent = Math.ceil(shield);
+    player.userData.shieldMesh.visible = shield > 0;
+  }
+
+  function blocked(x, z, r=1.1){
+    if(Math.abs(x) > ARENA - r || Math.abs(z) > ARENA - r) return true;
+    for(const o of obstacles){
+      if(Math.abs(x - o.x) < o.r + r*0.55 && Math.abs(z - o.z) < o.r + r*0.55) return true;
+    }
+    return false;
+  }
+
+  function findHitObstacle(x, z, r=0.32){
+    if(Math.abs(x) > ARENA - r || Math.abs(z) > ARENA - r) return {wall:true};
+    for(let i=0;i<obstacles.length;i++){
+      const o = obstacles[i];
+      if(Math.abs(x - o.x) < o.r + r*0.45 && Math.abs(z - o.z) < o.r + r*0.45) return {obs:o, idx:i};
+    }
+    return null;
+  }
+
+  function playerFire(){
+    if(state !== 'play' || fireCd > 0) return;
+    fireCd = rapidTimer > 0 ? 0.13 : 0.26;
+
+    // Auto-aim nearest enemy within range, else tank forward
+    let aim = player.rotation.y;
+    let bestD = 20;
+    enemies.forEach(e=>{
+      const d = Math.hypot(e.mesh.position.x - player.position.x, e.mesh.position.z - player.position.z);
+      if(d < bestD){
+        bestD = d;
+        aim = Math.atan2(e.mesh.position.x - player.position.x, e.mesh.position.z - player.position.z);
+      }
+    });
+    player.userData.turret.rotation.y = aim - player.rotation.y;
+
+    const bSpeed = rapidTimer > 0 ? 29 : 24;
+    if(tripleTimer > 0){
+      [-0.17, 0, 0.17].forEach(off=>{
+        const p = fireBullet(player.position, aim + off, true, 28, {triple:true, speed:bSpeed});
+        if(off===0) triggerMuzzleVFX(player, p.bx, p.bz);
+      });
+    } else {
+      const p = fireBullet(player.position, aim, true, 34, {speed:bSpeed});
+      triggerMuzzleVFX(player, p.bx, p.bz);
+    }
+    sfx('fire');
+  }
+
+  // === CONTROLS ===
+  window.addEventListener('keydown', e=>{
+    const k = e.key.toLowerCase();
+    keys[k] = true;
+    if(e.code === 'Space' || e.key === ' '){
+      e.preventDefault();
+      playerFire();
+    }
+  });
+  window.addEventListener('keyup', e=>{ keys[e.key.toLowerCase()] = false; });
+
+  canvas.addEventListener('pointerdown', e=>{
+    if(state === 'play' && e.button === 0){
+      fireHeld = true;
+      playerFire();
+    }
+  });
+  window.addEventListener('pointerup', ()=>{ fireHeld = false; });
+
+  const fireBtn = document.getElementById('fireBtn');
+  fireBtn.addEventListener('pointerdown', e=>{ e.stopPropagation(); fireHeld = true; playerFire(); });
+  fireBtn.addEventListener('pointerup', ()=>{ fireHeld = false; });
+  fireBtn.addEventListener('pointercancel', ()=>{ fireHeld = false; });
+  document.getElementById('startBtn').addEventListener('click', startGame);
+
+  const joy = document.getElementById('joy'), knob = document.getElementById('knob');
+  let jActive = false;
+  joy.addEventListener('pointerdown', e=>{ e.stopPropagation(); jActive = true; joy.setPointerCapture(e.pointerId); moveJoy(e); });
+  joy.addEventListener('pointermove', e=>{ if(jActive) moveJoy(e); });
+  function endJoy(){ jActive = false; joyVec = {x:0, y:0}; knob.style.transform = 'translate(-50%,-50%)'; }
+  joy.addEventListener('pointerup', endJoy);
+  joy.addEventListener('pointercancel', endJoy);
+  function moveJoy(e){
+    const r = joy.getBoundingClientRect();
+    let dx = (e.clientX - (r.left + r.width/2)) / (r.width/2);
+    let dy = (e.clientY - (r.top + r.height/2)) / (r.height/2);
+    const len = Math.hypot(dx, dy);
+    if(len > 1){ dx /= len; dy /= len; }
+    joyVec = {x:dx, y:dy};
+    knob.style.transform = `translate(calc(-50% + ${dx*34}px), calc(-50% + ${dy*34}px))`;
+  }
+
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  function updateTankAnim(tank, dt){
+    const u = tank.userData;
+    if(u.recoil > 0){
+      u.recoil = Math.max(0, u.recoil - dt * 2.2);
+      u.barrelPivot.position.z = -u.recoil;
+    }
+    if(u.flashLife > 0){
+      u.flashLife -= dt;
+      if(u.flashLife <= 0) u.flashMesh.visible = false;
+    }
+    if(u.hitFlash > 0){
+      u.hitFlash -= dt;
+      u.hullMat.emissive.setHex(u.hitFlash > 0 ? 0xffffff : 0x000000);
+      u.hullMat.emissiveIntensity = u.hitFlash > 0 ? 0.55 : 0;
+    }
+  }
+
+  // Initialize first biome preview on menu
+  applyBiome(biomeIdx);
+  generateArena();
+
+  const camTarget = new THREE.Vector3();
+  let last = performance.now();
+
+  function loop(now){
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - last)/1000);
+    last = now;
+
+    if(muzzleLightLife > 0){
+      muzzleLightLife -= dt;
+      muzzleLight.intensity = Math.max(0, (muzzleLightLife / 0.08) * 3.2);
+    }
+
+    if(state === 'play'){
+      if(fireCd > 0) fireCd -= dt;
+      if(fireHeld || keys[' ']) playerFire();
+
+      let hudDirty = false;
+      if(rapidTimer > 0){ rapidTimer = Math.max(0, rapidTimer - dt); hudDirty = true; }
+      if(tripleTimer > 0){ tripleTimer = Math.max(0, tripleTimer - dt); hudDirty = true; }
+      if(hudDirty) updateHUD();
+
+      // Player movement
+      let mx = joyVec.x, mz = joyVec.y;
+      if(keys['a']||keys['arrowleft']) mx -= 1;
+      if(keys['d']||keys['arrowright']) mx += 1;
+      if(keys['w']||keys['arrowup']) mz -= 1;
+      if(keys['s']||keys['arrowdown']) mz += 1;
+      const mlen = Math.hypot(mx, mz);
+      if(mlen > 0.1){
+        mx /= Math.max(1, mlen); mz /= Math.max(1, mlen);
+        const nx = player.position.x + mx * 8.1 * dt;
+        const nz = player.position.z + mz * 8.1 * dt;
+        if(!blocked(nx, player.position.z)) player.position.x = nx;
+        if(!blocked(player.position.x, nz)) player.position.z = nz;
+        player.rotation.y = Math.atan2(mx, mz);
+      }
+      updateTankAnim(player, dt);
+      if(shield > 0){
+        player.userData.shieldMesh.rotation.y += 1.6 * dt;
+        player.userData.shieldMesh.scale.setScalar(1 + Math.sin(now*0.008)*0.04);
+      }
+
+      // Night-ops searchlight sweep
+      if(searchLight.intensity > 0){
+        searchLight.position.set(player.position.x*0.5 + Math.sin(now*0.0007)*7, 19, player.position.z*0.5 + Math.cos(now*0.0005)*7);
+        searchLight.target.position.set(player.position.x, 0, player.position.z);
+        searchLight.target.updateMatrixWorld();
+      }
+
+      // Destructible crate hit shake
+      for(const o of obstacles){
+        if(o.destructible && o.hitTimer > 0){
+          o.hitTimer -= dt;
+          const j = o.hitTimer > 0 ? Math.sin(now*0.08)*0.08 : 0;
+          o.mesh.position.x = o.x + j;
+        }
+      }
+
+      // Enemies AI
+      enemies.forEach(e=>{
+        updateTankAnim(e.mesh, dt);
+        const dx = player.position.x - e.mesh.position.x;
+        const dz = player.position.z - e.mesh.position.z;
+        const dist = Math.hypot(dx, dz) || 1;
+        const ang = Math.atan2(dx, dz);
+        e.mesh.rotation.y = ang;
+
+        const stopDist = e.sniper ? 9.5 : 6.2;
+        if(dist > stopDist){
+          const nx = e.mesh.position.x + (dx/dist)*e.speed*dt;
+          const nz = e.mesh.position.z + (dz/dist)*e.speed*dt;
+          if(!blocked(nx, e.mesh.position.z, 1.25)) e.mesh.position.x = nx;
+          if(!blocked(e.mesh.position.x, nz, 1.25)) e.mesh.position.z = nz;
+        } else {
+          // Light tactical strafe
+          const sx = (-dz/dist) * e.strafeDir * e.speed * 0.45 * dt;
+          const sz = (dx/dist) * e.strafeDir * e.speed * 0.45 * dt;
+          if(!blocked(e.mesh.position.x + sx, e.mesh.position.z + sz, 1.25)){
+            e.mesh.position.x += sx; e.mesh.position.z += sz;
+          } else {
+            e.strafeDir *= -1;
+          }
+        }
+
+        e.cd -= dt;
+        if(e.cd <= 0){
+          e.cd = e.cdBase;
+          if(e.isBoss){
+            // Dual-barrel boss fires twin parallel shells!
+            const p1 = fireBullet(e.mesh.position, ang, false, 15, {speed:e.bulletSpd, sideOffset:-0.36});
+            fireBullet(e.mesh.position, ang, false, 15, {speed:e.bulletSpd, sideOffset:0.36});
+            triggerMuzzleVFX(e.mesh, p1.bx, p1.bz);
+          } else {
+            const p = fireBullet(e.mesh.position, ang, false, e.sniper ? 14 : 11, {speed:e.bulletSpd, sniper:e.sniper});
+            triggerMuzzleVFX(e.mesh, p.bx, p.bz);
+          }
+          sfx('fire');
+        }
+      });
+
+      // Bullets
+      for(let i=bullets.length-1;i>=0;i--){
+        const b = bullets[i];
+        b.life -= dt;
+        b.mesh.position.x += b.vx*dt;
+        b.mesh.position.z += b.vz*dt;
+        let hit = b.life <= 0;
+
+        if(!hit){
+          const obsHit = findHitObstacle(b.mesh.position.x, b.mesh.position.z, 0.3);
+          if(obsHit){
+            hit = true;
+            if(obsHit.obs && obsHit.obs.destructible){
+              const crate = obsHit.obs;
+              crate.hp -= b.dmg;
+              crate.hitTimer = 0.14;
+              spawnExplosion(b.mesh.position, BIOMES[biomeIdx].crateGlow, 6, 0.7);
+              if(crate.hp <= 0){
+                sfx('crate');
+                spawnExplosion(crate.mesh.position, BIOMES[biomeIdx].crateColor, 16, 0.95);
+                spawnExplosion(crate.mesh.position, BIOMES[biomeIdx].crateGlow, 8, 1.1);
+                mapGroup.remove(crate.mesh);
+                obstacles.splice(obsHit.idx, 1);
+                score += 35;
+                if(Math.random() < 0.58) spawnPickup(crate.x, crate.z);
+                updateHUD();
+              }
+            } else {
+              spawnExplosion(b.mesh.position, 0x94a3b8, 4, 0.55);
+            }
+          }
+        }
+
+        if(!hit && b.fromPlayer){
+          for(let j=enemies.length-1;j>=0;j--){
+            const e = enemies[j];
+            if(Math.hypot(b.mesh.position.x - e.mesh.position.x, b.mesh.position.z - e.mesh.position.z) < (e.isBoss ? 1.65 : 1.18)){
+              hit = true;
+              e.hp -= b.dmg;
+              e.mesh.userData.hitFlash = 0.1;
+              spawnExplosion(b.mesh.position, 0x38bdf8, 6, 0.75);
+              if(e.hp <= 0){
+                sfx('boom');
+                camShake = Math.max(camShake, e.isBoss ? 0.5 : 0.25);
+                spawnExplosion(e.mesh.position, e.isBoss ? 0xfbbf24 : 0xf97316, e.isBoss ? 26 : 18, e.isBoss ? 1.3 : 1.0);
+                score += e.scoreVal;
+                if(Math.random() < (e.isBoss ? 0.9 : 0.36)){
+                  spawnPickup(e.mesh.position.x, e.mesh.position.z);
+                }
+                scene.remove(e.mesh);
+                disposeTankMaterials(e.mesh);
+                enemies.splice(j,1);
+                updateHUD();
+              }
+              break;
+            }
+          }
+        } else if(!hit && !b.fromPlayer){
+          if(Math.hypot(b.mesh.position.x - player.position.x, b.mesh.position.z - player.position.z) < 1.18){
+            hit = true;
+            camShake = Math.max(camShake, 0.28);
+            if(shield > 0){
+              const absorbed = Math.min(shield, b.dmg);
+              shield -= absorbed;
+              const rem = b.dmg - absorbed;
+              if(rem > 0) hp -= rem;
+              sfx('shield');
+              spawnExplosion(player.position, 0x38bdf8, 10, 0.85);
+            } else {
+              hp -= b.dmg;
+              player.userData.hitFlash = 0.12;
+              spawnExplosion(player.position, 0xef4444, 10, 0.85);
+            }
+            updateHUD();
+            if(hp <= 0) endGame();
+          }
+        }
+        if(hit){ scene.remove(b.mesh); bullets.splice(i,1); }
+      }
+
+      // Pickups
+      for(let i=pickups.length-1;i>=0;i--){
+        const p = pickups[i];
+        p.life -= dt;
+        p.core.rotation.y += 3.2 * dt;
+        p.core.rotation.x += 1.6 * dt;
+        p.mesh.position.y = 0.78 + Math.sin(now*0.005 + i)*0.16;
+        if(p.life <= 0){
+          scene.remove(p.mesh); pickups.splice(i,1); continue;
+        }
+        if(Math.hypot(p.mesh.position.x - player.position.x, p.mesh.position.z - player.position.z) < 1.6){
+          if(p.type === 'heal'){ hp = Math.min(100, hp + 30); sfx('heal'); }
+          else if(p.type === 'rapid'){ rapidTimer = 6.0; sfx('power'); }
+          else if(p.type === 'triple'){ tripleTimer = 6.0; sfx('power'); }
+          else if(p.type === 'shield'){ shield = Math.min(50, shield + 50); sfx('power'); }
+          score += 45;
+          showToast(p.label);
+          updateHUD();
+          scene.remove(p.mesh);
+          pickups.splice(i,1);
+        }
+      }
+
+      if(enemies.length === 0 && state === 'play'){
+        score += 150;
+        updateHUD();
+        spawnWave(wave + 1);
+      }
+
+      // Camera follow + shake
+      camTarget.set(player.position.x*0.55, 20.5, player.position.z*0.55 + 14.5);
+      camera.position.lerp(camTarget, 4.5*dt);
+      if(camShake > 0){
+        camShake = Math.max(0, camShake - dt*1.8);
+        camera.position.x += (Math.random()-0.5)*camShake*1.2;
+        camera.position.z += (Math.random()-0.5)*camShake*1.2;
+      }
+      camera.lookAt(player.position.x*0.38, 0, player.position.z*0.38);
+    } else {
+      // Slow cinematic orbit in menu/end
+      const t = now * 0.00025;
+      camera.position.set(Math.sin(t)*19, 19, Math.cos(t)*19);
+      camera.lookAt(0, 0, 0);
+    }
+
+    // Sparks
+    for(let i=sparks.length-1;i>=0;i--){
+      const s = sparks[i];
+      s.life -= dt; s.vy -= 18*dt;
+      s.mesh.position.x += s.vx*dt; s.mesh.position.y += s.vy*dt; s.mesh.position.z += s.vz*dt;
+      s.mesh.rotation.x += s.rx*dt; s.mesh.rotation.y += s.ry*dt;
+      s.mesh.scale.setScalar(Math.max(0.01, s.life*1.9));
+      if(s.life <= 0){ scene.remove(s.mesh); sparks.splice(i,1); }
+    }
+
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

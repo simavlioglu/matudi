@@ -600,7 +600,7 @@ $("inpName").value = myName;
 let G = null;
 let myId = null;
 let votesByVoter = {}; // SADECE host RAM'inde — asla publish edilmez
-const BOT_NAMES = ["Kadir Abi","Deli Fikret","Zeliha Teyze","Sarhoş Mehmet","Kumarbaz Ali","Cingöz Veli","Tilki Nazan"];
+const BOT_NAMES = ["Kadir Abi","Deli Fikret","Zeliha Teyze","Sarhoş Mehmet","Blöfçü Ali","Cingöz Veli","Tilki Nazan"];
 let botTimer = null;
 
 function amHost() { return soloMode ? true : Net.isHost(); }
@@ -919,7 +919,7 @@ function renderReveal() {
     $("revAvatar").textContent = (winPlayer.name||"?").slice(0,1).toUpperCase();
     $("revIsim").textContent = winPlayer.name;
     $("revUnvan").textContent = "🏅 " + G.revealTitle;
-    setTimeout(() => { confetti(); snd.win(); }, 300);
+    setTimeout(() => { confetti(); if(!window.__bvSent){window.__bvSent=true;try{window.parent.postMessage({type:"bv_finish",game:"hangimiz",title:"Hangimiz?",score:120,win:true},"*");}catch(_){}} snd.win(); }, 300);
   } else {
     $("revAvatar").textContent = "—";
     $("revAvatar").style.background = "#555";

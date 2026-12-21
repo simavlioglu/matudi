@@ -1,885 +1,1549 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Çılgın Mezat — Gizli Değer Açık Artırma</title>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>3D Mücevher & Antika Ekspertiz — Babavance</title>
 <style>
 :root{
-  --bg1:#120816; --bg2:#1e0f29; --bg3:#08040b;
-  --gold:#ffd166; --gold2:#f59e0b; --pink:#ff3d8b; --cyan:#22d3ee; --green:#34d399; --red:#f43f5e;
-  --glass:rgba(255,255,255,.06); --glass-b:rgba(255,255,255,.12);
-  --txt:#fbf7ff; --dim:#b3a5c9;
+  --bg:#09070d;
+  --glass:rgba(14,11,22,.78);
+  --glass-strong:rgba(11,9,18,.92);
+  --line:rgba(255,255,255,.14);
+  --txt:#faf7ff;
+  --muted:#b4abc7;
+  --accent:#fbbf24;
+  --accent2:#d97706;
+  --good:#34d399;
+  --bad:#fb7185;
+  --uv:#a855f7;
 }
-*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-body{
-  margin:0; min-height:100vh; color:var(--txt);
-  font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
-  background:
-    radial-gradient(circle at 18% 0%, rgba(255,209,102,.2), transparent 45%),
-    radial-gradient(circle at 82% 5%, rgba(255,61,139,.22), transparent 45%),
-    linear-gradient(180deg, var(--bg1), var(--bg2) 55%, var(--bg3));
-  background-attachment:fixed;
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;}
+html,body{
+  width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+}
+#stage{
+  position:fixed;inset:0;width:100%;height:100%;z-index:1;
+  touch-action:none;cursor:grab;
+}
+#stage:active{cursor:grabbing;}
+
+/* Optical Loupe & UV Vignettes */
+#loupeRing{
+  position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);
+  width:min(64vw,300px);height:min(64vw,300px);border-radius:50%;
+  border:2px solid rgba(251,191,36,.65);
+  box-shadow:0 0 0 9999px rgba(4,4,10,.38), inset 0 0 28px rgba(251,191,36,.22);
+  pointer-events:none;z-index:5;opacity:0;transition:opacity .3s,transform .3s;
+}
+#loupeRing.on{opacity:1;transform:translate(-50%,-50%) scale(1);}
+#uvWash{
+  position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .35s;
+  background:radial-gradient(circle at 50% 42%, rgba(168,85,247,.16), rgba(35,8,72,.52) 72%);
+}
+#uvWash.on{opacity:1;}
+
+/* HUD Layer */
+.hud{
+  position:fixed;inset:0;z-index:10;pointer-events:none;
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
 }
 .topbar{
-  display:flex; align-items:center; justify-content:space-between; gap:8px;
-  padding:10px 14px; background:rgba(12,5,18,.82); backdrop-filter:blur(10px);
-  border-bottom:1px solid var(--glass-b); position:sticky; top:0; z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  pointer-events:auto;width:100%;max-width:980px;margin:0 auto;
 }
-.topbar-l,.topbar-r{display:flex; align-items:center; gap:8px;}
-.back-btn,.icon-btn{
-  display:inline-flex; align-items:center; gap:6px; text-decoration:none;
-  background:var(--glass); border:1px solid var(--glass-b); color:var(--txt);
-  padding:7px 12px; border-radius:12px; font-size:13px; font-weight:700; cursor:pointer;
+.top-left,.top-right{display:flex;align-items:center;gap:7px;}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:12px;padding:7px 11px;
+  font-size:12.5px;font-weight:700;color:var(--txt);text-decoration:none;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);transition:transform .14s,border-color .2s;
 }
-.wrap{max-width:860px; margin:0 auto; padding:16px 12px 48px;}
-.logo{text-align:center; margin:14px 0 20px;}
+.pill:hover{border-color:rgba(255,255,255,.3);}
+.pill:active{transform:scale(.96);}
+.pill.accent{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent);}
+.icon-btn{width:36px;height:36px;padding:0;justify-content:center;cursor:pointer;font-size:15px;}
+.theme-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);}
+
+/* Center Artifact Header */
+.center-meta{
+  position:fixed;top:max(56px,calc(env(safe-area-inset-top) + 50px));left:50%;transform:translateX(-50%);
+  z-index:9;pointer-events:none;text-align:center;width:min(94vw,560px);
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+}
+.rarity-row{display:flex;align-items:center;gap:6px;}
+.rarity-tag{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:999px;
+  font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;
+  background:rgba(0,0,0,.55);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);
+  color:var(--accent);backdrop-filter:blur(8px);
+}
+.art-title{
+  font-size:clamp(17px,3.6vw,24px);font-weight:900;letter-spacing:-.3px;
+  text-shadow:0 4px 18px rgba(0,0,0,.9);line-height:1.15;
+}
+.drag-hint{
+  font-size:11px;color:rgba(255,255,255,.68);background:rgba(0,0,0,.38);
+  padding:2px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.1);
+  transition:opacity .4s;
+}
+.drag-hint.hide{opacity:0;}
+
+/* Rival Collectors Strip (floating under header on wide or above deck) */
+.rivals-bar{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;
+}
+.rival-chip{
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  border-radius:11px;padding:6px 8px;text-align:left;transition:border-color .2s,background .2s;
+}
+.rival-chip.leading{
+  border-color:color-mix(in srgb,var(--accent) 70%,transparent);
+  background:color-mix(in srgb,var(--accent) 13%,rgba(15,12,24,.7));
+}
+.rival-chip.passed{opacity:.48;}
+.rival-top{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11.5px;font-weight:800;}
+.rival-bb{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;}
+.rival-say{font-size:10.5px;color:#e2d9f3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* Bottom Control Deck */
+.deck-wrap{
+  width:100%;max-width:650px;margin:0 auto;pointer-events:auto;
+}
+.deck{
+  background:var(--glass-strong);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid var(--line);border-radius:20px;padding:12px 14px;
+  box-shadow:0 16px 48px rgba(0,0,0,.68);
+}
+
+/* Inspection Tools Row */
+.tools-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;
+}
+.tool-btn{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt);
+  border-radius:11px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer;
+  transition:all .16s;
+}
+.tool-btn:hover{border-color:rgba(255,255,255,.3);}
+.tool-btn.active-loupe{
+  background:rgba(251,191,36,.18);border-color:#fbbf24;color:#fde68a;
+  box-shadow:0 0 14px rgba(251,191,36,.28);
+}
+.tool-btn.active-uv{
+  background:rgba(168,85,247,.22);border-color:#c084fc;color:#f3e8ff;
+  box-shadow:0 0 14px rgba(168,85,247,.38);
+}
+
+.clue-feed{
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);
+  border-radius:11px;padding:7px 10px;margin-bottom:9px;
+  font-size:12px;line-height:1.38;color:#e5ddf5;min-height:38px;
+  display:flex;flex-direction:column;gap:3px;
+}
+.clue-line{display:flex;align-items:flex-start;gap:6px;}
+.clue-line.uv{color:#e9d5ff;}
+.clue-line.loupe{color:#fef08a;}
+
+/* Auction Status & Bid Buttons */
+.bid-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:rgba(0,0,0,.38);border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);
+  border-radius:12px;padding:8px 12px;margin-bottom:9px;
+}
+.bid-left{display:flex;flex-direction:column;}
+.bid-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);}
+.bid-val{font-size:20px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums;}
+.bid-leader{font-size:12px;font-weight:800;text-align:right;}
+.bid-est{font-size:10.5px;color:var(--muted);text-align:right;}
+
+.bid-actions{
+  display:grid;grid-template-columns:1fr 1fr 1fr 1.1fr;gap:6px;
+}
+.bid-btn{
+  border:none;border-radius:11px;padding:10px 6px;cursor:pointer;
+  font-size:13px;font-weight:900;color:#0b0812;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 28%,transparent);
+  transition:transform .12s,filter .15s,opacity .2s;
+}
+.bid-btn:hover:not(:disabled){filter:brightness(1.08);}
+.bid-btn:active:not(:disabled){transform:scale(.96);}
+.bid-btn:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.5);}
+.pass-btn{
+  border:1px solid rgba(251,113,133,.5);border-radius:11px;padding:10px 6px;cursor:pointer;
+  font-size:12.5px;font-weight:800;color:#fda4af;background:rgba(244,63,94,.14);
+  transition:background .15s,transform .12s;
+}
+.pass-btn:hover:not(:disabled){background:rgba(244,63,94,.24);}
+.pass-btn:active:not(:disabled){transform:scale(.96);}
+
+.btn-primary{
+  width:100%;border:none;border-radius:13px;padding:11px 16px;cursor:pointer;
+  font-size:14.5px;font-weight:900;color:#0b0812;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 32%,transparent);
+  transition:transform .14s,filter .15s;
+}
+.btn-primary:hover{filter:brightness(1.08);}
+.btn-secondary{
+  width:100%;border:1px solid var(--line);border-radius:13px;padding:11px 14px;cursor:pointer;
+  font-size:14px;font-weight:800;color:var(--txt);background:rgba(255,255,255,.08);
+}
+
+/* Appraisal Reveal */
+.reveal-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;
+}
+.auth-pill{
+  padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:900;
+}
+.auth-pill.good{background:rgba(52,211,153,.18);border:1px solid rgba(52,211,153,.55);color:#6ee7b7;}
+.auth-pill.rare{background:rgba(251,191,36,.2);border:1px solid rgba(251,191,36,.6);color:#fde68a;}
+.auth-pill.bad{background:rgba(251,113,133,.18);border:1px solid rgba(251,113,133,.55);color:#fda4af;}
+
+.rev-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:9px;}
+.rev-card{
+  background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:11px;
+  padding:7px 6px;text-align:center;
+}
+.rev-k{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;}
+.rev-v{font-size:15px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums;}
+
+/* Overlays */
+.overlay{
+  position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+  padding:16px;background:radial-gradient(circle at 50% 40%,rgba(12,8,20,.48),rgba(6,4,12,.86));
+  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+}
+.modal{
+  width:min(94vw,480px);max-height:90vh;overflow-y:auto;
+  background:var(--glass-strong);border:1px solid var(--line);border-radius:24px;
+  padding:22px 20px;box-shadow:0 24px 64px rgba(0,0,0,.78);text-align:center;
+}
 .logo-badge{
-  display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:30px;
-  background:var(--glass); border:1px solid var(--glass-b); font-size:12px; font-weight:700; color:var(--dim);
+  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
+  background:color-mix(in srgb,var(--accent) 16%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
+  color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.6px;margin-bottom:10px;
 }
-.logo h1{
-  margin:10px 0 4px; font-size:clamp(30px,8vw,46px); font-weight:900;
-  background:linear-gradient(90deg, var(--gold), var(--pink), var(--cyan));
-  -webkit-background-clip:text; background-clip:text; color:transparent;
+.modal h1{font-size:25px;font-weight:900;letter-spacing:-.4px;margin-bottom:6px;}
+.modal .sub{font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:14px;}
+.mode-stack{display:flex;flex-direction:column;gap:9px;margin-bottom:14px;}
+.mode-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;
+  padding:13px 15px;border-radius:16px;cursor:pointer;border:1px solid var(--line);
+  background:rgba(255,255,255,.06);color:var(--txt);transition:transform .14s,border-color .2s;
 }
-.logo p{margin:0; color:var(--dim); font-size:14px;}
+.mode-btn.featured{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 20%,rgba(20,14,32,.92)),rgba(18,13,28,.94));
+  border-color:color-mix(in srgb,var(--accent) 60%,transparent);
+}
+.mode-btn:hover{transform:translateY(-1px);border-color:var(--accent);}
+.mode-t{font-size:14.5px;font-weight:900;}
+.mode-d{font-size:11.8px;color:var(--muted);margin-top:2px;}
+.mode-arr{font-size:18px;color:var(--accent);font-weight:900;}
 
-.panel{
-  background:linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.025));
-  border:1px solid var(--glass-b); border-radius:20px; padding:18px;
-  box-shadow:0 14px 36px rgba(0,0,0,.45); margin-bottom:14px;
+.mini-stats{
+  display:flex;justify-content:center;gap:14px;font-size:11.8px;color:var(--muted);
+  border-top:1px solid var(--line);padding-top:11px;
 }
-.row{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
-.col{flex:1; min-width:130px;}
-label{display:block; font-size:12px; font-weight:700; color:var(--dim); margin-bottom:6px;}
-input[type=text],select{
-  width:100%; padding:12px 14px; border-radius:14px; border:1px solid var(--glass-b);
-  background:rgba(8,4,14,.8); color:var(--txt); font-size:15px; font-weight:700; outline:none;
-}
-.btn{
-  display:inline-flex; align-items:center; justify-content:center; gap:7px;
-  border:none; border-radius:14px; padding:12px 16px; font-size:14.5px; font-weight:800;
-  cursor:pointer; color:#fff; transition:transform .12s, opacity .15s;
-  background:linear-gradient(135deg, #ec4899, #8b5cf6);
-  box-shadow:0 8px 20px rgba(236,72,153,.3);
-}
-.btn:active{transform:scale(.96);}
-.btn:disabled{opacity:.42; cursor:not-allowed; transform:none;}
-.btn.gold{background:linear-gradient(135deg, var(--gold), var(--gold2)); color:#1a1000; box-shadow:0 8px 20px rgba(255,209,102,.32);}
-.btn.cyan{background:linear-gradient(135deg, var(--cyan), #0284c7); color:#04151f;}
-.btn.red{background:linear-gradient(135deg, var(--red), #be123c);}
-.btn.ghost{background:var(--glass); border:1px solid var(--glass-b); box-shadow:none; color:var(--txt);}
-.btn.sm{padding:8px 12px; font-size:13px; border-radius:11px;}
-.btn.full{width:100%;}
+.mini-stats b{color:var(--txt);}
 
-.code-box{text-align:center; padding:14px; border-radius:16px; background:rgba(0,0,0,.35); border:1px dashed rgba(255,209,102,.45); margin-bottom:14px;}
-.code-big{font-size:34px; font-weight:900; letter-spacing:8px; color:var(--gold);}
-.plist{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0;}
-.pchip{padding:7px 12px; border-radius:12px; background:rgba(255,255,255,.08); border:1px solid var(--glass-b); font-size:13px; font-weight:700;}
-
-/* AUCTION STAGE */
-.stage{
-  position:relative; text-align:center; padding:22px 16px; border-radius:22px;
-  background:radial-gradient(circle at 50% 0%, rgba(255,209,102,.18), rgba(255,255,255,.03) 65%);
-  border:1px solid rgba(255,209,102,.35); margin-bottom:12px; overflow:hidden;
+/* Leaderboard in Final */
+.lb-list{display:flex;flex-direction:column;gap:6px;margin:12px 0 14px;text-align:left;}
+.lb-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+  border-radius:12px;padding:9px 11px;font-size:12.5px;
 }
-.round-pill{
-  display:inline-block; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:800;
-  background:rgba(0,0,0,.45); border:1px solid var(--glass-b); color:var(--gold); margin-bottom:10px;
+.lb-row.me{border-color:color-mix(in srgb,var(--accent) 65%,transparent);background:color-mix(in srgb,var(--accent) 12%,rgba(20,16,30,.8));}
+.final-score{font-size:38px;font-weight:900;color:var(--accent);line-height:1.05;margin:4px 0;}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+
+.hidden{display:none!important;}
+@media (max-width:480px){
+  .deck{padding:10px 11px;border-radius:16px;}
+  .pill{padding:6px 8px;font-size:11.5px;}
+  .bid-btn,.pass-btn{font-size:11.5px;padding:9px 4px;}
+  .rev-v{font-size:13.5px;}
 }
-.item-icon{font-size:52px; line-height:1; margin:4px 0 8px; filter:drop-shadow(0 6px 18px rgba(255,209,102,.35));}
-.item-name{font-size:clamp(22px,6vw,30px); font-weight:900; margin:0 0 6px;}
-.item-desc{font-size:13.5px; color:var(--dim); margin:0 0 14px; max-width:520px; margin-inline:auto;}
-.bid-box{
-  display:inline-flex; align-items:center; gap:14px; padding:12px 22px; border-radius:18px;
-  background:rgba(0,0,0,.5); border:1px solid rgba(255,209,102,.4);
-}
-.bid-price{font-size:32px; font-weight:900; color:var(--gold);}
-.bid-leader{font-size:13px; color:var(--cyan); font-weight:800;}
-
-.timer-wrap{height:10px; border-radius:10px; background:rgba(255,255,255,.1); overflow:hidden; margin:14px 0 4px;}
-.timer-fill{height:100%; width:100%; background:linear-gradient(90deg, var(--green), var(--gold), var(--red)); transition:width .12s linear;}
-.timer-txt{font-size:13px; font-weight:900; color:var(--gold);}
-
-.whisper-card{
-  padding:11px 14px; border-radius:14px; margin-bottom:12px;
-  background:linear-gradient(90deg, rgba(34,211,238,.16), rgba(139,92,246,.14));
-  border:1px solid rgba(34,211,238,.4); font-size:13.5px; font-weight:700;
-}
-
-.bid-btns{display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-bottom:10px;}
-@media(max-width:460px){.bid-btns{grid-template-columns:repeat(2, 1fr);}}
-
-.players-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(175px, 1fr)); gap:8px; margin-top:12px;}
-.pcard{
-  padding:10px 12px; border-radius:14px; background:rgba(0,0,0,.32); border:1px solid var(--glass-b);
-  display:flex; flex-direction:column; gap:4px; font-size:13px;
-}
-.pcard.lead{border-color:var(--gold); box-shadow:0 0 18px rgba(255,209,102,.25);}
-.pcard.passed{opacity:.55;}
-.pcard-top{display:flex; justify-content:space-between; font-weight:800;}
-.pcard-sub{font-size:11.5px; color:var(--dim);}
-
-.reveal-box{
-  padding:16px; border-radius:18px; text-align:center; margin-bottom:12px;
-  background:linear-gradient(145deg, rgba(52,211,153,.18), rgba(0,0,0,.35));
-  border:1px solid rgba(52,211,153,.45);
-}
-.reveal-box.trap{background:linear-gradient(145deg, rgba(244,63,94,.22), rgba(0,0,0,.4)); border-color:rgba(244,63,94,.55);}
-
-.err-msg{color:#ff7b93; font-size:13px; font-weight:700; margin-top:8px; text-align:center;}
-.hide{display:none !important;}
-.modal-bg{position:fixed; inset:0; background:rgba(5,2,10,.78); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:16px; z-index:90;}
-.modal{max-width:480px; width:100%; background:#190d24; border:1px solid var(--glass-b); border-radius:22px; padding:22px; max-height:88vh; overflow-y:auto;}
-.modal h2{margin:0 0 10px;}
-.modal p,.modal li{font-size:14px; color:var(--dim); line-height:1.55;}
-.confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:95;}
-.confetti i{position:absolute; top:-20px; width:9px; height:15px; border-radius:2px; animation:fall linear forwards;}
-@keyframes fall{to{transform:translateY(105vh) rotate(540deg); opacity:.2;}}
 </style>
 </head>
 <body>
-<div class="topbar">
-  <div class="topbar-l">
-    <a class="back-btn" href="index.html">← Oyunlar</a>
-    <span style="font-weight:900; font-size:15px;">🔨 Çılgın Mezat</span>
+<div id="stage"></div>
+<div id="uvWash"></div>
+<div id="loupeRing"></div>
+
+<!-- Center Floating Artifact Header -->
+<div id="centerMeta" class="center-meta hidden">
+  <div class="rarity-row">
+    <span id="rarityTag" class="rarity-tag">EŞSİZ</span>
+    <span id="eraTag" class="rarity-tag" style="color:#e2e8f0;border-color:rgba(255,255,255,.22);">18. YY</span>
   </div>
-  <div class="topbar-r">
-    <button class="icon-btn" id="btnSound" type="button">🔊 Ses</button>
-    <button class="icon-btn" id="btnRules" type="button">❓ Kurallar</button>
-  </div>
+  <div id="artTitle" class="art-title">Eser Adı</div>
+  <div id="dragHint" class="drag-hint">↔ 360° incele • 🔍 Büyüteç & 🔦 UV Işık kullan</div>
 </div>
 
-<div class="wrap">
-  <!-- ENTRY -->
-  <div id="scrEntry">
-    <div class="logo">
-      <div class="logo-badge">🔨 Blöf · Gizli Ekspertiz · Sanal Jeton</div>
-      <h1>ÇILGIN MEZAT</h1>
-      <p>Absürt ve nadir eşyalara anlık pey sür! Gizli ekspertiz ipuçlarını kullan, rakibine çöpü kitle, servet yap.</p>
+<!-- HUD -->
+<div class="hud">
+  <div class="topbar">
+    <div class="top-left">
+      <a class="pill" href="index.html">← Ana Sayfa</a>
+      <div class="pill" style="color:var(--accent);"><span class="theme-dot"></span><span id="themeName">Müze Altın</span></div>
     </div>
-    <div class="panel">
-      <div class="row" style="margin-bottom:12px;">
-        <div class="col">
-          <label for="inpName">Rumuzun</label>
-          <input id="inpName" type="text" maxlength="16" placeholder="Adını yaz...">
-        </div>
-      </div>
-      <div class="row">
-        <button class="btn gold col" id="btnHost" type="button">🏠 Oda Kur</button>
-        <button class="btn cyan col" id="btnShowJoin" type="button">🔗 Odaya Katıl</button>
-      </div>
-      <div id="joinBox" class="hide" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--glass-b);">
-        <div class="row">
-          <div class="col">
-            <label for="inpCode">Oda Kodu</label>
-            <input id="inpCode" type="text" maxlength="8" placeholder="ABCD" style="text-transform:uppercase; letter-spacing:4px; text-align:center;">
-          </div>
-          <button class="btn cyan" id="btnJoin" type="button" style="align-self:flex-end;">Katıl</button>
-        </div>
-      </div>
-      <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--glass-b);">
-        <button class="btn full" id="btnSolo" type="button">🤖 Tek Başına Dene (3 Botla Kapış)</button>
-      </div>
-      <div id="entryErr" class="err-msg"></div>
+    <div class="top-right">
+      <div class="pill hidden" id="roundPill">Eser <span id="roundTxt">1/5</span></div>
+      <div class="pill accent hidden" id="bbPill">💎 <span id="bbTxt">2.500 BB</span></div>
+      <button class="pill icon-btn" id="btnMute" title="Sesi Aç/Kapat">🔊</button>
     </div>
   </div>
 
-  <!-- LOBBY -->
-  <div id="scrLobby" class="hide">
-    <div class="panel">
-      <div class="code-box">
-        <div style="font-size:12px; color:var(--dim); font-weight:700;">ODA KODU</div>
-        <div class="code-big" id="lblCode">----</div>
-        <div class="row" style="justify-content:center; margin-top:8px;">
-          <button class="btn gold sm" id="btnCopy" type="button">📋 Davet Linkini Kopyala</button>
-          <button class="btn ghost sm" id="btnLeave" type="button">Çıkış</button>
-        </div>
-        <div id="copyNote" style="font-size:12px; color:var(--green); margin-top:6px; min-height:16px;"></div>
-      </div>
-      <div style="font-weight:800; font-size:14px;">Salondaki Koleksiyoncular (<span id="pCount">0</span>)</div>
-      <div class="plist" id="lobbyPlayers"></div>
-      <div id="hostOpts" class="hide" style="margin-top:12px;">
-        <div class="row" style="margin-bottom:12px;">
-          <div class="col">
-            <label for="selRounds">Tur Sayısı</label>
-            <select id="selRounds"><option value="6">6 Eşya (Hızlı)</option><option value="8" selected>8 Eşya (Standart)</option><option value="10">10 Eşya (Uzun)</option></select>
-          </div>
-          <div class="col">
-            <label for="selBudget">Başlangıç Bütçesi</label>
-            <select id="selBudget"><option value="800">800 🪙</option><option value="1000" selected>1000 🪙</option><option value="1500">1500 🪙</option></select>
-          </div>
-        </div>
-        <button class="btn gold full" id="btnStart" type="button">🔨 Mezatı Başlat</button>
-        <div style="font-size:12px; color:var(--dim); text-align:center; margin-top:8px;">Ev sahibi ekranı açık tutmalı. Gerçek para yoktur, tamamen sanal jetondur.</div>
-      </div>
-      <div id="guestWait" class="hide" style="font-size:13px; color:var(--dim); text-align:center; margin-top:10px;">Ev sahibinin mezatı başlatması bekleniyor...</div>
-    </div>
-  </div>
+  <!-- Bottom Auction & Appraisal Deck -->
+  <div class="deck-wrap hidden" id="deckWrap">
+    <!-- Live Inspection & Bidding Deck -->
+    <div class="deck" id="bidDeck">
+      <div class="rivals-bar" id="rivalsBar"></div>
 
-  <!-- GAME -->
-  <div id="scrGame" class="hide">
-    <div id="whisperBox" class="whisper-card hide"></div>
+      <div class="tools-row">
+        <button class="tool-btn" id="btnLoupe">🔍 Büyüteç İncele</button>
+        <button class="tool-btn" id="btnUV">🔦 UV Işık Tara</button>
+      </div>
 
-    <div id="stageLive" class="stage">
-      <div class="round-pill" id="lblRound">TUR 1 / 8</div>
-      <div class="item-icon" id="itemIcon">🏺</div>
-      <div class="item-name" id="itemName">Eşya Yükleniyor...</div>
-      <div class="item-desc" id="itemDesc"></div>
-      <div class="bid-box">
+      <div class="clue-feed" id="clueFeed">
+        <div class="clue-line">📜 <span id="baseDesc">Eser açıklaması.</span></div>
+      </div>
+
+      <div class="bid-banner">
+        <div class="bid-left">
+          <span class="bid-lbl">Güncel En Yüksek Teklif</span>
+          <span class="bid-val" id="curBidTxt">250 BB</span>
+        </div>
         <div>
-          <div style="font-size:11px; color:var(--dim); font-weight:800;">EN YÜKSEK PEY</div>
-          <div class="bid-price" id="curBid">0 🪙</div>
-        </div>
-        <div style="text-align:left;">
-          <div style="font-size:11px; color:var(--dim); font-weight:800;">ÖNDEKİ</div>
-          <div class="bid-leader" id="curLeader">Henüz pey yok</div>
+          <div class="bid-leader" id="bidLeaderTxt">Açılış Teklifi</div>
+          <div class="bid-est" id="estRangeTxt">Katalog Tahmini: 400–650 BB</div>
         </div>
       </div>
-      <div class="timer-wrap"><div class="timer-fill" id="timerFill"></div></div>
-      <div class="timer-txt" id="timerTxt">12 sn</div>
-    </div>
 
-    <div id="revealBox" class="reveal-box hide"></div>
-
-    <div id="bidPanel" class="panel" style="padding:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span style="font-weight:800; font-size:14px;">Senin Bütçen: <span id="myCash" style="color:var(--gold);">1000 🪙</span></span>
-        <span id="myStatus" style="font-size:12px; color:var(--dim); font-weight:700;"></span>
-      </div>
-      <div class="bid-btns">
-        <button class="btn gold" id="bPlus10" type="button">+10 🪙</button>
-        <button class="btn gold" id="bPlus25" type="button">+25 🪙</button>
-        <button class="btn" id="bPlus50" type="button">+50 🪙</button>
-        <button class="btn red" id="bPlus100" type="button">+100 🪙</button>
-      </div>
-      <div class="row">
-        <button class="btn ghost col" id="bPass" type="button">✋ Bu Eşyadan Çekil (Pas)</button>
-        <button class="btn cyan col hide" id="bNextRound" type="button">Sonraki Eşya ➡</button>
+      <div class="bid-actions">
+        <button class="bid-btn" data-add="25">+25 BB</button>
+        <button class="bid-btn" data-add="50">+50 BB</button>
+        <button class="bid-btn" data-add="100">+100 BB</button>
+        <button class="pass-btn" id="btnPass">✋ Pas Geç</button>
       </div>
     </div>
 
-    <div id="overPanel" class="panel hide" style="text-align:center;">
-      <h2 style="margin:0 0 8px; color:var(--gold);">🏆 MEZAT BİTTİ — FİNAL SERVETLERİ</h2>
-      <div id="finalBoard" style="margin:12px 0; text-align:left;"></div>
-      <div class="row">
-        <button class="btn gold col" id="btnPlayAgain" type="button">🔄 Tekrar Oyna</button>
-        <button class="btn ghost col" id="btnBackEntry" type="button">Ana Ekran</button>
+    <!-- Appraisal Reveal Deck -->
+    <div class="deck hidden" id="revealDeck">
+      <div class="reveal-head">
+        <div style="font-size:13.5px;font-weight:900;" id="revWinnerTxt">Eseri Sen Kazandın!</div>
+        <span class="auth-pill good" id="revAuthPill">Kusursuz Orijinal</span>
       </div>
+      <div class="rev-grid">
+        <div class="rev-card">
+          <div class="rev-k">Kapanış Teklifi</div>
+          <div class="rev-v" id="revPaid">0 BB</div>
+        </div>
+        <div class="rev-card" style="border-color:color-mix(in srgb,var(--accent) 55%,transparent);">
+          <div class="rev-k">Gerçek Ekspertiz</div>
+          <div class="rev-v" style="color:var(--accent);" id="revTrueVal">0 BB</div>
+        </div>
+        <div class="rev-card">
+          <div class="rev-k">Net Değer Farkı</div>
+          <div class="rev-v" id="revNet">+0 BB</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#d8cfe8;margin-bottom:10px;line-height:1.38;" id="revNote">Ekspertiz raporu.</div>
+      <button class="btn-primary" id="btnNextRound">Sonraki Eseri Getir →</button>
     </div>
-
-    <div class="players-grid" id="playersGrid"></div>
   </div>
 </div>
 
-<div id="modalBg" class="modal-bg hide"><div class="modal" id="modalBody"></div></div>
-<div id="confetti" class="confetti"></div>
+<!-- Start Menu Overlay -->
+<div class="overlay" id="menuOverlay">
+  <div class="modal">
+    <div class="logo-badge">💎 3D MÜZE EKSPERTİZ & KOLEKSİYON</div>
+    <h1>3D Mücevher Ekspertiz</h1>
+    <p class="sub">Kadife yastıktaki mücevherleri 360° çevir, <b>🔍 Büyüteç</b> ve <b>🔦 UV Işık</b> ile gizli damgaları veya kusurları yakala; 3 AI koleksiyonere karşı sanal <b>BB Puan</b> ile en değerli koleksiyonu kur!</p>
+    <div class="mode-stack">
+      <button class="mode-btn featured" id="btnStartClassic">
+        <div>
+          <div class="mode-t">💎 5 Eserlik Ekspertiz</div>
+          <div class="mode-d">36 eşsiz hazineden tekrarsız seçilen 5 eserlik galeri</div>
+        </div>
+        <div class="mode-arr">→</div>
+      </button>
+      <button class="mode-btn" id="btnStartDaily">
+        <div>
+          <div class="mode-t">⚔️ Günün Nadir Koleksiyonu</div>
+          <div class="mode-d" id="dailySub">Bugüne özel sabit 5 eserlik müze seçkisi</div>
+        </div>
+        <div class="mode-arr">→</div>
+      </button>
+    </div>
+    <div class="mini-stats">
+      <span>En Yüksek: <b id="statBest">0 BB</b></span>
+      <span>İncelenen: <b id="statSeen">0/36</b></span>
+      <span>Salon: <b id="statTheme">Müze Altın</b></span>
+    </div>
+  </div>
+</div>
+
+<!-- Final Summary Overlay -->
+<div class="overlay hidden" id="finalOverlay">
+  <div class="modal">
+    <div class="logo-badge" id="finalBadge">🏆 EKSPERTİZ SONUÇLARI</div>
+    <div class="final-score" id="finalScore">0 BB</div>
+    <div style="font-size:14px;font-weight:800;margin-bottom:6px;" id="finalVerdict">Galeri Şampiyonu!</div>
+    <p class="sub" id="finalSub" style="margin-bottom:8px;">Kalan BB Puan + Kazandığın Eserlerin Gerçek Ekspertiz Değeri</p>
+    <div class="lb-list" id="lbList"></div>
+    <div class="btn-row">
+      <button class="btn-primary" id="btnReplay">🔄 Yeni Salon</button>
+      <button class="btn-secondary" id="btnMenu">🏠 Menüye Dön</button>
+    </div>
+  </div>
+</div>
+
+<!-- Dual CDN Three.js r128 Loader -->
+<script>
+(function loadThree(){
+  const urls = [
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+    'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
+  ];
+  let idx = 0;
+  function tryNext(){
+    if(window.THREE){ window.dispatchEvent(new Event('three-ready')); return; }
+    if(idx >= urls.length){
+      document.body.innerHTML = '<div style="padding:32px;text-align:center;color:#fff;font-family:sans-serif;"><h2>3D Motoru Yüklenemedi</h2><p style="margin-top:8px;color:#94a3b8;">Bağlantını kontrol edip sayfayı yenile.</p><a href="index.html" style="display:inline-block;margin-top:16px;color:#fbbf24;">Ana Sayfaya Dön</a></div>';
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = urls[idx++];
+    s.onload = () => window.dispatchEvent(new Event('three-ready'));
+    s.onerror = tryNext;
+    document.head.appendChild(s);
+  }
+  tryNext();
+})();
+</script>
 
 <script>
-/* ===================== Net ===================== */
-const Net = (() => {
-  let gid = "oyun", peer = null, hostConn = null, conns = {}, myId = null, hostId = null, roomCode = null;
-  let amHost = false, myName = "", mine = {}, roster = [], state = null, secretObj = null, leaving = false;
-  const L = { update: [], action: [], whisper: [], close: [], topics: {} };
-  const PREFIX = "dcoyun-v1-";
-  const clean = (s, n = 16) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, n);
-  const fire = (arr, ...a) => arr.forEach(fn => { try { fn(...a); } catch (e) { console.error(e); } });
-  const pid = code => PREFIX + gid + "-" + String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
-  function init(gameId) { gid = String(gameId || "oyun").toLowerCase().replace(/[^a-z0-9]/g, ""); return typeof Peer !== "undefined"; }
-  function makePeer(id) {
-    return new Promise((res, rej) => {
-      if (typeof Peer === "undefined") return rej(new Error("Bağlantı kütüphanesi yüklenemedi."));
-      const p = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 });
-      const t = setTimeout(() => { rej(new Error("Sunucuya bağlanılamadı.")); try { p.destroy(); } catch (e) {} }, 15000);
-      p.on("open", () => { clearTimeout(t); res(p); });
-      p.on("error", e => { clearTimeout(t); rej(e); });
-    });
-  }
-  function rosterPublic() { return roster.map(r => ({ peer: r.peer, name: r.name, mine: r.mine || {} })); }
-  function broadcast(msg, except) { Object.entries(conns).forEach(([id, c]) => { if (id !== except && c.open) { try { c.send(msg); } catch (e) {} } }); }
-  function sendRoster() { broadcast({ k: "r", r: rosterPublic() }); fire(L.update); }
-  async function host(name, code) {
-    leave(); leaving = false; myName = clean(name) || "Oyuncu"; amHost = true;
-    let tries = code ? 1 : 6, last;
-    while (tries-- > 0) {
-      const c = code ? String(code).toUpperCase() : randomCode();
-      try { peer = await makePeer(pid(c)); roomCode = c; break; }
-      catch (e) { last = e; if (e && e.type === "unavailable-id") { if (code) throw new Error("Bu kodla oda var."); continue; } throw new Error(e && e.message || "Oda kurulamadı"); }
+(() => {
+  'use strict';
+
+  /* ==================== 4 ROTATING SALON THEMES ==================== */
+  const THEMES = [
+    {
+      name: 'Müze Altın',
+      accent: '#fbbf24', accent2: '#d97706',
+      bg: 0x0c0809, fog: 0x0e0a0b,
+      marbleA: '#231f20', marbleB: '#38302c', vein: '#d4af37',
+      velvetA: '#4a0d1c', velvetB: '#6b1429',
+      goldTrim: 0xfbbf24, spot1: 0xfff0d4, spot2: 0xf59e0b, rim: 0x93c5fd, dust: 0xfde68a
+    },
+    {
+      name: 'Zümrüt Kasa',
+      accent: '#34d399', accent2: '#059669',
+      bg: 0x050d0a, fog: 0x06120e,
+      marbleA: '#13221c', marbleB: '#1d362c', vein: '#6ee7b7',
+      velvetA: '#083326', velvetB: '#0f4d3a',
+      goldTrim: 0x34d399, spot1: 0xd1fae5, spot2: 0x10b981, rim: 0xfbbf24, dust: 0xa7f3d0
+    },
+    {
+      name: 'Gece Koleksiyonu',
+      accent: '#e879f9', accent2: '#9333ea',
+      bg: 0x0b0614, fog: 0x0d0718,
+      marbleA: '#1c1528', marbleB: '#2a203c', vein: '#d8b4fe',
+      velvetA: '#2c1045', velvetB: '#441a69',
+      goldTrim: 0xe879f9, spot1: 0xf5d0fe, spot2: 0xa855f7, rim: 0x38bdf8, dust: 0xf0abfc
+    },
+    {
+      name: 'Safir Galeri',
+      accent: '#38bdf8', accent2: '#2563eb',
+      bg: 0x060a14, fog: 0x070c19,
+      marbleA: '#141e30', marbleB: '#1f2e47', vein: '#7dd3fc',
+      velvetA: '#0b224a', velvetB: '#133773',
+      goldTrim: 0x38bdf8, spot1: 0xe0f2fe, spot2: 0x3b82f6, rim: 0xfde68a, dust: 0xbae6fd
     }
-    if (!peer) throw last || new Error("Oda kurulamadı");
-    myId = peer.id; hostId = myId; roster = [{ peer: myId, name: myName, mine }];
-    peer.on("connection", conn => {
-      conn.on("open", () => { conn.on("data", d => onHostData(conn, d)); });
-      conn.on("close", () => dropPeer(conn.peer)); conn.on("error", () => dropPeer(conn.peer));
-    });
-    peer.on("disconnected", () => { if (!leaving) { try { peer.reconnect(); } catch (e) {} } });
-    fire(L.update); return roomCode;
-  }
-  function dropPeer(id) { if (!conns[id]) return; delete conns[id]; roster = roster.filter(r => r.peer !== id); fire(L.action, id, { t: "_leave" }); sendRoster(); }
-  function onHostData(conn, d) {
-    if (!d || typeof d !== "object") return;
-    const id = conn.peer;
-    if (d.k === "hello") {
-      if (roster.length >= 16) { try { conn.send({ k: "full" }); } catch (e) {} setTimeout(() => conn.close(), 300); return; }
-      conns[id] = conn; let nm = clean(d.name) || "Oyuncu"; const base = nm; let i = 2;
-      while (roster.some(r => r.name === nm)) nm = base.slice(0, 13) + " " + (i++);
-      roster = roster.filter(r => r.peer !== id).concat([{ peer: id, name: nm, mine: {} }]);
-      conn.send({ k: "welcome", me: id, host: myId, r: rosterPublic(), s: state });
-      sendRoster(); fire(L.action, id, { t: "_join" }); return;
+  ];
+
+  /* ==================== 6 DYNAMIC AI COLLECTORS ==================== */
+  const AI_POOL = [
+    { id:'ai_leyla', name:'Kontes Leyla', emoji:'👑', style:'bold', bias:1.08, quips:['Bu parça koleksiyonuma yakışır!','Büyüleyici bir parlaklık...','Asla geri adım atmam.','Zarafet için BB Puan feda olsun.'] },
+    { id:'ai_haluk', name:'Prof. Haluk', emoji:'🧐', style:'smart', bias:0.98, quips:['Dönem işçiliğini hemen tanırım.','Mercek altındaki izler ilginç.','Tarihsel değeri yüksek görünüyor.','Akıllıca bir teklif yapalım.'] },
+    { id:'ai_demir', name:'Baron Demir', emoji:'🦁', style:'whale', bias:1.14, quips:['Salonun yıldızını ben alırım!','Bunu kimseye bırakmam!','Rakiplerim çekilebilir.','En nadir parça benim olmalı.'] },
+    { id:'ai_defne', name:'Küratör Defne', emoji:'🎨', style:'careful', bias:0.94, quips:['Önce gerçek değerini ölçelim.','Fazla abartmaya gerek yok.','Katalog tahmini bana yol gösterir.','İnce hesap zamanı.'] },
+    { id:'ai_riza', name:'Antikacı Rıza', emoji:'🏺', style:'fox', bias:1.02, quips:['Kırk yıllık gözüm yanılmaz!','Bu eserde gizli bir hikaye var.','Taktiksel bir hamle daha.','Bakalım kim sabırlı çıkacak?'] },
+    { id:'ai_kaan', name:'Mimar Kaan', emoji:'📐', style:'balanced', bias:1.00, quips:['Kesim geometrisi kusursuz!','Simetriye hayran kaldım.','Dengeli bir teklif sunuyorum.','Estetik değeri paha biçilmez.'] }
+  ];
+
+  /* ==================== 36 UNIQUE TURKISH TREASURES ==================== */
+  // auth: 'pure' (1.0..1.12x), 'master' (1.28..1.48x hidden stamp!), 'flaw' (0.68..0.82x), 'fake' (0.35..0.52x)
+  const TREASURES = [
+    // Elmaslar (diamond)
+    { id:'t01', type:'diamond', color:0xe0f7ff, rarity:'İmparatorluk', era:'19. YY', name:'Yıldız Işığı Pırlanta Tektaş', estMin:650, estMax:950, baseVal:820, auth:'master', desc:'58 fasetli parlak kesim yüksek berraklıkta elmas.', loupe:'Faset kenarları jilet gibi keskin, sıfır iç leke.', uv:'UV altında gizli "Kraliyet Sarayı" mikro damgası parlıyor!' },
+    { id:'t02', type:'diamond', color:0xf0f9ff, rarity:'Eşsiz', era:'20. YY', name:'Kuzey Buzulu Damla Elmas', estMin:520, estMax:780, baseVal:660, auth:'pure', desc:'Buz mavisi ışıltılı, platin tırnaklı damla kesim taş.', loupe:'El kesimi simetri kusursuz, tırnak montajı sağlam.', uv:'UV altında doğal hafif mavi floresans veriyor.' },
+    { id:'t03', type:'diamond', color:0xdbeafe, rarity:'Nadir', era:'19. YY', name:'Gümüş Şafak Sekizgen Elmas', estMin:460, estMax:720, baseVal:600, auth:'fake', desc:'Göz alıcı büyüklükte antik kesim beyaz mücevher.', loupe:'Büyüteçle kenar yüzeylerde modern makine cilası görünüyor!', uv:'UV altında sentetik kaplama sarımsı bulanık parlıyor!' },
+    { id:'t04', type:'diamond', color:0xfef9c3, rarity:'Efsanevi', era:'18. YY', name:'Güneş Tacı Sarı Elmas', estMin:720, estMax:1050, baseVal:900, auth:'pure', desc:'Nadir kanarya sarısı tonunda devasa saray elması.', loupe:'Doğal kristal büyüme çizgileri orijinalliği kanıtlıyor.', uv:'UV altında homojen sıcak altın ışıltı veriyor.' },
+    { id:'t05', type:'diamond', color:0xfce7f3, rarity:'Efsanevi', era:'19. YY', name:'Şafak Gülü Pembe Elmas', estMin:750, estMax:1100, baseVal:940, auth:'flaw', desc:'Pembe tonlu, koleksiyonların en çok aranan nadir taşı.', loupe:'Merkez tabanında ince bir iç çatlak (tüy) tespit edildi.', uv:'UV altında doğal pembe parıltı ama çatlak hattı belirgin.' },
+
+    // Zümrütler (emerald)
+    { id:'t06', type:'emerald', color:0x10b981, rarity:'İmparatorluk', era:'17. YY', name:'Topkapı Yeşili Basamak Zümrüt', estMin:600, estMax:900, baseVal:760, auth:'master', desc:'Derin orman yeşili tonunda basamak kesim büyük zümrüt.', loupe:'İçindeki "jardin" doğal damarları kusursuz dengede.', uv:'UV altında 17. yüzyıl Usta Mühürü kenarda parlıyor!' },
+    { id:'t07', type:'emerald', color:0x059669, rarity:'Eşsiz', era:'18. YY', name:'Vadi Nefesi Sekizgen Zümrüt', estMin:480, estMax:740, baseVal:620, auth:'pure', desc:'Altın çerçeveli, kadifemsi yeşil tonda seçkin mücevher.', loupe:'Kenar aşınmaları dönemine tam uyumlu, taş sağlam.', uv:'UV altında doğal zümrüt tepkisi, dolgu izi yok.' },
+    { id:'t08', type:'emerald', color:0x34d399, rarity:'Nadir', era:'19. YY', name:'Bahar Yaprağı Zümrüt Broş Taşı', estMin:420, estMax:660, baseVal:540, auth:'flaw', desc:'Parlak açık yeşil tonlu, ince işçilikli zümrüt.', loupe:'Bir köşesinde eski dönemden kalma mikro kırık var.', uv:'UV altında çatlakta hafif reçine dolgusu parlıyor.' },
+    { id:'t09', type:'emerald', color:0x047857, rarity:'Eşsiz', era:'18. YY', name:'Kervan Hazinesi Zümrüt', estMin:540, estMax:820, baseVal:690, auth:'fake', desc:'İpek Yolu kökenli olduğu iddia edilen koyu yeşil taş.', loupe:'İçinde yuvarlak hava kabarcıkları var — cam taklit şüphesi!', uv:'UV altında parlak neon yeşil yapay boya tepkisi veriyor!' },
+
+    // Yakutlar (ruby)
+    { id:'t10', type:'ruby', color:0xe11d48, rarity:'Efsanevi', era:'17. YY', name:'Güvercin Kanı Saray Yakutu', estMin:700, estMax:1020, baseVal:880, auth:'master', desc:'Koyu kızıl alevli, en üst sınıf doğal yakut.', loupe:'İpeksi rutil iğnecikleri taşın ısıtılmamış doğal olduğunu gösteriyor.', uv:'UV altında alev gibi doğal kızıl floresans ve gizli kraliyet damgası!' },
+    { id:'t11', type:'ruby', color:0xf43f5e, rarity:'Eşsiz', era:'19. YY', name:'Anka Alevi Oval Yakut', estMin:500, estMax:760, baseVal:640, auth:'pure', desc:'Altın tırnaklara oturtulmuş parlak kırmızı yakut.', loupe:'Faset kesimi dengeli, yüzey cilası pırıl pırıl.', uv:'UV altında canlı doğal kırmızı parıltı veriyor.' },
+    { id:'t12', type:'ruby', color:0xbe123c, rarity:'Nadir', era:'18. YY', name:'Kızıl Günbatımı Yakut', estMin:440, estMax:680, baseVal:560, auth:'flaw', desc:'Derin bordo yansımalı klasik dönem yakutu.', loupe:'Alt yüzeyde ısı işlemi izleri ve küçük bir mat bölge var.', uv:'UV altında kenarlarda zayıf donuk yansıma görülüyor.' },
+    { id:'t13', type:'ruby', color:0xfb7185, rarity:'Nadir', era:'20. YY', name:'Opera Gecesi Yakut Taşı', estMin:450, estMax:700, baseVal:580, auth:'fake', desc:'Balo takılarından çıktığı söylenen gösterişli kırmızı taş.', loupe:'Aşırı kusursuz kavisli büyüme çizgileri — laboratuvar üretimi!', uv:'UV altında yapay sentetik aşırı parlama tespit edildi!' },
+
+    // Safirler (sapphire)
+    { id:'t14', type:'sapphire', color:0x2563eb, rarity:'İmparatorluk', era:'18. YY', name:'Kaşmir Mavisi Kraliyet Safiri', estMin:640, estMax:960, baseVal:810, auth:'pure', desc:'Kadife lacivert derinliğinde, pırlanta haleli safir.', loupe:'Kadifemsi ışık dağılımı ve el yapımı altın yuva mükemmel.', uv:'UV altında sakin, asil doğal koyu mavi yansıma.' },
+    { id:'t15', type:'sapphire', color:0x3b82f6, rarity:'Eşsiz', era:'19. YY', name:'Gece Denizi Oval Safir', estMin:490, estMax:750, baseVal:630, auth:'master', desc:'Akdeniz derinliğini andıran berrak mavi safir.', loupe:'Altın çerçeve içinde ince gravürlü usta baş harfleri var!', uv:'UV altında nadir "Yıldız Işını" optik deseni ortaya çıkıyor!' },
+    { id:'t16', type:'sapphire', color:0x1d4ed8, rarity:'Nadir', era:'19. YY', name:'Fırtına Göğü Safir', estMin:420, estMax:640, baseVal:530, auth:'flaw', desc:'Koyu çivit mavisi tonunda klasik kesim safir.', loupe:'Üst tabla kenarında ufak bir kullanım çiziği mevcut.', uv:'UV altında doğal ama renk dağılımı hafif düzensiz.' },
+    { id:'t17', type:'sapphire', color:0x60a5fa, rarity:'Eşsiz', era:'20. YY', name:'Buzul Gölü Açık Safir', estMin:460, estMax:700, baseVal:590, auth:'fake', desc:'Göz alıcı gök mavisi tonunda parlak mücevher.', loupe:'Büyüteçte taban kısmında iki parçalı yapıştırma çizgisi var!', uv:'UV altında yapıştırıcı tabakası parlak beyaz çizgi veriyor!' },
+
+    // Altın Taçlar (crown)
+    { id:'t18', type:'crown', color:0xfbbf24, rarity:'Efsanevi', era:'16. YY', name:'Güneş Hanedanı Altın Tören Tacı', estMin:780, estMax:1150, baseVal:980, auth:'master', desc:'22 ayar dövme altın ve yakut kakmalı görkemli taç.', loupe:'Çekiç izleri ve telkari işlemeler tamamen 16. yüzyıl el sanatı.', uv:'UV altında iç kasnakta gizli Saray Hazine Mührü parlıyor!' },
+    { id:'t19', type:'crown', color:0xf59e0b, rarity:'İmparatorluk', era:'18. YY', name:'Kraliçe Defne Altın Diademi', estMin:600, estMax:880, baseVal:750, auth:'pure', desc:'Zümrüt ve inci detaylı zarif altın saray diademi.', loupe:'Tüm taş yuvaları orijinal, lehim tamiri yok.', uv:'UV altında doğal yaşlanma patinası dengeli görünüyor.' },
+    { id:'t20', type:'crown', color:0xd97706, rarity:'Eşsiz', era:'19. YY', name:'Kuzey Prensi Gümüş-Altın Tacı', estMin:520, estMax:780, baseVal:660, auth:'flaw', desc:'Kadife astarlı, sekiz sivri uçlu tören tacı.', loupe:'Arka iki uçta sonradan yapılmış lehim onarımı görülüyor.', uv:'UV altında kadife astarın modern yenilendiği belli oluyor.' },
+    { id:'t21', type:'crown', color:0xfde047, rarity:'Nadir', era:'19. YY', name:'Tiyatro Soylusu Yaldızlı Taç', estMin:460, estMax:720, baseVal:600, auth:'fake', desc:'Göz kamaştıran parlaklıkta süslü altın taç.', loupe:'İç köşede kaplama soyulmuş, alttan pirinç metal görünüyor!', uv:'UV altında modern sentetik vernik parlak mor yansıyor!' },
+
+    // Kristal Kadehler (chalice)
+    { id:'t22', type:'chalice', color:0xfbbf24, rarity:'İmparatorluk', era:'17. YY', name:'Altın Ayaklı Bohemya Kristal Kadehi', estMin:560, estMax:840, baseVal:710, auth:'pure', desc:'El oyma kristal gövdeli, mücevher kuşaklı tören kadehi.', loupe:'Kristal kesim çizgileri elde işlenmiş, altın ayak masif.', uv:'UV altında eski kurşun kristal karakteristik hafif buz mavisi parlıyor.' },
+    { id:'t23', type:'chalice', color:0x38bdf8, rarity:'Efsanevi', era:'16. YY', name:'Safir Kuşaklı Saray Şerbet Kadehi', estMin:680, estMax:980, baseVal:840, auth:'master', desc:'Mavi kristal hazneli, kabartma altın saplı nadir kadeh.', loupe:'Sap kısmındaki ejderha gravürü benzersiz ince işçilik.', uv:'UV altında tabanda ünlü Venedik Cam Ustası imzası parlıyor!' },
+    { id:'t24', type:'chalice', color:0xf43f5e, rarity:'Eşsiz', era:'18. YY', name:'Yakut Tonlu Kristal Şölen Kadehi', estMin:480, estMax:720, baseVal:610, auth:'flaw', desc:'Kızıl kristal hazneli, zarif yaldız işlemeli kadeh.', loupe:'Ağız kenarında kılcal bir onarım izi ve ince aşınma var.', uv:'UV altında yapıştırılan kenar çizgisi hafif floresans veriyor.' },
+    { id:'t25', type:'chalice', color:0x34d399, rarity:'Nadir', era:'19. YY', name:'Zümrüt Camlı Antik Kadeh', estMin:430, estMax:650, baseVal:540, auth:'fake', desc:'Yeşil tonlu, altın bantlı gösterişli masa kadehi.', loupe:'Gövdede fabrika kalıp dikiş çizgisi açıkça seçiliyor!', uv:'UV altında modern epoksi yapıştırıcı çemberi parlıyor!' },
+
+    // Antika Cep Saatleri (pocketwatch)
+    { id:'t26', type:'pocketwatch', color:0xfbbf24, rarity:'Efsanevi', era:'18. YY', name:'Cenevre Ustası Altın Cep Saati', estMin:660, estMax:960, baseVal:820, auth:'master', desc:'18 ayar kapaklı, Roma rakamlı emaye kadranlı cep saati.', loupe:'Emaye kadranda tek kılcal çatlak yok, zemberek orijinal.', uv:'UV altında iç kapakta Seri No #001 Usta Mührü parlıyor!' },
+    { id:'t27', type:'pocketwatch', color:0xe2e8f0, rarity:'Eşsiz', era:'19. YY', name:'Demiryolu Kaptanı Platin Cep Saati', estMin:500, estMax:760, baseVal:640, auth:'pure', desc:'Hassas kronometre mekanizmalı, ağır platin kasalı saat.', loupe:'Akrep ve yelkovan mavi ısıtılmış çelik, kasa damgalı.', uv:'UV altında eski dönem radyumsuz doğal boya dengeli.' },
+    { id:'t28', type:'pocketwatch', color:0xd97706, rarity:'Nadir', era:'19. YY', name:'Denizci Pusulalı Bronz Cep Saati', estMin:420, estMax:640, baseVal:530, auth:'flaw', desc:'Çift kapaklı, gravürlü gemi desenli antika saat.', loupe:'Menteşe pimi gevşek ve kadranda ufak bir emaye dökülmesi var.', uv:'UV altında kadran onarım macunu hafif parlama yapıyor.' },
+    { id:'t29', type:'pocketwatch', color:0xfde68a, rarity:'Eşsiz', era:'19. YY', name:'Kontes Yaldızlı Cep Saati', estMin:480, estMax:740, baseVal:610, auth:'fake', desc:'Süslü çiçek kabartmalı, şık zincirli cep saati.', loupe:'Arka vida başları modern makine tornası — yeni üretim replika!', uv:'UV altında kadran baskı mürekkebi yapay parlaklık veriyor!' },
+
+    // Yeşim Heykeller (jade)
+    { id:'t30', type:'jade', color:0x10b981, rarity:'Efsanevi', era:'15. YY', name:'İmparatorluk Yeşimi Lotus Heykeli', estMin:720, estMax:1060, baseVal:900, auth:'master', desc:'Yarı saydam nefrit yeşiminden tek parça oyma lotus figürü.', loupe:'Yağlı parlaklık ve el oyma kanalları 500 yıllık işçilik.', uv:'UV altında doğal yeşim sessiz, tabanda gizli Hanedan Damgası parlıyor!' },
+    { id:'t31', type:'jade', color:0x34d399, rarity:'İmparatorluk', era:'17. YY', name:'Bilge Ejderha Yeşim Tılsımı', estMin:580, estMax:860, baseVal:730, auth:'pure', desc:'Zümrüt damarlı, pürüzsüz cilalı nadir yeşim yontusu.', loupe:'Doğal mineral lifleri net, hiçbir kimyasal boya izi yok.', uv:'UV altında tamamen doğal mat yeşil tepki veriyor.' },
+    { id:'t32', type:'jade', color:0x6ee7b7, rarity:'Eşsiz', era:'18. YY', name:'Bahar Kuşu Yeşim Büstü', estMin:470, estMax:710, baseVal:600, auth:'flaw', desc:'Açık nane yeşili tonunda zarif masa üstü heykel.', loupe:'Kaide arkasında ince bir darbe çatlağı ustaca gizlenmiş.', uv:'UV altında çatlak hattında ince mum dolgusu görünüyor.' },
+    { id:'t33', type:'jade', color:0x059669, rarity:'Nadir', era:'18. YY', name:'Tapınak Muhafızı Yeşim Figürü', estMin:450, estMax:690, baseVal:570, auth:'fake', desc:'Koyu yeşil parlak cilalı doğu sanatı figürü.', loupe:'Yüzeyde polimer kaplama kabarcıkları var — boyalı taş!', uv:'UV altında parlak mavi-beyaz sentetik reçine parlaması!' },
+
+    // Bonus Karışık Efsanevi Eserler
+    { id:'t34', type:'diamond', color:0xa5f3fc, rarity:'İmparatorluk', era:'18. YY', name:'Ay Işığı Markiz Elmas', estMin:620, estMax:920, baseVal:780, auth:'pure', desc:'İnce uzun markiz kesimli, büyüleyici ışıklı elmas.', loupe:'Simetri açıları mükemmel, kenar kuşakları temiz.', uv:'UV altında saf doğal mavi ışıltı veriyor.' },
+    { id:'t35', type:'crown', color:0xfbbf24, rarity:'İmparatorluk', era:'17. YY', name:'Bizans Altın Çelenk Tacı', estMin:640, estMax:940, baseVal:800, auth:'pure', desc:'Defne yaprağı motifli, el dövmesi masif altın çelenk.', loupe:'Yaprak damarları ince kalem işçiliğiyle tek tek kazınmış.', uv:'UV altında doğal oksitlenme izleri otantik.' },
+    { id:'t36', type:'pocketwatch', color:0xf59e0b, rarity:'Eşsiz', era:'18. YY', name:'Astronomik Ay Fazlı Cep Saati', estMin:560, estMax:840, baseVal:710, auth:'master', desc:'Kadranda ayın evrelerini gösteren komplike antika saat.', loupe:'Ay fazı diski gerçek lapis lazuli ve altın varak kaplama!', uv:'UV altında gizli Gözlemevi Koleksiyon Mührü parlıyor!' }
+  ];
+
+  /* ==================== AUDIO SYNTH ==================== */
+  const Snd = (() => {
+    let ctx = null, muted = false;
+    function ensure(){
+      if(muted) return null;
+      if(!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if(ctx.state === 'suspended') ctx.resume();
+      return ctx;
     }
-    if (!conns[id]) return;
-    if (d.k === "a") fire(L.action, id, d.a || {});
-    else if (d.k === "m") { const r = roster.find(x => x.peer === id); if (r) { r.mine = Object.assign({}, r.mine, d.m || {}); sendRoster(); } }
+    function tone(freq, dur=0.12, type='sine', vol=0.11, delay=0){
+      const c = ensure(); if(!c) return;
+      const t = c.currentTime + delay;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+    return {
+      toggle(){ muted = !muted; return muted; },
+      bid(){ tone(587, 0.09, 'triangle', 0.11, 0); tone(880, 0.12, 'sine', 0.09, 0.05); },
+      aiBid(){ tone(440, 0.08, 'sine', 0.08, 0); },
+      tool(){ tone(740, 0.07, 'sine', 0.08, 0); tone(987, 0.1, 'sine', 0.07, 0.05); },
+      gavel(){ tone(180, 0.12, 'triangle', 0.18, 0); tone(120, 0.18, 'triangle', 0.16, 0.14); },
+      good(){ [523,659,784,1046].forEach((f,i)=>tone(f,0.18,'triangle',0.12,i*0.07)); },
+      bad(){ tone(280, 0.16, 'sawtooth', 0.08, 0); tone(200, 0.24, 'sawtooth', 0.07, 0.12); },
+      win(){ [523,659,784,1046,1318].forEach((f,i)=>tone(f,0.22,'triangle',0.13,i*0.08)); }
+    };
+  })();
+
+  /* ==================== STORAGE & SEED HELPERS ==================== */
+  const $ = id => document.getElementById(id);
+  const fmtBB = n => Math.round(n).toLocaleString('tr-TR') + ' BB';
+  const LS_SEEN = 'bv_mezat_seen';
+  const LS_BEST = 'bv_mezat_best';
+  const LS_THEME = 'bv_mezat_theme_idx';
+
+  function getSeen(){
+    try { const a = JSON.parse(localStorage.getItem(LS_SEEN) || '[]'); return Array.isArray(a) ? a : []; }
+    catch(_) { return []; }
   }
-  async function join(code, name) {
-    leave(); leaving = false; myName = clean(name) || "Oyuncu"; amHost = false;
-    roomCode = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (roomCode.length < 3) throw new Error("Oda kodunu yaz.");
-    peer = await makePeer(); myId = peer.id;
-    return new Promise((res, rej) => {
-      let done = false;
-      const t = setTimeout(() => { if (!done) { done = true; rej(new Error("Oda bulunamadı.")); leave(); } }, 15000);
-      peer.on("error", e => { if (!done) { done = true; clearTimeout(t); rej(new Error((e && e.type === "peer-unavailable") ? "Bu kodla oda yok." : "Bağlantı kurulamadı.")); leave(); } });
-      const c = peer.connect(pid(roomCode), { reliable: true }); hostConn = c;
-      c.on("open", () => c.send({ k: "hello", name: myName }));
-      c.on("data", d => {
-        if (!d || typeof d !== "object") return;
-        if (d.k === "full") { if (!done) { done = true; clearTimeout(t); rej(new Error("Oda dolu.")); } return; }
-        if (d.k === "welcome") { hostId = d.host; roster = d.r || []; state = d.s; if (!done) { done = true; clearTimeout(t); res(true); } fire(L.update); return; }
-        if (d.k === "r") { roster = d.r || []; fire(L.update); }
-        else if (d.k === "s") { state = d.s; fire(L.update); }
-        else if (d.k === "e") { fire(L.topics[d.t] || [], d.d); }
-        else if (d.k === "w") { secretObj = d.w; fire(L.whisper, d.w); fire(L.update); }
-      });
-      c.on("close", () => { if (done && !leaving) fire(L.close, "Ev sahibiyle bağlantı koptu."); });
-      peer.on("disconnected", () => { if (!leaving) { try { peer.reconnect(); } catch (e) {} } });
+  function markSeen(ids){
+    const s = new Set(getSeen());
+    ids.forEach(id => s.add(id));
+    if(s.size >= TREASURES.length) s.clear();
+    try { localStorage.setItem(LS_SEEN, JSON.stringify([...s])); } catch(_){}
+  }
+  function getBest(){ return Number(localStorage.getItem(LS_BEST) || 0); }
+  function saveBest(sc){ if(sc > getBest()){ try{ localStorage.setItem(LS_BEST, String(sc)); }catch(_){} } }
+
+  function todayStr(){
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function mulberry32(seed){
+    return function(){
+      let t = seed += 0x6D2B79F5;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function hashStr(str){
+    let h = 2166136261;
+    for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+
+  function computeTrueValue(item, rng){
+    const r = rng ? rng() : Math.random();
+    let mult = 1.0;
+    if(item.auth === 'master') mult = 1.28 + r * 0.18;
+    else if(item.auth === 'pure') mult = 1.00 + r * 0.14;
+    else if(item.auth === 'flaw') mult = 0.68 + r * 0.14;
+    else mult = 0.36 + r * 0.16; // fake
+    return Math.round((item.baseVal * mult) / 10) * 10;
+  }
+
+  function pickClassicDeck(count=5){
+    const seen = new Set(getSeen());
+    let pool = TREASURES.filter(t => !seen.has(t.id));
+    if(pool.length < count){
+      try { localStorage.removeItem(LS_SEEN); } catch(_){}
+      pool = [...TREASURES];
+    }
+    for(let i=pool.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const picked = [], usedTypes = new Set();
+    for(const t of pool){
+      if(picked.length >= count) break;
+      if(!usedTypes.has(t.type)){ picked.push({ ...t, trueVal: computeTrueValue(t) }); usedTypes.add(t.type); }
+    }
+    for(const t of pool){
+      if(picked.length >= count) break;
+      if(!picked.some(x => x.id === t.id)) picked.push({ ...t, trueVal: computeTrueValue(t) });
+    }
+    return picked;
+  }
+
+  function pickDailyDeck(count=5){
+    const rng = mulberry32(hashStr('bv-mezat-' + todayStr()));
+    const pool = [...TREASURES];
+    for(let i=pool.length-1;i>0;i--){
+      const j = Math.floor(rng()*(i+1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const picked = [], usedTypes = new Set();
+    for(const t of pool){
+      if(picked.length >= count) break;
+      if(!usedTypes.has(t.type)){ picked.push({ ...t, trueVal: computeTrueValue(t, rng) }); usedTypes.add(t.type); }
+    }
+    return picked;
+  }
+
+  /* ==================== 3D MUSEUM ENGINE (THREE.JS r128) ==================== */
+  let scene, camera, renderer, clock;
+  let marbleMesh, cushionMesh, goldTrimMesh, spot1, spot2, rimLight, uvLight, ambLight, cone1, dustPoints;
+  let artifactHolder, currentArtGroup = null, uvMarkers = [];
+  let activeThemeIdx = Number(localStorage.getItem(LS_THEME) || 0) % THEMES.length;
+  let dragActive = false, dragLastX = 0, dragLastY = 0, rotVelY = 0, userRotY = 0, userRotX = 0.1, hasDragged = false;
+  let animTime = 0, loupeOn = false, uvOn = false;
+
+  function makeMarbleTexture(th){
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0,0,512,512);
+    gr.addColorStop(0, th.marbleA); gr.addColorStop(0.5, th.marbleB); gr.addColorStop(1, th.marbleA);
+    g.fillStyle = gr; g.fillRect(0,0,512,512);
+    // Procedural marble veins
+    for(let i=0;i<22;i++){
+      g.strokeStyle = i%3===0 ? th.vein : 'rgba(255,255,255,0.14)';
+      g.globalAlpha = i%3===0 ? 0.24 : 0.1;
+      g.lineWidth = 1 + (i%3);
+      g.beginPath();
+      let x = Math.random()*512, y = 0;
+      g.moveTo(x, y);
+      for(let s=0;s<6;s++){
+        x += (Math.random()-0.5)*140;
+        y += 95;
+        g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+
+  function makeVelvetTexture(th){
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(128,128,12,128,128,136);
+    gr.addColorStop(0, th.velvetB); gr.addColorStop(1, th.velvetA);
+    g.fillStyle = gr; g.fillRect(0,0,256,256);
+    // Micro-fiber plush noise
+    g.fillStyle = 'rgba(255,255,255,0.035)';
+    for(let i=0;i<1800;i++){
+      g.fillRect(Math.random()*256, Math.random()*256, 2, 1);
+    }
+    // Quilted subtle border stitches
+    g.strokeStyle = 'rgba(255,215,120,0.18)';
+    g.lineWidth = 2;
+    g.strokeRect(14,14,228,228);
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+
+  function makeWatchDialTexture(){
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fdf8ec'; g.beginPath(); g.arc(128,128,122,0,Math.PI*2); g.fill();
+    g.strokeStyle = '#92400e'; g.lineWidth = 6; g.stroke();
+    g.fillStyle = '#1e1b18'; g.font = 'bold 20px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const rom = ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+    rom.forEach((r, i) => {
+      const a = (i/12)*Math.PI*2 - Math.PI/2;
+      g.fillText(r, 128 + Math.cos(a)*92, 128 + Math.sin(a)*92);
+    });
+    // Hands
+    g.strokeStyle = '#1e3a8a'; g.lineWidth = 6; g.beginPath(); g.moveTo(128,128); g.lineTo(128,62); g.stroke();
+    g.lineWidth = 4; g.beginPath(); g.moveTo(128,128); g.lineTo(178,144); g.stroke();
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+
+  function makeSparkleTexture(){
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const g = c.getContext('2d');
+    const gr = g.createRadialGradient(32,32,1,32,32,30);
+    gr.addColorStop(0,'rgba(255,255,255,1)');
+    gr.addColorStop(0.3,'rgba(255,255,255,0.6)');
+    gr.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0,0,64,64);
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+
+  function disposeGroup(grp){
+    if(!grp) return;
+    grp.traverse(obj => {
+      if(obj.geometry) obj.geometry.dispose();
+      if(obj.material){
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach(m => {
+          if(m.map) m.map.dispose();
+          m.dispose();
+        });
+      }
     });
   }
-  function leave() {
-    leaving = true;
-    try { if (hostConn) hostConn.close(); } catch (e) {}
-    Object.values(conns).forEach(c => { try { c.close(); } catch (e) {} });
-    try { if (peer) peer.destroy(); } catch (e) {}
-    peer = null; hostConn = null; conns = {}; roster = []; state = null; secretObj = null; amHost = false; hostId = null; myId = null; mine = {};
+
+  /* ==================== PROCEDURAL 3D GEMSTONES & ANTIQUES ==================== */
+  function buildArtifactMesh(item){
+    const g = new THREE.Group();
+    uvMarkers = [];
+
+    const gemMat = new THREE.MeshPhysicalMaterial({
+      color: item.color, metalness: 0.12, roughness: 0.06,
+      clearcoat: 1.0, clearcoatRoughness: 0.04, reflectivity: 1.0,
+      emissive: item.color, emissiveIntensity: 0.14, flatShading: true
+    });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xf6c343, metalness: 0.92, roughness: 0.18 });
+    const silverMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.16 });
+    const velvetInMat = new THREE.MeshStandardMaterial({ color: 0x6b0f26, roughness: 0.85, metalness: 0.05 });
+
+    // Hidden UV marker material (lights up strongly only when UV is ON)
+    const uvCol = item.auth === 'master' ? 0x38bdf8 : (item.auth === 'fake' ? 0xf43f5e : (item.auth === 'flaw' ? 0xfbbf24 : 0xa855f7));
+    const uvMat = new THREE.MeshStandardMaterial({
+      color: uvCol, emissive: uvCol, emissiveIntensity: 0.0,
+      transparent: true, opacity: 0.0, roughness: 0.2
+    });
+    uvMarkers.push(uvMat);
+
+    const sh = m => { m.castShadow = true; m.receiveShadow = true; return m; };
+
+    switch(item.type){
+      case 'diamond': {
+        // Brilliant-cut crown + pavilion
+        const crown = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.78, 0.34, 12), gemMat));
+        crown.position.y = 0.28; g.add(crown);
+        const pavilion = sh(new THREE.Mesh(new THREE.ConeGeometry(0.78, 0.76, 12), gemMat));
+        pavilion.rotation.x = Math.PI; pavilion.position.y = -0.27; g.add(pavilion);
+        // Delicate platinum prong basket
+        const ring = sh(new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.035, 12, 32), silverMat));
+        ring.rotation.x = Math.PI/2; ring.position.y = -0.1; g.add(ring);
+        for(let i=0;i<6;i++){
+          const a = (i/6)*Math.PI*2;
+          const prong = new THREE.Mesh(new THREE.CylinderGeometry(0.024,0.032,0.52,8), silverMat);
+          prong.position.set(Math.cos(a)*0.68, 0.04, Math.sin(a)*0.68);
+          prong.rotation.z = Math.cos(a)*0.32; prong.rotation.x = -Math.sin(a)*0.32;
+          g.add(prong);
+        }
+        // Hidden UV hallmark ring
+        const uvm = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.022, 8, 24), uvMat);
+        uvm.rotation.x = Math.PI/2; uvm.position.y = 0.455; g.add(uvm);
+        g.position.y = 0.55;
+        break;
+      }
+      case 'emerald': {
+        // Step-cut octagonal emerald
+        const body = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.62, 0.46, 8), gemMat));
+        body.scale.set(1.18, 1, 0.85); g.add(body);
+        const top = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.56, 0.22, 8), gemMat));
+        top.scale.set(1.18, 1, 0.85); top.position.y = 0.34; g.add(top);
+        const bot = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.26, 0.36, 8), gemMat));
+        bot.scale.set(1.18, 1, 0.85); bot.position.y = -0.41; g.add(bot);
+        // Gold bezel frame
+        const bezel = sh(new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.05, 12, 8), goldMat));
+        bezel.rotation.x = Math.PI/2; bezel.scale.set(1.16, 0.86, 1); g.add(bezel);
+        const uvm = new THREE.Mesh(new THREE.RingGeometry(0.24, 0.34, 8), uvMat);
+        uvm.rotation.x = -Math.PI/2; uvm.position.y = 0.455; g.add(uvm);
+        g.position.y = 0.56;
+        break;
+      }
+      case 'ruby': {
+        // Cushion/Oval faceted ruby
+        const core = sh(new THREE.Mesh(new THREE.OctahedronGeometry(0.72, 1), gemMat));
+        core.scale.set(1.08, 0.78, 0.92); g.add(core);
+        const collar = sh(new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.055, 14, 32), goldMat));
+        collar.rotation.x = Math.PI/2; collar.scale.set(1.05, 0.92, 1); g.add(collar);
+        for(let i=0;i<8;i++){
+          const a = (i/8)*Math.PI*2;
+          const bead = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), silverMat);
+          bead.position.set(Math.cos(a)*0.74, 0.04, Math.sin(a)*0.65); g.add(bead);
+        }
+        const uvm = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.025, 10, 24), uvMat);
+        uvm.rotation.x = Math.PI/2; uvm.position.y = 0.48; g.add(uvm);
+        g.position.y = 0.52;
+        break;
+      }
+      case 'sapphire': {
+        // Royal blue faceted sapphire with diamond halo
+        const gem = sh(new THREE.Mesh(new THREE.IcosahedronGeometry(0.66, 0), gemMat));
+        gem.scale.set(0.95, 1.12, 0.72); g.add(gem);
+        const halo = sh(new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.045, 12, 36), goldMat));
+        halo.scale.set(0.95, 1.12, 1); g.add(halo);
+        for(let i=0;i<14;i++){
+          const a = (i/14)*Math.PI*2;
+          const d = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), silverMat);
+          d.position.set(Math.cos(a)*0.72, Math.sin(a)*0.84, 0); g.add(d);
+        }
+        const uvm = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), uvMat);
+        uvm.position.set(0, 0, 0.48); g.add(uvm);
+        g.position.y = 0.68;
+        break;
+      }
+      case 'crown': {
+        const band = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.68, 0.32, 32, 1, true), goldMat));
+        band.material.side = THREE.DoubleSide; g.add(band);
+        const rimBot = sh(new THREE.Mesh(new THREE.TorusGeometry(0.69, 0.045, 12, 36), goldMat));
+        rimBot.rotation.x = Math.PI/2; rimBot.position.y = -0.15; g.add(rimBot);
+        const rimTop = sh(new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.04, 12, 36), goldMat));
+        rimTop.rotation.x = Math.PI/2; rimTop.position.y = 0.15; g.add(rimTop);
+        const cap = sh(new THREE.Mesh(new THREE.SphereGeometry(0.68, 24, 16, 0, Math.PI*2, 0, Math.PI/2), velvetInMat));
+        cap.position.y = -0.02; g.add(cap);
+        // Spires + jewels
+        const jewelMat = new THREE.MeshPhysicalMaterial({ color: 0xe11d48, metalness:0.1, roughness:0.1, clearcoat:1, emissive:0xe11d48, emissiveIntensity:0.25 });
+        for(let i=0;i<8;i++){
+          const a = (i/8)*Math.PI*2;
+          const spire = sh(new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.42, 6), goldMat));
+          spire.position.set(Math.cos(a)*0.74, 0.34, Math.sin(a)*0.74); g.add(spire);
+          const orb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), goldMat);
+          orb.position.set(Math.cos(a)*0.74, 0.56, Math.sin(a)*0.74); g.add(orb);
+          const jw = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), jewelMat);
+          jw.position.set(Math.cos(a)*0.77, 0.0, Math.sin(a)*0.77); g.add(jw);
+        }
+        const uvm = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.026, 8, 32), uvMat);
+        uvm.rotation.x = Math.PI/2; uvm.position.y = -0.16; g.add(uvm);
+        g.position.y = 0.36;
+        break;
+      }
+      case 'chalice': {
+        const foot = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.52, 0.2, 28), goldMat));
+        foot.position.y = -0.45; g.add(foot);
+        const stem = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.62, 20), goldMat));
+        stem.position.y = -0.08; g.add(stem);
+        const knop = sh(new THREE.Mesh(new THREE.SphereGeometry(0.18, 18, 14), goldMat));
+        knop.scale.set(1.1, 0.72, 1.1); knop.position.y = -0.08; g.add(knop);
+        const bowl = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.24, 0.72, 24), gemMat));
+        bowl.position.y = 0.52; g.add(bowl);
+        const lip = sh(new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.036, 12, 32), goldMat));
+        lip.rotation.x = Math.PI/2; lip.position.y = 0.87; g.add(lip);
+        const uvm = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.025, 10, 24), uvMat);
+        uvm.rotation.x = Math.PI/2; uvm.position.y = 0.22; g.add(uvm);
+        g.position.y = 0.55;
+        break;
+      }
+      case 'pocketwatch': {
+        const caseMat = item.color === 0xe2e8f0 ? silverMat : goldMat;
+        const body = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.18, 36), caseMat));
+        body.rotation.x = Math.PI/2; g.add(body);
+        const dial = new THREE.Mesh(new THREE.CircleGeometry(0.6, 36), new THREE.MeshStandardMaterial({ map: makeWatchDialTexture(), roughness: 0.25 }));
+        dial.position.z = 0.096; g.add(dial);
+        const bezel = sh(new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.05, 12, 36), caseMat));
+        bezel.position.z = 0.09; g.add(bezel);
+        // Open hinged hunter lid
+        const lid = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.05, 36), caseMat));
+        lid.rotation.x = Math.PI/2; lid.rotation.y = -1.25; lid.position.set(-0.76, 0, 0.42); g.add(lid);
+        // Bow ring & crown
+        const stem = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.22, 16), caseMat));
+        stem.position.y = 0.76; g.add(stem);
+        const bow = sh(new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.032, 10, 24), caseMat));
+        bow.position.y = 0.94; g.add(bow);
+        const uvm = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.36, 24), uvMat);
+        uvm.position.set(-0.68, 0, 0.42); uvm.rotation.y = 0.32; g.add(uvm);
+        g.position.y = 0.68;
+        break;
+      }
+      case 'jade':
+      default: {
+        const jadeMat = new THREE.MeshPhysicalMaterial({
+          color: item.color, metalness: 0.08, roughness: 0.14,
+          clearcoat: 0.9, clearcoatRoughness: 0.08, emissive: item.color, emissiveIntensity: 0.1
+        });
+        const base = sh(new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.66, 0.22, 24), jadeMat));
+        base.position.y = -0.34; g.add(base);
+        const lotus = sh(new THREE.Mesh(new THREE.TorusKnotGeometry(0.36, 0.13, 72, 14, 2, 3), jadeMat));
+        lotus.position.y = 0.32; g.add(lotus);
+        const ring = sh(new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.04, 12, 32), goldMat));
+        ring.rotation.x = Math.PI/2; ring.position.y = -0.22; g.add(ring);
+        const uvm = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.025, 10, 24), uvMat);
+        uvm.rotation.x = Math.PI/2; uvm.position.y = -0.24; g.add(uvm);
+        g.position.y = 0.56;
+        break;
+      }
+    }
+    return g;
   }
-  function publish(s) { if (!amHost) return; state = s; broadcast({ k: "s", s }); fire(L.update); }
-  function emit(topic, data) { if (!amHost) return; broadcast({ k: "e", t: topic, d: data }); fire(L.topics[topic] || [], data); }
-  function act(obj) { if (amHost) { queueMicrotask(() => fire(L.action, myId, obj || {})); return; } if (hostConn && hostConn.open) { try { hostConn.send({ k: "a", a: obj }); } catch (e) {} } }
-  function whisper(id, obj) { if (!amHost) return; if (id === myId) { secretObj = obj; fire(L.whisper, obj); fire(L.update); return; } const c = conns[id]; if (c && c.open) { try { c.send({ k: "w", w: obj }); } catch (e) {} } }
-  function setMine(patch) { mine = Object.assign({}, mine, patch); if (amHost) { const r = roster.find(x => x.peer === myId); if (r) r.mine = Object.assign({}, r.mine, patch); sendRoster(); } else if (hostConn && hostConn.open) { try { hostConn.send({ k: "m", m: patch }); } catch (e) {} } }
-  function players() { return roster.map(r => ({ peer: r.peer, name: clean(r.name), isMe: r.peer === myId, isHost: r.peer === hostId, mine: r.mine || {} })); }
-  function randomCode() { return Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPRSTUVYZ"[Math.floor(Math.random() * 21)]).join(""); }
-  function inviteLink(code) { const u = new URL(location.href); u.searchParams.set("oda", code || roomCode || ""); return u.toString(); }
-  function codeFromUrl() { try { return (new URL(location.href).searchParams.get("oda") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); } catch (e) { return ""; } }
-  return { init, host, join, leave, publish, emit, act, whisper, setMine, players, randomCode, inviteLink, codeFromUrl, isHost: () => amHost, me: () => myId, code: () => roomCode, connected: () => !!(amHost ? peer : (hostConn && hostConn.open)), state: () => state, secret: () => secretObj, onUpdate: f => L.update.push(f), onAction: f => L.action.push(f), onWhisper: f => L.whisper.push(f), onClose: f => L.close.push(f), on: (t, f) => (L.topics[t] = L.topics[t] || []).push(f) };
-})();
 
-/* ===================== Ses ===================== */
-const Snd = (() => {
-  let ctx = null, muted = false;
-  try { muted = localStorage.getItem("mezat_mute") === "1"; } catch (e) {}
-  function tone(f, d, type = "triangle", v = 0.08, delay = 0) {
-    if (muted) return;
-    try {
-      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-      if (ctx.state === "suspended") ctx.resume();
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = type; o.frequency.value = f;
-      g.gain.setValueAtTime(v, ctx.currentTime + delay);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + d);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(ctx.currentTime + delay); o.stop(ctx.currentTime + delay + d);
-    } catch (e) {}
+  function applyTheme(idx){
+    activeThemeIdx = ((idx % THEMES.length) + THEMES.length) % THEMES.length;
+    try { localStorage.setItem(LS_THEME, String(activeThemeIdx)); } catch(_){}
+    const th = THEMES[activeThemeIdx];
+    document.documentElement.style.setProperty('--accent', th.accent);
+    document.documentElement.style.setProperty('--accent2', th.accent2);
+    $('themeName').textContent = th.name;
+    $('statTheme').textContent = th.name;
+
+    if(!scene) return;
+    scene.background = new THREE.Color(th.bg);
+    scene.fog = new THREE.FogExp2(th.fog, 0.06);
+    if(marbleMesh){
+      if(marbleMesh.material.map) marbleMesh.material.map.dispose();
+      marbleMesh.material.map = makeMarbleTexture(th);
+      marbleMesh.material.needsUpdate = true;
+    }
+    if(cushionMesh){
+      if(cushionMesh.material.map) cushionMesh.material.map.dispose();
+      cushionMesh.material.map = makeVelvetTexture(th);
+      cushionMesh.material.needsUpdate = true;
+    }
+    if(goldTrimMesh) goldTrimMesh.material.color.setHex(th.goldTrim);
+    if(spot1) spot1.color.setHex(th.spot1);
+    if(spot2) spot2.color.setHex(th.spot2);
+    if(rimLight) rimLight.color.setHex(th.rim);
+    if(cone1) cone1.material.color.setHex(th.spot1);
+    if(dustPoints) dustPoints.material.color.setHex(th.dust);
   }
-  return {
-    muted: () => muted,
-    toggle: () => { muted = !muted; try { localStorage.setItem("mezat_mute", muted ? "1" : "0"); } catch (e) {} return muted; },
-    bid: () => tone(580, 0.08, "triangle", 0.07),
-    gavel: () => { tone(220, 0.12, "square", 0.09, 0); tone(180, 0.16, "square", 0.09, 0.13); },
-    profit: () => { tone(523, 0.1, "triangle", 0.09, 0); tone(784, 0.18, "triangle", 0.09, 0.1); },
-    trap: () => { tone(200, 0.22, "sawtooth", 0.08, 0); tone(130, 0.3, "sawtooth", 0.08, 0.16); },
-    win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.18, "triangle", 0.09, i * 0.09))
-  };
-})();
 
-/* ===================== Eşya Havuzu ===================== */
-const ITEMS = [
-  { icon:"📱", name:"1998 Nokia 3310 (Şarjı %94)", desc:"Hâlâ 3 diş çekiyor, yere düşünce parkeyi çatlatıyor.", min:180, max:420 },
-  { icon:"🧦", name:"Napolyon'un Kayıp Sol Çorabı", desc:"Müzeden sızmış olabilir ya da pazarda 20 liraya alınmış olabilir.", min:50, max:480 },
-  { icon:"💾", name:"Unutulmuş 2011 USB Belleği", desc:"İçinde 0.02 Bitcoin de çıkabilir, sadece ödev sunumu da.", min:20, max:650 },
-  { icon:"🏺", name:"Lanetli Antika Vazo", desc:"Üzerinde 'Bunu alan iflah olmaz' yazıyor ama işçiliği muazzam.", min:-120, max:380, trap:true },
-  { icon:"⚽", name:"2000 UEFA Finali Kramponu", desc:"Çim lekeleri hâlâ taze görünüyor.", min:220, max:520 },
-  { icon:"☕", name:"Altın Kaplama Çay Kaşığı", desc:"İnce belli bardakta sesi yankılanıyor.", min:120, max:340 },
-  { icon:"🎸", name:"İmzalı Rock Elektro Gitar", desc:"İmza gerçek mi yoksa kırtasiye kalemiyle mi atılmış belli değil.", min:90, max:560 },
-  { icon:"🕰️", name:"Geriye İşleyen Köstekli Saat", desc:"Koleksiyoncular peşinde ama tamircisi yok.", min:150, max:440 },
-  { icon:"🖼️", name:"Gizemli Tavan Arası Tablosu", desc:"Köşesinde silik bir imza var. Şaheser mi, kopya mı?", min:40, max:620 },
-  { icon:"💍", name:"Korsan Sandığından Yüzük", desc:"Parlıyor ama biraz fazla hafif gibi...", min:-80, max:450, trap:true },
-  { icon:"🕹️", name:"Kutusunda Jelatinli 90'lar Konsolu", desc:"Retrocular gözünü dikti, fiyatları uçabilir.", min:240, max:540 },
-  { icon:"📜", name:"Gizli Lahmacun Tarifi Parşömeni", desc:"Ustadan çırağa geçen efsane baharat oranı.", min:160, max:390 },
-  { icon:"💎", name:"Şüpheli Elmas Broş", desc:"Işıkta gökkuşağı çıkarıyor ama cam da olabilir.", min:-100, max:680, trap:true },
-  { icon:"🎻", name:"1890 Yapımı Keman", desc:"Tellerinden biri kopuk ama ağacı çok değerli.", min:200, max:500 },
-  { icon:"🪙", name:"Hatalı Basım Hatıra Parası", desc:"Nümizmatikçiler bunu görünce çıldırıyor.", min:190, max:470 },
-  { icon:"🧸", name:"İlk Seri Koleksiyon Oyuncağı", desc:"Kutusu hafif ezik ama nadir parça.", min:110, max:360 },
-  { icon:"👑", name:"Tiyatro Sahnesinden Altın Taç", desc:"Gerçek altın mı, yoksa sahne dekoru mu?", min:30, max:510 },
-  { icon:"🧪", name:"Simyacının Mühürlü Şişesi", desc:"Açmaya cesaret eden çıkmadı. Sürpriz değeri var!", min:-150, max:600, trap:true },
-  { icon:"🚗", name:"1:18 Klasik Spor Araba Maketi", desc:"Sınırlı üretim, numaralı sertifikalı.", min:140, max:370 },
-  { icon:"📚", name:"İlk Baskı İmzalı Roman", desc:"Sayfaları sararmış ama koleksiyon değeri yüksek.", min:170, max:430 }
-];
+  function init3D(){
+    const stage = $('stage');
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 50);
+    camera.position.set(0, 1.95, 4.7);
+    camera.lookAt(0, 0.55, 0);
 
-function shuffle(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
-function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
-const $ = s => document.querySelector(s);
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    stage.appendChild(renderer.domElement);
 
-function rollItemValue(it) {
-  const step = 10;
-  const raw = it.min + Math.random() * (it.max - it.min);
-  return Math.round(raw / step) * step;
-}
+    clock = new THREE.Clock();
 
-function makeWhisperHint(realVal) {
-  if (realVal < 0) {
-    return Math.random() < 0.7
-      ? "🕵️ Ekspertiz Uyarısı: Bu eşya SAHTE veya LANETLİ görünüyor! Değer eksi çıkabilir!"
-      : `🕵️ Ekspertiz Raporu: Değeri çok düşük (100 🪙 altında) tahmin ediliyor.`;
+    // Museum Spotlights
+    ambLight = new THREE.HemisphereLight(0xffffff, 0x120d1a, 0.5);
+    scene.add(ambLight);
+
+    spot1 = new THREE.SpotLight(0xfff0d4, 2.5, 22, Math.PI/5.2, 0.5, 1.1);
+    spot1.position.set(2.6, 5.8, 3.0);
+    spot1.castShadow = true;
+    spot1.shadow.mapSize.set(1024, 1024);
+    spot1.shadow.bias = -0.0005;
+    scene.add(spot1);
+
+    spot2 = new THREE.SpotLight(0xf59e0b, 1.4, 20, Math.PI/4.5, 0.6, 1.2);
+    spot2.position.set(-3.2, 4.8, 2.0);
+    scene.add(spot2);
+
+    rimLight = new THREE.PointLight(0x93c5fd, 1.5, 14);
+    rimLight.position.set(0, 2.4, -3.4);
+    scene.add(rimLight);
+
+    // UV Inspection Light (off by default)
+    uvLight = new THREE.SpotLight(0x9333ea, 0, 16, Math.PI/4, 0.45, 1.0);
+    uvLight.position.set(0, 4.6, 2.2);
+    scene.add(uvLight);
+
+    // Volumetric Museum Cone
+    const coneGeo = new THREE.ConeGeometry(2.0, 6.2, 32, 1, true);
+    const coneMat = new THREE.MeshBasicMaterial({ color:0xfff0d4, transparent:true, opacity:0.06, side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending });
+    cone1 = new THREE.Mesh(coneGeo, coneMat);
+    cone1.position.set(1.1, 2.8, 1.2); cone1.rotation.z = 0.38; cone1.rotation.x = -0.4;
+    scene.add(cone1);
+
+    // Polished Marble Pedestal
+    const pedGeo = new THREE.CylinderGeometry(1.38, 1.56, 1.65, 40);
+    const pedMat = new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.32 });
+    marbleMesh = new THREE.Mesh(pedGeo, pedMat);
+    marbleMesh.position.y = -0.95;
+    marbleMesh.receiveShadow = true;
+    scene.add(marbleMesh);
+
+    goldTrimMesh = new THREE.Mesh(
+      new THREE.TorusGeometry(1.39, 0.045, 14, 56),
+      new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.92, roughness: 0.16 })
+    );
+    goldTrimMesh.rotation.x = Math.PI/2;
+    goldTrimMesh.position.y = -0.13;
+    scene.add(goldTrimMesh);
+
+    // Plush Velvet Cushion
+    const cushGeo = new THREE.BoxGeometry(1.78, 0.24, 1.78);
+    const cushMat = new THREE.MeshStandardMaterial({ roughness: 0.88, metalness: 0.05 });
+    cushionMesh = new THREE.Mesh(cushGeo, cushMat);
+    cushionMesh.position.y = 0.0;
+    cushionMesh.rotation.y = Math.PI/4;
+    cushionMesh.receiveShadow = true;
+    cushionMesh.castShadow = true;
+    scene.add(cushionMesh);
+
+    // Cushion corner golden tassels
+    const tasselMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.85, roughness: 0.25 });
+    [[1.25,0],[-1.25,0],[0,1.25],[0,-1.25]].forEach(([tx,tz])=>{
+      const tas = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), tasselMat);
+      tas.position.set(tx, -0.05, tz); scene.add(tas);
+    });
+
+    // Artifact Holder
+    artifactHolder = new THREE.Group();
+    artifactHolder.position.y = 0.24;
+    scene.add(artifactHolder);
+
+    // Shimmering Museum Dust
+    const pCount = 120;
+    const pPos = new Float32Array(pCount * 3);
+    for(let i=0;i<pCount;i++){
+      pPos[i*3] = (Math.random()-0.5)*9;
+      pPos[i*3+1] = Math.random()*4.8 - 0.3;
+      pPos[i*3+2] = (Math.random()-0.5)*7;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    dustPoints = new THREE.Points(pGeo, new THREE.PointsMaterial({
+      size: 0.095, map: makeSparkleTexture(), transparent: true, opacity: 0.65,
+      depthWrite: false, blending: THREE.AdditiveBlending, color: 0xfde68a
+    }));
+    scene.add(dustPoints);
+
+    applyTheme(activeThemeIdx);
+    showArtifact(TREASURES[0]);
+
+    // 360 Drag Controls
+    const dom = renderer.domElement;
+    dom.addEventListener('pointerdown', e => {
+      dragActive = true; dragLastX = e.clientX; dragLastY = e.clientY;
+      dom.setPointerCapture(e.pointerId);
+      if(!hasDragged){ hasDragged = true; $('dragHint').classList.add('hide'); }
+    });
+    dom.addEventListener('pointermove', e => {
+      if(!dragActive) return;
+      const dx = e.clientX - dragLastX, dy = e.clientY - dragLastY;
+      dragLastX = e.clientX; dragLastY = e.clientY;
+      rotVelY = dx * 0.013;
+      userRotY += rotVelY;
+      userRotX = Math.max(-0.5, Math.min(0.5, userRotX + dy * 0.007));
+    });
+    const endDrag = () => { dragActive = false; };
+    dom.addEventListener('pointerup', endDrag);
+    dom.addEventListener('pointercancel', endDrag);
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
   }
-  const low = Math.max(0, Math.round((realVal - 70 - Math.random() * 50) / 10) * 10);
-  const high = Math.round((realVal + 70 + Math.random() * 60) / 10) * 10;
-  return `🕵️ Gizli Ekspertiz: Bu eşyanın gerçek değeri yaklaşık ${low} – ${high} 🪙 arası!`;
-}
 
-/* ===================== Durum ===================== */
-let soloMode = false;
-let H = null;
-let myHint = "";
-let localEndAt = 0;
-let localDuration = 12000;
-let uiTick = null;
-let hostTick = null;
-let botTick = null;
+  function showArtifact(item){
+    if(currentArtGroup){
+      artifactHolder.remove(currentArtGroup);
+      disposeGroup(currentArtGroup);
+      currentArtGroup = null;
+    }
+    currentArtGroup = buildArtifactMesh(item);
+    artifactHolder.add(currentArtGroup);
+    userRotY = 0; userRotX = 0.08; rotVelY = 0.04;
+  }
 
-function makeHostState(rounds, budget) {
-  return {
-    phase: "lobby", // lobby | bidding | reveal | over
-    totalRounds: rounds || 8,
-    startBudget: budget || 1000,
-    round: 0,
+  function animate(){
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    animTime += dt;
+
+    if(artifactHolder){
+      if(!dragActive){
+        rotVelY *= 0.92;
+        userRotY += rotVelY + dt * (loupeOn ? 0.22 : 0.48);
+        userRotX += (0.08 - userRotX) * dt * 2.0;
+      }
+      artifactHolder.rotation.y = userRotY;
+      artifactHolder.rotation.x = userRotX;
+      artifactHolder.position.y = 0.24 + Math.sin(animTime * 2.0) * 0.045;
+    }
+
+    // Smooth camera zoom for Loupe tool
+    const targetZ = loupeOn ? 3.05 : 4.7;
+    const targetY = loupeOn ? 1.48 : 1.95;
+    camera.position.z += (targetZ - camera.position.z) * dt * 5.0;
+    camera.position.y += (targetY - camera.position.y) * dt * 5.0;
+    camera.position.x = Math.sin(animTime * 0.35) * (loupeOn ? 0.04 : 0.14);
+    camera.lookAt(0, loupeOn ? 0.68 : 0.52, 0);
+
+    // Smooth UV lighting transition
+    const targetUV = uvOn ? 4.2 : 0;
+    const targetSpot = uvOn ? 0.35 : 2.5;
+    uvLight.intensity += (targetUV - uvLight.intensity) * dt * 6;
+    spot1.intensity += (targetSpot - spot1.intensity) * dt * 6;
+    uvMarkers.forEach(m => {
+      const tEm = uvOn ? 1.8 + Math.sin(animTime * 5) * 0.4 : 0;
+      const tOp = uvOn ? 0.92 : 0;
+      m.emissiveIntensity += (tEm - m.emissiveIntensity) * dt * 7;
+      m.opacity += (tOp - m.opacity) * dt * 7;
+    });
+
+    if(dustPoints){
+      dustPoints.rotation.y += dt * 0.035;
+    }
+    renderer.render(scene, camera);
+  }
+
+  /* ==================== AUCTION & APPRAISAL GAME LOGIC ==================== */
+  const START_BB = 2500;
+  let G = {
+    mode: 'classic',
     deck: [],
-    curItem: null,
-    realValue: 0, // GİZLİ — publish'e sadece reveal'da gider!
+    round: 0,
+    totalRounds: 5,
+    matchCount: 0,
+    player: { id:'me', name:'Sen', emoji:'💎', bb: START_BB, items: [], passed: false },
+    rivals: [],
     curBid: 0,
-    leader: null,
-    passed: {},
-    players: {}, // id -> {id, name, cash, items:[{name,icon,paid,val}], bot?:{style,maxWilling}}
-    remMs: 12000,
-    durMs: 12000,
-    lastReveal: null
+    leaderId: null,
+    loupeUsed: false,
+    uvUsed: false,
+    phase: 'menu', // 'menu' | 'bid' | 'reveal' | 'final'
+    aiTimer: null
   };
-}
 
-function publicState() {
-  const ps = {};
-  Object.entries(H.players).forEach(([id, p]) => {
-    ps[id] = { id: p.id, name: p.name, cash: p.cash, items: p.items, isBot: !!p.bot };
-  });
-  return {
-    phase: H.phase,
-    totalRounds: H.totalRounds,
-    round: H.round,
-    curItem: H.curItem ? { icon: H.curItem.icon, name: H.curItem.name, desc: H.curItem.desc } : null,
-    curBid: H.curBid,
-    leader: H.leader,
-    passed: H.passed,
-    players: ps,
-    remMs: H.remMs,
-    durMs: H.durMs,
-    lastReveal: H.lastReveal,
-    solo: soloMode
-  };
-}
-
-function syncAll() {
-  if (soloMode) {
-    applyLocalTimer(publicState());
-    render(publicState());
-  } else if (Net.isHost()) {
-    Net.publish(publicState());
+  function clearAiTimer(){
+    if(G.aiTimer){ clearTimeout(G.aiTimer); G.aiTimer = null; }
   }
-}
 
-function applyLocalTimer(st) {
-  if (st.phase === "bidding") {
-    localEndAt = Date.now() + Math.max(0, st.remMs || 0);
-    localDuration = Math.max(1000, st.durMs || 12000);
-  }
-}
-
-function startAuctionGame() {
-  H.deck = shuffle(ITEMS).slice(0, H.totalRounds);
-  H.round = 0;
-  Object.values(H.players).forEach(p => { p.cash = H.startBudget; p.items = []; });
-  nextItem();
-}
-
-function nextItem() {
-  clearTimers();
-  H.round++;
-  if (H.round > H.totalRounds || !H.deck.length) {
-    H.phase = "over";
-    Snd.win();
-    syncAll();
-    return;
-  }
-  const it = H.deck.shift();
-  H.curItem = it;
-  H.realValue = rollItemValue(it);
-  H.curBid = 20;
-  H.leader = null;
-  H.passed = {};
-  H.lastReveal = null;
-  H.phase = "bidding";
-  H.durMs = 13000;
-  H.remMs = 13000;
-
-  // Her oyuncuya farklı gizli ekspertiz fısılda
-  Object.keys(H.players).forEach(id => {
-    const p = H.players[id];
-    const hint = makeWhisperHint(H.realValue);
-    if (p.bot) {
-      // Bot kendi ekspertiz + kişiliğine göre tavan fiyat belirler
-      const noise = (Math.random() - 0.5) * 140;
-      const mult = p.bot.style === "whale" ? 1.15 : (p.bot.style === "fox" ? 0.92 : 0.8);
-      p.bot.maxWilling = Math.max(0, Math.min(p.cash, Math.round((H.realValue + noise) * mult / 10) * 10));
-    } else if (soloMode) {
-      myHint = hint;
-    } else {
-      Net.whisper(id, { hint });
+  function pick3Rivals(){
+    const pool = [...AI_POOL];
+    for(let i=pool.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
     }
-  });
-
-  syncAll();
-  startHostLoop();
-}
-
-function handleBid(id, add) {
-  if (!H || H.phase !== "bidding") return;
-  const p = H.players[id];
-  if (!p || H.passed[id]) return;
-  const nextAmount = H.leader ? H.curBid + add : Math.max(20, add);
-  if (nextAmount > p.cash) return;
-  if (H.leader === id) return;
-  H.curBid = nextAmount;
-  H.leader = id;
-  // Sniping koruması: kalan süre 6 sn altındaysa 6 sn'ye çıkar
-  if (H.remMs < 6000) { H.remMs = 6000; H.durMs = Math.max(H.durMs, 6000); }
-  Snd.bid();
-  checkAllPassed();
-  syncAll();
-}
-
-function handlePass(id) {
-  if (!H || H.phase !== "bidding") return;
-  if (H.leader === id) return;
-  H.passed[id] = true;
-  checkAllPassed();
-  syncAll();
-}
-
-function checkAllPassed() {
-  const active = Object.keys(H.players).filter(id => !H.passed[id]);
-  if (active.length === 0 || (active.length === 1 && H.leader === active[0])) {
-    finishRound();
+    return pool.slice(0, 3).map(a => ({
+      ...a, bb: START_BB, items: [], passed: false, maxBid: 0, say: 'Eseri inceliyor...'
+    }));
   }
-}
 
-function finishRound() {
-  clearTimers();
-  H.phase = "reveal";
-  if (H.leader && H.players[H.leader]) {
-    const w = H.players[H.leader];
-    w.cash -= H.curBid;
-    w.items.push({ name: H.curItem.name, icon: H.curItem.icon, paid: H.curBid, val: H.realValue });
-    const profit = H.realValue - H.curBid;
-    H.lastReveal = { winnerName: w.name, paid: H.curBid, realVal: H.realValue, profit };
-    if (profit >= 0) Snd.profit(); else Snd.trap();
-  } else {
-    H.lastReveal = { winnerName: null, paid: 0, realVal: H.realValue, profit: 0 };
-    Snd.gavel();
+  function updateMenuStats(){
+    $('statBest').textContent = fmtBB(getBest());
+    $('statSeen').textContent = `${getSeen().length}/${TREASURES.length}`;
+    $('dailySub').textContent = `${todayStr()} tarihine özel sabit 5 eserlik seçki`;
   }
-  syncAll();
-}
 
-function clearTimers() {
-  if (hostTick) { clearInterval(hostTick); hostTick = null; }
-  if (botTick) { clearInterval(botTick); botTick = null; }
-}
-
-function startHostLoop() {
-  clearTimers();
-  let last = Date.now();
-  hostTick = setInterval(() => {
-    if (!H || H.phase !== "bidding") { clearTimers(); return; }
-    const now = Date.now();
-    H.remMs = Math.max(0, H.remMs - (now - last));
-    last = now;
-    if (H.remMs <= 0) finishRound();
-  }, 250);
-
-  if (soloMode) {
-    botTick = setInterval(() => {
-      if (!H || H.phase !== "bidding") return;
-      const bots = Object.values(H.players).filter(p => p.bot && !H.passed[p.id] && H.leader !== p.id);
-      if (!bots.length) return;
-      const b = bots[Math.floor(Math.random() * bots.length)];
-      const minNext = H.leader ? H.curBid + 10 : 20;
-      if (b.cash < minNext || minNext > b.bot.maxWilling) {
-        if (Math.random() < 0.55) handlePass(b.id);
-      } else if (Math.random() < 0.6) {
-        const jumps = [10, 25, 50].filter(j => (H.leader ? H.curBid + j : j) <= Math.min(b.cash, b.bot.maxWilling));
-        if (jumps.length) handleBid(b.id, jumps[Math.floor(Math.random() * jumps.length)]);
-      }
-    }, 1300);
+  function setToolState(loupe, uv){
+    loupeOn = loupe; uvOn = uv;
+    $('loupeRing').classList.toggle('on', loupeOn);
+    $('uvWash').classList.toggle('on', uvOn);
+    $('btnLoupe').classList.toggle('active-loupe', loupeOn);
+    $('btnUV').classList.toggle('active-uv', uvOn);
   }
-}
 
-/* ===================== Render ===================== */
-function showScreen(id) { ["scrEntry", "scrLobby", "scrGame"].forEach(s => $("#" + s).classList.toggle("hide", s !== id)); }
+  function renderClueFeed(){
+    const item = G.deck[G.round];
+    let html = `<div class="clue-line">📜 <span>${item.desc}</span></div>`;
+    if(G.loupeUsed) html += `<div class="clue-line loupe">🔍 <span><b>Büyüteç:</b> ${item.loupe}</span></div>`;
+    if(G.uvUsed) html += `<div class="clue-line uv">🔦 <span><b>UV Işık:</b> ${item.uv}</span></div>`;
+    $('clueFeed').innerHTML = html;
+  }
 
-let confettiFired = false;
-function render(st) {
-  if (!st) return;
-  if (st.phase === "lobby") {
-    showScreen("scrLobby");
-    $("#lblCode").textContent = Net.code() || "----";
-    $("#hostOpts").classList.toggle("hide", !Net.isHost());
-    $("#guestWait").classList.toggle("hide", Net.isHost());
-    const plist = Net.players();
-    $("#pCount").textContent = plist.length;
-    const el = $("#lobbyPlayers"); el.innerHTML = "";
-    plist.forEach(p => {
-      const c = document.createElement("div"); c.className = "pchip";
-      c.textContent = (p.isHost ? "👑 " : "") + p.name + (p.isMe ? " (Sen)" : "");
-      el.appendChild(c);
+  function renderRivals(){
+    $('rivalsBar').innerHTML = G.rivals.map(r => `
+      <div class="rival-chip ${G.leaderId===r.id ? 'leading' : ''} ${r.passed ? 'passed' : ''}">
+        <div class="rival-top">
+          <span>${r.emoji} ${r.name.split(' ')[1]}</span>
+          <span class="rival-bb">${r.bb} BB</span>
+        </div>
+        <div class="rival-say">${r.passed ? 'Pas geçti' : r.say}</div>
+      </div>
+    `).join('');
+  }
+
+  function updateBidUI(){
+    const item = G.deck[G.round];
+    $('bbTxt').textContent = fmtBB(G.player.bb);
+    $('curBidTxt').textContent = fmtBB(G.curBid);
+    $('estRangeTxt').textContent = `Katalog Tahmini: ${item.estMin}–${item.estMax} BB`;
+
+    let leaderLabel = 'Açılış Fiyatı (Teklif Bekleniyor)';
+    if(G.leaderId === 'me') leaderLabel = '👑 En Yüksek Teklif: SEN';
+    else if(G.leaderId){
+      const rv = G.rivals.find(r => r.id === G.leaderId);
+      if(rv) leaderLabel = `${rv.emoji} En Yüksek: ${rv.name}`;
+    }
+    $('bidLeaderTxt').textContent = leaderLabel;
+
+    document.querySelectorAll('.bid-btn').forEach(btn => {
+      const add = Number(btn.dataset.add);
+      const nextVal = G.leaderId ? G.curBid + add : G.curBid;
+      btn.textContent = G.leaderId ? `+${add} BB` : `${G.curBid} BB`;
+      btn.disabled = (G.phase !== 'bid') || G.player.passed || (G.leaderId === 'me') || (nextVal > G.player.bb);
     });
-    return;
+    $('btnPass').disabled = (G.phase !== 'bid') || G.player.passed;
+    renderRivals();
   }
 
-  showScreen("scrGame");
-  const myId = soloMode ? "me" : Net.me();
-  const me = st.players[myId];
+  function startMatch(mode){
+    clearAiTimer();
+    G.mode = mode;
+    G.deck = mode === 'daily' ? pickDailyDeck(5) : pickClassicDeck(5);
+    G.round = 0;
+    G.player = { id:'me', name:'Sen', emoji:'💎', bb: START_BB, items: [], passed: false };
+    G.rivals = pick3Rivals();
 
-  // Whisper hint
-  if (myHint && st.phase === "bidding") {
-    $("#whisperBox").textContent = myHint;
-    $("#whisperBox").classList.remove("hide");
-  } else {
-    $("#whisperBox").classList.add("hide");
+    if(G.matchCount > 0){
+      applyTheme(activeThemeIdx + 1);
+    }
+    G.matchCount++;
+
+    $('menuOverlay').classList.add('hidden');
+    $('finalOverlay').classList.add('hidden');
+    $('centerMeta').classList.remove('hidden');
+    $('roundPill').classList.remove('hidden');
+    $('bbPill').classList.remove('hidden');
+    $('deckWrap').classList.remove('hidden');
+
+    loadRound();
   }
 
-  const isOver = st.phase === "over";
-  $("#stageLive").classList.toggle("hide", isOver);
-  $("#bidPanel").classList.toggle("hide", isOver);
-  $("#overPanel").classList.toggle("hide", !isOver);
+  function loadRound(){
+    clearAiTimer();
+    G.phase = 'bid';
+    setToolState(false, false);
+    G.loupeUsed = false;
+    G.uvUsed = false;
 
-  if (!isOver && st.curItem) {
-    confettiFired = false;
-    $("#lblRound").textContent = `EŞYA ${st.round} / ${st.totalRounds}`;
-    $("#itemIcon").textContent = st.curItem.icon;
-    $("#itemName").textContent = st.curItem.name;
-    $("#itemDesc").textContent = st.curItem.desc;
-    $("#curBid").textContent = st.curBid + " 🪙";
-    const leadP = st.leader ? st.players[st.leader] : null;
-    $("#curLeader").textContent = leadP ? leadP.name : "Henüz pey yok";
+    const item = G.deck[G.round];
+    G.curBid = Math.round((item.estMin * 0.55) / 25) * 25;
+    G.leaderId = null;
+    G.player.passed = false;
 
-    const isRev = st.phase === "reveal";
-    const revBox = $("#revealBox");
-    revBox.classList.toggle("hide", !isRev);
-    if (isRev && st.lastReveal) {
-      const r = st.lastReveal;
-      revBox.classList.toggle("trap", r.profit < 0 || r.realVal < 0);
-      if (r.winnerName) {
-        const sign = r.profit >= 0 ? "+" : "";
-        revBox.innerHTML = `<div style="font-size:18px;font-weight:900;">🔨 SATILDI: ${esc(r.winnerName)} (${r.paid} 🪙)</div>
-          <div style="margin-top:6px;font-size:15px;">Gerçek Değer: <b style="color:var(--gold);">${r.realVal} 🪙</b> · Net Kâr/Zarar: <b style="color:${r.profit >= 0 ? 'var(--green)' : 'var(--red)'};">${sign}${r.profit} 🪙</b></div>`;
+    // Assign each AI a secret valuation based on style & partial intuition
+    G.rivals.forEach(r => {
+      r.passed = false;
+      const noise = 0.86 + Math.random() * 0.28;
+      // Smart/fox AI partially senses fakes/masterpieces; whale bids aggressively on estimate
+      const anchor = (r.style === 'smart' || r.style === 'fox')
+        ? (item.trueVal * 0.65 + ((item.estMin + item.estMax) / 2) * 0.35)
+        : ((item.estMin + item.estMax) / 2);
+      r.maxBid = Math.min(r.bb, Math.round((anchor * r.bias * noise) / 25) * 25);
+      r.say = r.quips[Math.floor(Math.random() * r.quips.length)];
+    });
+
+    $('roundTxt').textContent = `${G.round + 1}/${G.totalRounds}`;
+    $('rarityTag').textContent = item.rarity;
+    $('eraTag').textContent = item.era;
+    $('artTitle').textContent = item.name;
+
+    $('bidDeck').classList.remove('hidden');
+    $('revealDeck').classList.add('hidden');
+
+    showArtifact(item);
+    renderClueFeed();
+    updateBidUI();
+    scheduleAiTurn(1100);
+  }
+
+  function scheduleAiTurn(delay=950){
+    clearAiTimer();
+    if(G.phase !== 'bid') return;
+    G.aiTimer = setTimeout(runAiStep, delay);
+  }
+
+  function runAiStep(){
+    if(G.phase !== 'bid') return;
+
+    // Check if auction is already settled
+    const activeRivals = G.rivals.filter(r => !r.passed && r.id !== G.leaderId);
+    const candidates = activeRivals.filter(r => {
+      const step = G.leaderId ? 25 : 0;
+      return (G.curBid + step) <= r.maxBid && (G.curBid + step) <= r.bb;
+    });
+
+    if(candidates.length > 0){
+      // Pick one eager rival to bid
+      const bidder = candidates[Math.floor(Math.random() * candidates.length)];
+      if(!G.leaderId){
+        G.leaderId = bidder.id;
       } else {
-        revBox.innerHTML = `<div style="font-size:17px;font-weight:900;">Kimse pey vermedi!</div>
-          <div style="margin-top:6px;font-size:14px;">Gerçek değeri <b style="color:var(--gold);">${r.realVal} 🪙</b> idi.</div>`;
+        const gap = bidder.maxBid - G.curBid;
+        const add = gap >= 120 && Math.random() < 0.35 ? 50 : 25;
+        G.curBid += add;
+        G.leaderId = bidder.id;
+      }
+      bidder.say = `Teklifim ${G.curBid} BB!`;
+      Snd.aiBid();
+      updateBidUI();
+
+      // If player already passed, keep AI vs AI brisk
+      if(G.player.passed){
+        scheduleAiTurn(650);
+      } else {
+        // Give player time; also let other AIs think if player waits
+        scheduleAiTurn(2400);
+      }
+      return;
+    }
+
+    // Mark remaining non-leading rivals as passed
+    G.rivals.forEach(r => {
+      if(r.id !== G.leaderId) r.passed = true;
+    });
+    updateBidUI();
+
+    // If player passed OR player is currently the sole leader, close the round!
+    if(G.player.passed || G.leaderId === 'me'){
+      setTimeout(settleRound, 550);
+    } else if(!G.leaderId){
+      // Nobody bid yet, wait for player
+    }
+  }
+
+  function playerBid(add){
+    if(G.phase !== 'bid' || G.player.passed || G.leaderId === 'me') return;
+    const nextVal = G.leaderId ? G.curBid + add : G.curBid;
+    if(nextVal > G.player.bb) return;
+    G.curBid = nextVal;
+    G.leaderId = 'me';
+    Snd.bid();
+    updateBidUI();
+    scheduleAiTurn(750);
+  }
+
+  function playerPass(){
+    if(G.phase !== 'bid' || G.player.passed) return;
+    G.player.passed = true;
+    updateBidUI();
+    // If nobody bid at all, let highest-interest AI take it at opening or close unsold
+    if(!G.leaderId){
+      const eager = G.rivals.filter(r => r.maxBid >= G.curBid && r.bb >= G.curBid);
+      if(eager.length){
+        const w = eager[0];
+        G.leaderId = w.id;
+        w.say = `Açılıştan alıyorum!`;
       }
     }
+    scheduleAiTurn(500);
+  }
 
-    // Bid controls
-    if (me) {
-      $("#myCash").textContent = me.cash + " 🪙";
-      const passed = !!st.passed[myId];
-      const amLead = st.leader === myId;
-      $("#myStatus").textContent = isRev ? "Tur bitti" : (amLead ? "🔥 En yüksek pey sende!" : (passed ? "✋ Çekildin" : "Pey verebilirsin"));
-      const dis = isRev || passed || amLead;
-      [10, 25, 50, 100].forEach(add => {
-        const btn = $("#bPlus" + add);
-        const target = st.leader ? st.curBid + add : Math.max(20, add);
-        btn.disabled = dis || me.cash < target;
-      });
-      $("#bPass").disabled = isRev || passed || amLead;
+  function settleRound(){
+    clearAiTimer();
+    G.phase = 'reveal';
+    setToolState(false, false);
+    Snd.gavel();
+
+    const item = G.deck[G.round];
+    const trueVal = item.trueVal;
+    let winnerObj = null;
+    if(G.leaderId === 'me') winnerObj = G.player;
+    else if(G.leaderId) winnerObj = G.rivals.find(r => r.id === G.leaderId);
+
+    if(winnerObj){
+      winnerObj.bb -= G.curBid;
+      winnerObj.items.push({ name: item.name, paid: G.curBid, trueVal, auth: item.auth });
     }
-    $("#bNextRound").classList.toggle("hide", !(isRev && (soloMode || Net.isHost())));
+
+    const authMap = {
+      master: { label: '✨ Gizli Usta Damgalı!', cls: 'rare', note: 'UV incelemesindeki gizli damga eserin ekspertiz değerini fırlattı!' },
+      pure:   { label: '💎 Kusursuz Orijinal', cls: 'good', note: 'Dönem işçiliği ve malzeme kalitesi eksiksiz doğrulandı.' },
+      flaw:   { label: '⚠️ Mikro Kusurlu', cls: 'bad', note: 'Büyüteçte görülen kusurlar ekspertiz değerini bir miktar düşürdü.' },
+      fake:   { label: '🚫 Usta Replika / Taklit', cls: 'bad', note: 'Detaylı laboratuvar incelemesinde eserin modern replika olduğu belirlendi!' }
+    };
+    const am = authMap[item.auth];
+
+    const diff = winnerObj ? (trueVal - G.curBid) : 0;
+    if(winnerObj && winnerObj.id === 'me'){
+      $('revWinnerTxt').textContent = diff >= 0 ? '🎉 Eseri Kârlı Kazandın!' : '😅 Eseri Sen Aldın (Biraz Pahalıya)';
+      if(diff >= 0) Snd.good(); else Snd.bad();
+    } else if(winnerObj){
+      $('revWinnerTxt').textContent = `${winnerObj.emoji} ${winnerObj.name} Kazandı`;
+      if(diff < 0) Snd.good(); // Clever pass!
+    } else {
+      $('revWinnerTxt').textContent = '🏛️ Eser Müze Kasasına Döndü';
+    }
+
+    $('revAuthPill').textContent = am.label;
+    $('revAuthPill').className = 'auth-pill ' + am.cls;
+    $('revPaid').textContent = winnerObj ? fmtBB(G.curBid) : 'Satılmadı';
+    $('revTrueVal').textContent = fmtBB(trueVal);
+    $('revNet').textContent = winnerObj ? ((diff >= 0 ? '+' : '') + fmtBB(diff)) : '0 BB';
+    $('revNet').style.color = diff >= 0 ? 'var(--good)' : 'var(--bad)';
+    $('revNote').textContent = am.note;
+    $('bbTxt').textContent = fmtBB(G.player.bb);
+
+    $('btnNextRound').textContent = (G.round + 1 >= G.totalRounds) ? '🏆 Final Ekspertiz Tablosu' : 'Sonraki Eseri Getir →';
+    $('bidDeck').classList.add('hidden');
+    $('revealDeck').classList.remove('hidden');
   }
 
-  if (isOver) {
-    $("#revealBox").classList.add("hide");
-    const ranked = Object.values(st.players).map(p => {
-      const colVal = (p.items || []).reduce((s, it) => s + it.val, 0);
-      return { ...p, colVal, total: p.cash + colVal };
-    }).sort((a, b) => b.total - a.total);
-    const fb = $("#finalBoard"); fb.innerHTML = "";
-    ranked.forEach((p, idx) => {
-      const row = document.createElement("div");
-      row.className = "pcard" + (idx === 0 ? " lead" : "");
-      row.style.marginBottom = "8px";
-      const itemsTxt = p.items.length ? p.items.map(i => `${i.icon} ${i.name} (${i.val}🪙)`).join(", ") : "Eşya almadı";
-      row.innerHTML = `<div class="pcard-top"><span>${idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : ""}${esc(p.name)}</span><span style="color:var(--gold);">${p.total} 🪙</span></div>
-        <div class="pcard-sub">Nakit: ${p.cash} 🪙 · Koleksiyon Değeri: ${p.colVal} 🪙</div>
-        <div class="pcard-sub">${esc(itemsTxt)}</div>`;
-      fb.appendChild(row);
+  function finishMatch(){
+    clearAiTimer();
+    G.phase = 'final';
+    if(G.mode === 'classic'){
+      markSeen(G.deck.map(t => t.id));
+    }
+
+    const all = [G.player, ...G.rivals].map(p => {
+      const colVal = p.items.reduce((s, it) => s + it.trueVal, 0);
+      return { ...p, colVal, total: p.bb + colVal };
     });
-    $("#btnPlayAgain").classList.toggle("hide", !(soloMode || Net.isHost()));
-    if (!confettiFired) { confettiFired = true; launchConfetti(); }
+    all.sort((a, b) => b.total - a.total);
+
+    const meEntry = all.find(x => x.id === 'me');
+    const rank = all.findIndex(x => x.id === 'me') + 1;
+    const score = meEntry.total;
+    const won = (rank === 1);
+
+    saveBest(score);
+    updateMenuStats();
+    if(won) Snd.win();
+
+    $('finalBadge').textContent = G.mode === 'daily' ? `⚔️ GÜNÜN KOLEKSİYONU (${todayStr()})` : '💎 5 ESERLİK EKSPERTİZ';
+    $('finalScore').textContent = fmtBB(score);
+    $('finalVerdict').textContent = won
+      ? '🏆 Salon Şampiyonu! En Değerli Koleksiyon Senin!'
+      : `✨ ${rank}. Sırada Tamamladın — Bir Sonraki Salonda Zirveyi Al!`;
+
+    $('lbList').innerHTML = all.map((p, i) => `
+      <div class="lb-row ${p.id==='me' ? 'me' : ''}">
+        <div>
+          <b>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'4.'} ${p.emoji} ${p.name}</b>
+          <div style="font-size:11px;color:var(--muted);">${p.items.length} eser (${fmtBB(p.colVal)}) + ${fmtBB(p.bb)} kalan</div>
+        </div>
+        <div style="font-weight:900;color:var(--accent);">${fmtBB(p.total)}</div>
+      </div>
+    `).join('');
+
+    $('deckWrap').classList.add('hidden');
+    $('centerMeta').classList.add('hidden');
+    $('finalOverlay').classList.remove('hidden');
+
+    // Real dynamic bv_finish postMessage
+    try {
+      if(window.parent !== window){
+        window.parent.postMessage({
+          type: 'bv_finish',
+          game: 'mezat',
+          title: '3D Mücevher Ekspertiz',
+          score: Number(score),
+          win: Boolean(won)
+        }, '*');
+      }
+    } catch(_){}
   }
 
-  // Players grid
-  const pg = $("#playersGrid"); pg.innerHTML = "";
-  Object.values(st.players).forEach(p => {
-    const d = document.createElement("div");
-    d.className = "pcard" + (st.leader === p.id ? " lead" : "") + (st.passed && st.passed[p.id] ? " passed" : "");
-    d.innerHTML = `<div class="pcard-top"><span>${esc(p.name)}</span><span style="color:var(--gold);">${p.cash} 🪙</span></div>
-      <div class="pcard-sub">Eşya: ${(p.items || []).length} adet${st.leader === p.id ? " · 🔥 Önde" : (st.passed && st.passed[p.id] ? " · Pas" : "")}</div>`;
-    pg.appendChild(d);
+  /* ==================== UI EVENTS ==================== */
+  $('btnStartClassic').onclick = () => startMatch('classic');
+  $('btnStartDaily').onclick = () => startMatch('daily');
+  $('btnReplay').onclick = () => startMatch(G.mode);
+  $('btnMenu').onclick = () => {
+    clearAiTimer();
+    G.phase = 'menu';
+    setToolState(false, false);
+    $('finalOverlay').classList.add('hidden');
+    $('roundPill').classList.add('hidden');
+    $('bbPill').classList.add('hidden');
+    $('menuOverlay').classList.remove('hidden');
+    updateMenuStats();
+  };
+  $('btnMute').onclick = e => { e.currentTarget.textContent = Snd.toggle() ? '🔇' : '🔊'; };
+
+  $('btnLoupe').onclick = () => {
+    if(G.phase !== 'bid') return;
+    G.loupeUsed = true;
+    setToolState(!loupeOn, uvOn);
+    Snd.tool();
+    renderClueFeed();
+  };
+  $('btnUV').onclick = () => {
+    if(G.phase !== 'bid') return;
+    G.uvUsed = true;
+    setToolState(loupeOn, !uvOn);
+    Snd.tool();
+    renderClueFeed();
+  };
+
+  document.querySelectorAll('.bid-btn').forEach(btn => {
+    btn.onclick = () => playerBid(Number(btn.dataset.add));
   });
-}
+  $('btnPass').onclick = playerPass;
+  $('btnNextRound').onclick = () => {
+    G.round++;
+    if(G.round >= G.totalRounds) finishMatch();
+    else loadRound();
+  };
 
-// Yerel pürüzsüz sayaç (saat farkı yok!)
-uiTick = setInterval(() => {
-  const st = soloMode ? (H ? publicState() : null) : Net.state();
-  if (!st || st.phase !== "bidding") return;
-  const left = Math.max(0, localEndAt - Date.now());
-  const pct = Math.max(0, Math.min(100, (left / localDuration) * 100));
-  $("#timerFill").style.width = pct + "%";
-  $("#timerTxt").textContent = (left / 1000).toFixed(1) + " sn";
-}, 100);
-
-function launchConfetti() {
-  const box = $("#confetti"); box.innerHTML = "";
-  const cols = ["#ffd166", "#ff3d8b", "#22d3ee", "#34d399", "#fff"];
-  for (let i = 0; i < 45; i++) {
-    const el = document.createElement("i");
-    el.style.left = Math.random() * 100 + "vw"; el.style.background = cols[i % cols.length];
-    el.style.animationDuration = (1.6 + Math.random() * 1.8) + "s";
-    box.appendChild(el);
-  }
-  setTimeout(() => { box.innerHTML = ""; }, 4000);
-}
-
-function showModal(title, html) { $("#modalBody").innerHTML = `<h2>${esc(title)}</h2>${html}`; $("#modalBg").classList.remove("hide"); }
-$("#modalBg").onclick = e => { if (e.target === $("#modalBg")) $("#modalBg").classList.add("hide"); };
-function returnEntry() { clearTimers(); soloMode = false; H = null; myHint = ""; Net.leave(); $("#modalBg").classList.add("hide"); showScreen("scrEntry"); }
-window.returnEntry = returnEntry;
-function saveName() { const n = $("#inpName").value.trim().slice(0, 16) || "Koleksiyoncu"; try { localStorage.setItem("mezat_name", n); } catch (e) {} return n; }
-
-/* ===================== Net Bağlantıları ===================== */
-Net.init("mezat");
-try { $("#inpName").value = localStorage.getItem("mezat_name") || ""; } catch (e) {}
-$("#btnSound").textContent = Snd.muted() ? "🔇 Sessiz" : "🔊 Ses";
-const uCode = Net.codeFromUrl();
-if (uCode) { $("#joinBox").classList.remove("hide"); $("#inpCode").value = uCode; }
-
-Net.onAction((peer, act) => {
-  if (!Net.isHost() || !H) return;
-  const pObj = Net.players().find(x => x.peer === peer);
-  const pName = pObj ? pObj.name : "Oyuncu";
-  if (act.t === "_join") {
-    if (!H.players[peer]) H.players[peer] = { id: peer, name: pName, cash: H.startBudget, items: [] };
-    syncAll(); return;
-  }
-  if (act.t === "_leave") {
-    H.passed[peer] = true;
-    if (H.phase === "lobby") delete H.players[peer];
-    else checkAllPassed();
-    syncAll(); return;
-  }
-  if (act.t === "start" && peer === Net.me()) {
-    H.totalRounds = Number(act.rounds) || 8;
-    H.startBudget = Number(act.budget) || 1000;
-    startAuctionGame(); return;
-  }
-  if (act.t === "bid") handleBid(peer, Number(act.add) || 10);
-  else if (act.t === "pass") handlePass(peer);
-  else if (act.t === "next" && peer === Net.me() && H.phase === "reveal") nextItem();
-});
-
-Net.onWhisper(w => { myHint = (w && w.hint) || ""; if (Net.state()) render(Net.state()); });
-Net.onUpdate(() => {
-  if (soloMode) return;
-  const st = Net.state();
-  if (st) { applyLocalTimer(st); render(st); }
-  else if (Net.connected()) { showScreen("scrLobby"); $("#lblCode").textContent = Net.code(); }
-});
-Net.onClose(r => { if (!soloMode) showModal("Bağlantı Koptu", `<p>${esc(r)}</p><button class="btn full" onclick="returnEntry()">Ana Ekran</button>`); });
-
-/* ===================== Düğmeler ===================== */
-$("#btnSound").onclick = () => { $("#btnSound").textContent = Snd.toggle() ? "🔇 Sessiz" : "🔊 Ses"; };
-$("#btnRules").onclick = () => showModal("🔨 Çılgın Mezat Nasıl Oynanır?", `
-  <ul>
-    <li>Herkes eşit sanal jetonla başlar (ör. 1000 🪙).</li>
-    <li>Her turda gizemli bir eşya mezata çıkar ve her oyuncuya <b>gizli ekspertiz ipucu</b> gelir!</li>
-    <li>Pey ver (+10/+25/+50/+100) ya da <b>Pas</b> geç. Yeni pey gelince süre en az 6 saniyeye uzar.</li>
-    <li>Tur sonunda eşyanın gerçek değeri açılır. <b>Lanetli/Sahte</b> eşyalar eksi değer verebilir — rakibine kitle!</li>
-    <li>Oyun sonunda <b>Kalan Nakit + Koleksiyon Gerçek Değeri</b> en yüksek olan kazanır.</li>
-  </ul>
-  <button class="btn full" onclick="document.getElementById('modalBg').classList.add('hide')">Anladım</button>
-`);
-
-$("#btnShowJoin").onclick = () => { $("#joinBox").classList.toggle("hide"); $("#inpCode").focus(); };
-$("#btnHost").onclick = async () => {
-  const name = saveName(); $("#entryErr").textContent = "Oda kuruluyor...";
-  try {
-    await Net.host(name);
-    try { if ("wakeLock" in navigator) await navigator.wakeLock.request("screen"); } catch (e) {}
-    soloMode = false; H = makeHostState(8, 1000);
-    H.players[Net.me()] = { id: Net.me(), name, cash: 1000, items: [] };
-    $("#entryErr").textContent = ""; syncAll();
-  } catch (e) { $("#entryErr").textContent = e.message || "Oda kurulamadı."; }
-};
-$("#btnJoin").onclick = async () => {
-  const name = saveName(); const code = $("#inpCode").value.trim().toUpperCase();
-  $("#entryErr").textContent = "Bağlanılıyor...";
-  try { await Net.join(code, name); soloMode = false; $("#entryErr").textContent = ""; }
-  catch (e) { $("#entryErr").textContent = e.message || "Katılınamadı."; }
-};
-$("#btnSolo").onclick = () => {
-  const name = saveName(); soloMode = true;
-  H = makeHostState(6, 1000);
-  H.players["me"] = { id: "me", name, cash: 1000, items: [] };
-  H.players["b1"] = { id: "b1", name: "Balina Berk 🐋", cash: 1000, items: [], bot: { style: "whale", maxWilling: 0 } };
-  H.players["b2"] = { id: "b2", name: "Tilki Selin 🦊", cash: 1000, items: [], bot: { style: "fox", maxWilling: 0 } };
-  H.players["b3"] = { id: "b3", name: "Temkinli Mert 🧐", cash: 1000, items: [], bot: { style: "safe", maxWilling: 0 } };
-  startAuctionGame();
-};
-$("#btnCopy").onclick = async () => {
-  const l = Net.inviteLink();
-  try { await navigator.clipboard.writeText(l); $("#copyNote").textContent = "Davet linki kopyalandı!"; }
-  catch (e) { prompt("Linki kopyala:", l); }
-  setTimeout(() => { $("#copyNote").textContent = ""; }, 2500);
-};
-$("#btnLeave").onclick = returnEntry;
-$("#btnStart").onclick = () => Net.act({ t: "start", rounds: $("#selRounds").value, budget: $("#selBudget").value });
-
-[10, 25, 50, 100].forEach(add => {
-  $("#bPlus" + add).onclick = () => soloMode ? handleBid("me", add) : Net.act({ t: "bid", add });
-});
-$("#bPass").onclick = () => soloMode ? handlePass("me") : Net.act({ t: "pass" });
-$("#bNextRound").onclick = () => soloMode ? nextItem() : Net.act({ t: "next" });
-$("#btnPlayAgain").onclick = () => soloMode ? startAuctionGame() : Net.act({ t: "start", rounds: H ? H.totalRounds : 8, budget: H ? H.startBudget : 1000 });
-$("#btnBackEntry").onclick = returnEntry;
+  updateMenuStats();
+  window.addEventListener('three-ready', init3D);
+  if(window.THREE) init3D();
+})();
 </script>
 </body>
 </html>

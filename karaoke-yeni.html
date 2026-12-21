@@ -160,9 +160,17 @@ textarea{min-height:92px; resize:vertical; line-height:1.45;}
   display:none; place-items:center; padding:16px;
 }
 .modal-bg.open{display:grid;}
+
+
+#stage3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;touch-action:none}
+.app{position:relative;z-index:2}
+html,body{background:#0c081a !important}
+.card,.panel,.song-card,.lyrics-box,.stage{background:rgba(28,22,52,0.78) !important;backdrop-filter:blur(10px)}
+
 </style>
 </head>
 <body>
+<canvas id="stage3d"></canvas>
 
 <div class="app">
   <header class="top">
@@ -180,10 +188,6 @@ textarea{min-height:92px; resize:vertical; line-height:1.45;}
 
       <label>Hazır Sözlü Şarkılar (Ekranda Canlı Akar)</label>
       <div class="song-list" id="songList"></div>
-
-      <label>Popüler Şarkı Önerileri (Geniş Repertuar — YouTube'da Ara)</label>
-      <div class="row" id="suggestCatRow" style="flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
-      <div class="song-list" id="suggestSongList" style="max-height:160px;"></div>
 
       <label for="inpYt">İsteğe Bağlı YouTube Karaoke Linki</label>
       <input id="inpYt" type="text" placeholder="https://youtube.com/watch?v=... (boş bırakabilirsin)">
@@ -436,114 +440,6 @@ const SONGS = [
   }
 ];
 
-/* ---------- Geniş Repertuar: Popüler Şarkı Önerileri ----------
-   Gerçek, var olan popüler/bilinen Türkçe şarkılar (sadece başlık + sanatçı).
-   Telif nedeniyle sözleri burada YOK ve sahte video ID uydurulmuyor: tıklanınca
-   sadece YouTube arama sekmesi açılır; kullanıcı oradan videosunu bulup linkini
-   yukarıya yapıştırır ve sözleri kendi yazar/yapıştırır. */
-const SONG_SUGGESTIONS = {
-  "Pop": [
-    ["Kuzu Kuzu","Tarkan"],["Şımarık","Tarkan"],["Dudu","Tarkan"],["Kış Güneşi","Tarkan"],["Adımı Kalbine Yaz","Tarkan"],
-    ["Kaç Yıl Geçti","Sezen Aksu"],["Gülümse","Sezen Aksu"],["Vazgeçtim","Sezen Aksu"],
-    ["Aşk","Sertab Erener"],["Everyway That I Can","Sertab Erener"],
-    ["Düm Tek Tek","Hadise"],["Evlenmeliyiz","Hadise"],
-    ["Aşk Sarhoşu","Murat Boz"],["Geri Dön","Murat Boz"],["Sen Olsan Bari","Murat Boz"],
-    ["Şans","Kenan Doğulu"],["Aşk Kadın Ruhudur","Kenan Doğulu"],
-    ["Bangır Bangır","Gülşen"],["Yalnız Çiçek","Gülşen"],
-    ["Nagehan","Demet Akalın"],["Bebeğim","Ebru Gündeş"],["Cevapsız Çınlama","Aleyna Tilki"],
-    ["Haydi Söyle","Simge"],["Islak Islak","Mabel Matiz"],["Her Nefeste","Mabel Matiz"],
-    ["Mükemmel Değilim","Edis"],["Kendimden Kaçar Gibi","Edis"],["Hop De","Ajda Pekkan"],
-    ["Belalım","Nilüfer"],["Yolun Açık Olsun","Yalın"],["Bu Akşam","Yalın"],
-    ["Bu Ara","Gökhan Özen"],["Delisin Sen","Levent Yüksel"],["Bu Akşam Ben Çıldırsam","İzel"],
-    ["Yalnızlık Senfonisi","Simge"]
-  ],
-  "Arabesk/Taverna": [
-    ["Mavi Mavi","İbrahim Tatlıses"],["Yalan Dünya","İbrahim Tatlıses"],
-    ["Nilüfer","Müslüm Gürses"],["Bir Gün Mutlaka","Müslüm Gürses"],
-    ["Bir Teselli Ver","Orhan Gencebay"],["Batsın Bu Dünya","Orhan Gencebay"],
-    ["Acı","Ferdi Tayfur"],["Sarıl Bana","Ferdi Tayfur"],
-    ["Vay Be","Bergen"],["Kahır Mektubu","Kibariye"],["Zalim","Azer Bülbül"],
-    ["Gidenler Mutlu Olsun","Mahsun Kırmızıgül"],["Sarı Sıcak","Mahsun Kırmızıgül"],
-    ["Sevemedim Gitti","Emrah"],["Haram Geceler","Yıldız Tilbe"],["Delikanlım","Yıldız Tilbe"],
-    ["Ben Gidersem","Volkan Konak"],["Çok Ayıp","Hakan Altun"],
-    ["Herkes Kendi Aşkını Yaşasın","Ferhat Göçer"],["Sazlı Sözlü","Zara"]
-  ],
-  "Rap": [
-    ["Suspus","Ceza"],["Holocaust","Ceza"],["Nerdesin","Sagopa Kajmer"],
-    ["Felaket","Ezhel"],["Geceler","Ezhel"],["Rüya","Ezhel"],
-    ["Yalnız Kurt","Şanışer"],["Sarmaşık","Norm Ender"],["Benden Selam Söyle","Allame"],
-    ["Olacak O Kadar","Gazapizm"],["Harbiden","Server Uraz"],["Sen Yoksan","Patron"],["Her An","Ben Fero"]
-  ],
-  "Rock": [
-    ["Eski Köprünün Altında","Duman"],["Her Şeyi Yak","Duman"],
-    ["Beni Benimle Bırak","maNga"],["Dünyaya Gel","maNga"],
-    ["Bir Derdim Var","Mor ve Ötesi"],["Cambaz","Mor ve Ötesi"],
-    ["Burçak Tarlası","Athena"],["Sakatatçı","Kıraç"],
-    ["Unutursun Elbet","Teoman"],["Her Şey Çok Güzel Olacak","Teoman"],
-    ["Sigara","Şebnem Ferah"],["Sen Türkülerini Söyle","Şebnem Ferah"],["Güzelim","Bulutsuzluk Özlemi"]
-  ],
-  "Nostalji (90lar-2000ler)": [
-    ["Araba","Mustafa Sandal"],["İsyan","Mustafa Sandal"],
-    ["Yaz Dedim","Rafet El Roman"],["Sor Kendine","Rafet El Roman"],
-    ["Gel Gel","Burak Kut"],["Hayat Bu İşte","Burak Kut"],
-    ["Yaparım Bildiğimi","Emre Altuğ"],["Aşk Rüzgarı","Emre Altuğ"],
-    ["Padişah Gibi","Sibel Can"],["Bodrum Bodrum","Sibel Can"],
-    ["Dönence","Ajda Pekkan"],["Hooop","Candan Erçetin"],["Aşk Bu Değil mi","Candan Erçetin"],
-    ["Dolunay","Kayahan"],["Nilgün","Kayahan"],["Unuttun mu Beni","Sezen Aksu"],
-    ["Abone","Yonca Evcimik"],["Deli Oğlan","Yonca Evcimik"],["Yaparım Bilirsin","Harun Kolçak"],
-    ["İsyankar","Bengü"],["Adaletsiz Düzen","Petek Dinçöz"],["Bitmeyen Sonbahar","Funda Arar"],
-    ["Sarsak","Funda Arar"],["Hipnoz","Hande Yener"]
-  ],
-  "Yeni Viral/TikTok": [
-    ["Nazar","Edis"],["Bir Derdim Var","Reynmen"],["Yalan","Reynmen"],
-    ["Haketmedim","Melike Şahin"],["Fikrimin İnce Gülü","Melike Şahin"],
-    ["Olmuyor","Semicenk"],["Yak","Zeynep Bastık"],["Sakıncasızdır","Zeynep Bastık"],
-    ["Beni Benden Alsan da","Güneş"],["Elimi Kolumu Bağlasalar","Güneş"],
-    ["Dibine Kadar","Mabel Matiz"],["Çakkıdı","Mabel Matiz"],
-    ["Sen Yoksun","Derya Uluğ"],["Haberin Olsun","Derya Uluğ"],["Belki","Emir Can İğrek"]
-  ]
-};
-let currentSuggestCat = "Pop";
-function renderSuggestCategories() {
-  const row = document.getElementById("suggestCatRow"); if (!row) return;
-  row.innerHTML = "";
-  Object.keys(SONG_SUGGESTIONS).forEach(cat => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = cat;
-    b.style.cssText = "border:1px solid " + (cat === currentSuggestCat ? "var(--pink)" : "rgba(255,255,255,.18)") +
-      ";background:" + (cat === currentSuggestCat ? "rgba(244,114,182,.22)" : "rgba(255,255,255,.06)") +
-      ";color:#fff;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer;";
-    b.onclick = () => { currentSuggestCat = cat; renderSuggestCategories(); renderSuggestSongs(); };
-    row.appendChild(b);
-  });
-}
-function renderSuggestSongs() {
-  const box = document.getElementById("suggestSongList"); if (!box) return;
-  box.innerHTML = "";
-  (SONG_SUGGESTIONS[currentSuggestCat] || []).forEach(([title, artist]) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "song-item";
-    b.innerHTML = '<div><b></b><span></span></div><span style="font-size:12px;font-weight:800;color:var(--gold);">YouTube\'da Ara ↗</span>';
-    b.querySelector("b").textContent = title;
-    b.querySelector("span").textContent = artist;
-    b.onclick = () => {
-      const q = encodeURIComponent(title + " " + artist + " karaoke sözleri");
-      window.open("https://www.youtube.com/results?search_query=" + q, "_blank", "noopener");
-      // Seçilen öneriyi "özel şarkı" olarak işaretle, eski sözleri temizle ki karışmasın
-      selectedSong = SONGS[SONGS.length - 1];
-      document.getElementById("inpCustomLyrics").value = "";
-      document.getElementById("inpCustomLyrics").placeholder = title + " için sözleri buraya yapıştır (her satır bir dize)...";
-      document.getElementById("ytLyricsHint").style.display = "block";
-      renderSongList();
-    };
-    box.appendChild(b);
-  });
-}
-renderSuggestCategories();
-renderSuggestSongs();
-
 /* ---------- Wake Lock ---------- */
 (async () => { try { if ("wakeLock" in navigator) await navigator.wakeLock.request("screen"); } catch(e) {} })();
 
@@ -557,6 +453,9 @@ let speedIdx = 1;
 let fontSize = 19;
 
 let recording = false;
+let isPaused = false;
+let pausedAt = 0;
+let totalPausedMs = 0;
 let mediaStream = null;
 let mediaRecorder = null;
 let recordedChunks = [];
@@ -621,31 +520,6 @@ function renderSongList() {
 inpCustomLyrics.value = selectedSong.lyrics.join("\n");
 renderSongList();
 
-/* ---------- YouTube linki girilince eski/uyumsuz sözleri temizle ---------- */
-// Not: telif nedeniyle gerçek şarkı sözlerini otomatik çekemiyoruz. Önceden sorun şuydu:
-// kullanıcı bir YouTube linki yapıştırdığında kutuda hâlâ varsayılan/başka bir şarkının
-// sözleri duruyordu ("sözler çıkmıyor" şikayeti aslında linkle alakasız sözlerin kalmasıydı).
-// Artık geçerli bir link yapıştırılınca, kutu hâlâ otomatik-dolu bir şarkının sözleriyse
-// temizlenip kullanıcıya kendi sözlerini eklemesi için net bir uyarı gösteriliyor.
-function isAutoFilledLyrics() {
-  const cur = inpCustomLyrics.value.trim();
-  return SONGS.some(s => s.lyrics.join("\n").trim() === cur);
-}
-const inpYtEl = document.getElementById("inpYt");
-const ytLyricsHint = document.createElement("div");
-ytLyricsHint.id = "ytLyricsHint";
-ytLyricsHint.style.cssText = "display:none;margin:-6px 0 10px;font-size:12px;color:var(--gold);line-height:1.5;";
-ytLyricsHint.textContent = "🔗 Link eklendi. Telif nedeniyle sözleri otomatik çekemiyoruz — ekrana akması için sözleri yukarıdaki kutuya kendin yapıştır.";
-inpCustomLyrics.insertAdjacentElement("beforebegin", ytLyricsHint);
-inpYtEl.addEventListener("input", () => {
-  const has = !!extractYouTubeId(inpYtEl.value.trim());
-  ytLyricsHint.style.display = has ? "block" : "none";
-  if (has && isAutoFilledLyrics()) {
-    inpCustomLyrics.value = "";
-    inpCustomLyrics.placeholder = "Linklediğin şarkının sözlerini buraya yapıştır (her satır bir dize)...";
-  }
-});
-
 /* ---------- Lyrics Prompter ---------- */
 const lyricsStage = document.getElementById("lyricsStage");
 
@@ -680,7 +554,7 @@ function scrollToActiveLine() {
 }
 
 function startLineAutoAdvance() {
-  stopLineAutoAdvance(); stopBeat();
+  stopLineAutoAdvance();
   if (!autoLine) return;
   const ms = Math.round((selectedSong.secPerLine || 4.2) * SPEEDS[speedIdx].mul * 1000);
   lineTimer = setInterval(() => {
@@ -701,7 +575,7 @@ document.getElementById("btnAutoLine").onclick = () => {
   const b = document.getElementById("btnAutoLine");
   b.classList.toggle("on", autoLine);
   b.textContent = "Oto Akış: " + (autoLine ? "Açık" : "Kapalı");
-  if (recording) { if (autoLine) startLineAutoAdvance(); else stopLineAutoAdvance(); stopBeat(); }
+  if (recording && !isPaused) { if (autoLine) startLineAutoAdvance(); else stopLineAutoAdvance(); }
 };
 document.getElementById("btnSpeed").onclick = () => {
   speedIdx = (speedIdx + 1) % SPEEDS.length;
@@ -747,31 +621,26 @@ const waveCtx = waveCanvas.getContext("2d");
 
 async function startRecording() {
   document.getElementById("stageErr").textContent = "";
-  try {
-    // Not: echoCancellation/noiseSuppression/autoGainControl KAPALI — bunlar telefon-görüşmesi
-    // için ayarlanmış işlemciler olup sesi "derinden/boğuk" çıkarıp tizleri kısar. Doğal, net ses
-    // için kapatıyoruz. Bazı eski tarayıcılar bu kısıtlamaları reddedebilir, o yüzden önce zengin
-    // kısıtlarla deneyip olmazsa sade bir istekle tekrar deniyoruz.
-    try {
-      mediaStream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false,
-          channelCount: 1,
-          sampleRate: 48000
-        }
-      });
-    } catch (e1) {
-      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (audioCtx) { try { audioCtx.close(); } catch(e) {} audioCtx = null; }
+  if (AC) {
+    audioCtx = new AC();
+    if (audioCtx.state === "suspended") {
+      try { audioCtx.resume(); } catch(e) {}
     }
+  }
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation:true, noiseSuppression:true } });
   } catch(e) {
+    if (audioCtx) { try { audioCtx.close(); } catch(_) {} audioCtx = null; }
     document.getElementById("stageErr").textContent = "Mikrofon izni verilmedi. Tarayıcı ayarından mikrofona izin ver.";
     return;
   }
 
-  const AC = window.AudioContext || window.webkitAudioContext;
-  audioCtx = new AC();
+  if (!audioCtx && AC) audioCtx = new AC();
+  if (audioCtx && audioCtx.state === "suspended") {
+    try { await audioCtx.resume(); } catch(e) {}
+  }
   const src = audioCtx.createMediaStreamSource(mediaStream);
   analyser = audioCtx.createAnalyser();
   analyser.fftSize = 2048;
@@ -801,6 +670,9 @@ async function startRecording() {
   };
 
   recording = true;
+  isPaused = false;
+  pausedAt = 0;
+  totalPausedMs = 0;
   recStartTime = Date.now();
   curLineIdx = 0;
   updateActiveLine();
@@ -812,7 +684,9 @@ async function startRecording() {
   document.getElementById("btnFinish").disabled = false;
 
   timerInt = setInterval(() => {
-    document.getElementById("recTimer").textContent = fmtTime((Date.now() - recStartTime) / 1000);
+    if (!isPaused) {
+      document.getElementById("recTimer").textContent = fmtTime((Date.now() - recStartTime - totalPausedMs) / 1000);
+    }
   }, 300);
 
   const timeBuf = new Float32Array(analyser.fftSize);
@@ -821,6 +695,7 @@ async function startRecording() {
   function drawAndAnalyze(ts) {
     if (!recording) return;
     rafId = requestAnimationFrame(drawAndAnalyze);
+    if (isPaused) return;
     analyser.getFloatTimeDomainData(timeBuf);
 
     // Draw clean waveform
@@ -875,13 +750,17 @@ async function startRecording() {
 
 function stopRecordingAndEvaluate() {
   if (!recording && !mediaRecorder) return;
+  if (isPaused) {
+    totalPausedMs += Date.now() - pausedAt;
+    isPaused = false;
+  }
   recording = false;
   stopLineAutoAdvance(); stopBeat();
   clearInterval(timerInt);
   cancelAnimationFrame(rafId);
   document.getElementById("recPill").classList.remove("live");
 
-  const durationSec = Math.max(1, (Date.now() - recStartTime) / 1000);
+  const durationSec = Math.max(1, (Date.now() - recStartTime - totalPausedMs) / 1000);
 
   const finalize = () => {
     const mime = (mediaRecorder && mediaRecorder.mimeType) || "audio/webm";
@@ -986,7 +865,7 @@ function showResults(rep, audioUrl, mime) {
   showScreen("scrResult");
   document.getElementById("resScore").textContent = rep.overall;
   document.getElementById("resGrade").textContent = rep.grade;
-  document.getElementById("resComment").textContent = rep.comment;
+  document.getElementById("resComment").textContent = rep.comment; try{window.parent.postMessage({type:"bv_finish",game:"karaoke",title:"Karaoke Gecesi",score:(rep&&rep.overall)||100,win:((rep&&rep.overall)||0)>=60},"*");}catch(_){}
 
   const setM = (idV, idB, val) => {
     document.getElementById(idV).textContent = val + "/100";
@@ -1062,16 +941,7 @@ function renderSavedRecordings() {
 /* ---------- Enter Stage ---------- */
 function enterStage() {
   const raw = (inpCustomLyrics.value || "").trim();
-  const ytLinked = !!extractYouTubeId(inpYtEl.value.trim());
-  if (raw) {
-    currentLines = raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-  } else if (ytLinked) {
-    // Linklenen video için söz girilmedi: eski/uyumsuz şarkının sözlerini SESSİZCE göstermek
-    // yerine bunu açıkça belirtiyoruz, serbest söylemeye devam edilebilir.
-    currentLines = ["🎵 Bu video için söz eklemedin — serbest söyle!", "(İstersen 'Şarkı Seç'e dönüp sözleri yapıştırabilirsin.)"];
-  } else {
-    currentLines = [...selectedSong.lyrics];
-  }
+  currentLines = raw ? raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean) : [...selectedSong.lyrics];
   curLineIdx = 0;
 
   document.getElementById("stSongTitle").textContent = selectedSong.title;
@@ -1105,12 +975,18 @@ document.getElementById("btnRecToggle").onclick = () => {
     // Pause/resume line scroll & recording
     if (mediaRecorder && mediaRecorder.state === "recording") {
       mediaRecorder.pause();
-      stopLineAutoAdvance(); stopBeat();
+      isPaused = true;
+      pausedAt = Date.now();
+      stopLineAutoAdvance();
+      document.getElementById("recPill").classList.remove("live");
       document.getElementById("btnRecToggle").textContent = "▶ Devam Et";
       document.getElementById("micStatus").textContent = "Duraklatıldı";
     } else if (mediaRecorder && mediaRecorder.state === "paused") {
+      if (audioCtx && audioCtx.state === "suspended") { try { audioCtx.resume(); } catch(e) {} }
+      if (isPaused) { totalPausedMs += Date.now() - pausedAt; isPaused = false; }
       mediaRecorder.resume();
       if (autoLine) startLineAutoAdvance();
+      document.getElementById("recPill").classList.add("live");
       document.getElementById("btnRecToggle").textContent = "⏸ Kaydı Duraklat";
       document.getElementById("micStatus").textContent = "Kaydediliyor ve analiz ediliyor...";
     }
@@ -1118,11 +994,13 @@ document.getElementById("btnRecToggle").onclick = () => {
 };
 document.getElementById("btnFinish").onclick = stopRecordingAndEvaluate;
 document.getElementById("btnBackLobby").onclick = () => {
-  if (recording) {
-    recording = false; stopLineAutoAdvance(); stopBeat(); clearInterval(timerInt); cancelAnimationFrame(rafId);
-    if (mediaRecorder && mediaRecorder.state !== "inactive") try { mediaRecorder.stop(); } catch(e) {}
-    if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
-  }
+  recording = false;
+  isPaused = false;
+  stopLineAutoAdvance(); stopBeat(); clearInterval(timerInt); cancelAnimationFrame(rafId);
+  document.getElementById("recPill").classList.remove("live");
+  if (mediaRecorder && mediaRecorder.state !== "inactive") try { mediaRecorder.stop(); } catch(e) {}
+  if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+  if (audioCtx) { try { audioCtx.close(); } catch(e) {} audioCtx = null; }
   document.getElementById("ytFrame").src = "";
   showScreen("scrLobby");
 };
@@ -1224,6 +1102,101 @@ document.getElementById("btnBeat").onclick = () => {
 document.getElementById("btnHelp").onclick = () => document.getElementById("helpModal").classList.add("open");
 document.getElementById("btnCloseHelp").onclick = () => document.getElementById("helpModal").classList.remove("open");
 document.getElementById("helpModal").onclick = e => { if (e.target.id === "helpModal") e.target.classList.remove("open"); };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>if(typeof THREE==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');}</script>
+<script>
+
+(function(){
+  try{
+    const c = document.getElementById('stage3d');
+    const r = new THREE.WebGLRenderer({canvas:c, antialias:true, alpha:true});
+    r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    r.setSize(window.innerWidth, window.innerHeight);
+    r.outputEncoding = THREE.sRGBEncoding;
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    r.toneMappingExposure = 1.15;
+    const sc = new THREE.Scene();
+    sc.fog = new THREE.FogExp2(0x0c081a, 0.04);
+    const cam = new THREE.PerspectiveCamera(52, window.innerWidth/window.innerHeight, 0.1, 80);
+    cam.position.set(0, 3.6, 11.5); cam.lookAt(0, 2.2, 0);
+    sc.add(new THREE.AmbientLight(0x8b5cf6, 0.7));
+    const p1 = new THREE.PointLight(0xff4d8d, 2.6, 28); p1.position.set(-5, 6, 4); sc.add(p1);
+    const p2 = new THREE.PointLight(0x38bdf8, 2.6, 28); p2.position.set(5, 6, 4); sc.add(p2);
+
+    // Stage Floor
+    const floor = new THREE.Mesh(
+      new THREE.CylinderGeometry(10, 10, 0.4, 42),
+      new THREE.MeshStandardMaterial({color:0x15102b, roughness:0.25, metalness:0.7})
+    );
+    floor.position.y = -0.2; sc.add(floor);
+
+    // 16 Neon 3D Equalizer Pillars
+    const eqGeo = new THREE.BoxGeometry(0.45, 1, 0.45);
+    const eqs = [];
+    for(let i=0;i<16;i++){
+      const ang = (i/16)*Math.PI - Math.PI;
+      const col = i%2===0 ? 0xff4d8d : 0x38bdf8;
+      const m = new THREE.Mesh(eqGeo, new THREE.MeshStandardMaterial({color:col, emissive:col, emissiveIntensity:0.65, roughness:0.2}));
+      m.position.set(Math.cos(ang)*6.2, 0.5, Math.sin(ang)*4.5 - 2);
+      sc.add(m); eqs.push(m);
+    }
+
+    // Floating 3D Studio Mic
+    const mic = new THREE.Group();
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.48, 16, 16), new THREE.MeshStandardMaterial({color:0xe2e8f0, metalness:0.85, roughness:0.2, wireframe:true}));
+    head.position.y = 3.1; mic.add(head);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 1.1, 12), new THREE.MeshStandardMaterial({color:0x1e293b, metalness:0.7, roughness:0.3}));
+    body.position.y = 2.2; mic.add(body);
+    const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 8), new THREE.MeshStandardMaterial({color:0x94a3b8, metalness:0.8}));
+    stand.position.y = 1.1; mic.add(stand);
+    sc.add(mic);
+
+    // Sweeping Concert Spotlights
+    const cones = [];
+    [-4.5, 4.5].forEach((x,i)=>{
+      const cone = new THREE.Mesh(
+        new THREE.ConeGeometry(2.4, 13, 16, 1, true),
+        new THREE.MeshBasicMaterial({color:i===0?0xff4d8d:0x38bdf8, transparent:true, opacity:0.1, side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending})
+      );
+      cone.position.set(x, 6.5, -2.5); sc.add(cone); cones.push(cone);
+    });
+
+    // Crowd Glowsticks
+    const ptsGeo = new THREE.BufferGeometry();
+    const pos = [], cols = [];
+    for(let i=0;i<140;i++){
+      pos.push((Math.random()-0.5)*16, 0.4+Math.random()*2.5, 2.5+Math.random()*6);
+      const cl = new THREE.Color().setHSL(0.55+Math.random()*0.4, 0.9, 0.65);
+      cols.push(cl.r, cl.g, cl.b);
+    }
+    ptsGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos,3));
+    ptsGeo.setAttribute('color', new THREE.Float32BufferAttribute(cols,3));
+    const crowd = new THREE.Points(ptsGeo, new THREE.PointsMaterial({size:0.22, vertexColors:true, transparent:true, opacity:0.75}));
+    sc.add(crowd);
+
+    window.addEventListener('resize', ()=>{
+      cam.aspect = window.innerWidth/window.innerHeight; cam.updateProjectionMatrix();
+      r.setPixelRatio(Math.min(window.devicePixelRatio, 2)); r.setSize(window.innerWidth, window.innerHeight);
+    });
+    function anim(now){
+      requestAnimationFrame(anim);
+      const t = now * 0.001;
+      eqs.forEach((m,i)=>{
+        const h = 1.2 + Math.abs(Math.sin(t*3.2 + i*0.55))*3.2;
+        m.scale.y = h; m.position.y = h*0.5;
+      });
+      mic.rotation.y = Math.sin(t*0.8)*0.4;
+      mic.position.y = Math.sin(t*1.8)*0.12;
+      cones.forEach((cn,i)=>{ cn.rotation.z = Math.sin(t*0.9 + i*2)*0.42; });
+      crowd.position.y = Math.abs(Math.sin(t*3.4))*0.25;
+      cam.position.x = Math.sin(t*0.3)*1.2; cam.lookAt(0, 2.2, 0);
+      r.render(sc, cam);
+    }
+    requestAnimationFrame(anim);
+  }catch(e){}
+})();
+
 </script>
 </body>
 </html>

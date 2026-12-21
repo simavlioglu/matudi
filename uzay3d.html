@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>3D Uzay Savaşçısı — Babavance</title>
+<style>
+  :root{
+    --bg:#040510;--panel:rgba(12,14,32,.86);--line:rgba(255,255,255,.15);
+    --gold:#fbbf24;--cyan:#38bdf8;--pink:#f43f5e;--green:#10b981;--text:#f8fafc;--muted:#94a3b8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;touch-action:none}
+  #c3d{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+  .hud-top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:max(10px,env(safe-area-inset-top)) 10px 8px;pointer-events:none}
+  .hud-top>*{pointer-events:auto}
+  .hud-right{display:flex;align-items:center;gap:6px}
+  .pill{display:inline-flex;align-items:center;gap:5px;background:var(--panel);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800;color:var(--text);text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .12s}
+  .pill:active{transform:scale(.94)}
+  .pill.theme-btn{border-color:rgba(56,189,248,.45);background:rgba(14,18,40,.9)}
+
+  .dash{display:flex;gap:6px;align-items:center}
+  .dbox{background:rgba(10,12,28,.88);backdrop-filter:blur(10px);border:1.5px solid rgba(56,189,248,.4);border-radius:14px;padding:4px 10px;text-align:center;min-width:56px}
+  .dbox b{display:block;font-size:15px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+  .dbox span{font-size:9px;color:var(--muted);font-weight:800;letter-spacing:.4px}
+
+  .boss-hud{position:fixed;top:max(58px,calc(env(safe-area-inset-top) + 50px));left:50%;transform:translateX(-50%);z-index:22;width:min(320px,82vw);background:rgba(18,8,24,.9);backdrop-filter:blur(10px);border:1.5px solid rgba(244,63,94,.7);border-radius:14px;padding:7px 12px;box-shadow:0 8px 28px rgba(244,63,94,.38);display:none;pointer-events:none}
+  .boss-hud.show{display:block}
+  .boss-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;color:#fda4af;margin-bottom:5px;letter-spacing:.5px}
+  .boss-track{height:9px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+  .boss-fill{height:100%;width:100%;background:linear-gradient(90deg,#f43f5e,#fb923c,#fde047);transition:width .1s}
+
+  .buff-bar{position:fixed;top:max(60px,calc(env(safe-area-inset-top) + 52px));left:50%;transform:translateX(-50%);z-index:19;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;pointer-events:none;transition:top .2s}
+  .buff-bar.under-boss{top:max(108px,calc(env(safe-area-inset-top) + 100px))}
+  .buff-pill{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900;color:#fff;background:rgba(12,16,36,.88);border:1.5px solid rgba(255,255,255,.25);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+  .buff-pill.shield{border-color:#38bdf8;color:#bae6fd}
+  .buff-pill.triple{border-color:#10b981;color:#a7f3d0}
+  .buff-pill.speed{border-color:#fbbf24;color:#fef08a}
+
+  .wave-banner{position:fixed;top:36%;left:50%;transform:translate(-50%,-50%) scale(.85);z-index:25;pointer-events:none;opacity:0;transition:opacity .28s,transform .28s;text-align:center;padding:12px 24px;border-radius:20px;background:rgba(8,12,28,.86);backdrop-filter:blur(10px);border:1.5px solid rgba(56,189,248,.55);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+  .wave-banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .wave-banner b{display:block;font-size:18px;font-weight:900;background:linear-gradient(90deg,#38bdf8,#fde68a,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .wave-banner span{font-size:12px;font-weight:800;color:#cbd5e1}
+
+  .hint{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:18;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.65);background:rgba(10,12,28,.72);padding:5px 14px;border-radius:999px;pointer-events:none;white-space:nowrap}
+
+  .modal-bg{position:fixed;inset:0;z-index:40;background:rgba(4,5,16,.86);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal-bg.hide{display:none}
+  .modal{width:100%;max-width:410px;background:linear-gradient(160deg,#15183d,#090a1c);border:1px solid rgba(56,189,248,.38);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+  .modal h1{font-size:25px;font-weight:900;margin-bottom:8px;background:linear-gradient(90deg,#38bdf8,#fde68a,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .modal p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px}
+  .sector-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+  .sector-opt{border:1.5px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);border-radius:14px;padding:9px 6px;color:#e2e8f0;font-size:11px;font-weight:800;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .sector-opt .ico{font-size:20px}
+  .sector-opt.active{border-color:#38bdf8;background:rgba(56,189,248,.18);color:#fff;box-shadow:0 0 16px rgba(56,189,248,.3)}
+  .btn-main{width:100%;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:900;background:linear-gradient(135deg,#38bdf8,#6366f1);color:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(56,189,248,.32)}
+  .btn-main:active{transform:scale(.98)}
+  @media(max-width:460px){
+    .pill.theme-btn span.tname{display:none}
+    .dbox{padding:4px 7px;min-width:50px}
+    .dbox b{font-size:14px}
+  }
+</style>
+</head>
+<body>
+<canvas id="c3d"></canvas>
+
+<div class="hud-top">
+  <a class="pill" href="index.html">← Lobi</a>
+  <div class="dash">
+    <div class="dbox"><b id="stScore" style="color:#fde68a">0</b><span>PUAN</span></div>
+    <div class="dbox"><b id="stWave" style="color:#38bdf8">1</b><span>DALGA</span></div>
+    <div class="dbox" style="border-color:rgba(244,63,94,.45)"><b id="stHp" style="color:#fb7185">❤️❤️❤️</b><span>KALKAN</span></div>
+  </div>
+  <div class="hud-right">
+    <button class="pill theme-btn" id="btnTheme" title="Sektör Değiştir"><span id="themeIco">🌌</span><span class="tname" id="themeLbl">Nebula</span></button>
+    <button class="pill" id="btnSfx">🔊</button>
+  </div>
+</div>
+
+<div class="boss-hud" id="bossHud">
+  <div class="boss-top"><span id="bossName">👾 DREADNOUGHT BOSS</span><span id="bossHpTxt">100%</span></div>
+  <div class="boss-track"><div class="boss-fill" id="bossFill"></div></div>
+</div>
+
+<div class="buff-bar" id="buffBar"></div>
+
+<div class="wave-banner" id="waveBanner">
+  <b id="wbTitle">DALGA 1</b>
+  <span id="wbSub">Sektör Temizliği</span>
+</div>
+
+<div class="hint">Parmağını / Fareyi Sürükle veya WASD • Otomatik Plazma Ateşi</div>
+
+<div class="modal-bg" id="startModal">
+  <div class="modal">
+    <div style="font-size:50px;margin-bottom:6px">🚀</div>
+    <h1>3D Uzay Savaşçısı</h1>
+    <p>3 farklı galaksi sektöründe uzaylı filoları ve dev Dreadnought Boss'larla savaş! <b>Enerji Kalkanı</b>, <b>Üçlü Plazma</b> ve <b>Hız Patlaması</b> kapsüllerini topla!</p>
+    <div class="sector-grid" id="sectorGrid">
+      <button class="sector-opt" data-sector="nebula"><span class="ico">🌌</span><span>Derin Nebula</span></button>
+      <button class="sector-opt" data-sector="solar"><span class="ico">☀️</span><span>Güneş Fırtınası</span></button>
+      <button class="sector-opt" data-sector="cyber"><span class="ico">⚡</span><span>Siber Kuşak</span></button>
+    </div>
+    <button class="btn-main" id="btnStart">Fırlatmayı Başlat</button>
+  </div>
+</div>
+
+<div class="modal-bg hide" id="endModal">
+  <div class="modal">
+    <div style="font-size:50px;margin-bottom:6px" id="endIco">💥</div>
+    <h1 id="endTitle">Görev Bitti!</h1>
+    <p id="endDesc">Skorun hesaplandı.</p>
+    <button class="btn-main" id="btnAgain">Yeniden Başlat</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if(typeof THREE==='undefined'){
+  document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+}
+</script>
+<script>
+(function(){
+'use strict';
+
+/* ===== AUDIO ===== */
+let actx=null, sfxOn=true;
+function ensureAudio(){
+  if(!actx) try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  if(actx && actx.state==='suspended') actx.resume().catch(()=>{});
+}
+function beep(f,d,t='triangle',v=.09,dl=0){
+  if(!sfxOn) return; ensureAudio(); if(!actx) return;
+  const now=actx.currentTime+dl;
+  const o=actx.createOscillator(), g=actx.createGain();
+  o.type=t; o.frequency.setValueAtTime(f,now);
+  g.gain.setValueAtTime(.001,now);
+  g.gain.exponentialRampToValueAtTime(v,now+.008);
+  g.gain.exponentialRampToValueAtTime(.001,now+d);
+  o.connect(g); g.connect(actx.destination);
+  o.start(now); o.stop(now+d+.02);
+}
+function sfxLaser(fast){ beep(fast?1040:860,.045,'sawtooth',.04); }
+function sfxBoom(){ beep(130,.18,'sawtooth',.14); beep(80,.22,'square',.11,.03); }
+function sfxBossWarn(){ [220,180,220,160].forEach((f,i)=>beep(f,.16,'sawtooth',.11,i*.13)); }
+function sfxPower(){ [523,659,880].forEach((f,i)=>beep(f,.1,'sine',.1,i*.05)); }
+function sfxShieldBlock(){ beep(460,.12,'sine',.12); beep(680,.14,'triangle',.09,.04); }
+
+/* ===== COSMETICS (bv_cosmetics trail -> laser beams & thrusters) ===== */
+const TRAIL_PALETTES = {
+  default: { laser:0x38bdf8, triple:0x34d399, speed:0xfbbf24, engine:0x38bdf8 },
+  gold:    { laser:0xfbbf24, triple:0xfde047, speed:0xfffbeb, engine:0xf59e0b },
+  plasma:  { laser:0xc084fc, triple:0xe879f9, speed:0xf0abfc, engine:0xa855f7 },
+  emerald: { laser:0x10b981, triple:0x6ee7b7, speed:0xa7f3d0, engine:0x34d399 },
+  crimson: { laser:0xf43f5e, triple:0xfb7185, speed:0xfda4af, engine:0xe11d48 }
+};
+let activeTrail = TRAIL_PALETTES.default;
+function applyCosmetics(cObj){
+  try{
+    const c = cObj || JSON.parse(localStorage.getItem('bv_cosmetics') || '{}') || {};
+    activeTrail = TRAIL_PALETTES[c.trail] || TRAIL_PALETTES.default;
+  }catch(_){ activeTrail = TRAIL_PALETTES.default; }
+  if(laserMatNormal) laserMatNormal.color.setHex(activeTrail.laser);
+  if(laserMatTriple) laserMatTriple.color.setHex(activeTrail.triple);
+  if(laserMatSpeed)  laserMatSpeed.color.setHex(activeTrail.speed);
+  if(engineMat)      engineMat.color.setHex(activeTrail.engine);
+}
+window.addEventListener('message', e=>{
+  if(e && e.data && e.data.type==='bv_cosmetics' && e.data.cosmetics) applyCosmetics(e.data.cosmetics);
+});
+
+/* ===== 3 ROTATING GALAXY SECTORS ===== */
+const SECTORS = [
+  {
+    id:'nebula', ico:'🌌', short:'Nebula', name:'Derin Nebula',
+    bg:0x050414, fog:0x07051c, fogDens:0.013,
+    ambCol:0xc7d2fe, ambInt:0.75, dirCol:0xe0f2fe, dirInt:1.3,
+    starCol:0x93c5fd, enemyCol:0xa78bfa, enemyEm:0x6d28d9
+  },
+  {
+    id:'solar', ico:'☀️', short:'Güneş', name:'Altın Güneş Fırtınası',
+    bg:0x160704, fog:0x1e0905, fogDens:0.012,
+    ambCol:0xfde68a, ambInt:0.85, dirCol:0xffa94d, dirInt:1.55,
+    starCol:0xfcd34d, enemyCol:0xf97316, enemyEm:0xc2410c
+  },
+  {
+    id:'cyber', ico:'⚡', short:'Siber', name:'Siber Asteroid Kuşağı',
+    bg:0x030b14, fog:0x04111f, fogDens:0.013,
+    ambCol:0x67e8f9, ambInt:0.8, dirCol:0xa5f3fc, dirInt:1.35,
+    starCol:0x22d3ee, enemyCol:0x14b8a6, enemyEm:0x0f766e
+  }
+];
+let sectorIdx = 0;
+try{
+  const saved = localStorage.getItem('bv_uzay3d_theme');
+  const fi = SECTORS.findIndex(s=>s.id===saved);
+  if(fi>=0) sectorIdx = fi;
+}catch(_){}
+
+/* ===== THREE.JS SCENE ===== */
+let scene, camera, renderer, ship, shieldMesh, thrusterL, thrusterR;
+let starField, envGroup, bulletsGroup, enemiesGroup, fxGroup;
+let ambLight, dirLight;
+const bullets=[], enemyShots=[], enemies=[], powers=[], particles=[];
+let shipX=0, targetX=0, hp=3, score=0, wave=1, lastWaveAnnounced=0, running=false;
+let fireTimer=0, spawnTimer=0, invuln=0, shakeT=0, bannerTimer=0;
+let tripleTime=0, speedTime=0, shieldTime=0, shieldHits=0;
+let activeBoss=null, waveEvent='normal', waveEventTimer=0;
+const keys={};
+
+// Shared cached geometries & materials (zero per-spawn GPU leaks)
+let laserGeo, laserMatNormal, laserMatTriple, laserMatSpeed, engineMat;
+let enemyShotGeo, enemyShotMat;
+let bossCoreGeo, bossWingGeo, bossMat, bossAccentMat;
+let enemyGeo, enemyMat, fastGeo, fastMat, asteroidGeo, asteroidMat;
+let powerGeo, powerRingGeo, powerMats={}, particleGeo;
+const particleMatCache={};
+function getParticleMat(col){
+  if(!particleMatCache[col]) particleMatCache[col]=new THREE.MeshBasicMaterial({color:col});
+  return particleMatCache[col];
+}
+
+function disposeGroup(grp){
+  while(grp.children.length){
+    const obj=grp.children[0];
+    grp.remove(obj);
+    obj.traverse(ch=>{
+      if(ch.geometry) ch.geometry.dispose();
+      if(ch.material){
+        if(Array.isArray(ch.material)) ch.material.forEach(m=>m.dispose());
+        else ch.material.dispose();
+      }
+    });
+  }
+}
+
+function buildSectorEnv(sec){
+  disposeGroup(envGroup);
+  if(sec.id==='nebula'){
+    // Distant cosmic nebula rings & gas spheres
+    const cols=[0x7c3aed,0xec4899,0x38bdf8];
+    for(let i=0;i<5;i++){
+      const ring=new THREE.Mesh(
+        new THREE.TorusGeometry(18+i*5, 0.35, 8, 36),
+        new THREE.MeshBasicMaterial({color:cols[i%3],transparent:true,opacity:0.22})
+      );
+      ring.position.set((i-2)*7, (i%2?4:-5), -58 - i*11);
+      ring.rotation.x = 0.5 + i*0.2;
+      ring.rotation.y = i*0.35;
+      envGroup.add(ring);
+    }
+    const planet=new THREE.Mesh(
+      new THREE.SphereGeometry(9,20,20),
+      new THREE.MeshStandardMaterial({color:0x4c1d95,emissive:0x3b0764,emissiveIntensity:.5,roughness:.7})
+    );
+    planet.position.set(-22,12,-76);
+    envGroup.add(planet);
+  } else if(sec.id==='solar'){
+    // Blazing Golden Sun + corona rings
+    const sun=new THREE.Mesh(
+      new THREE.SphereGeometry(14,24,24),
+      new THREE.MeshBasicMaterial({color:0xfbbf24})
+    );
+    sun.position.set(16,12,-86);
+    envGroup.add(sun);
+    [18,23,29].forEach((r,i)=>{
+      const corona=new THREE.Mesh(
+        new THREE.TorusGeometry(r, 0.45, 8, 40),
+        new THREE.MeshBasicMaterial({color:i%2?0xf97316:0xfde047,transparent:true,opacity:0.26})
+      );
+      corona.position.copy(sun.position);
+      corona.rotation.x = 0.25*i;
+      corona.rotation.y = 0.4*i;
+      envGroup.add(corona);
+    });
+  } else {
+    // Cyber Asteroid Belt: neon flight corridor wireframe floor + holo gates
+    const grid=new THREE.GridHelper(130, 32, 0x22d3ee, 0x0e7490);
+    grid.position.set(0,-4.5,-44);
+    envGroup.add(grid);
+    for(let i=0;i<6;i++){
+      const gate=new THREE.Mesh(
+        new THREE.TorusGeometry(13, 0.18, 6, 6),
+        new THREE.MeshBasicMaterial({color:i%2?0x22d3ee:0x34d399,transparent:true,opacity:0.32})
+      );
+      gate.position.set(0, 1.5, -18 - i*15);
+      envGroup.add(gate);
+    }
+  }
+}
+
+function applySector(idx, save){
+  sectorIdx = ((idx % SECTORS.length) + SECTORS.length) % SECTORS.length;
+  const s = SECTORS[sectorIdx];
+  if(save){
+    try{ localStorage.setItem('bv_uzay3d_theme', s.id); }catch(_){}
+  }
+  document.getElementById('themeIco').textContent = s.ico;
+  document.getElementById('themeLbl').textContent = s.short;
+  document.querySelectorAll('.sector-opt').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.sector===s.id);
+  });
+  if(!scene) return;
+  scene.background.setHex(s.bg);
+  scene.fog.color.setHex(s.fog);
+  scene.fog.density = s.fogDens;
+  ambLight.color.setHex(s.ambCol);
+  ambLight.intensity = s.ambInt;
+  dirLight.color.setHex(s.dirCol);
+  dirLight.intensity = s.dirInt;
+  starField.material.color.setHex(s.starCol);
+  enemyMat.color.setHex(s.enemyCol);
+  enemyMat.emissive.setHex(s.enemyEm);
+  buildSectorEnv(s);
+}
+
+function init3D(){
+  const canvas=document.getElementById('c3d');
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x050414);
+  scene.fog=new THREE.FogExp2(0x07051c,0.013);
+
+  camera=new THREE.PerspectiveCamera(56,window.innerWidth/window.innerHeight,0.1,170);
+  camera.position.set(0,6.5,11.5);
+  camera.lookAt(0,0,-8);
+
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.12;
+
+  // Cached geometries & materials
+  laserGeo=new THREE.BoxGeometry(0.15,0.15,1.25);
+  laserMatNormal=new THREE.MeshBasicMaterial({color:activeTrail.laser});
+  laserMatTriple=new THREE.MeshBasicMaterial({color:activeTrail.triple});
+  laserMatSpeed=new THREE.MeshBasicMaterial({color:activeTrail.speed});
+  engineMat=new THREE.MeshBasicMaterial({color:activeTrail.engine});
+
+  enemyShotGeo=new THREE.SphereGeometry(0.28,8,8);
+  enemyShotMat=new THREE.MeshBasicMaterial({color:0xfb7185});
+
+  bossCoreGeo=new THREE.OctahedronGeometry(1.75,0);
+  bossWingGeo=new THREE.BoxGeometry(5.2,0.45,1.35);
+  bossMat=new THREE.MeshStandardMaterial({color:0xf43f5e,emissive:0xbe123c,emissiveIntensity:.5,roughness:.22,metalness:.55});
+  bossAccentMat=new THREE.MeshStandardMaterial({color:0xfbbf24,emissive:0xf59e0b,emissiveIntensity:.45,roughness:.25});
+
+  enemyGeo=new THREE.DodecahedronGeometry(0.76,0);
+  enemyMat=new THREE.MeshStandardMaterial({color:0xa78bfa,emissive:0x6d28d9,emissiveIntensity:.35,roughness:.38});
+  fastGeo=new THREE.ConeGeometry(0.62,1.6,5);
+  fastGeo.rotateX(Math.PI/2);
+  fastMat=new THREE.MeshStandardMaterial({color:0xf472b6,emissive:0xdb2777,emissiveIntensity:.4,roughness:.3});
+  asteroidGeo=new THREE.IcosahedronGeometry(0.85,0);
+  asteroidMat=new THREE.MeshStandardMaterial({color:0x94a3b8,roughness:.85,metalness:.15});
+
+  powerGeo=new THREE.OctahedronGeometry(0.46,0);
+  powerRingGeo=new THREE.TorusGeometry(0.66,0.06,6,16);
+  powerMats={
+    shield: new THREE.MeshBasicMaterial({color:0x38bdf8}),
+    triple: new THREE.MeshBasicMaterial({color:0x10b981}),
+    speed:  new THREE.MeshBasicMaterial({color:0xfbbf24})
+  };
+  particleGeo=new THREE.BoxGeometry(0.22,0.22,0.22);
+
+  ambLight=new THREE.AmbientLight(0xc7d2fe,0.75);
+  scene.add(ambLight);
+  dirLight=new THREE.DirectionalLight(0xe0f2fe,1.3);
+  dirLight.position.set(6,12,8);
+  scene.add(dirLight);
+
+  // Warp starfield
+  const sg=new THREE.BufferGeometry(), sp=[];
+  for(let i=0;i<600;i++) sp.push((Math.random()-.5)*72,(Math.random()-.5)*38,-Math.random()*120);
+  sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+  starField=new THREE.Points(sg,new THREE.PointsMaterial({color:0x93c5fd,size:0.24}));
+  scene.add(starField);
+
+  envGroup=new THREE.Group(); scene.add(envGroup);
+
+  // Upgraded 3D Starfighter
+  ship=new THREE.Group();
+  const hull=new THREE.Mesh(
+    new THREE.ConeGeometry(0.55,2.4,6),
+    new THREE.MeshStandardMaterial({color:0x38bdf8,roughness:.22,metalness:.65})
+  );
+  hull.rotation.x=-Math.PI/2; ship.add(hull);
+  const wings=new THREE.Mesh(
+    new THREE.BoxGeometry(2.75,0.12,0.9),
+    new THREE.MeshStandardMaterial({color:0xf43f5e,emissive:0xbe123c,emissiveIntensity:.32,roughness:.3})
+  );
+  wings.position.z=0.35; ship.add(wings);
+  const cockpit=new THREE.Mesh(
+    new THREE.SphereGeometry(0.32,12,12),
+    new THREE.MeshStandardMaterial({color:0xfde68a,emissive:0xf59e0b,emissiveIntensity:.45})
+  );
+  cockpit.position.set(0,0.22,-0.12); ship.add(cockpit);
+
+  // Twin engine thrusters
+  const thrGeo=new THREE.ConeGeometry(0.18,0.85,6);
+  thrGeo.rotateX(Math.PI/2);
+  thrusterL=new THREE.Mesh(thrGeo, engineMat);
+  thrusterL.position.set(-0.42,0,1.35); ship.add(thrusterL);
+  thrusterR=new THREE.Mesh(thrGeo, engineMat);
+  thrusterR.position.set(0.42,0,1.35); ship.add(thrusterR);
+
+  // Translucent 3D Energy Shield Sphere
+  shieldMesh=new THREE.Mesh(
+    new THREE.SphereGeometry(1.75,18,14),
+    new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:0.24,wireframe:true})
+  );
+  shieldMesh.visible=false;
+  ship.add(shieldMesh);
+
+  ship.position.set(0,0,4.5);
+  scene.add(ship);
+
+  bulletsGroup=new THREE.Group(); scene.add(bulletsGroup);
+  enemiesGroup=new THREE.Group(); scene.add(enemiesGroup);
+  fxGroup=new THREE.Group(); scene.add(fxGroup);
+
+  applyCosmetics();
+  applySector(sectorIdx, false);
+
+  window.addEventListener('resize',()=>{
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+  animate();
+}
+
+function showBanner(title, sub){
+  document.getElementById('wbTitle').textContent = title;
+  document.getElementById('wbSub').textContent = sub;
+  document.getElementById('waveBanner').classList.add('show');
+  bannerTimer = 2.4;
+}
+
+function fireLaser(){
+  const mat = speedTime>0 ? laserMatSpeed : (tripleTime>0 ? laserMatTriple : laserMatNormal);
+  const offs = tripleTime>0 ? [-0.95, 0, 0.95] : [-0.65, 0.65];
+  offs.forEach(ox=>{
+    const m=new THREE.Mesh(laserGeo,mat);
+    m.position.set(ship.position.x+ox, 0, ship.position.z-1.15);
+    bulletsGroup.add(m);
+    bullets.push({m, vx:tripleTime>0?ox*2.3:0});
+  });
+  sfxLaser(speedTime>0);
+}
+
+function spawnBoss(){
+  if(activeBoss) return;
+  const g=new THREE.Group();
+  const core=new THREE.Mesh(bossCoreGeo, bossMat);
+  const wing=new THREE.Mesh(bossWingGeo, bossAccentMat);
+  g.add(core); g.add(wing);
+  g.position.set(0, 0, -56);
+  enemiesGroup.add(g);
+  const maxHp = 22 + wave*8;
+  activeBoss = {
+    m:g, hp:maxHp, maxHp, r:2.35, pts:350+wave*40,
+    spd:14, isBoss:true, phase:0, shootCd:1.2
+  };
+  enemies.push(activeBoss);
+  document.getElementById('bossName').textContent = `👾 DALGA ${wave} DREADNOUGHT BOSS`;
+  document.getElementById('bossHud').classList.add('show');
+  document.getElementById('buffBar').classList.add('under-boss');
+  updateBossHud();
+  sfxBossWarn();
+}
+
+function updateBossHud(){
+  if(!activeBoss){
+    document.getElementById('bossHud').classList.remove('show');
+    document.getElementById('buffBar').classList.remove('under-boss');
+    return;
+  }
+  const pct = Math.max(0, Math.round((activeBoss.hp / activeBoss.maxHp)*100));
+  document.getElementById('bossFill').style.width = pct+'%';
+  document.getElementById('bossHpTxt').textContent = pct+'%';
+}
+
+function spawnEnemy(){
+  const x=(Math.random()-.5)*14.2;
+  let m, hpE, r, pts, spd, weave=0;
+  if(waveEvent==='asteroid'){
+    m=new THREE.Mesh(asteroidGeo, asteroidMat);
+    hpE=1+Math.floor(wave/3); r=0.95; pts=35; spd=20+wave*1.8+Math.random()*5;
+  } else if(waveEvent==='ambush' || (wave>=3 && Math.random()<0.3)){
+    m=new THREE.Mesh(fastGeo, fastMat);
+    hpE=1+Math.floor(wave/4); r=0.85; pts=45; spd=16+wave*1.5; weave=2.4;
+  } else {
+    m=new THREE.Mesh(enemyGeo, enemyMat);
+    hpE=1+Math.floor(wave/3); r=0.9; pts=30; spd=14+wave*1.5+Math.random()*4;
+  }
+  m.position.set(x, 0, -56);
+  enemiesGroup.add(m);
+  enemies.push({m, hp:hpE, r, pts, spd, weave, phase:Math.random()*6.28, baseX:x, isBoss:false});
+}
+
+function spawnPower(pos, forcedType){
+  const types=['shield','triple','speed'];
+  const kind = forcedType || types[Math.floor(Math.random()*types.length)];
+  const g=new THREE.Group();
+  g.add(new THREE.Mesh(powerGeo, powerMats[kind]));
+  g.add(new THREE.Mesh(powerRingGeo, powerMats[kind]));
+  g.position.copy(pos);
+  enemiesGroup.add(g);
+  powers.push({m:g, kind});
+}
+
+function explode(pos, col, count=18){
+  const mat=getParticleMat(col);
+  for(let i=0;i<count;i++){
+    if(particles.length>180) break;
+    const m=new THREE.Mesh(particleGeo,mat);
+    m.position.copy(pos); fxGroup.add(m);
+    const a=Math.random()*Math.PI*2, sp=3+Math.random()*5.5;
+    particles.push({m,vx:Math.cos(a)*sp,vy:(Math.random()-.5)*5.5,vz:Math.sin(a)*sp,life:0.65});
+  }
+}
+
+function triggerWave(w){
+  lastWaveAnnounced = w;
+  if(w%2===0){
+    waveEvent='boss'; waveEventTimer=14;
+    showBanner(`⚠️ DALGA ${w} • BOSS SALDIRISI!`, 'Dreadnought yok edilene kadar ateş kesme!');
+    spawnBoss();
+  } else if(w%3===0){
+    waveEvent='asteroid'; waveEventTimer=10;
+    showBanner(`☄️ DALGA ${w} • ASTEROİT YAĞMURU`, 'Yüksek hızlı göktaşlarından kaç ve parçala!');
+  } else if(w>1){
+    waveEvent='ambush'; waveEventTimer=10;
+    showBanner(`🛸 DALGA ${w} • FİLO PUSUSU`, 'Hızlı manevra yapan uzaylı filosu yaklaşıyor!');
+  } else {
+    waveEvent='normal'; waveEventTimer=0;
+    showBanner(`${SECTORS[sectorIdx].ico} ${SECTORS[sectorIdx].name.toUpperCase()}`, 'Dalga 1 • Görev Başladı!');
+  }
+}
+
+function updateHud(){
+  document.getElementById('stScore').textContent=score;
+  document.getElementById('stWave').textContent=wave;
+  document.getElementById('stHp').textContent='❤️'.repeat(Math.max(0,hp))||'💀';
+}
+
+function updateBuffHud(){
+  const bar=document.getElementById('buffBar');
+  let html='';
+  if(shieldTime>0 && shieldHits>0) html+=`<span class="buff-pill shield">🛡️ KALKAN ${Math.ceil(shieldTime)}s</span>`;
+  if(tripleTime>0) html+=`<span class="buff-pill triple">🔫 ÜÇLÜ LAZER ${Math.ceil(tripleTime)}s</span>`;
+  if(speedTime>0)  html+=`<span class="buff-pill speed">⚡ HIZ x1.5 ${Math.ceil(speedTime)}s</span>`;
+  bar.innerHTML = html;
+}
+
+function startGame(){
+  enemies.forEach(e=>enemiesGroup.remove(e.m)); enemies.length=0;
+  bullets.forEach(b=>bulletsGroup.remove(b.m)); bullets.length=0;
+  enemyShots.forEach(s=>bulletsGroup.remove(s.m)); enemyShots.length=0;
+  powers.forEach(p=>enemiesGroup.remove(p.m)); powers.length=0;
+  particles.forEach(p=>fxGroup.remove(p.m)); particles.length=0;
+  activeBoss=null; updateBossHud();
+  shipX=0; targetX=0; hp=3; score=0; wave=1; lastWaveAnnounced=0;
+  tripleTime=0; speedTime=0; shieldTime=0; shieldHits=0; invuln=0; shakeT=0;
+  running=true;
+  ship.position.set(0,0,4.5);
+  shieldMesh.visible=false;
+  updateHud(); updateBuffHud();
+  document.getElementById('startModal').classList.add('hide');
+  document.getElementById('endModal').classList.add('hide');
+  triggerWave(1);
+}
+
+function endGame(){
+  running=false; sfxBoom();
+  explode(ship.position, 0xf43f5e, 28);
+  activeBoss=null; updateBossHud();
+  const win=(score>=500);
+  document.getElementById('endIco').textContent = win ? '🏆' : '💥';
+  document.getElementById('endTitle').textContent = win ? 'Galaksi Kahramanı!' : 'Gemi İmha Oldu!';
+  document.getElementById('endDesc').textContent = `${SECTORS[sectorIdx].ico} ${SECTORS[sectorIdx].name} • Dalga ${wave} • Toplam Skor: ${score} Puan`;
+  document.getElementById('endModal').classList.remove('hide');
+  try{ window.parent.postMessage({type:'bv_finish',game:'uzay3d',title:'3D Uzay Savaşçısı',score,win},'*'); }catch(_){}
+}
+
+function damageShip(hitPos){
+  if(invuln>0) return;
+  if(shieldTime>0 && shieldHits>0){
+    shieldHits--;
+    if(shieldHits<=0) shieldTime=0;
+    invuln=0.7; shakeT=0.18;
+    sfxShieldBlock();
+    explode(hitPos, 0x38bdf8, 16);
+    return;
+  }
+  hp--; invuln=1.25; shakeT=0.32;
+  sfxBoom(); explode(hitPos, 0xf43f5e, 20);
+  updateHud();
+  if(hp<=0) endGame();
+}
+
+let lastT=performance.now();
+function animate(){
+  requestAnimationFrame(animate);
+  const now=performance.now();
+  const dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
+
+  // Starfield scroll (faster during Hız Patlaması)
+  const starSpd = speedTime>0 ? 64 : 32;
+  const posAttr=starField.geometry.attributes.position;
+  for(let i=0;i<posAttr.count;i++){
+    let z=posAttr.getZ(i) + starSpd*dt;
+    if(z>12) z=-108;
+    posAttr.setZ(i,z);
+  }
+  posAttr.needsUpdate=true;
+
+  // Subtle backdrop rotation
+  envGroup.children.forEach((ch,i)=>{
+    if(ch.geometry && ch.geometry.type==='TorusGeometry') ch.rotation.z += (0.18 + i*0.04)*dt;
+  });
+
+  // Banner auto-hide
+  if(bannerTimer>0){
+    bannerTimer-=dt;
+    if(bannerTimer<=0) document.getElementById('waveBanner').classList.remove('show');
+  }
+
+  // Dynamic camera FOV + shake
+  const targetFov = speedTime>0 ? 64 : 56;
+  if(Math.abs(camera.fov - targetFov)>0.05){
+    camera.fov += (targetFov - camera.fov)*Math.min(1,6*dt);
+    camera.updateProjectionMatrix();
+  }
+  if(shakeT>0){
+    shakeT-=dt;
+    camera.position.x = (Math.random()-.5)*0.65;
+    camera.position.y = 6.5 + (Math.random()-.5)*0.45;
+  } else {
+    camera.position.x += (0 - camera.position.x)*Math.min(1,10*dt);
+    camera.position.y += (6.5 - camera.position.y)*Math.min(1,10*dt);
+  }
+
+  // Thruster flicker
+  const tScale = (speedTime>0 ? 1.55 : 0.9) + Math.random()*0.45;
+  thrusterL.scale.set(1,1,tScale);
+  thrusterR.scale.set(1,1,tScale);
+
+  if(running){
+    const moveSpd = speedTime>0 ? 19 : 14;
+    if(keys['ArrowLeft']||keys['KeyA']) targetX=Math.max(-7.5,targetX-moveSpd*dt);
+    if(keys['ArrowRight']||keys['KeyD']) targetX=Math.min(7.5,targetX+moveSpd*dt);
+    shipX += (targetX - shipX)*Math.min(1,13*dt);
+    ship.position.x = shipX;
+    ship.rotation.z = (shipX - targetX)*0.22;
+
+    if(tripleTime>0) tripleTime=Math.max(0,tripleTime-dt);
+    if(speedTime>0)  speedTime=Math.max(0,speedTime-dt);
+    if(shieldTime>0) shieldTime=Math.max(0,shieldTime-dt);
+    shieldMesh.visible = (shieldTime>0 && shieldHits>0);
+    if(shieldMesh.visible) shieldMesh.rotation.y += 1.6*dt;
+    updateBuffHud();
+
+    if(invuln>0){ invuln-=dt; ship.visible = Math.floor(now/80)%2===0; } else ship.visible=true;
+
+    wave = 1 + Math.floor(score/320);
+    if(wave > lastWaveAnnounced) triggerWave(wave);
+    if(waveEventTimer>0){
+      waveEventTimer-=dt;
+      if(waveEventTimer<=0 && !activeBoss) waveEvent='normal';
+    }
+
+    fireTimer-=dt;
+    if(fireTimer<=0){
+      fireLaser();
+      const baseCd = tripleTime>0 ? 0.14 : 0.19;
+      fireTimer = speedTime>0 ? baseCd*0.55 : baseCd;
+    }
+
+    spawnTimer-=dt;
+    if(spawnTimer<=0){
+      spawnEnemy();
+      const baseSpawn = Math.max(0.26, 0.82 - wave*0.055);
+      spawnTimer = waveEvent==='asteroid' ? baseSpawn*0.62 : (activeBoss ? baseSpawn*1.45 : baseSpawn);
+    }
+
+    // Player Bullets
+    for(let i=bullets.length-1;i>=0;i--){
+      const b=bullets[i];
+      b.m.position.z -= (speedTime>0?62:50)*dt;
+      b.m.position.x += b.vx*dt;
+      if(b.m.position.z < -64){ bulletsGroup.remove(b.m); bullets.splice(i,1); }
+    }
+
+    // Boss Plasma Shots
+    for(let i=enemyShots.length-1;i>=0;i--){
+      const s=enemyShots[i];
+      s.m.position.x += s.vx*dt;
+      s.m.position.z += s.vz*dt;
+      if(s.m.position.distanceTo(ship.position)<1.05){
+        bulletsGroup.remove(s.m); enemyShots.splice(i,1);
+        damageShip(ship.position);
+        if(!running) break;
+        continue;
+      }
+      if(s.m.position.z>12){ bulletsGroup.remove(s.m); enemyShots.splice(i,1); }
+    }
+    if(!running){ renderer.render(scene,camera); return; }
+
+    // Enemies & Boss
+    for(let i=enemies.length-1;i>=0;i--){
+      const e=enemies[i];
+      if(e.isBoss){
+        if(e.m.position.z < -19) e.m.position.z += e.spd*dt;
+        else {
+          e.phase += dt*1.35;
+          e.m.position.x = Math.sin(e.phase)*5.8;
+          e.m.rotation.z = Math.cos(e.phase)*0.18;
+          e.shootCd -= dt;
+          if(e.shootCd<=0){
+            e.shootCd = Math.max(0.65, 1.35 - wave*0.06);
+            [-1.6, 0, 1.6].forEach(ox=>{
+              const sm=new THREE.Mesh(enemyShotGeo, enemyShotMat);
+              sm.position.set(e.m.position.x+ox, 0, e.m.position.z+1.4);
+              bulletsGroup.add(sm);
+              enemyShots.push({m:sm, vx:(shipX - (e.m.position.x+ox))*0.18, vz:20+wave*1.2});
+            });
+          }
+        }
+      } else {
+        e.m.position.z += e.spd*dt;
+        if(e.weave){
+          e.phase += dt*3.2;
+          e.m.position.x = Math.max(-7.4, Math.min(7.4, e.baseX + Math.sin(e.phase)*e.weave));
+        } else {
+          e.m.rotation.x += 2*dt; e.m.rotation.y += 2.5*dt;
+        }
+      }
+
+      // Bullet hits
+      let dead=false;
+      for(let j=bullets.length-1;j>=0;j--){
+        const b=bullets[j];
+        if(b.m.position.distanceTo(e.m.position) < e.r + 0.55){
+          bulletsGroup.remove(b.m); bullets.splice(j,1);
+          e.hp--;
+          if(e.isBoss){
+            explode(b.m.position, 0xfb7185, 5);
+            updateBossHud();
+          }
+          if(e.hp<=0){
+            const gain = Math.round(e.pts * (speedTime>0 ? 1.5 : 1));
+            score += gain;
+            sfxBoom();
+            explode(e.m.position, e.isBoss?0xf43f5e:0xfbbf24, e.isBoss?36:16);
+            if(e.isBoss){
+              shakeT=0.4;
+              spawnPower(e.m.position);
+              activeBoss=null; updateBossHud();
+              showBanner('🏆 BOSS İMHA EDİLDİ!', `+${gain} Bonus Puan!`);
+            } else if(Math.random()<0.17){
+              spawnPower(e.m.position);
+            }
+            enemiesGroup.remove(e.m); enemies.splice(i,1);
+            updateHud(); dead=true; break;
+          }
+        }
+      }
+      if(dead) continue;
+
+      // Ship collision
+      if(e.m.position.distanceTo(ship.position) < e.r + 0.9){
+        if(!e.isBoss){ enemiesGroup.remove(e.m); enemies.splice(i,1); }
+        damageShip(e.m.position);
+        if(!running) break;
+        continue;
+      }
+
+      if(!e.isBoss && e.m.position.z > 12){ enemiesGroup.remove(e.m); enemies.splice(i,1); }
+    }
+
+    // Powerups (Enerji Kalkanı, Üçlü Plazma Lazer, Hız Patlaması)
+    for(let i=powers.length-1;i>=0;i--){
+      const p=powers[i];
+      p.m.position.z += 15*dt; p.m.rotation.y += 4*dt; p.m.rotation.x += 2*dt;
+      if(p.m.position.distanceTo(ship.position)<1.75){
+        sfxPower();
+        if(p.kind==='shield'){
+          shieldTime=10.0; shieldHits=2;
+          if(hp<3){ hp++; updateHud(); }
+          explode(p.m.position,0x38bdf8,16);
+          showBanner('🛡️ ENERJİ KALKANI', '2 darbe koruma + kalkan yenileme!');
+        } else if(p.kind==='triple'){
+          tripleTime=8.0;
+          explode(p.m.position,0x10b981,16);
+          showBanner('🔫 ÜÇLÜ PLAZMA LAZER', 'Geniş açılı 3x süper ateş!');
+        } else {
+          speedTime=7.0;
+          explode(p.m.position,0xfbbf24,16);
+          showBanner('⚡ HIZ PATLAMASI', '2x ateş hızı ve x1.5 puan!');
+        }
+        enemiesGroup.remove(p.m); powers.splice(i,1); continue;
+      }
+      if(p.m.position.z>12){ enemiesGroup.remove(p.m); powers.splice(i,1); }
+    }
+  }
+
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.life-=dt;
+    p.m.position.x+=p.vx*dt; p.m.position.y+=p.vy*dt; p.m.position.z+=p.vz*dt;
+    p.m.scale.setScalar(Math.max(0.01,p.life));
+    if(p.life<=0){ fxGroup.remove(p.m); particles.splice(i,1); }
+  }
+  renderer.render(scene,camera);
+}
+
+function setPointerX(cx){
+  if(!running) return;
+  const norm=(cx/window.innerWidth)*2 - 1;
+  targetX = Math.max(-7.5, Math.min(7.5, norm*8.5));
+}
+window.addEventListener('pointermove',e=>{ if(e.buttons>0 || e.pointerType==='touch') setPointerX(e.clientX); });
+window.addEventListener('pointerdown',e=>{ setPointerX(e.clientX); });
+window.addEventListener('keydown',e=>{ keys[e.code]=true; });
+window.addEventListener('keyup',e=>{ keys[e.code]=false; });
+document.getElementById('btnStart').onclick=()=>{ ensureAudio(); startGame(); };
+document.getElementById('btnAgain').onclick=()=>{ ensureAudio(); startGame(); };
+document.getElementById('btnSfx').onclick=()=>{ sfxOn=!sfxOn; document.getElementById('btnSfx').textContent=sfxOn?'🔊':'🔇'; };
+document.getElementById('btnTheme').onclick=()=>{ applySector(sectorIdx+1, true); beep(620,.08,'sine',.07); };
+document.querySelectorAll('.sector-opt').forEach((btn,i)=>{
+  btn.onclick=()=>{ applySector(i, true); beep(580,.07,'sine',.07); };
+});
+
+init3D();
+})();
+</script>
+</body>
+</html>

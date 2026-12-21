@@ -1,359 +1,292 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Refleks Arenası — Babavance</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>3D Refleks Poligonu — Babavance</title>
 <style>
-:root{
-  --bg:#090b16; --card:#12172b; --line:rgba(255,255,255,.12);
-  --ink:#f8fafc; --muted:#94a3b8; --pri:#38bdf8; --ok:#22c55e; --bad:#ef4444; --gold:#fbbf24; --pink:#ec4899;
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 50% 0%,#172042 0%,#090b16 70%);color:var(--ink)}
-.wrap{max-width:760px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:12px 14px 20px;gap:12px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.back{background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff;padding:7px 12px;border-radius:12px;font-weight:800;font-size:12.5px;text-decoration:none}
-.brand{font-weight:900;font-size:16px;display:flex;align-items:center;gap:6px}
-.brand span{background:linear-gradient(135deg,#38bdf8,#ec4899);-webkit-background-clip:text;color:transparent}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-@media(max-width:560px){.tabs{grid-template-columns:repeat(2,1fr)}}
-.tab{background:var(--card);border:1.5px solid var(--line);color:var(--muted);padding:10px 8px;border-radius:14px;font-weight:800;font-size:12.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:.15s}
-.tab b{font-size:18px}
-.tab.on{border-color:var(--pri);color:#fff;background:linear-gradient(180deg,#1b264d,#12172b);box-shadow:0 6px 20px rgba(56,189,248,.22)}
-.best-row{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:9px 14px;font-size:12.5px;font-weight:800}
-.arena{flex:1;min-height:360px;background:var(--card);border:2px solid var(--line);border-radius:24px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;transition:background .15s,border-color .15s}
-.arena.wait{background:linear-gradient(180deg,#7f1d1d,#450a0a);border-color:#ef4444;cursor:pointer}
-.arena.go{background:linear-gradient(180deg,#15803d,#052e16);border-color:#22c55e;cursor:pointer}
-.arena.info{background:linear-gradient(180deg,#1e293b,#0f172a);cursor:pointer}
-.big-em{font-size:52px;margin-bottom:8px}
-.big-txt{font-size:28px;font-weight:900;line-height:1.2;margin-bottom:6px}
-.sub-txt{font-size:13.5px;color:#cbd5e1;max-width:420px;line-height:1.45;margin-bottom:16px}
-.btn{background:linear-gradient(135deg,#38bdf8,#6366f1);border:none;color:#fff;padding:12px 22px;border-radius:14px;font-weight:900;font-size:14.5px;cursor:pointer;box-shadow:0 8px 22px rgba(99,102,241,.35)}
-.btn:active{transform:scale(.97)}
-.btn.gold{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#0f172a}
-.target{position:absolute;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#ec4899 36%,#be185d 72%,#fff 100%);border:3px solid #fff;box-shadow:0 0 22px rgba(236,72,153,.75);cursor:pointer;transform:translate(-50%,-50%);transition:transform .08s}
-.target:active{transform:translate(-50%,-50%) scale(.88)}
-.num-show{font-size:44px;font-weight:900;letter-spacing:6px;color:#fde047;margin:10px 0}
-.num-bar{width:240px;height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px auto}
-.num-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#ec4899);width:100%}
-.num-inp{width:240px;padding:13px 16px;border-radius:14px;border:2px solid var(--pri);background:#090b16;color:#fff;font-size:24px;font-weight:900;text-align:center;letter-spacing:4px;outline:none;margin-bottom:12px}
-.seq-grid{display:grid;grid-template-columns:repeat(3,82px);gap:10px;margin:10px auto}
-@media(max-width:380px){.seq-grid{grid-template-columns:repeat(3,72px)}}
-.sq-cell{height:82px;border-radius:16px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.14);cursor:pointer;transition:.12s}
-@media(max-width:380px){.sq-cell{height:72px}}
-.sq-cell.lit{background:linear-gradient(135deg,#38bdf8,#6366f1);border-color:#fff;box-shadow:0 0 24px rgba(56,189,248,.75);transform:scale(1.04)}
-.sq-cell.ok{background:#22c55e;border-color:#bbf7d0}
-.sq-cell.bad{background:#ef4444;border-color:#fecaca}
-.hud-strip{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;color:#bae6fd;pointer-events:none}
-.rank-badge{display:inline-block;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.45);color:#fde68a;padding:6px 14px;border-radius:999px;font-weight:900;font-size:13px;margin:8px 0 14px}
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#050914;font-family:'Segoe UI',system-ui,sans-serif;color:#fff;touch-action:none}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+  .hud{position:fixed;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;z-index:10;flex-wrap:wrap}
+  .back-btn{pointer-events:auto;background:rgba(15,23,42,.78);border:1px solid rgba(56,189,248,.35);color:#fff;padding:7px 12px;border-radius:10px;font-weight:700;font-size:13px;text-decoration:none;backdrop-filter:blur(8px)}
+  .pills{display:flex;gap:8px;align-items:center}
+  .pill{background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.15);padding:6px 12px;border-radius:10px;font-weight:800;font-size:13px}
+  .combo{position:fixed;top:22%;left:50%;transform:translateX(-50%);font-size:clamp(22px,5vw,38px);font-weight:900;color:#fbbf24;text-shadow:0 4px 18px rgba(0,0,0,.85);opacity:0;transition:opacity .18s;pointer-events:none;z-index:14}
+  .combo.show{opacity:1}
+  .overlay{position:fixed;inset:0;background:rgba(5,9,20,.88);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:30;padding:18px}
+  .overlay.hide{display:none}
+  .card{background:linear-gradient(160deg,#111d38,#080d1c);border:1px solid rgba(56,189,248,.3);border-radius:22px;padding:24px;max-width:410px;width:100%;text-align:center}
+  .card h1{font-size:26px;font-weight:900;margin-bottom:8px;background:linear-gradient(90deg,#38bdf8,#fbbf24,#f43f5e);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .card p{font-size:14px;color:#cbd5e1;line-height:1.5;margin-bottom:18px}
+  .start-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;font-size:16px;font-weight:900;cursor:pointer}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <a class="back" href="index.html">← Babavance</a>
-    <div class="brand">⚡ <span>REFLEKS ARENASI</span></div>
-    <span style="font-size:12px;font-weight:800;color:#fde68a" id="topRank">4 Mod</span>
-  </div>
+<canvas id="c"></canvas>
 
-  <div class="tabs" id="modeTabs">
-    <button class="tab on" data-m="react" type="button"><b>⚡</b>Işık Hızı</button>
-    <button class="tab" data-m="aim" type="button"><b>🎯</b>Hedef Avı</button>
-    <button class="tab" data-m="num" type="button"><b>🔢</b>Sayı Hafızası</button>
-    <button class="tab" data-m="seq" type="button"><b>🧠</b>Sıra Hafızası</button>
+<div class="hud">
+  <a class="back-btn" href="index.html">← Lobi</a>
+  <div class="pills">
+    <div class="pill" style="color:#38bdf8" id="timePill">⏱️ 45s</div>
+    <div class="pill" style="color:#fbbf24" id="scorePill">0 PUAN</div>
+    <div class="pill" style="color:#4ade80" id="accPill">%100 İSABET</div>
   </div>
-
-  <div class="best-row">
-    <span id="modeTitle">⚡ Işık Hızı (5 Tur Ortalama)</span>
-    <span style="color:#fde047" id="bestLbl">Rekor: —</span>
-  </div>
-
-  <div class="arena" id="arena"></div>
 </div>
 
+<div class="combo" id="comboTxt">⚡ x5 SERİ!</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <h1 id="ovTitle">🎯 3D REFLEKS POLİGONU</h1>
+    <p id="ovDesc">45 saniyede ışıklı 3D hedefleri vur! Mavi hedefler +20, hızlı Altın hedefler +50 puan verir. Kırmızı tuzak hedeflere dokunma!</p>
+    <button class="start-btn" id="startBtn">POLİGONA GİR</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-let AC = null;
-function beep(f, d=.08, t='sine', v=.07){
-  try{
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const o = AC.createOscillator(), g = AC.createGain();
-    o.type = t; o.frequency.value = f;
-    g.gain.setValueAtTime(v, AC.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d);
-    o.connect(g); g.connect(AC.destination);
-    o.start(); o.stop(AC.currentTime + d);
-  }catch(_){}
+if(typeof THREE==='undefined'){
+  document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
 }
-
-function getBests(){
-  try{ return JSON.parse(localStorage.getItem('bv_refleks_best') || '{}'); }catch(_){ return {}; }
-}
-function setBest(k, val, lowerIsBetter=false){
-  const b = getBests();
-  if(b[k] === undefined || (lowerIsBetter ? val < b[k] : val > b[k])){
-    b[k] = val;
-    try{ localStorage.setItem('bv_refleks_best', JSON.stringify(b)); }catch(_){}
-    return true;
-  }
-  return false;
-}
-function sendFinish(modeName, score, win){
-  try{
-    if(window.parent && window.parent !== window){
-      window.parent.postMessage({type:'bv_finish', game:`Refleks: ${modeName}`, score, win}, '*');
-    }
-  }catch(_){}
-}
-
-const arena = document.getElementById('arena');
-let curMode = 'react', activeTimer = null;
-
-function clearTimers(){
-  if(activeTimer){ clearTimeout(activeTimer); clearInterval(activeTimer); activeTimer = null; }
-  arena.className = 'arena';
-  arena.onclick = null;
-}
-
-function updateBestBar(){
-  const b = getBests();
-  const map = {
-    react: ['⚡ Işık Hızı (5 Tur Ortalama)', b.react ? `${b.react} ms` : '—'],
-    aim: ['🎯 Hedef Avı (20 Hedef)', b.aim ? `${b.aim} ms/hedef` : '—'],
-    num: ['🔢 Sayı Hafızası', b.num ? `Seviye ${b.num}` : '—'],
-    seq: ['🧠 Sıra Hafızası (3×3)', b.seq ? `Seviye ${b.seq}` : '—']
-  };
-  document.getElementById('modeTitle').textContent = map[curMode][0];
-  document.getElementById('bestLbl').textContent = `Rekor: ${map[curMode][1]}`;
-}
-
-function selectMode(m){
-  curMode = m;
-  clearTimers();
-  document.querySelectorAll('#modeTabs .tab').forEach(b => b.classList.toggle('on', b.dataset.m === m));
-  updateBestBar();
-  if(m === 'react') showReactIntro();
-  else if(m === 'aim') showAimIntro();
-  else if(m === 'num') showNumIntro();
-  else showSeqIntro();
-}
-
-// === MODE 1: REACTION TIME ===
-let rScores = [], rState = 'idle', rGoAt = 0;
-function showReactIntro(){
-  rScores = []; rState = 'idle';
-  arena.innerHTML = `<div class="big-em">⚡</div><div class="big-txt">Işık Hızı Testi</div><div class="sub-txt">Ekran <b>KIRMIZI</b> iken bekle, <b>YEŞİL</b> olduğu an tıkla! 5 turun ortalaması skorun olur.</div><button class="btn" id="rStartBtn" type="button">🚀 Başla</button>`;
-  document.getElementById('rStartBtn').onclick = () => startReactRound();
-}
-function startReactRound(){
-  clearTimers();
-  rState = 'wait';
-  arena.className = 'arena wait';
-  arena.innerHTML = `<div class="hud-strip"><span>Tur ${rScores.length+1} / 5</span><span>${rScores.length ? 'Ort: '+Math.round(rScores.reduce((a,b)=>a+b,0)/rScores.length)+' ms' : ''}</span></div><div class="big-em">🔴</div><div class="big-txt">YEŞİLİ BEKLE...</div><div class="sub-txt">Erken basma!</div>`;
-  const delay = 1400 + Math.random() * 2600;
-  activeTimer = setTimeout(() => {
-    rState = 'go'; rGoAt = performance.now();
-    arena.className = 'arena go';
-    arena.innerHTML = `<div class="hud-strip"><span>Tur ${rScores.length+1} / 5</span><span>ŞİMDİ!</span></div><div class="big-em">🟢</div><div class="big-txt">BAS!!</div>`;
-    beep(880, .09, 'triangle', .08);
-  }, delay);
-
-  arena.onclick = () => {
-    if(rState === 'wait'){
-      clearTimers(); rState = 'early';
-      arena.className = 'arena info';
-      beep(200, .2, 'sawtooth', .07);
-      arena.innerHTML = `<div class="big-em">😅</div><div class="big-txt">Erken Bastın!</div><div class="sub-txt">Yeşil yanmadan tıkladın. Tekrar denemek için dokun.</div>`;
-      arena.onclick = () => startReactRound();
-    } else if(rState === 'go'){
-      const ms = Math.max(80, Math.round(performance.now() - rGoAt));
-      rScores.push(ms); rState = 'res';
-      clearTimers(); arena.className = 'arena info';
-      beep(660, .09, 'sine', .07);
-      if(rScores.length >= 5){
-        const avg = Math.round(rScores.reduce((a,b)=>a+b,0)/rScores.length);
-        const isNew = setBest('react', avg, true);
-        updateBestBar();
-        const rank = avg < 210 ? '⚡ Şimşek Hızında Refleks!' : (avg < 270 ? '🔥 Keskin Refleks!' : (avg < 340 ? '👏 Gayet İyi!' : '🐢 Gece 03:00 Uykusu'));
-        const pts = Math.max(90, Math.min(340, 440 - avg));
-        arena.innerHTML = `<div class="big-em">🏆</div><div class="big-txt">${avg} ms</div><div class="rank-badge">${rank}${isNew ? ' · YENİ REKOR!' : ''}</div><div class="sub-txt">Turlar: ${rScores.join('ms · ')}ms</div><button class="btn gold" id="rAgain" type="button">🔄 Tekrar Oyna</button>`;
-        document.getElementById('rAgain').onclick = (e) => { e.stopPropagation(); showReactIntro(); startReactRound(); };
-        sendFinish('Işık Hızı', pts, avg < 300);
-      } else {
-        arena.innerHTML = `<div class="big-em">⚡</div><div class="big-txt">${ms} ms</div><div class="sub-txt">${rScores.length}/5 tamamlandı. Sonraki tur için dokun!</div>`;
-        arena.onclick = () => startReactRound();
+</script>
+<script>
+(function(){
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let actx = null;
+  function sfx(type){
+    try{
+      if(!actx) actx = new AudioCtx();
+      if(actx.state==='suspended') actx.resume();
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.connect(g); g.connect(actx.destination);
+      if(type==='hit'){
+        o.type='triangle'; o.frequency.setValueAtTime(720,now); o.frequency.exponentialRampToValueAtTime(1280,now+0.07);
+        g.gain.setValueAtTime(0.24,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.08);
+        o.start(now); o.stop(now+0.09);
+      } else if(type==='gold'){
+        o.type='sine'; o.frequency.setValueAtTime(880,now); o.frequency.exponentialRampToValueAtTime(1760,now+0.14);
+        g.gain.setValueAtTime(0.3,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.16);
+        o.start(now); o.stop(now+0.18);
+      } else if(type==='bad'){
+        o.type='sawtooth'; o.frequency.setValueAtTime(160,now); o.frequency.exponentialRampToValueAtTime(60,now+0.2);
+        g.gain.setValueAtTime(0.3,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.22);
+        o.start(now); o.stop(now+0.24);
       }
+    }catch(e){}
+  }
+
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x050914);
+  scene.fog = new THREE.FogExp2(0x050914, 0.032);
+
+  const camera = new THREE.PerspectiveCamera(55, window.innerWidth/window.innerHeight, 0.1, 80);
+  camera.position.set(0, 2.2, 12);
+  camera.lookAt(0, 2.0, -4);
+
+  scene.add(new THREE.AmbientLight(0x94a3b8, 0.85));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.3);
+  dl.position.set(6, 12, 10);
+  scene.add(dl);
+
+  // Neon shooting gallery floor & ceiling grid
+  const gridF = new THREE.GridHelper(36, 24, 0x38bdf8, 0x1e293b);
+  gridF.position.y = -2.2;
+  scene.add(gridF);
+  const gridC = new THREE.GridHelper(36, 24, 0x6366f1, 0x1e293b);
+  gridC.position.y = 7.2;
+  scene.add(gridC);
+
+  // Shared bullseye geometry & textures
+  function makeTargetTex(col1, col2){
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const x = c.getContext('2d');
+    x.fillStyle = col1; x.beginPath(); x.arc(128,128,128,0,Math.PI*2); x.fill();
+    x.fillStyle = '#ffffff'; x.beginPath(); x.arc(128,128,88,0,Math.PI*2); x.fill();
+    x.fillStyle = col2; x.beginPath(); x.arc(128,128,50,0,Math.PI*2); x.fill();
+    x.fillStyle = '#ffffff'; x.beginPath(); x.arc(128,128,18,0,Math.PI*2); x.fill();
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+
+  const targetGeo = new THREE.CylinderGeometry(1.05, 1.05, 0.24, 24);
+  targetGeo.rotateX(Math.PI/2);
+  const MATS = {
+    cyan: new THREE.MeshStandardMaterial({map:makeTargetTex('#0284c7','#38bdf8'), emissive:0x0284c7, emissiveIntensity:0.35, roughness:0.25}),
+    gold: new THREE.MeshStandardMaterial({map:makeTargetTex('#d97706','#fbbf24'), emissive:0xd97706, emissiveIntensity:0.55, roughness:0.2}),
+    red:  new THREE.MeshStandardMaterial({map:makeTargetTex('#991b1b','#ef4444'), emissive:0x991b1b, emissiveIntensity:0.45, roughness:0.3})
+  };
+  const sparkGeo = new THREE.BoxGeometry(0.18,0.18,0.18);
+  const SPARK_MATS = {
+    cyan: new THREE.MeshBasicMaterial({color:0x38bdf8}),
+    gold: new THREE.MeshBasicMaterial({color:0xfbbf24}),
+    red:  new THREE.MeshBasicMaterial({color:0xef4444})
+  };
+
+  let targets = [], sparks = [];
+  let state = 'menu', score = 0, timeLeft = 45, clicks = 0, hits = 0, streak = 0, spawnT = 0.2;
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+
+  const timePill = document.getElementById('timePill');
+  const scorePill = document.getElementById('scorePill');
+  const accPill = document.getElementById('accPill');
+  const comboTxt = document.getElementById('comboTxt');
+  const overlay = document.getElementById('overlay');
+
+  function updateHUD(){
+    timePill.textContent = '⏱️ ' + Math.ceil(timeLeft) + 's';
+    scorePill.textContent = score + ' PUAN';
+    const acc = clicks > 0 ? Math.round((hits/clicks)*100) : 100;
+    accPill.textContent = `%${acc} İSABET`;
+  }
+
+  function showCombo(n){
+    comboTxt.textContent = `⚡ x${n} SERİ!`;
+    comboTxt.classList.add('show');
+    setTimeout(()=>comboTxt.classList.remove('show'), 650);
+  }
+
+  function spawnBurst(pos, type){
+    for(let i=0;i<10;i++){
+      const m = new THREE.Mesh(sparkGeo, SPARK_MATS[type]);
+      m.position.copy(pos);
+      scene.add(m);
+      sparks.push({mesh:m, vx:(Math.random()-0.5)*10, vy:(Math.random()-0.5)*10, vz:(Math.random()-0.5)*6, life:0.38});
     }
-  };
-}
+  }
 
-// === MODE 2: AIM TRAINER ===
-let aimLeft = 20, aimStart = 0, aimClicks = 0, aimHits = 0;
-function showAimIntro(){
-  arena.innerHTML = `<div class="big-em">🎯</div><div class="big-txt">Hedef Avı</div><div class="sub-txt">Ekranda beliren <b>20 neon hedefi</b> en hızlı şekilde vur!</div><button class="btn" id="aStart" type="button">🎯 Başla</button>`;
-  document.getElementById('aStart').onclick = () => startAim();
-}
-function startAim(){
-  clearTimers();
-  aimLeft = 20; aimClicks = 0; aimHits = 0; aimStart = performance.now();
-  arena.innerHTML = `<div class="hud-strip"><span id="aRem">Kalan: 20</span><span id="aAcc">İsabet: %100</span></div>`;
-  arena.onclick = () => { aimClicks++; updateAimHud(); };
-  spawnTarget();
-}
-function updateAimHud(){
-  const r = document.getElementById('aRem'), a = document.getElementById('aAcc');
-  if(r) r.textContent = `Kalan: ${aimLeft}`;
-  if(a) a.textContent = `İsabet: %${aimClicks ? Math.min(100, Math.round(aimHits/aimClicks*100)) : 100}`;
-}
-function spawnTarget(){
-  const old = arena.querySelector('.target'); if(old) old.remove();
-  const t = document.createElement('div');
-  t.className = 'target';
-  const pad = 48;
-  const w = arena.clientWidth || 340, h = arena.clientHeight || 340;
-  t.style.left = `${pad + Math.random() * Math.max(40, w - pad*2)}px`;
-  t.style.top = `${56 + Math.random() * Math.max(40, h - 104)}px`;
-  t.onpointerdown = (e) => {
-    e.stopPropagation();
-    aimClicks++; aimHits++; aimLeft--;
-    beep(740 + (20-aimLeft)*18, .06, 'triangle', .06);
-    updateAimHud();
-    if(aimLeft <= 0){
-      const total = performance.now() - aimStart;
-      const avg = Math.round(total / 20);
-      const acc = Math.min(100, Math.round(aimHits / Math.max(1, aimClicks) * 100));
-      clearTimers();
-      const isNew = setBest('aim', avg, true);
-      updateBestBar();
-      const rank = avg < 380 ? '🎯 Keskin Nişancı!' : (avg < 520 ? '🔥 Hızlı Bilek!' : '👏 Isınma Turu');
-      const pts = Math.max(100, Math.min(350, Math.round(580 - avg * 0.6)));
-      arena.innerHTML = `<div class="big-em">🎯</div><div class="big-txt">${avg} ms / hedef</div><div class="rank-badge">${rank}${isNew?' · YENİ REKOR!':''}</div><div class="sub-txt">Toplam ${(total/1000).toFixed(2)}s · İsabet %${acc}</div><button class="btn gold" id="aAgain" type="button">🔄 Tekrar Vur</button>`;
-      document.getElementById('aAgain').onclick = () => startAim();
-      sendFinish('Hedef Avı', pts, avg < 550);
-    } else spawnTarget();
-  };
-  arena.appendChild(t);
-}
+  function spawnTarget(){
+    if(targets.length >= 6) return;
+    const r = Math.random();
+    const type = r < 0.18 ? 'red' : (r < 0.36 ? 'gold' : 'cyan');
+    const m = new THREE.Mesh(targetGeo, MATS[type]);
+    const spreadX = window.innerWidth < 600 ? 4.4 : 7.5;
+    m.position.set((Math.random()-0.5)*spreadX*2, Math.random()*4.6 - 0.2, -2 - Math.random()*5);
+    const sc = type==='gold' ? 0.78 : 1.0;
+    m.scale.setScalar(0.01);
+    scene.add(m);
+    targets.push({
+      mesh:m, type, targetScale:sc,
+      vx: type==='gold' ? (Math.random()<0.5?-3.2:3.2) : (Math.random()-0.5)*1.2,
+      life: type==='gold' ? 2.1 : 2.9
+    });
+  }
 
-// === MODE 3: NUMBER MEMORY ===
-let nLevel = 1, nCur = '';
-function showNumIntro(){
-  nLevel = 1;
-  arena.innerHTML = `<div class="big-em">🔢</div><div class="big-txt">Sayı Hafızası</div><div class="sub-txt">Ekranda beliren sayıyı aklında tut ve süre bitince doğru yaz. Her tur 1 basamak artar!</div><button class="btn" id="nStart" type="button">🧠 Başla</button>`;
-  document.getElementById('nStart').onclick = () => runNumRound();
-}
-function runNumRound(){
-  clearTimers();
-  const digits = nLevel + 2;
-  nCur = '';
-  for(let i=0;i<digits;i++) nCur += Math.floor(i===0 ? 1+Math.random()*9 : Math.random()*10);
-  const showMs = Math.min(4200, 1300 + digits * 360);
-  arena.innerHTML = `<div class="hud-strip"><span>Seviye ${nLevel}</span><span>${digits} Basamak</span></div><div class="sub-txt">Aklında tut!</div><div class="num-show">${nCur}</div><div class="num-bar"><div class="num-fill" id="nFill"></div></div>`;
-  const fill = document.getElementById('nFill');
-  requestAnimationFrame(() => {
-    if(fill){ fill.style.transition = `width ${showMs}ms linear`; fill.style.width = '0%'; }
+  function startGame(){
+    targets.forEach(t=>scene.remove(t.mesh)); targets=[];
+    score = 0; timeLeft = 45; clicks = 0; hits = 0; streak = 0; spawnT = 0.1;
+    state = 'play';
+    overlay.classList.add('hide');
+    updateHUD();
+  }
+
+  function endGame(){
+    state = 'end';
+    const acc = clicks > 0 ? Math.round((hits/clicks)*100) : 0;
+    try{
+      if(window.parent !== window){
+        window.parent.postMessage({ type:'bv_finish', game:'refleks', title:'3D Refleks Poligonu', score, win: score >= 300 }, '*');
+      }
+    }catch(e){}
+    document.getElementById('ovTitle').textContent = '🎯 SÜRE DOLDU!';
+    document.getElementById('ovDesc').textContent = `Skor: ${score} puan • İsabet Oranı: %${acc} (${hits}/${clicks})`;
+    document.getElementById('startBtn').textContent = 'TEKRAR OYNA';
+    overlay.classList.remove('hide');
+  }
+
+  window.addEventListener('pointerdown', e=>{
+    if(state !== 'play' || e.target.closest('a,button')) return;
+    clicks++;
+    ndc.x = (e.clientX / window.innerWidth) * 2 - 1;
+    ndc.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(ndc, camera);
+    const meshes = targets.map(t=>t.mesh);
+    const isect = raycaster.intersectObjects(meshes, false);
+    if(isect.length > 0){
+      const hitMesh = isect[0].object;
+      const idx = targets.findIndex(t=>t.mesh===hitMesh);
+      if(idx !== -1){
+        const t = targets[idx];
+        spawnBurst(t.mesh.position, t.type);
+        scene.remove(t.mesh);
+        targets.splice(idx,1);
+        if(t.type === 'red'){
+          score = Math.max(0, score - 35);
+          streak = 0;
+          sfx('bad');
+        } else {
+          hits++;
+          streak++;
+          const pts = (t.type === 'gold' ? 50 : 20) + Math.min(30, streak*3);
+          score += pts;
+          sfx(t.type === 'gold' ? 'gold' : 'hit');
+          if(streak >= 4) showCombo(streak);
+        }
+      }
+    } else {
+      streak = 0;
+    }
+    updateHUD();
   });
-  activeTimer = setTimeout(() => {
-    arena.innerHTML = `<div class="hud-strip"><span>Seviye ${nLevel}</span><span>Sayı neydi?</span></div><div class="big-txt" style="font-size:20px;margin-bottom:10px">Sayıyı Yaz</div><input class="num-inp" id="nInp" type="tel" inputmode="numeric" autocomplete="off" placeholder="..."><br><button class="btn" id="nSub" type="button">✅ Gönder</button>`;
-    const inp = document.getElementById('nInp');
-    inp.focus();
-    const submit = () => {
-      const val = (inp.value || '').trim();
-      if(val === nCur){
-        beep(780, .1, 'triangle', .08);
-        nLevel++;
-        runNumRound();
-      } else {
-        beep(210, .3, 'sawtooth', .08);
-        const reached = Math.max(1, nLevel - 1);
-        const isNew = setBest('num', reached, false);
-        updateBestBar();
-        const rank = reached >= 8 ? '🧠 Süper Bilgisayar!' : (reached >= 5 ? '🔥 Fil Hafızası!' : '👏 Güzel Deneme');
-        const pts = Math.min(350, 80 + reached * 32);
-        arena.innerHTML = `<div class="big-em">🔢</div><div class="big-txt">Seviye ${reached}</div><div class="rank-badge">${rank}${isNew?' · YENİ REKOR!':''}</div><div class="sub-txt">Doğru sayı: <b>${nCur}</b> · Yazdığın: <b>${val || '(boş)'}</b></div><button class="btn gold" id="nAgain" type="button">🔄 Tekrar Dene</button>`;
-        document.getElementById('nAgain').onclick = () => { nLevel = 1; runNumRound(); };
-        sendFinish('Sayı Hafızası', pts, reached >= 4);
+
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let last = performance.now();
+  function loop(now){
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.05, (now - last)/1000);
+    last = now;
+
+    if(state === 'play'){
+      timeLeft -= dt;
+      if(timeLeft <= 0){ timeLeft = 0; updateHUD(); endGame(); }
+      else {
+        spawnT -= dt;
+        if(spawnT <= 0){
+          spawnTarget();
+          spawnT = Math.max(0.32, 0.72 - (45-timeLeft)*0.008);
+        }
+        for(let i=targets.length-1;i>=0;i--){
+          const t = targets[i];
+          t.life -= dt;
+          t.mesh.position.x += t.vx * dt;
+          if(Math.abs(t.mesh.position.x) > 8.5) t.vx = -t.vx;
+          const sc = Math.min(t.targetScale, t.mesh.scale.x + dt*6);
+          t.mesh.scale.setScalar(sc);
+          if(t.life <= 0){ scene.remove(t.mesh); targets.splice(i,1); }
+        }
+        updateHUD();
       }
-    };
-    document.getElementById('nSub').onclick = submit;
-    inp.onkeydown = (e) => { if(e.key === 'Enter') submit(); };
-  }, showMs);
-}
+    }
 
-// === MODE 4: SEQUENCE MEMORY ===
-let sSeq = [], sPos = 0, sCanClick = false;
-function showSeqIntro(){
-  sSeq = []; sPos = 0; sCanClick = false;
-  arena.innerHTML = `<div class="big-em">🧠</div><div class="big-txt">Sıra Hafızası</div><div class="sub-txt">3×3 ızgarada yanan karelerin sırasını izle ve aynen tekrarla!</div><button class="btn" id="sStart" type="button">✨ Başla</button>`;
-  document.getElementById('sStart').onclick = () => startSeq();
-}
-function startSeq(){
-  clearTimers();
-  sSeq = []; sPos = 0;
-  arena.innerHTML = `<div class="hud-strip"><span id="sLvl">Seviye 1</span><span id="sSt">İzle...</span></div><div class="seq-grid" id="sGrid"></div>`;
-  const g = document.getElementById('sGrid');
-  for(let i=0;i<9;i++){
-    const c = document.createElement('div');
-    c.className = 'sq-cell'; c.dataset.i = i;
-    c.onclick = () => tapSeqCell(i, c);
-    g.appendChild(c);
-  }
-  nextSeqRound();
-}
-function nextSeqRound(){
-  sCanClick = false; sPos = 0;
-  sSeq.push(Math.floor(Math.random()*9));
-  const lv = document.getElementById('sLvl'), st = document.getElementById('sSt');
-  if(lv) lv.textContent = `Seviye ${sSeq.length}`;
-  if(st) st.textContent = '👀 Sırayı İzle...';
-  const cells = document.querySelectorAll('.sq-cell');
-  let k = 0;
-  activeTimer = setInterval(() => {
-    if(k >= sSeq.length){
-      clearInterval(activeTimer); activeTimer = null;
-      sCanClick = true;
-      if(st) st.textContent = '👆 Şimdi Senin Sıran!';
-      return;
+    for(let i=sparks.length-1;i>=0;i--){
+      const s = sparks[i];
+      s.life -= dt;
+      s.mesh.position.x += s.vx*dt; s.mesh.position.y += s.vy*dt; s.mesh.position.z += s.vz*dt;
+      s.mesh.scale.setScalar(Math.max(0.01, s.life*2.5));
+      if(s.life <= 0){ scene.remove(s.mesh); sparks.splice(i,1); }
     }
-    const idx = sSeq[k];
-    if(cells[idx]){
-      cells[idx].classList.add('lit');
-      beep(340 + idx * 55, .14, 'sine', .07);
-      setTimeout(() => cells[idx] && cells[idx].classList.remove('lit'), 360);
-    }
-    k++;
-  }, 560);
-}
-function tapSeqCell(i, cell){
-  if(!sCanClick) return;
-  if(i === sSeq[sPos]){
-    cell.classList.add('ok');
-    beep(420 + i * 50, .09, 'triangle', .07);
-    setTimeout(() => cell.classList.remove('ok'), 200);
-    sPos++;
-    if(sPos >= sSeq.length){
-      sCanClick = false;
-      setTimeout(() => nextSeqRound(), 550);
-    }
-  } else {
-    sCanClick = false;
-    cell.classList.add('bad');
-    beep(190, .32, 'sawtooth', .08);
-    const reached = Math.max(1, sSeq.length - 1);
-    const isNew = setBest('seq', reached, false);
-    updateBestBar();
-    const rank = reached >= 9 ? '🧠 Fotoğrafik Hafıza!' : (reached >= 5 ? '🔥 Çok Keskin!' : '👏 İyi Isınma');
-    const pts = Math.min(350, 80 + reached * 28);
-    setTimeout(() => {
-      arena.innerHTML = `<div class="big-em">🧠</div><div class="big-txt">Seviye ${reached}</div><div class="rank-badge">${rank}${isNew?' · YENİ REKOR!':''}</div><div class="sub-txt">${reached} adımlı sırayı hatasız geçtin!</div><button class="btn gold" id="sAgain" type="button">🔄 Tekrar Oyna</button>`;
-      document.getElementById('sAgain').onclick = () => startSeq();
-      sendFinish('Sıra Hafızası', pts, reached >= 4);
-    }, 450);
-  }
-}
 
-document.querySelectorAll('#modeTabs .tab').forEach(b => b.onclick = () => selectMode(b.dataset.m));
-selectMode('react');
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>

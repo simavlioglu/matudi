@@ -201,8 +201,8 @@ function saveName(v) { try { localStorage.setItem("dc_name", v); } catch (e) {} 
 function shuffle(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; }
 
 const PROMPTS = [
-  { cat: "TİKTOK AKIMI", t: "Kuş Teorisi testinde 'Bugün çok tatlı bir kuş gördüm' dediğinde 'Eee bana ne kanka' demek", bias: "red" },
-  { cat: "TİKTOK AKIMI", t: "Gece 03:00'te 'Yarın 06:00 kalkış, soğuk duş, sıfır şeker' deyip öğlen 12'de uyanmak", bias: "green" },
+  { cat: "VİRAL AKIM", t: "Kuş Teorisi testinde 'Bugün çok tatlı bir kuş gördüm' dediğinde 'Eee bana ne kanka' demek", bias: "red" },
+  { cat: "VİRAL AKIM", t: "Gece 03:00'te 'Yarın 06:00 kalkış, soğuk duş, sıfır şeker' deyip öğlen 12'de uyanmak", bias: "green" },
   { cat: "REELS KAOSU", t: "'Bugün biraz dramatik davrandıysam özür dilerim' mesajına 0.1 saniyede 'Alışkınım' yazmak", bias: "red" },
   { cat: "DİSCORD", t: "'Son el win alıp yatıyoruz' deyip 5 maç üst üste kaybedip mikrofona cips yemek", bias: "red" },
   { cat: "FOODTOK", t: "320 TL'lik buzlu matcha alıp 1 yudum içtikten sonra sadece story için taşımak", bias: "red" },
@@ -235,13 +235,57 @@ const PROMPTS = [
   { cat: "SOSYAL MEDYA", t: "Aile WhatsApp grubundaki her güllü günaydın mesajına tek tek kalp atmak", bias: "green" },
   { cat: "ARKADAŞLIK", t: "Buluşma iptal olunca içten içe sevinip pijamayı geri giymek", bias: "beige" },
   { cat: "İLİŞKİ", t: "Kavga ederken eski konuları arşivden çıkarıp tarih saat vererek okumak", bias: "red" }
+,
+
+{ cat:'İlişki', t:'Garsonla her zaman çok nazik konuşup teşekkür ediyor ama masadan kalkarken sandalyeyi düzeltmiyor.', bias:'green' },
+{ cat:'İlişki', t:'İlk buluşmada telefonunu hiç masaya koymadan tamamen seni dinliyor.', bias:'green' },
+{ cat:'İlişki', t:'Buluşmaya 40 dakika geç kalıp "Trafik değil, biraz uzanmıştım" diyor.', bias:'red' },
+{ cat:'İlişki', t:'Arkadaşlarının hepsinin doğum gününü takvimine not edip küçük sürprizler yapıyor.', bias:'green' },
+{ cat:'İlişki', t:'Her tartışmada "Sen zaten hep böyle yapıyorsun" cümlesiyle konuyu kapatıyor.', bias:'red' },
+{ cat:'Arkadaşlık', t:'Yolculukta herkesin sevdiği şarkılardan ortak bir çalma listesi hazırlamış.', bias:'green' },
+{ cat:'Arkadaşlık', t:'Sana "Çok önemli bir şey söyleyeceğim" yazıp 2 gün boyunca mesajlara dönmüyor.', bias:'red' },
+{ cat:'Günlük', t:'Sokak hayvanları için çantasında sürekli küçük bir paket mama taşıyor.', bias:'green' },
+{ cat:'Günlük', t:'Sinema salonunda filmin en sessiz yerinde yüksek sesle yorum yapıyor.', bias:'red' },
+{ cat:'Günlük', t:'Söz verdiği saatte tam dakikasında orada oluyor.', bias:'green' },
+{ cat:'İlişki', t:'Hata yaptığında bahane üretmeden doğrudan "Özür dilerim, haklısın" diyebiliyor.', bias:'green' },
+{ cat:'İlişki', t:'Senin sevdiğin bir hobiyle dalga geçip "Çocukça şeyler" diyor.', bias:'red' },
+{ cat:'Arkadaşlık', t:'Kalabalık ortamda sessiz kalan kişiyi sohbete nazikçe dahil ediyor.', bias:'green' },
+{ cat:'Arkadaşlık', t:'Sadece kendi işi düştüğünde arayıp diğer zamanlar ortadan kayboluyor.', bias:'red' },
+{ cat:'Günlük', t:'Ödünç aldığı kitabı temizce ve küçük bir teşekkür notuyla geri veriyor.', bias:'green' },
+{ cat:'Günlük', t:'Asansörden inenlere yol vermeden hemen içeri dalıyor.', bias:'red' },
+{ cat:'İlişki', t:'Senin küçük başarılarını bile kendi başarısı gibi coşkuyla kutluyor.', bias:'green' },
+{ cat:'İlişki', t:'Eski arkadaşlarını her fırsatta kötüleyip kendisinin hiç suçu olmadığını söylüyor.', bias:'red' },
+{ cat:'Günlük', t:'Müzik dinlerken toplu taşımada kulaklık takmayı asla unutmuyor.', bias:'green' },
+{ cat:'Günlük', t:'Grup yemeğinde ortak hesabı görmezden gelip tam ödeme anında telefonla konuşmaya çıkıyor.', bias:'red' }
+
 ];
 
 const BOT_NAMES = ["İlişki Uzmanı Ece", "Toksik Kadir", "Geyikçi Berk", "Dobra Zeliha"];
 let mode = "lobby", soloMode = false, myName = loadName(), joinCode = "", S = null;
 
+function pickFreshDeck(count) {
+  const all = PROMPTS.map((_, i) => i);
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem("bv_redflag_seen") || "[]"); } catch (e) {}
+  if (!Array.isArray(seen)) seen = [];
+  const seenSet = new Set(seen);
+  const unseen = shuffle(all.filter(i => !seenSet.has(i)));
+  let picked;
+  if (unseen.length >= count) {
+    picked = unseen.slice(0, count);
+    seen = [...seen, ...picked];
+  } else {
+    const restPool = shuffle(all.filter(i => !unseen.includes(i)));
+    const extra = restPool.slice(0, Math.max(0, count - unseen.length));
+    picked = [...unseen, ...extra];
+    seen = extra.slice();
+  }
+  try { localStorage.setItem("bv_redflag_seen", JSON.stringify(seen)); } catch (e) {}
+  return picked;
+}
+
 function makeGameState(players) {
-  const deck = shuffle(PROMPTS.map((_, i) => i)).slice(0, 10);
+  const deck = pickFreshDeck(10);
   return {
     phase: "vote", // vote | reveal | final
     round: 1, totalRounds: 10, deck, promptIdx: deck[0],

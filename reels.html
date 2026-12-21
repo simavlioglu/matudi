@@ -313,12 +313,12 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
     },
     {
       cat:'Delulu', grad:'linear-gradient(155deg,#7e22ce,#db2777)', em:'🐦',
-      tag:'TİKTOK AKIMI · KUŞ TEORİSİ',
+      tag:'VİRAL AKIM · KUŞ TEORİSİ',
       title:'Sevgiline / arkadaşına "Bugün çok tatlı bir kuş gördüm" testi',
       body:'Eğer "Nasıl bir kuştu, fotoğrafını çektin mi?" derse yeşil bayrak 💚. Eğer "Eee bana ne kanka" derse direkt KIRMIZI BAYRAK 🚩.',
       q:['💚 Fotoğrafını İsterim', '🚩 "Kuş İşte Kanka" Derim'],
       res:['Green Flag kralı! İlişki gurusu Aura +400 💚', 'En azından dürüstsün ama Keşfet jürisi seni yaktı 😂'],
-      creator:'@kusteorisi_tr', tags:'#kuşteorisi #redflag #tiktokakım #ilişki', audio:'Orijinal Ses — Lo-Fi Kuş Cıvıltısı',
+      creator:'@kusteorisi_tr', tags:'#kuşteorisi #redflag #trendakım #ilişki', audio:'Orijinal Ses — Lo-Fi Kuş Cıvıltısı',
       likes:53900,
       comments:[
         {u:'@irem.x', t:'Denedim "martıysa simit atsaydın" dedi geçer not mu?'},
@@ -547,7 +547,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
     document.getElementById('repEm').textContent = em;
     document.getElementById('repTitle').textContent = title;
     document.getElementById('repDesc').textContent = `${desc} Toplam Aura Puanın: ${aura >= 0 ? '+'+aura : aura} · Beğenilen Reels: ${likedSet.size}`;
-    document.getElementById('repModal').classList.add('open');
+    document.getElementById('repModal').classList.add('open'); if(window.__bvFxBurst) window.__bvFxBurst('#34d399'); try{window.parent.postMessage({type:'bv_finish',game:'reels',title:'Keşfet Kaydır',score:Math.max(50,typeof aura==='number'?aura:100),win:true},'*');}catch(_){}
   }
 
   document.getElementById('tabReport').onclick = openReport;
@@ -569,5 +569,52 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
   buildFeed();
 })();
 </script>
+
+<canvas id="fxCv" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999"></canvas>
+<script>
+(function(){
+  let actx=null;
+  function beep(f,d,t='triangle',v=0.08,dl=0){
+    try{
+      if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+      if(actx.state==='suspended') actx.resume().catch(()=>{});
+      const now=actx.currentTime+dl, o=actx.createOscillator(), g=actx.createGain();
+      o.type=t; o.frequency.setValueAtTime(f,now);
+      g.gain.setValueAtTime(0.001,now);
+      g.gain.exponentialRampToValueAtTime(v,now+0.01);
+      g.gain.exponentialRampToValueAtTime(0.001,now+d);
+      o.connect(g); g.connect(actx.destination);
+      o.start(now); o.stop(now+d+0.02);
+    }catch(_){}
+  }
+  const cv=document.getElementById('fxCv'), ctx=cv.getContext('2d');
+  const pts=[];
+  function rsz(){ cv.width=innerWidth; cv.height=innerHeight; }
+  addEventListener('resize',rsz); rsz();
+  window.__bvFxBurst=function(col='#fbbf24'){
+    beep(523,0.12,'triangle',0.1,0); beep(659,0.12,'triangle',0.1,0.06); beep(784,0.16,'triangle',0.11,0.12);
+    for(let i=0;i<38;i++){
+      const a=Math.random()*Math.PI*2, sp=2.5+Math.random()*6;
+      pts.push({x:cv.width/2,y:cv.height*0.45,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-3,life:1,col});
+    }
+  };
+  document.addEventListener('click',e=>{
+    if(e.target && e.target.closest('button')) beep(540+Math.random()*120,0.045,'sine',0.045);
+  });
+  (function loop(){
+    requestAnimationFrame(loop);
+    if(!pts.length){ ctx.clearRect(0,0,cv.width,cv.height); return; }
+    ctx.clearRect(0,0,cv.width,cv.height);
+    for(let i=pts.length-1;i>=0;i--){
+      const p=pts[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=0.18; p.life-=0.02;
+      ctx.globalAlpha=Math.max(0,p.life); ctx.fillStyle=p.col;
+      ctx.fillRect(p.x,p.y,7,7);
+      if(p.life<=0) pts.splice(i,1);
+    }
+    ctx.globalAlpha=1;
+  })();
+})();
+</script>
+
 </body>
 </html>

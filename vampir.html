@@ -691,7 +691,7 @@ function render(st) {
   } else if (st.phase === "over") {
     $("#phaseTitle").textContent = st.winner === "koylu" ? "🏆 KÖYLÜLER KAZANDI!" : "🧛 VAMPİRLER KAZANDI!";
     $("#phaseSub").textContent = "Tüm roller açıldı!";
-    if (!confettiDone) { confettiDone = true; launchConfetti(); }
+    if (!confettiDone) { confettiDone = true; launchConfetti(); try{window.parent.postMessage({type:"bv_finish",game:"vampir",title:"Vampir Köylü",score:160,win:true},"*");}catch(_){} }
   }
 
   // Can I act?

@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>3D Yalancı Masası — Babavance</title>
+<style>
+  :root{
+    --bg:#090912;--panel:rgba(16,16,32,.88);--line:rgba(255,255,255,.12);
+    --gold:#fbbf24;--red:#f43f5e;--green:#10b981;--amber:#f59e0b;--text:#f8fafc;--muted:#94a3b8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  #c3d{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+  .hud-top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 8px;pointer-events:none}
+  .hud-top>*{pointer-events:auto}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;color:var(--text);text-decoration:none;cursor:pointer;transition:.14s}
+  .pill:active{transform:scale(.95)}
+  .pill.gold{border-color:rgba(251,191,36,.5);color:#fde68a}
+
+  /* Seats */
+  .seats{position:fixed;inset:0;pointer-events:none;z-index:15}
+  .seat{position:absolute;transform:translate(-50%,-50%);background:rgba(14,14,28,.88);backdrop-filter:blur(10px);border:1.5px solid var(--line);border-radius:14px;padding:6px 11px;min-width:102px;text-align:center;transition:.2s}
+  .seat.active{border-color:var(--gold);box-shadow:0 0 22px rgba(251,191,36,.48);transform:translate(-50%,-50%) scale(1.06)}
+  .seat .sn{font-size:11px;font-weight:800}
+  .seat .sc{font-size:13px;font-weight:900;color:#fde68a;margin-top:1px}
+  .seat .sa{font-size:10px;font-weight:800;color:#cbd5e1;margin-top:2px}
+  #seat1{top:38%;left:13%}
+  #seat2{top:14%;left:50%}
+  #seat3{top:38%;left:87%}
+  @media(max-width:600px){ #seat1{top:32%;left:17%} #seat3{top:32%;left:83%} }
+
+  /* Claim Banner */
+  .claim-bar{position:fixed;top:24%;left:50%;transform:translateX(-50%);z-index:22;background:rgba(16,16,32,.92);border:1.5px solid rgba(251,191,36,.55);border-radius:16px;padding:9px 18px;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.55);max-width:88vw}
+  .claim-bar b{display:block;font-size:15px;color:#fde68a}
+  .claim-bar span{font-size:12px;color:#cbd5e1;font-weight:700}
+
+  /* Bottom Controls & Hand */
+  .bot-hud{position:fixed;bottom:0;left:0;right:0;z-index:22;padding:8px 10px max(12px,env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(9,9,18,.94) 28%,rgba(9,9,18,.99));display:flex;flex-direction:column;align-items:center;gap:8px}
+  .act-row{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:540px;flex-wrap:wrap}
+  .abtn{border:none;border-radius:12px;padding:10px 16px;font-size:13px;font-weight:900;color:#fff;cursor:pointer;transition:.14s;display:inline-flex;align-items:center;gap:6px}
+  .abtn:active{transform:scale(.95)}
+  .abtn:disabled{opacity:.36;cursor:not-allowed}
+  .abtn-play{background:linear-gradient(135deg,#10b981,#047857)}
+  .abtn-liar{background:linear-gradient(135deg,#f43f5e,#be123c);box-shadow:0 0 20px rgba(244,63,94,.5)}
+  .abtn-pass{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}
+
+  .hand-scroll{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;max-width:100%;padding:12px 12px 4px;scrollbar-width:none}
+  .hand-scroll::-webkit-scrollbar{display:none}
+  .hcard{flex:0 0 auto;width:54px;height:78px;border-radius:10px;background:#fff;color:#0f172a;border:2px solid #e2e8f0;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;font-weight:900;cursor:pointer;transition:.16s;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+  .hcard.red{color:#e11d48}
+  .hcard.sel{transform:translateY(-14px);border-color:var(--gold);box-shadow:0 12px 24px rgba(251,191,36,.55)}
+  .hcard.match{border-color:#10b981}
+  .hcard .rk{font-size:15px;line-height:1}
+  .hcard .su{font-size:22px;align-self:center;line-height:1}
+
+  .modal-bg{position:fixed;inset:0;z-index:40;background:rgba(6,6,14,.85);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal-bg.hide{display:none}
+  .modal{width:100%;max-width:400px;background:linear-gradient(160deg,#1a1732,#0e0d1d);border:1px solid rgba(251,191,36,.32);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+  .modal h1{font-size:24px;font-weight:900;margin-bottom:8px;background:linear-gradient(90deg,#fde68a,#fb7185);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .modal p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px}
+  .btn-main{width:100%;border:none;border-radius:14px;padding:13px;font-size:15px;font-weight:900;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#111;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c3d"></canvas>
+
+<div class="hud-top">
+  <a class="pill" href="index.html">← Lobi</a>
+  <div style="display:flex;gap:6px;align-items:center">
+    <div class="pill gold">🎯 İstenen: <span id="reqRank">A</span></div>
+    <div class="pill">🃏 Yığın: <span id="pileCnt">0</span></div>
+  </div>
+  <div style="display:flex;gap:6px">
+    <button class="pill" id="btnCam">🎥</button>
+    <button class="pill" id="btnSfx">🔊</button>
+  </div>
+</div>
+
+<div class="seats">
+  <div class="seat" id="seat1"><div class="sn">Bora</div><div class="sc" id="sc1">13 kart</div><div class="sa" id="sa1">Blöfçü</div></div>
+  <div class="seat" id="seat2"><div class="sn">Ece</div><div class="sc" id="sc2">13 kart</div><div class="sa" id="sa2">Temkinli</div></div>
+  <div class="seat" id="seat3"><div class="sn">Tuna</div><div class="sc" id="sc3">13 kart</div><div class="sa" id="sa3">Keskin Göz</div></div>
+</div>
+
+<div class="claim-bar">
+  <b id="claimTitle">3D Yalancı Masası</b>
+  <span id="claimSub">Doğruyu söyle ya da blöf yap — yakalanma!</span>
+</div>
+
+<div class="bot-hud">
+  <div class="act-row" id="actRow"></div>
+  <div class="hand-scroll" id="myHand"></div>
+</div>
+
+<div class="modal-bg" id="startModal">
+  <div class="modal">
+    <div style="font-size:48px;margin-bottom:6px">🤥</div>
+    <h1>3D Yalancı Masası</h1>
+    <p>Sıradaki kart değerini (A → 2 → 3 ... → K) kapalı olarak masaya at. Elinde yoksa blöf yap! Rakiplerin yalan attığını düşünüyorsan <b>YALANCI!</b> butonuna basıp kartları 3D açtır.</p>
+    <button class="btn-main" id="btnStart">Masaya Otur ve Başla</button>
+  </div>
+</div>
+
+<div class="modal-bg hide" id="endModal">
+  <div class="modal">
+    <div style="font-size:48px;margin-bottom:6px" id="endIco">🏆</div>
+    <h1 id="endTitle">Kazandın!</h1>
+    <p id="endDesc">Elindeki tüm kartları bitirdin.</p>
+    <button class="btn-main" id="btnAgain">Yeni Masa Aç</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if(typeof THREE==='undefined'){
+  document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+}
+</script>
+<script>
+(function(){
+'use strict';
+
+/* ===== AUDIO ===== */
+let actx=null, sfxOn=true;
+function ensureAudio(){
+  if(!actx) try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  if(actx && actx.state==='suspended') actx.resume().catch(()=>{});
+}
+function beep(f,d,t='triangle',v=.11,dl=0){
+  if(!sfxOn) return;
+  ensureAudio(); if(!actx) return;
+  const now=actx.currentTime+dl;
+  const o=actx.createOscillator(), g=actx.createGain();
+  o.type=t; o.frequency.setValueAtTime(f,now);
+  g.gain.setValueAtTime(.001,now);
+  g.gain.exponentialRampToValueAtTime(v,now+.01);
+  g.gain.exponentialRampToValueAtTime(.001,now+d);
+  o.connect(g); g.connect(actx.destination);
+  o.start(now); o.stop(now+d+.02);
+}
+function sfxCard(){ beep(480,.07,'sine',.09); }
+function sfxAlert(){ beep(620,.12,'sawtooth',.12); beep(420,.16,'sawtooth',.11,.08); }
+function sfxTruth(){ [523,659,784].forEach((f,i)=>beep(f,.12,'triangle',.11,i*.06)); }
+function sfxWin(){ [523,659,784,1046].forEach((f,i)=>beep(f,.18,'triangle',.13,i*.07)); }
+
+/* ===== DECK ===== */
+const SUITS=['♠','♥','♦','♣'];
+const RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+function makeDeck(){
+  const d=[];
+  for(const s of SUITS) for(let i=0;i<RANKS.length;i++) d.push({r:RANKS[i], ri:i, s, red:(s==='♥'||s==='♦')});
+  for(let i=d.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [d[i],d[j]]=[d[j],d[i]];
+  }
+  return d;
+}
+
+/* ===== THREE.JS 3D SCENE ===== */
+let scene, camera, renderer, ringMat, pileGroup, revealGroup, fxGroup;
+let camIdx=0;
+const CAMS=[
+  {pos:[0,8.2,9.4], look:[0,0.2,-0.2]},
+  {pos:[0,12.2,4.4], look:[0,0,-0.2]},
+  {pos:[6.8,7.2,8.0], look:[0,0.2,-0.2]}
+];
+const camTarget=new THREE.Vector3(...CAMS[0].pos);
+const lookTarget=new THREE.Vector3(...CAMS[0].look);
+const curLook=new THREE.Vector3(...CAMS[0].look);
+let ringColorTarget=new THREE.Color(0xfbbf24);
+const anims=[], particles=[], texCache={};
+let backTex=null;
+
+function getBackTex(){
+  if(backTex) return backTex;
+  const cv=document.createElement('canvas'); cv.width=160; cv.height=228;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#f8fafc'; ctx.fillRect(0,0,160,228);
+  ctx.fillStyle='#991b1b'; ctx.fillRect(10,10,140,208);
+  ctx.strokeStyle='#fbbf24'; ctx.lineWidth=4; ctx.strokeRect(18,18,124,192);
+  ctx.fillStyle='#fde68a'; ctx.font='900 44px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('?',80,114);
+  backTex=new THREE.CanvasTexture(cv);
+  return backTex;
+}
+function getFaceTex(card){
+  const k=card.r+card.s;
+  if(texCache[k]) return texCache[k];
+  const cv=document.createElement('canvas'); cv.width=160; cv.height=228;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,160,228);
+  ctx.strokeStyle='#cbd5e1'; ctx.lineWidth=6; ctx.strokeRect(4,4,152,220);
+  ctx.fillStyle=card.red?'#e11d48':'#0f172a';
+  ctx.font='900 34px system-ui,sans-serif'; ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText(card.r,14,14);
+  ctx.font='72px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(card.s,80,122);
+  const t=new THREE.CanvasTexture(cv);
+  texCache[k]=t; return t;
+}
+
+function init3D(){
+  const canvas=document.getElementById('c3d');
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x090912);
+  scene.fog=new THREE.FogExp2(0x090912,0.032);
+
+  camera=new THREE.PerspectiveCamera(45,window.innerWidth/window.innerHeight,0.1,80);
+  camera.position.copy(camTarget);
+
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+
+  scene.add(new THREE.AmbientLight(0xd8d4ff,0.68));
+  const spot=new THREE.SpotLight(0xfff1cc,1.5,35,Math.PI/3,0.45,1);
+  spot.position.set(0,12,2); scene.add(spot);
+
+  // Octagonal felt table
+  const table=new THREE.Mesh(
+    new THREE.CylinderGeometry(5.1,5.3,0.4,8),
+    new THREE.MeshStandardMaterial({color:0x134e3a,roughness:.8})
+  );
+  table.position.y=-0.2; scene.add(table);
+
+  const rail=new THREE.Mesh(
+    new THREE.TorusGeometry(5.15,0.34,12,8),
+    new THREE.MeshStandardMaterial({color:0x3b1d12,roughness:.38,metalness:.2})
+  );
+  rail.rotation.x=Math.PI/2; rail.position.y=0.1; scene.add(rail);
+
+  ringMat=new THREE.MeshStandardMaterial({color:0xfbbf24,emissive:0xfbbf24,emissiveIntensity:.75,roughness:.3});
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.3,0.08,12,48),ringMat);
+  ring.rotation.x=Math.PI/2; ring.position.y=0.05; scene.add(ring);
+
+  pileGroup=new THREE.Group(); scene.add(pileGroup);
+  revealGroup=new THREE.Group(); scene.add(revealGroup);
+  fxGroup=new THREE.Group(); scene.add(fxGroup);
+
+  window.addEventListener('resize',()=>{
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+  animate();
+}
+
+const SEAT_3D=[[0,0.4,3.8],[-4.2,0.4,0],[0,0.4,-3.8],[4.2,0.4,0]];
+
+function throwCards3D(count, fromSeat){
+  const sp=SEAT_3D[fromSeat]||[0,0.4,3.8];
+  const geo=new THREE.BoxGeometry(0.95,0.025,1.35);
+  const side=new THREE.MeshStandardMaterial({color:0xe2e8f0});
+  const back=new THREE.MeshStandardMaterial({map:getBackTex(),roughness:.4});
+  for(let i=0;i<count;i++){
+    if(pileGroup.children.length>24) pileGroup.remove(pileGroup.children[0]);
+    const m=new THREE.Mesh(geo,[side,side,back,back,side,side]);
+    m.position.set(sp[0],sp[1],sp[2]);
+    pileGroup.add(m);
+    const ty=0.06+pileGroup.children.length*0.025;
+    anims.push({
+      m, from:m.position.clone(),
+      to:new THREE.Vector3((Math.random()-.5)*0.45, ty, (Math.random()-.5)*0.45),
+      rotY:(Math.random()-.5)*0.8, t:-i*0.18
+    });
+  }
+}
+
+function showReveal3D(cards){
+  while(revealGroup.children.length) revealGroup.remove(revealGroup.children[0]);
+  const geo=new THREE.BoxGeometry(1.05,0.03,1.48);
+  const side=new THREE.MeshStandardMaterial({color:0xf1f5f9});
+  cards.forEach((c,i)=>{
+    const top=new THREE.MeshStandardMaterial({map:getFaceTex(c),roughness:.3});
+    const m=new THREE.Mesh(geo,[side,side,top,side,side,side]);
+    m.position.set((i-(cards.length-1)/2)*1.25, 1.35, 0.2);
+    m.rotation.x=0.35;
+    revealGroup.add(m);
+  });
+  setTimeout(()=>{ while(revealGroup.children.length) revealGroup.remove(revealGroup.children[0]); }, 2100);
+}
+
+function burstFX(hex){
+  const geo=new THREE.BoxGeometry(0.14,0.14,0.14);
+  for(let i=0;i<32;i++){
+    const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:hex}));
+    m.position.set(0,0.8,0); fxGroup.add(m);
+    const a=Math.random()*Math.PI*2, sp=2.2+Math.random()*3.5;
+    particles.push({m,vx:Math.cos(a)*sp,vy:3+Math.random()*3.2,vz:Math.sin(a)*sp,life:1.1});
+  }
+}
+
+let lastT=performance.now();
+function animate(){
+  requestAnimationFrame(animate);
+  const now=performance.now();
+  const dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
+
+  camera.position.lerp(camTarget,1-Math.exp(-5*dt));
+  curLook.lerp(lookTarget,1-Math.exp(-5*dt));
+  camera.lookAt(curLook);
+  if(ringMat){
+    ringMat.color.lerp(ringColorTarget,1-Math.exp(-6*dt));
+    ringMat.emissive.lerp(ringColorTarget,1-Math.exp(-6*dt));
+  }
+  for(let i=anims.length-1;i>=0;i--){
+    const a=anims[i];
+    a.t+=dt/0.35;
+    if(a.t<0) continue;
+    const u=Math.min(1,a.t), e=1-Math.pow(1-u,3);
+    a.m.position.lerpVectors(a.from,a.to,e);
+    a.m.position.y+=Math.sin(u*Math.PI)*1.2;
+    a.m.rotation.y=a.rotY*e;
+    if(u>=1) anims.splice(i,1);
+  }
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.life-=dt; p.vy-=8.5*dt;
+    p.m.position.x+=p.vx*dt; p.m.position.y+=p.vy*dt; p.m.position.z+=p.vz*dt;
+    p.m.scale.setScalar(Math.max(0.01,p.life));
+    if(p.life<=0){ fxGroup.remove(p.m); particles.splice(i,1); }
+  }
+  renderer.render(scene,camera);
+}
+
+/* ===== GAME ENGINE ===== */
+const NAMES=['Sen','Bora','Ece','Tuna'];
+let st={
+  hands:[[],[],[],[]], pile:[], turn:0, rankIdx:0,
+  lastPlay:null, selected:new Set(), waitingChallenge:false,
+  running:false, caughtCount:0, bluffSurvived:0
+};
+
+function sortHand(h){ h.sort((a,b)=>a.ri-b.ri); }
+
+function startGame(){
+  const deck=makeDeck();
+  st.hands=[[],[],[],[]];
+  for(let i=0;i<52;i++) st.hands[i%4].push(deck[i]);
+  st.hands.forEach(sortHand);
+  st.pile=[]; st.turn=0; st.rankIdx=0; st.lastPlay=null;
+  st.selected=new Set(); st.waitingChallenge=false;
+  st.running=true; st.caughtCount=0; st.bluffSurvived=0;
+  while(pileGroup.children.length) pileGroup.remove(pileGroup.children[0]);
+  ringColorTarget.setHex(0xfbbf24);
+
+  document.getElementById('startModal').classList.add('hide');
+  document.getElementById('endModal').classList.add('hide');
+  setClaim('Sıra Sende!','1–3 kart seç ve "A" olarak masaya at (veya blöf yap)');
+  renderUI();
+}
+
+function setClaim(t,s){
+  document.getElementById('claimTitle').textContent=t;
+  document.getElementById('claimSub').textContent=s;
+}
+
+function playSelected(){
+  if(!st.running || st.turn!==0 || st.waitingChallenge) return;
+  const idxs=[...st.selected].sort((a,b)=>b-a);
+  if(idxs.length<1 || idxs.length>3) return;
+  const cards=idxs.map(i=>st.hands[0].splice(i,1)[0]);
+  st.selected.clear();
+  submitPlay(0, cards);
+}
+
+function submitPlay(pid, cards){
+  const req=RANKS[st.rankIdx];
+  const wasTruth=cards.every(c=>c.r===req);
+  st.pile.push(...cards);
+  st.lastPlay={pid, cards, req, wasTruth};
+  throwCards3D(cards.length, pid);
+  sfxCard();
+  ringColorTarget.setHex(0xfbbf24);
+  setClaim(`${NAMES[pid]}: "${cards.length} adet ${req}" attı!`, pid===0 ? 'Rakipler düşünüyor...' : 'İnanıyor musun yoksa YALANCI mı?');
+
+  if(pid===0){
+    renderUI();
+    // Bots decide whether to challenge player
+    setTimeout(()=>{
+      if(!st.running) return;
+      const chalChance = cards.length>=3 ? 0.52 : (cards.length===2 ? 0.28 : 0.14);
+      const challenger = Math.random()<chalChance ? (1+Math.floor(Math.random()*3)) : -1;
+      if(challenger>0){
+        resolveChallenge(challenger);
+      } else {
+        if(!wasTruth) st.bluffSurvived++;
+        advanceAfterPlay();
+      }
+    }, 1050);
+  } else {
+    // Give player instant choice: YALANCI! or Devam Et
+    st.waitingChallenge=true;
+    renderUI();
+  }
+}
+
+function resolveChallenge(challengerId){
+  if(!st.lastPlay) return;
+  st.waitingChallenge=false;
+  const lp=st.lastPlay;
+  showReveal3D(lp.cards);
+
+  if(lp.wasTruth){
+    // Truth! Challenger takes pile
+    ringColorTarget.setHex(0x10b981);
+    sfxTruth(); burstFX(0x10b981);
+    st.hands[challengerId].push(...st.pile);
+    sortHand(st.hands[challengerId]);
+    setClaim(`🟢 DOĞRUYMUŞ! (${lp.cards.map(c=>c.r+c.s).join(' ')})`, `${NAMES[challengerId]} tüm yığını (${st.pile.length} kart) aldı!`);
+  } else {
+    // Liar caught!
+    ringColorTarget.setHex(0xf43f5e);
+    sfxAlert(); burstFX(0xf43f5e);
+    if(challengerId===0) st.caughtCount++;
+    st.hands[lp.pid].push(...st.pile);
+    sortHand(st.hands[lp.pid]);
+    setClaim(`🔴 YALAN YAKALANDI! (${lp.cards.map(c=>c.r+c.s).join(' ')})`, `${NAMES[lp.pid]} tüm yığını (${st.pile.length} kart) aldı!`);
+  }
+
+  st.pile=[];
+  while(pileGroup.children.length) pileGroup.remove(pileGroup.children[0]);
+  st.lastPlay=null;
+  renderUI();
+
+  setTimeout(()=>{
+    if(!st.running) return;
+    if(checkWinner()) return;
+    st.rankIdx=(st.rankIdx+1)%RANKS.length;
+    st.turn=(lp.pid+1)%4;
+    ringColorTarget.setHex(0xfbbf24);
+    nextTurn();
+  }, 2100);
+}
+
+function advanceAfterPlay(){
+  st.waitingChallenge=false;
+  if(checkWinner()) return;
+  st.rankIdx=(st.rankIdx+1)%RANKS.length;
+  st.turn=(st.turn+1)%4;
+  nextTurn();
+}
+
+function checkWinner(){
+  for(let i=0;i<4;i++){
+    if(st.hands[i].length===0){
+      endGame(i); return true;
+    }
+  }
+  return false;
+}
+
+function nextTurn(){
+  renderUI();
+  if(st.turn===0){
+    setClaim(`Sıra Sende — İstenen: ${RANKS[st.rankIdx]}`,'1–3 kart seçip masaya at (yeşil kenarlılar eşleşen kartlar)');
+  } else {
+    setTimeout(()=>botPlay(st.turn), 850);
+  }
+}
+
+function botPlay(pid){
+  if(!st.running || st.turn!==pid) return;
+  const hand=st.hands[pid];
+  const req=RANKS[st.rankIdx];
+  const matches=[];
+  hand.forEach((c,i)=>{ if(c.r===req) matches.push(i); });
+
+  let pickIdxs=[];
+  if(matches.length>0){
+    pickIdxs=matches.slice(0, Math.min(3,matches.length));
+  } else {
+    // Bluff 1 or 2 random cards
+    const cnt=Math.min(hand.length, Math.random()<0.68?1:2);
+    for(let i=0;i<cnt;i++) pickIdxs.push(i);
+  }
+  pickIdxs.sort((a,b)=>b-a);
+  const cards=pickIdxs.map(i=>hand.splice(i,1)[0]);
+  submitPlay(pid, cards);
+}
+
+function endGame(winnerId){
+  st.running=false;
+  const won=(winnerId===0);
+  const score = won ? (300 + st.caughtCount*60 + st.bluffSurvived*40) : Math.max(50, 120 + st.caughtCount*40 - st.hands[0].length*4);
+  document.getElementById('endIco').textContent = won ? '🏆' : '🤥';
+  document.getElementById('endTitle').textContent = won ? 'Blöf Ustası Sensin!' : `${NAMES[winnerId]} Kazandı!`;
+  document.getElementById('endDesc').textContent = `Yakaladığın yalan: ${st.caughtCount} • Geçen blöf: ${st.bluffSurvived} • Skor: ${score}`;
+  document.getElementById('endModal').classList.remove('hide');
+  if(won){ sfxWin(); burstFX(0xfbbf24); }
+  try{
+    window.parent.postMessage({type:'bv_finish',game:'yalanci',title:'3D Yalancı Masası',score,win:won},'*');
+  }catch(e){}
+}
+
+/* ===== UI RENDER ===== */
+function renderUI(){
+  const req=RANKS[st.rankIdx];
+  document.getElementById('reqRank').textContent=req;
+  document.getElementById('pileCnt').textContent=st.pile.length;
+  for(let p=1;p<=3;p++){
+    document.getElementById('seat'+p).classList.toggle('active', st.running && st.turn===p);
+    document.getElementById('sc'+p).textContent=st.hands[p].length+' kart';
+  }
+
+  const ar=document.getElementById('actRow');
+  if(st.waitingChallenge && st.lastPlay){
+    ar.innerHTML=`
+      <button class="abtn abtn-liar" id="bLiar">🚨 YALANCI! (Kartları Aç)</button>
+      <button class="abtn abtn-pass" id="bPass">✓ İnan & Devam Et</button>
+    `;
+    document.getElementById('bLiar').onclick=()=>resolveChallenge(0);
+    document.getElementById('bPass').onclick=()=>advanceAfterPlay();
+  } else {
+    const myTurn=st.running && st.turn===0;
+    const cnt=st.selected.size;
+    ar.innerHTML=`
+      <button class="abtn abtn-play" id="bPlay" ${(myTurn && cnt>=1 && cnt<=3)?'':'disabled'}>
+        🃏 ${cnt>0?`${cnt} Kartı "${req}" Diye At`:'1–3 Kart Seç'}
+      </button>
+    `;
+    document.getElementById('bPlay').onclick=playSelected;
+  }
+
+  const mh=document.getElementById('myHand');
+  mh.innerHTML='';
+  st.hands[0].forEach((c,i)=>{
+    const el=document.createElement('div');
+    const isSel=st.selected.has(i);
+    const isMatch=(c.r===req);
+    el.className=`hcard ${c.red?'red':''} ${isSel?'sel':''} ${isMatch?'match':''}`;
+    el.innerHTML=`<span class="rk">${c.r}</span><span class="su">${c.s}</span>`;
+    el.onclick=()=>{
+      if(!st.running || st.turn!==0 || st.waitingChallenge) return;
+      if(st.selected.has(i)) st.selected.delete(i);
+      else if(st.selected.size<3) st.selected.add(i);
+      renderUI();
+    };
+    mh.appendChild(el);
+  });
+}
+
+document.getElementById('btnStart').onclick=()=>{ ensureAudio(); startGame(); };
+document.getElementById('btnAgain').onclick=()=>{ ensureAudio(); startGame(); };
+document.getElementById('btnCam').onclick=()=>{
+  camIdx=(camIdx+1)%CAMS.length;
+  camTarget.set(...CAMS[camIdx].pos);
+  lookTarget.set(...CAMS[camIdx].look);
+};
+document.getElementById('btnSfx').onclick=()=>{
+  sfxOn=!sfxOn;
+  document.getElementById('btnSfx').textContent=sfxOn?'🔊':'🔇';
+};
+
+init3D();
+})();
+</script>
+</body>
+</html>

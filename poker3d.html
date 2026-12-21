@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>3D 5 Kart Masası — Babavance</title>
+<style>
+  :root{
+    --bg:#090814;--panel:rgba(15,14,32,.86);--line:rgba(255,255,255,.12);
+    --gold:#fbbf24;--gold2:#f59e0b;--accent:#8b5cf6;--accent2:#6d28d9;
+    --green:#10b981;--red:#f43f5e;--text:#f8fafc;--muted:#94a3b8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  #c3d{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+  /* Top HUD */
+  .hud-top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;pointer-events:none}
+  .hud-top>*{pointer-events:auto}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--text);text-decoration:none;cursor:pointer;transition:.15s}
+  .pill:active{transform:scale(.95)}
+  .pill.gold{border-color:rgba(251,191,36,.45);color:#fde68a}
+  .hud-mid{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+  .pot-badge{background:linear-gradient(135deg,rgba(139,92,246,.32),rgba(15,14,32,.9));border:1px solid rgba(167,139,250,.55);border-radius:999px;padding:7px 15px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+  .pot-badge span{color:var(--gold)}
+
+  /* Seat Badges */
+  .seats-layer{position:fixed;inset:0;pointer-events:none;z-index:15}
+  .seat-tag{position:absolute;transform:translate(-50%,-50%);background:rgba(13,12,28,.86);backdrop-filter:blur(10px);border:1.5px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 11px;min-width:104px;text-align:center;transition:.2s;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .seat-tag.active{border-color:var(--gold);box-shadow:0 0 20px rgba(251,191,36,.45)}
+  .seat-tag.folded{opacity:.45;filter:grayscale(.7)}
+  .seat-tag.winner{border-color:#10b981;background:rgba(6,78,59,.92);box-shadow:0 0 26px rgba(16,185,129,.6)}
+  .st-name{font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px}
+  .st-stack{font-size:12px;font-weight:900;color:var(--gold);margin-top:1px}
+  .st-act{font-size:10px;font-weight:800;margin-top:2px;padding:2px 6px;border-radius:6px;display:inline-block;background:rgba(255,255,255,.1);color:#e2e8f0}
+  .st-act.raise{background:rgba(245,158,11,.25);color:#fde68a}
+  .st-act.call{background:rgba(16,185,129,.25);color:#a7f3d0}
+  .st-act.fold{background:rgba(244,63,94,.25);color:#fda4af}
+  .st-dealer{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--gold);color:#111;font-size:9px;font-weight:900}
+  #seat1{top:42%;left:13%}
+  #seat2{top:15%;left:50%}
+  #seat3{top:42%;left:87%}
+  @media(max-width:640px){
+    #seat1{top:34%;left:17%}
+    #seat2{top:16%;left:50%}
+    #seat3{top:34%;left:83%}
+    .seat-tag{min-width:86px;padding:5px 8px}
+  }
+
+  /* Center Banner Toast */
+  .banner{position:fixed;top:24%;left:50%;transform:translate(-50%,-50%) scale(.9);z-index:25;background:linear-gradient(135deg,rgba(109,40,217,.94),rgba(15,14,32,.95));border:1.5px solid rgba(251,191,36,.6);border-radius:16px;padding:10px 20px;font-size:15px;font-weight:900;color:#fff;text-align:center;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 12px 34px rgba(0,0,0,.55);max-width:88vw}
+  .banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+  /* Bottom Controls & Hole Cards */
+  .hud-bot{position:fixed;bottom:0;left:0;right:0;z-index:22;padding:10px 12px max(12px,env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(9,8,20,.92) 32%,rgba(9,8,20,.98));display:flex;flex-direction:column;align-items:center;gap:8px}
+  .my-row{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:560px}
+  .my-cards{display:flex;gap:8px;align-items:center}
+  .hcard{width:56px;height:78px;border-radius:10px;background:#fff;color:#111;border:2px solid rgba(255,255,255,.9);box-shadow:0 8px 20px rgba(0,0,0,.45);display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px;font-weight:900;transition:.2s;position:relative}
+  .hcard.red{color:#e11d48}
+  .hcard.win{border-color:var(--gold);box-shadow:0 0 22px rgba(251,191,36,.7);transform:translateY(-6px)}
+  .hcard .rk{font-size:16px;line-height:1}
+  .hcard .su{font-size:22px;align-self:center;line-height:1}
+  .my-info{display:flex;flex-direction:column;gap:4px;min-width:132px}
+  .my-stack{font-size:15px;font-weight:900;color:var(--gold);display:flex;align-items:center;gap:5px}
+  .hand-rank{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(139,92,246,.28);border:1px solid rgba(167,139,250,.45);color:#ddd6fe;display:inline-flex;align-items:center;gap:5px;width:fit-content}
+  .phase-lbl{font-size:11px;color:var(--muted);font-weight:700}
+
+  .actions{display:flex;gap:8px;width:100%;max-width:520px;justify-content:center;flex-wrap:wrap}
+  .btn{flex:1;min-width:92px;border:none;border-radius:13px;padding:12px 10px;font-size:13px;font-weight:900;color:#fff;cursor:pointer;transition:.14s;display:inline-flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+  .btn:active{transform:scale(.95)}
+  .btn:disabled{opacity:.38;cursor:not-allowed;transform:none}
+  .btn-fold{background:linear-gradient(135deg,#f43f5e,#be123c)}
+  .btn-call{background:linear-gradient(135deg,#10b981,#047857)}
+  .btn-raise{background:linear-gradient(135deg,#f59e0b,#d97706);color:#111}
+  .btn-allin{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+  .btn-next{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#111;max-width:280px;font-size:14px}
+
+  /* Overlay Modals */
+  .modal-bg{position:fixed;inset:0;z-index:40;background:rgba(6,5,16,.84);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal-bg.hide{display:none}
+  .modal{width:100%;max-width:420px;background:linear-gradient(160deg,#161430,#0d0c1e);border:1px solid rgba(167,139,250,.32);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+  .m-ico{font-size:48px;margin-bottom:8px}
+  .modal h1{font-size:24px;font-weight:900;margin-bottom:6px;background:linear-gradient(90deg,#fde68a,#c4b5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .modal p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px}
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .mode-card{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 10px;cursor:pointer;transition:.16s;text-align:left}
+  .mode-card.sel{border-color:var(--gold);background:rgba(251,191,36,.12)}
+  .mode-card b{display:block;font-size:13px;color:#fff;margin-bottom:3px}
+  .mode-card small{font-size:11px;color:var(--muted);line-height:1.35;display:block}
+  .note-free{font-size:11px;color:#a7f3d0;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);border-radius:10px;padding:7px 10px;margin-bottom:14px}
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+  .stat-box{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:10px 6px}
+  .stat-box b{display:block;font-size:17px;color:var(--gold)}
+  .stat-box span{font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<canvas id="c3d"></canvas>
+
+<div class="hud-top">
+  <a class="pill" href="index.html">← Lobi</a>
+  <div class="hud-mid">
+    <div class="pot-badge">🪙 Masa Puanı: <span id="potVal">0</span></div>
+    <div class="pill gold" id="handBadge">El 1 / 5</div>
+  </div>
+  <div style="display:flex;gap:6px">
+    <button class="pill" id="btnCam" title="Kamera Açısı">🎥</button>
+    <button class="pill" id="btnSfx" title="Ses">🔊</button>
+  </div>
+</div>
+
+<div class="seats-layer">
+  <div class="seat-tag" id="seat1"><div class="st-name"><span id="dl1"></span>Deniz</div><div class="st-stack" id="st1">1000</div><div class="st-act" id="ac1">Hazır</div></div>
+  <div class="seat-tag" id="seat2"><div class="st-name"><span id="dl2"></span>Kerem</div><div class="st-stack" id="st2">1000</div><div class="st-act" id="ac2">Hazır</div></div>
+  <div class="seat-tag" id="seat3"><div class="st-name"><span id="dl3"></span>Zeynep</div><div class="st-stack" id="st3">1000</div><div class="st-act" id="ac3">Hazır</div></div>
+</div>
+
+<div class="banner" id="banner">Hoş geldin!</div>
+
+<div class="hud-bot">
+  <div class="my-row">
+    <div class="my-cards" id="myCards"></div>
+    <div class="my-info">
+      <div class="my-stack">🪙 <span id="myStack">1000</span> <span id="dl0"></span></div>
+      <div class="hand-rank" id="handRank">🃏 El Bekleniyor</div>
+      <div class="phase-lbl" id="phaseLbl">Sanal puanlı kart masası</div>
+    </div>
+  </div>
+  <div class="actions" id="actionBar"></div>
+</div>
+
+<!-- Start Modal -->
+<div class="modal-bg" id="startModal">
+  <div class="modal">
+    <div class="m-ico">♠️</div>
+    <h1>3D 5 Kart Masası</h1>
+    <p>3D çuha masada 3 akıllı rakibe karşı stratejik kart oyunu. Ortadaki 5 ortak kartla en güçlü 5'li kombinasyonu kur!</p>
+    <div class="mode-grid">
+      <div class="mode-card sel" data-hands="5" id="mQuick">
+        <b>⚡ Hızlı Masa (5 El)</b>
+        <small>1.000 sanal puanla başla, 5 el sonunda en yüksek puan kazanır.</small>
+      </div>
+      <div class="mode-card" data-hands="10" id="mTourney">
+        <b>🏆 Turnuva (10 El)</b>
+        <small>1.500 sanal puanla uzun soluklu masa mücadelesi.</small>
+      </div>
+    </div>
+    <div class="note-free">🛡️ %100 ücretsiz sanal puanlı eğlence oyunudur. Gerçek para veya ödül içermez.</div>
+    <button class="btn btn-next" id="btnStart" style="width:100%;max-width:none">Masaya Otur ve Başla</button>
+  </div>
+</div>
+
+<!-- End Modal -->
+<div class="modal-bg hide" id="endModal">
+  <div class="modal">
+    <div class="m-ico" id="endIco">🏆</div>
+    <h1 id="endTitle">Masa Bitti!</h1>
+    <p id="endDesc">Harika bir masa performansı sergiledin.</p>
+    <div class="stat-row">
+      <div class="stat-box"><b id="esStack">0</b><span>Son Puan</span></div>
+      <div class="stat-box"><b id="esWins">0</b><span>Kazanılan El</span></div>
+      <div class="stat-box"><b id="esBest">-</b><span>En İyi El</span></div>
+    </div>
+    <button class="btn btn-next" id="btnAgain" style="width:100%;max-width:none">Yeni Masa Aç</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if(typeof THREE==='undefined'){
+  document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+}
+</script>
+<script>
+(function(){
+'use strict';
+
+/* ===== AUDIO ===== */
+let audioCtx=null, sfxOn=true;
+function ensureAudio(){
+  if(!audioCtx) try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  if(audioCtx && audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
+}
+function playTone(freq,dur,type='triangle',vol=.12,delay=0){
+  if(!sfxOn) return;
+  ensureAudio();
+  if(!audioCtx) return;
+  const now=audioCtx.currentTime+delay;
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,now);
+  g.gain.setValueAtTime(.001,now);
+  g.gain.exponentialRampToValueAtTime(vol,now+.015);
+  g.gain.exponentialRampToValueAtTime(.001,now+dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(now); o.stop(now+dur+.02);
+}
+function sfxCard(){ playTone(520,.07,'sine',.1); playTone(760,.06,'triangle',.06,.02); }
+function sfxChip(){ playTone(1240,.06,'sine',.09); playTone(1680,.05,'sine',.07,.03); }
+function sfxWin(){ [523,659,784,1046].forEach((f,i)=>playTone(f,.18,'triangle',.13,i*.07)); }
+function sfxFold(){ playTone(260,.14,'sawtooth',.06); }
+
+/* ===== CARDS & 7-CARD EVALUATOR ===== */
+const SUITS=['♠','♥','♦','♣'];
+const RANKS=[2,3,4,5,6,7,8,9,10,11,12,13,14];
+const RANK_LBL={2:'2',3:'3',4:'4',5:'5',6:'6',7:'7',8:'8',9:'9',10:'10',11:'J',12:'Q',13:'K',14:'A'};
+const HAND_NAMES=['Yüksek Kart','Per','Döper','Üçlü','Sıralı','Renk','Full','Kare','Sıralı Renk','Büyük Sıralı'];
+
+function makeDeck(){
+  const d=[];
+  for(const s of SUITS) for(const r of RANKS) d.push({r,s,red:(s==='♥'||s==='♦')});
+  for(let i=d.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [d[i],d[j]]=[d[j],d[i]];
+  }
+  return d;
+}
+
+function eval5(cards){
+  const rs=cards.map(c=>c.r).sort((a,b)=>b-a);
+  const ss=cards.map(c=>c.s);
+  const isFlush=ss.every(s=>s===ss[0]);
+  const counts={};
+  rs.forEach(r=>counts[r]=(counts[r]||0)+1);
+  const groups=Object.entries(counts).map(([r,c])=>({r:+r,c})).sort((a,b)=>b.c-a.c||b.r-a.r);
+  const uniq=[...new Set(rs)];
+  let isStraight=false, straightHi=0;
+  if(uniq.length===5){
+    if(uniq[0]-uniq[4]===4){ isStraight=true; straightHi=uniq[0]; }
+    else if(uniq[0]===14 && uniq[1]===5 && uniq[4]===2){ isStraight=true; straightHi=5; }
+  }
+  let cat=0, tb=[];
+  if(isFlush && isStraight){
+    cat = straightHi===14 ? 9 : 8;
+    tb=[straightHi];
+  } else if(groups[0].c===4){
+    cat=7; tb=[groups[0].r, groups[1].r];
+  } else if(groups[0].c===3 && groups[1].c===2){
+    cat=6; tb=[groups[0].r, groups[1].r];
+  } else if(isFlush){
+    cat=5; tb=rs;
+  } else if(isStraight){
+    cat=4; tb=[straightHi];
+  } else if(groups[0].c===3){
+    cat=3; tb=[groups[0].r, groups[1].r, groups[2].r];
+  } else if(groups[0].c===2 && groups[1].c===2){
+    cat=2; tb=[groups[0].r, groups[1].r, groups[2].r];
+  } else if(groups[0].c===2){
+    cat=1; tb=[groups[0].r, groups[1].r, groups[2].r, groups[3].r];
+  } else {
+    cat=0; tb=rs;
+  }
+  let score=cat*1e10;
+  for(let i=0;i<tb.length;i++) score += tb[i]*Math.pow(16,4-i);
+  return {cat, score, name:HAND_NAMES[cat]};
+}
+
+function evalBest(cards){
+  if(cards.length<5){
+    const rs=cards.map(c=>c.r).sort((a,b)=>b-a);
+    const same=cards.length>=2 && cards[0].r===cards[1].r;
+    return {cat:same?1:0, score:(same?1:0)*1e10+(rs[0]||0)*100, name:same?'Per ('+RANK_LBL[rs[0]]+')':'Yüksek Kart ('+(RANK_LBL[rs[0]]||'-')+')'};
+  }
+  let best=null;
+  const n=cards.length;
+  for(let a=0;a<n-4;a++)
+    for(let b=a+1;b<n-3;b++)
+      for(let c=b+1;c<n-2;c++)
+        for(let d=c+1;d<n-1;d++)
+          for(let e=d+1;e<n;e++){
+            const res=eval5([cards[a],cards[b],cards[c],cards[d],cards[e]]);
+            if(!best || res.score>best.score) best=res;
+          }
+  return best;
+}
+
+/* ===== BABAVANCE COSMETICS ===== */
+let bvCos={};
+try{ bvCos=JSON.parse(localStorage.getItem('bv_cosmetics')||'{}')||{}; }catch(e){}
+const FELT_THEMES={
+  emerald:  {stops:['#1f6f54','#114b38','#092d21'], stroke:'rgba(251,191,36,.32)', rim1:0x8b5cf6, rim2:0x10b981},
+  cyber:    {stops:['#1e3a8a','#1e1b4b','#090d24'], stroke:'rgba(56,189,248,.45)', rim1:0x06b6d4, rim2:0xa855f7},
+  royal:    {stops:['#991b1b','#6b1212','#2d0707'], stroke:'rgba(251,191,36,.45)', rim1:0xf59e0b, rim2:0xf43f5e},
+  midnight: {stops:['#1e293b','#0f172a','#050814'], stroke:'rgba(129,140,248,.42)', rim1:0x6366f1, rim2:0x38bdf8}
+};
+const CARDBACK_THEMES={
+  default:  {bg0:'#4c1d95', bg1:'#1e1b4b', border:'#fbbf24', dot:'rgba(251,191,36,.22)', sym:'#fde68a', icon:'♠'},
+  gold:     {bg0:'#92400e', bg1:'#451a03', border:'#fde047', dot:'rgba(253,224,71,.28)', sym:'#fef08a', icon:'♛'},
+  crimson:  {bg0:'#9f1239', bg1:'#4c0519', border:'#fda4af', dot:'rgba(253,164,175,.25)', sym:'#ffe4e6', icon:'♥'},
+  cyber:    {bg0:'#0e7490', bg1:'#082f49', border:'#38bdf8', dot:'rgba(56,189,248,.26)', sym:'#bae6fd', icon:'◆'},
+  emerald:  {bg0:'#065f46', bg1:'#022c22', border:'#34d399', dot:'rgba(52,211,153,.26)', sym:'#a7f3d0', icon:'♣'},
+  royal:    {bg0:'#5b21b6', bg1:'#1e1b4b', border:'#fbbf24', dot:'rgba(251,191,36,.26)', sym:'#fde68a', icon:'♠'},
+  midnight: {bg0:'#1e293b', bg1:'#020617', border:'#818cf8', dot:'rgba(129,140,248,.26)', sym:'#c7d2fe', icon:'★'}
+};
+const activeFelt=FELT_THEMES[bvCos.table]||FELT_THEMES.emerald;
+const activeBack=CARDBACK_THEMES[bvCos.cardBack]||CARDBACK_THEMES.default;
+
+/* ===== THREE.JS 3D SCENE ===== */
+let scene, camera, renderer, tableGroup, cardsGroup, chipsGroup, fxGroup;
+let camIdx=0;
+const CAM_PRESETS=[
+  {pos:[0,8.2,10.4], look:[0,0.2,-0.5]},
+  {pos:[0,12.8,5.6], look:[0,0,-0.4]},
+  {pos:[6.8,7.4,8.6], look:[0,0.3,-0.4]}
+];
+const camTargetPos=new THREE.Vector3(...CAM_PRESETS[0].pos);
+const camTargetLook=new THREE.Vector3(...CAM_PRESETS[0].look);
+const camCurLook=new THREE.Vector3(...CAM_PRESETS[0].look);
+const animObjs=[], particles=[];
+const texCache={};
+let backTex=null;
+let sharedCardGeo=null, sharedCardSideMat=null, sharedCardBackMat=null;
+let sharedChipGeo=null, sharedChipMats=null;
+let sharedBurstGeo=null, sharedBurstMats=null;
+
+function applyCameraPreset(){
+  const p=CAM_PRESETS[camIdx];
+  const aspect=window.innerWidth/Math.max(1,window.innerHeight);
+  const isPortrait=aspect<1;
+  if(isPortrait && camIdx===0){
+    const scale=Math.min(1.55, Math.max(1.12, 0.78/aspect));
+    camera.fov=Math.min(58, Math.round(44+(1-aspect)*22));
+    camTargetPos.set(p.pos[0], p.pos[1]*(0.95+(scale-1)*0.6), p.pos[2]*scale);
+    camTargetLook.set(p.look[0], p.look[1], p.look[2]+0.2);
+  } else {
+    camera.fov=isPortrait?52:44;
+    camTargetPos.set(...p.pos);
+    camTargetLook.set(...p.look);
+  }
+  camera.aspect=aspect;
+  camera.updateProjectionMatrix();
+}
+
+function getBackTex(){
+  if(backTex) return backTex;
+  const cv=document.createElement('canvas'); cv.width=180; cv.height=256;
+  const ctx=cv.getContext('2d');
+  const g=ctx.createLinearGradient(0,0,180,256);
+  g.addColorStop(0,activeBack.bg0); g.addColorStop(1,activeBack.bg1);
+  ctx.fillStyle='#f8fafc'; ctx.fillRect(0,0,180,256);
+  ctx.fillStyle=g; ctx.fillRect(10,10,160,236);
+  ctx.strokeStyle=activeBack.border; ctx.lineWidth=4; ctx.strokeRect(18,18,144,220);
+  ctx.fillStyle=activeBack.dot;
+  for(let y=36;y<220;y+=24){
+    for(let x=36;x<150;x+=24){
+      ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.fill();
+    }
+  }
+  ctx.fillStyle=activeBack.sym; ctx.font='bold 42px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(activeBack.icon,90,128);
+  backTex=new THREE.CanvasTexture(cv);
+  backTex.encoding=THREE.sRGBEncoding;
+  return backTex;
+}
+
+function getCardTex(card){
+  const key=card.r+card.s;
+  if(texCache[key]) return texCache[key];
+  const cv=document.createElement('canvas'); cv.width=180; cv.height=256;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,180,256);
+  ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=6; ctx.strokeRect(4,4,172,248);
+  const col=card.red?'#e11d48':'#0f172a';
+  ctx.fillStyle=col;
+  const rl=RANK_LBL[card.r];
+  ctx.font='900 38px system-ui,sans-serif'; ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText(rl,16,14);
+  ctx.font='32px system-ui,sans-serif';
+  ctx.fillText(card.s,18,54);
+  ctx.font='84px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(card.s,90,136);
+  ctx.save(); ctx.translate(164,242); ctx.rotate(Math.PI);
+  ctx.font='900 38px system-ui,sans-serif'; ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText(rl,0,0);
+  ctx.restore();
+  const t=new THREE.CanvasTexture(cv);
+  t.encoding=THREE.sRGBEncoding;
+  texCache[key]=t;
+  return t;
+}
+
+function makeFeltTex(){
+  const cv=document.createElement('canvas'); cv.width=512; cv.height=512;
+  const ctx=cv.getContext('2d');
+  const g=ctx.createRadialGradient(256,256,30,256,256,280);
+  g.addColorStop(0,activeFelt.stops[0]); g.addColorStop(.65,activeFelt.stops[1]); g.addColorStop(1,activeFelt.stops[2]);
+  ctx.fillStyle=g; ctx.fillRect(0,0,512,512);
+  ctx.strokeStyle=activeFelt.stroke; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.ellipse(256,256,210,150,0,0,Math.PI*2); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.045)';
+  ctx.font='900 30px system-ui,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('BABAVANCE 3D',256,246);
+  ctx.font='700 16px system-ui,sans-serif';
+  ctx.fillText('5 KART MASASI • SANAL PUAN',256,274);
+  const t=new THREE.CanvasTexture(cv);
+  t.encoding=THREE.sRGBEncoding;
+  return t;
+}
+
+function init3D(){
+  const canvas=document.getElementById('c3d');
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x090814);
+  scene.fog=new THREE.FogExp2(0x090814,0.032);
+
+  camera=new THREE.PerspectiveCamera(44,window.innerWidth/window.innerHeight,0.1,80);
+  applyCameraPreset();
+  camera.position.copy(camTargetPos);
+  camCurLook.copy(camTargetLook);
+  camera.lookAt(camCurLook);
+
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.1;
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+  scene.add(new THREE.AmbientLight(0xd8d4ff,0.65));
+  const spot=new THREE.SpotLight(0xfff4d6,1.45,35,Math.PI/3.2,0.45,1);
+  spot.position.set(0,13,2);
+  spot.castShadow=true;
+  spot.shadow.mapSize.set(1024,1024);
+  scene.add(spot);
+
+  const rim1=new THREE.PointLight(activeFelt.rim1,0.9,22); rim1.position.set(-8,5,-6); scene.add(rim1);
+  const rim2=new THREE.PointLight(activeFelt.rim2,0.7,22); rim2.position.set(8,5,-6); scene.add(rim2);
+
+  tableGroup=new THREE.Group(); scene.add(tableGroup);
+  cardsGroup=new THREE.Group(); scene.add(cardsGroup);
+  chipsGroup=new THREE.Group(); scene.add(chipsGroup);
+  fxGroup=new THREE.Group(); scene.add(fxGroup);
+
+  // Room floor
+  const floor=new THREE.Mesh(
+    new THREE.PlaneGeometry(50,50),
+    new THREE.MeshStandardMaterial({color:0x0c0a1d,roughness:.9})
+  );
+  floor.rotation.x=-Math.PI/2; floor.position.y=-2.6;
+  scene.add(floor);
+
+  // Oval table base (scaled cylinder)
+  const felt=new THREE.Mesh(
+    new THREE.CylinderGeometry(5.6,5.6,0.36,48),
+    new THREE.MeshStandardMaterial({map:makeFeltTex(),roughness:.82,metalness:.05})
+  );
+  felt.scale.set(1.22,1,0.84);
+  felt.position.y=-0.18;
+  felt.receiveShadow=true;
+  tableGroup.add(felt);
+
+  // Mahogany outer rail (torus scaled oval)
+  const rail=new THREE.Mesh(
+    new THREE.TorusGeometry(5.75,0.42,16,64),
+    new THREE.MeshStandardMaterial({color:0x3b1d12,roughness:.36,metalness:.18})
+  );
+  rail.rotation.x=Math.PI/2;
+  rail.scale.set(1.22,0.84,1);
+  rail.position.y=0.14;
+  rail.castShadow=true; rail.receiveShadow=true;
+  tableGroup.add(rail);
+
+  // Gold inner trim
+  const trim=new THREE.Mesh(
+    new THREE.TorusGeometry(5.38,0.06,12,64),
+    new THREE.MeshStandardMaterial({color:0xfbbf24,roughness:.25,metalness:.85})
+  );
+  trim.rotation.x=Math.PI/2;
+  trim.scale.set(1.22,0.84,1);
+  trim.position.y=0.05;
+  tableGroup.add(trim);
+
+  // Pedestal
+  const ped=new THREE.Mesh(
+    new THREE.CylinderGeometry(1.4,2.1,2.4,24),
+    new THREE.MeshStandardMaterial({color:0x1b1226,roughness:.6})
+  );
+  ped.position.y=-1.4;
+  tableGroup.add(ped);
+
+  window.addEventListener('resize',()=>{
+    applyCameraPreset();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+
+  animate();
+}
+
+function createCardMesh(card, faceUp){
+  if(!sharedCardGeo){
+    sharedCardGeo=new THREE.BoxGeometry(0.92,0.025,1.3);
+    sharedCardSideMat=new THREE.MeshStandardMaterial({color:0xe2e8f0,roughness:.5});
+    sharedCardBackMat=new THREE.MeshStandardMaterial({map:getBackTex(),roughness:.45});
+  }
+  const topMat=new THREE.MeshStandardMaterial({map:getCardTex(card),roughness:.35});
+  const mesh=new THREE.Mesh(sharedCardGeo,[sharedCardSideMat,sharedCardSideMat,topMat,sharedCardBackMat,sharedCardSideMat,sharedCardSideMat]);
+  mesh.castShadow=true; mesh.receiveShadow=true;
+  mesh.rotation.z = faceUp ? 0 : Math.PI;
+  mesh.userData={card, faceUp};
+  return mesh;
+}
+
+function flyCard(mesh, toPos, toRot, dur=0.42, flipToUp=false){
+  const fromPos=mesh.position.clone();
+  const fromRot=mesh.rotation.clone();
+  animObjs.push({mesh, fromPos, toPos:new THREE.Vector3(...toPos), fromRot, toRot:new THREE.Euler(...toRot), t:0, dur, arc:1.25, flipToUp});
+}
+
+function renderPotChips(pot){
+  while(chipsGroup.children.length) chipsGroup.remove(chipsGroup.children[0]);
+  const count=Math.min(26, Math.max(0, Math.ceil(pot/45)));
+  if(!sharedChipGeo){
+    const colors=[0xfbbf24,0x8b5cf6,0x10b981,0xf43f5e,0x38bdf8];
+    sharedChipGeo=new THREE.CylinderGeometry(0.24,0.24,0.065,18);
+    sharedChipMats=colors.map(col=>new THREE.MeshStandardMaterial({color:col,roughness:.3,metalness:.45}));
+  }
+  for(let i=0;i<count;i++){
+    const stack=i%4;
+    const h=Math.floor(i/4);
+    const c=new THREE.Mesh(sharedChipGeo,sharedChipMats[stack%sharedChipMats.length]);
+    const ang=stack*1.55+0.4;
+    c.position.set(Math.cos(ang)*0.62, 0.04+h*0.07, -1.25+Math.sin(ang)*0.36);
+    c.castShadow=true;
+    chipsGroup.add(c);
+  }
+}
+
+function spawnWinBurst(){
+  if(!sharedBurstGeo){
+    const cols=[0xfbbf24,0x10b981,0xa78bfa,0xf43f5e];
+    sharedBurstGeo=new THREE.BoxGeometry(0.14,0.14,0.14);
+    sharedBurstMats=cols.map(col=>new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.4}));
+  }
+  for(let i=0;i<42;i++){
+    const m=new THREE.Mesh(sharedBurstGeo,sharedBurstMats[i%sharedBurstMats.length]);
+    m.position.set(0,0.8,0);
+    fxGroup.add(m);
+    const a=Math.random()*Math.PI*2, sp=2.2+Math.random()*3.5;
+    particles.push({m, vx:Math.cos(a)*sp, vy:3.5+Math.random()*3.5, vz:Math.sin(a)*sp, life:1.4});
+  }
+}
+
+let lastT=performance.now();
+function animate(){
+  requestAnimationFrame(animate);
+  const now=performance.now();
+  const dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
+
+  camera.position.lerp(camTargetPos, 1-Math.exp(-5*dt));
+  camCurLook.lerp(camTargetLook, 1-Math.exp(-5*dt));
+  camera.lookAt(camCurLook);
+
+  for(let i=animObjs.length-1;i>=0;i--){
+    const a=animObjs[i];
+    a.t+=dt/a.dur;
+    const u=Math.min(1,a.t);
+    const e=1-Math.pow(1-u,3);
+    a.mesh.position.lerpVectors(a.fromPos,a.toPos,e);
+    a.mesh.position.y += Math.sin(u*Math.PI)*a.arc;
+    a.mesh.rotation.x=a.fromRot.x+(a.toRot.x-a.fromRot.x)*e;
+    a.mesh.rotation.y=a.fromRot.y+(a.toRot.y-a.fromRot.y)*e;
+    a.mesh.rotation.z=a.fromRot.z+(a.toRot.z-a.fromRot.z)*e;
+    if(u>=1) animObjs.splice(i,1);
+  }
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.life-=dt;
+    p.vy-=9.2*dt;
+    p.m.position.x+=p.vx*dt; p.m.position.y+=p.vy*dt; p.m.position.z+=p.vz*dt;
+    p.m.rotation.x+=4*dt; p.m.rotation.y+=5*dt;
+    p.m.scale.setScalar(Math.max(0.01,p.life));
+    if(p.life<=0){ fxGroup.remove(p.m); particles.splice(i,1); }
+  }
+  renderer.render(scene,camera);
+}
+
+/* ===== GAME ENGINE ===== */
+const SEAT_POS=[
+  {x:0, z:3.1, rotY:0},       // Player (0)
+  {x:-4.9, z:0.1, rotY:1.45}, // Deniz (1)
+  {x:0, z:-3.2, rotY:Math.PI},// Kerem (2)
+  {x:4.9, z:0.1, rotY:-1.45}  // Zeynep (3)
+];
+const PHASES=['Ön Tur','Flop (3 Kart)','Turn (4. Kart)','River (5. Kart)','Açılış'];
+
+let state={
+  maxHands:5, handNo:0, dealer:0, deck:[], community:[],
+  pot:0, curBet:0, phase:0, turn:0, lastAggressor:-1, acted:new Set(),
+  players:[], commMeshes:[], holeMeshes:[[],[],[],[]],
+  wins:0, bestCat:-1, bestName:'-', running:false, finished:false
+};
+
+let bannerTimer=null;
+function showBanner(txt,ms=1800){
+  const b=document.getElementById('banner');
+  b.textContent=txt; b.classList.add('show');
+  clearTimeout(bannerTimer);
+  bannerTimer=setTimeout(()=>b.classList.remove('show'),ms);
+}
+
+function initPlayers(startStack){
+  state.players=[
+    {id:0, name:'Sen', isBot:false, stack:startStack, hand:[], bet:0, folded:false, allIn:false, act:''},
+    {id:1, name:'Deniz', isBot:true, style:'tight', stack:startStack, hand:[], bet:0, folded:false, allIn:false, act:''},
+    {id:2, name:'Kerem', isBot:true, style:'aggro', stack:startStack, hand:[], bet:0, folded:false, allIn:false, act:''},
+    {id:3, name:'Zeynep', isBot:true, style:'balanced', stack:startStack, hand:[], bet:0, folded:false, allIn:false, act:''}
+  ];
+}
+
+function clearTable3D(){
+  while(cardsGroup.children.length) cardsGroup.remove(cardsGroup.children[0]);
+  animObjs.length=0;
+  state.commMeshes=[];
+  state.holeMeshes=[[],[],[],[]];
+}
+
+function startGame(){
+  const startStack = state.maxHands===10 ? 1500 : 1000;
+  initPlayers(startStack);
+  state.handNo=0; state.dealer=0; state.wins=0; state.bestCat=-1; state.bestName='-';
+  state.running=true; state.finished=false;
+  document.getElementById('startModal').classList.add('hide');
+  document.getElementById('endModal').classList.add('hide');
+  nextHand();
+}
+
+function nextHand(){
+  if(state.handNo>=state.maxHands || state.players[0].stack<=0){
+    endMatch(); return;
+  }
+  // Refill busted bots so table stays lively
+  state.players.forEach(p=>{ if(p.isBot && p.stack<=0) p.stack=600; });
+
+  state.handNo++;
+  state.dealer=(state.dealer+1)%4;
+  state.deck=makeDeck();
+  state.community=[];
+  state.pot=0; state.curBet=0; state.phase=0;
+  state.acted=new Set();
+  clearTable3D();
+
+  state.players.forEach(p=>{
+    p.hand=[state.deck.pop(), state.deck.pop()];
+    p.bet=0; p.folded=false; p.allIn=false; p.act='Hazır';
+  });
+
+  // Ante / Blinds (virtual points)
+  const sb=(state.dealer+1)%4, bb=(state.dealer+2)%4;
+  postChips(sb, 20, 'Küçük Giriş 20');
+  postChips(bb, 40, 'Büyük Giriş 40');
+  state.curBet=40;
+  state.turn=(bb+1)%4;
+
+  // Deal 3D hole cards
+  let dly=0;
+  for(let r=0;r<2;r++){
+    for(let p=0;p<4;p++){
+      const pl=state.players[p];
+      const sp=SEAT_POS[p];
+      const m=createCardMesh(pl.hand[r], p===0);
+      m.position.set(0,0.3,-1.2);
+      cardsGroup.add(m);
+      state.holeMeshes[p].push(m);
+      const off=(r===0?-0.52:0.52);
+      const tx=sp.x + Math.cos(sp.rotY)*off;
+      const tz=sp.z - Math.sin(sp.rotY)*off;
+      setTimeout(()=>{
+        sfxCard();
+        flyCard(m,[tx,0.06,tz],[0,sp.rotY,p===0?0:Math.PI],0.38);
+      }, dly);
+      dly+=65;
+    }
+  }
+
+  renderUI();
+  renderPotChips(state.pot);
+  showBanner(`El ${state.handNo} Başladı!`,1300);
+  setTimeout(()=>stepTurn(), 750);
+}
+
+function postChips(pid, amt, lbl){
+  const p=state.players[pid];
+  const pay=Math.min(p.stack, amt);
+  p.stack-=pay; p.bet+=pay; state.pot+=pay;
+  if(p.stack===0) p.allIn=true;
+  if(lbl) p.act=lbl;
+  sfxChip();
+}
+
+function activePlayers(){ return state.players.filter(p=>!p.folded); }
+function canActPlayers(){ return state.players.filter(p=>!p.folded && !p.allIn); }
+
+function stepTurn(){
+  if(!state.running) return;
+  const alive=activePlayers();
+  if(alive.length===1){
+    awardPot([alive[0]], 'Diğerleri çekildi');
+    return;
+  }
+  // Check if betting round complete
+  const needAct=canActPlayers().filter(p=>!state.acted.has(p.id) || p.bet<state.curBet);
+  if(needAct.length===0 || (canActPlayers().length<=1 && alive.every(p=>p.allIn || p.bet>=state.curBet))){
+    advancePhase();
+    return;
+  }
+
+  // Find next valid player
+  let guard=0;
+  while((state.players[state.turn].folded || state.players[state.turn].allIn) && guard<5){
+    state.turn=(state.turn+1)%4; guard++;
+  }
+  renderUI();
+
+  const cur=state.players[state.turn];
+  if(cur.isBot){
+    setTimeout(()=>botAct(cur), 680+Math.random()*380);
+  }
+}
+
+function botAct(bot){
+  if(!state.running || state.turn!==bot.id) return;
+  const toCall=Math.max(0, state.curBet - bot.bet);
+  const strength=estimateStrength(bot.hand, state.community);
+  const bias=bot.style==='aggro'?0.12:(bot.style==='tight'?-0.08:0.02);
+  const score=strength + bias + (Math.random()*0.18-0.09);
+
+  if(toCall===0){
+    if(score>0.64 && bot.stack>50 && Math.random()<0.65){
+      const rAmt=Math.min(bot.stack, 40+Math.floor(Math.random()*2)*40);
+      doAction(bot.id, 'raise', rAmt);
+    } else {
+      doAction(bot.id, 'check', 0);
+    }
+  } else {
+    if(score<0.32 && toCall>40 && Math.random()<0.78){
+      doAction(bot.id, 'fold', 0);
+    } else if(score>0.74 && bot.stack>toCall+40 && Math.random()<0.45){
+      doAction(bot.id, 'raise', 40);
+    } else {
+      doAction(bot.id, 'call', 0);
+    }
+  }
+}
+
+function estimateStrength(hand, comm){
+  if(comm.length===0){
+    const r1=hand[0].r, r2=hand[1].r;
+    let s=(r1+r2)/28;
+    if(r1===r2) s+=0.34;
+    if(hand[0].s===hand[1].s) s+=0.08;
+    if(Math.abs(r1-r2)<=2) s+=0.05;
+    return Math.min(0.98,s);
+  }
+  const ev=evalBest(hand.concat(comm));
+  return Math.min(0.99, 0.28 + ev.cat*0.13);
+}
+
+function doAction(pid, type, extra){
+  const p=state.players[pid];
+  const toCall=Math.max(0, state.curBet - p.bet);
+  if(type==='fold'){
+    p.folded=true; p.act='Çekildi';
+    sfxFold();
+    state.holeMeshes[pid].forEach(m=>{ m.position.y=-0.2; });
+  } else if(type==='check'){
+    p.act='Pas';
+    sfxCard();
+  } else if(type==='call'){
+    const callAmt=Math.min(p.stack, toCall);
+    postChips(pid, toCall, toCall===0?'Pas':'Gördü '+callAmt);
+  } else if(type==='raise'){
+    const add=toCall + (extra||40);
+    postChips(pid, add);
+    p.act=p.stack===0?'Tümü!':'Artırdı '+p.bet;
+    if(p.bet>state.curBet){
+      state.curBet=p.bet;
+      state.acted=new Set([pid]);
+    }
+  } else if(type==='allin'){
+    postChips(pid, p.stack, 'Tümü!');
+    if(p.bet>state.curBet){
+      state.curBet=p.bet;
+      state.acted=new Set([pid]);
+    }
+  }
+  state.acted.add(pid);
+  renderPotChips(state.pot);
+  state.turn=(pid+1)%4;
+  renderUI();
+  setTimeout(()=>stepTurn(), 260);
+}
+
+function advancePhase(){
+  state.phase++;
+  state.players.forEach(p=>{ p.bet=0; if(!p.folded && !p.allIn) p.act=''; });
+  state.curBet=0;
+  state.acted=new Set();
+
+  if(state.phase===1){
+    dealCommunity(3);
+    showBanner('Flop Açıldı (3 Kart)',1200);
+  } else if(state.phase===2){
+    dealCommunity(1);
+    showBanner('Turn Açıldı (4. Kart)',1200);
+  } else if(state.phase===3){
+    dealCommunity(1);
+    showBanner('River Açıldı (Son Kart)',1200);
+  } else {
+    showdown();
+    return;
+  }
+
+  state.turn=(state.dealer+1)%4;
+  renderUI();
+  setTimeout(()=>stepTurn(), 820);
+}
+
+function dealCommunity(count){
+  const startIdx=state.community.length;
+  for(let i=0;i<count;i++){
+    const card=state.deck.pop();
+    state.community.push(card);
+    const idx=startIdx+i;
+    const m=createCardMesh(card, true);
+    m.position.set(0,0.4,-1.2);
+    m.rotation.z=Math.PI;
+    cardsGroup.add(m);
+    state.commMeshes.push(m);
+    const tx=(idx-2)*1.12;
+    setTimeout(()=>{
+      sfxCard();
+      flyCard(m,[tx,0.08,0.1],[0,0,0],0.42,true);
+    }, i*140);
+  }
+}
+
+function showdown(){
+  state.phase=4;
+  const alive=activePlayers();
+  // Flip all bot cards face up in 3D
+  alive.forEach(p=>{
+    if(p.isBot){
+      state.holeMeshes[p.id].forEach(m=>{
+        flyCard(m,[m.position.x,0.14,m.position.z],[0,SEAT_POS[p.id].rotY,0],0.4);
+      });
+    }
+  });
+
+  let bestScore=-1, winners=[];
+  alive.forEach(p=>{
+    const ev=evalBest(p.hand.concat(state.community));
+    p.eval=ev;
+    p.act=ev.name;
+    if(p.id===0 && ev.cat>state.bestCat){ state.bestCat=ev.cat; state.bestName=ev.name; }
+    if(ev.score>bestScore){ bestScore=ev.score; winners=[p]; }
+    else if(ev.score===bestScore){ winners.push(p); }
+  });
+  awardPot(winners, winners[0].eval.name);
+}
+
+function awardPot(winners, reason){
+  const share=Math.floor(state.pot/winners.length);
+  winners.forEach(w=>{ w.stack+=share; });
+  const playerWon=winners.some(w=>w.id===0);
+  if(playerWon){
+    state.wins++;
+    sfxWin();
+    spawnWinBurst();
+  }
+  const names=winners.map(w=>w.name).join(' & ');
+  showBanner(`🏆 ${names} kazandı (+${share} puan) • ${reason}`, 2800);
+  renderUI(winners.map(w=>w.id));
+  renderNextButton();
+}
+
+function endMatch(){
+  state.running=false; state.finished=true;
+  const myStack=state.players[0].stack;
+  const sorted=[...state.players].sort((a,b)=>b.stack-a.stack);
+  const rank=sorted.findIndex(p=>p.id===0)+1;
+  document.getElementById('endIco').textContent = rank===1 ? '🏆' : (rank===2 ? '🥈' : '🃏');
+  document.getElementById('endTitle').textContent = rank===1 ? 'Masa Şampiyonu!' : `${rank}. Sırada Tamamladın`;
+  document.getElementById('endDesc').textContent = `Sıralama: ${sorted.map((p,i)=>`${i+1}. ${p.name} (${p.stack})`).join(' • ')}`;
+  document.getElementById('esStack').textContent = myStack;
+  document.getElementById('esWins').textContent = state.wins + '/' + state.handNo;
+  document.getElementById('esBest').textContent = state.bestName;
+  document.getElementById('endModal').classList.remove('hide');
+
+  if(rank===1) sfxWin();
+  // Send Babavance leaderboard & BB Coin reward
+  try{
+    window.parent.postMessage({
+      type:'bv_finish',
+      game:'poker',
+      title:'3D 5 Kart Masası',
+      score:myStack,
+      win:(rank===1)
+    },'*');
+  }catch(e){}
+}
+
+/* ===== UI RENDERING ===== */
+function renderUI(winIds=[]){
+  document.getElementById('potVal').textContent=state.pot;
+  document.getElementById('handBadge').textContent=`El ${state.handNo} / ${state.maxHands}`;
+  document.getElementById('phaseLbl').textContent=PHASES[state.phase]||'Masa';
+
+  state.players.forEach(p=>{
+    const dl=document.getElementById('dl'+p.id);
+    if(dl) dl.innerHTML=(state.dealer===p.id)?'<span class="st-dealer">D</span>':'';
+    if(p.id===0){
+      document.getElementById('myStack').textContent=p.stack;
+    } else {
+      const box=document.getElementById('seat'+p.id);
+      box.classList.toggle('active', state.running && state.turn===p.id && state.phase<4 && !winIds.length);
+      box.classList.toggle('folded', p.folded);
+      box.classList.toggle('winner', winIds.includes(p.id));
+      document.getElementById('st'+p.id).textContent='🪙 '+p.stack;
+      const ac=document.getElementById('ac'+p.id);
+      ac.textContent=p.act||'Hazır';
+      ac.className='st-act'+(p.folded?' fold':(p.act.includes('Artır')||p.act.includes('Tümü')?' raise':(p.act.includes('Gördü')?' call':'')));
+    }
+  });
+
+  // My hole cards 2D crisp display
+  const mc=document.getElementById('myCards');
+  const me=state.players[0];
+  mc.innerHTML=me.hand.map(c=>`
+    <div class="hcard ${c.red?'red':''} ${winIds.includes(0)?'win':''}">
+      <span class="rk">${RANK_LBL[c.r]}</span>
+      <span class="su">${c.s}</span>
+    </div>
+  `).join('');
+
+  // Live hand strength label
+  const ev=evalBest(me.hand.concat(state.community));
+  document.getElementById('handRank').textContent='🃏 '+ev.name;
+
+  if(winIds.length) return;
+  const bar=document.getElementById('actionBar');
+  const myTurn=state.running && state.turn===0 && !me.folded && !me.allIn && state.phase<4;
+  const toCall=Math.max(0, state.curBet - me.bet);
+
+  bar.innerHTML=`
+    <button class="btn btn-fold" id="bFold" ${myTurn?'':'disabled'}>✖ Çekil</button>
+    <button class="btn btn-call" id="bCall" ${myTurn?'':'disabled'}>${toCall===0?'✓ Pas':'✓ Gör ('+Math.min(me.stack,toCall)+')'}</button>
+    <button class="btn btn-raise" id="bRaise" ${myTurn && me.stack>toCall?'':'disabled'}>▲ +40 Artır</button>
+    <button class="btn btn-allin" id="bAllIn" ${myTurn && me.stack>0?'':'disabled'}>🔥 Tümü</button>
+  `;
+  if(myTurn){
+    document.getElementById('bFold').onclick=()=>doAction(0,'fold',0);
+    document.getElementById('bCall').onclick=()=>doAction(0,toCall===0?'check':'call',0);
+    document.getElementById('bRaise').onclick=()=>doAction(0,'raise',40);
+    document.getElementById('bAllIn').onclick=()=>doAction(0,'allin',0);
+  }
+}
+
+function renderNextButton(){
+  const bar=document.getElementById('actionBar');
+  const isLast=(state.handNo>=state.maxHands || state.players[0].stack<=0);
+  bar.innerHTML=`<button class="btn btn-next" id="bNext">${isLast?'🏆 Sonuçları Gör':'Sonraki Ele Geç →'}</button>`;
+  document.getElementById('bNext').onclick=()=>nextHand();
+}
+
+/* ===== CONTROLS ===== */
+document.querySelectorAll('.mode-card').forEach(el=>{
+  el.onclick=()=>{
+    document.querySelectorAll('.mode-card').forEach(x=>x.classList.remove('sel'));
+    el.classList.add('sel');
+    state.maxHands=+el.dataset.hands;
+  };
+});
+document.getElementById('btnStart').onclick=()=>{ ensureAudio(); startGame(); };
+document.getElementById('btnAgain').onclick=()=>{ ensureAudio(); startGame(); };
+document.getElementById('btnCam').onclick=()=>{
+  camIdx=(camIdx+1)%CAM_PRESETS.length;
+  applyCameraPreset();
+};
+document.getElementById('btnSfx').onclick=()=>{
+  sfxOn=!sfxOn;
+  document.getElementById('btnSfx').textContent=sfxOn?'🔊':'🔇';
+};
+
+init3D();
+})();
+</script>
+</body>
+</html>

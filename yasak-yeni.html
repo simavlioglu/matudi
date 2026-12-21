@@ -810,7 +810,7 @@ function renderFinal(st) {
   document.getElementById("winnerTitle").textContent = st.scoreA === st.scoreB ? "Berabere!" : (st.scoreA > st.scoreB ? "🔴 Takım A Kazandı!" : "🔵 Takım B Kazandı!");
   document.getElementById("btnReplay").classList.toggle("hidden", !Net.isHost());
   document.getElementById("waitReplay").classList.toggle("hidden", Net.isHost());
-  if (st.scoreA !== st.scoreB) { sndWin(); confetti(); }
+  if (st.scoreA !== st.scoreB) { sndWin(); confetti(); } if(!window.__bvSent){window.__bvSent=true;try{window.parent.postMessage({type:"bv_finish",game:"yasak",title:"Yasak Kelime",score:Math.max(100,st.scoreA||0,st.scoreB||0),win:true},"*");}catch(_){}}
 }
 
 /* host: belirli sayıda turdan sonra (ör. herkes en az 1 kez anlattıktan ve tur sayısı belli bir eşiği geçtikten sonra) bitir.

@@ -417,7 +417,7 @@ if (typeof module !== "undefined") module.exports = {
 const Snd = (() => {
   let ctx = null, muted = false;
   try { muted = localStorage.getItem("tavla_muted") === "1"; } catch(e){}
-  function ac(){ if (!ctx) { try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return ctx; }
+  function ac(){ if (!ctx) { try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if (ctx && ctx.state === "suspended") ctx.resume(); return ctx; }
   function tone(freq, dur, type, vol){
     if (muted) return; const c = ac(); if (!c) return;
     const o = c.createOscillator(), g = c.createGain();
@@ -675,7 +675,7 @@ function renderLobby(){
   card.appendChild(row);
 
   const soloBtn = document.createElement("button"); soloBtn.className="btn secondary"; soloBtn.textContent="🤖 Tek başına botla oyna";
-  soloBtn.onclick = () => { soloGame = newTavlaGame(); soloMyPlayer = 1; selFrom=null; selDie=null; screen="solo"; render(); };
+  soloBtn.onclick = () => { window.__tavlaBvSent=false; soloGame = newTavlaGame(); soloMyPlayer = 1; selFrom=null; selDie=null; screen="solo"; render(); };
   card.appendChild(soloBtn);
 
   app.appendChild(card);
@@ -915,6 +915,7 @@ function play3DDiceRoll(boardWrap, d1, d2) {
 
 function renderGameScreen(s, moveSender, isSolo){
   const g = s.game;
+  if (g.phase !== "over") window.__tavlaBvSent = false;
   const names = s.names;
   const myPlayer = isSolo ? 1 : playerNumberForMe(s);
 
@@ -974,7 +975,12 @@ function renderGameScreen(s, moveSender, isSolo){
       Snd.dice();
       if (isSolo) {
         g.dice = trollDice(); g.rolled = g.dice.slice(); g.phase = "move";
-        if (!thasAnyLegalMove(g, g.turn)) { g.turn = topp(g.turn); g.phase="roll"; g.dice=[]; g.rolled=[]; }
+        if (!thasAnyLegalMove(g, g.turn)) {
+          g.turn = topp(g.turn); g.phase="roll"; g.dice=[]; g.rolled=[];
+          render();
+          if (g.turn === 2) setTimeout(soloAfterChange, 500);
+          return;
+        }
         render();
       } else {
         Net.act({t:"roll"});
@@ -1009,7 +1015,7 @@ function playerNumberForMe(s){
 }
 
 function renderBoard(g, myPlayer, onMove){
-  const wrap = document.createElement("div"); wrap.className="board-wrap";
+  const wrap = document.createElement("div"); wrap.className = is3DMode ? "board-wrap mode3d" : "board-wrap";
   const board = document.createElement("div"); board.className="board";
 
   function makePoint(idx, rowType){
@@ -1062,7 +1068,7 @@ function renderBoard(g, myPlayer, onMove){
   wrap.appendChild(offRow);
 
   app.appendChild(wrap);
-  if (g.rolled && g.rolled.length === 2) {
+  if (g.rolled && (g.rolled.length === 2 || g.rolled.length === 4)) {
     const rk = g.turn + "-" + g.rolled.join(",") + "-" + g.off[1] + "-" + g.off[2] + "-" + g.bar[1] + "-" + g.bar[2];
     if (rk !== last3DRollKey && g.phase === "move") {
       last3DRollKey = rk;
@@ -1104,8 +1110,8 @@ function offBox(g, player, myPlayer, onMove){
   const label = document.createElement("div"); label.className="muted"; label.textContent = (player===1?"1. Oyuncu":"2. Oyuncu") + " çıkışı";
   const count = document.createElement("div"); count.style.fontSize="22px"; count.style.fontWeight="900"; count.textContent = g.off[player] + " / 15";
   box.append(label, count);
-  if (selFrom !== null && player === myPlayer) {
-    box.classList.add(canBearOffSelection(g, myPlayer)?"dest":"");
+  if (selFrom !== null && player === myPlayer && canBearOffSelection(g, myPlayer)) {
+    box.classList.add("dest");
   }
   box.onclick = () => {
     if (!onMove || g.phase !== "move" || g.turn !== myPlayer || player !== myPlayer || selFrom === null) return;
@@ -1152,8 +1158,10 @@ function renderWinModal(g, names, s, isSolo){
   const typeTxt = g.winType === "backgammon" ? "Mars (Backgammon) ile!" : (g.winType === "gammon" ? "Mars (Gammon) ile!" : "");
   m.innerHTML = `<h1>🏆 ${winnerName} kazandı!</h1><p>${typeTxt}</p>`;
   if (!window.__tavlaWinSoundPlayed) { Snd.win(); window.__tavlaWinSoundPlayed = true; setTimeout(()=>window.__tavlaWinSoundPlayed=false, 2000); }
+  if (!window.__tavlaBvSent) { window.__tavlaBvSent = true; const myP = isSolo ? 1 : (typeof playerNumberForMe==="function" ? playerNumberForMe(s) : 1); const won = (g.winner === myP); const pts = won ? (g.winType==="backgammon"?300:(g.winType==="gammon"?200:120)) : 40; try{ window.parent.postMessage({type:"bv_finish",game:"tavla",title:"3D Tavla",score:pts,win:won},"*"); }catch(e){} }
   const again = document.createElement("button"); again.className="btn"; again.style.marginTop="12px"; again.textContent="Tekrar Oyna 🔄";
   again.onclick = () => {
+    window.__tavlaBvSent = false;
     if (isSolo) { soloGame = newTavlaGame(); selFrom=null; selDie=null; render(); }
     else Net.act({t:"play_again"});
   };
