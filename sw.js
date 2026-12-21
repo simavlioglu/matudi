@@ -1,4 +1,4 @@
-const CACHE = "babavance-v5";
+const CACHE = "babavance-v7";
 const SHELL = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", e => {

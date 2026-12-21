@@ -729,6 +729,70 @@ body.web-mode .shelf-row{grid-auto-columns:minmax(168px,184px);gap:14px}
 .mrec-t{font-size:13.5px;font-weight:900}
 .mrec-s{font-size:11px;color:var(--muted)}
 .mrec-go{background:linear-gradient(135deg,#38bdf8,#6366f1);color:#fff;padding:6px 11px;border-radius:10px;font-size:11.5px;font-weight:900;flex-shrink:0}
+
+/* === CRITICAL LIVE HOTFIX: Web Layout, Spotlight Cards, Desktop Tabbar & Scrollbar === */
+body.web-mode .app-shell{
+  display:block !important;
+  padding-left:256px !important;
+  max-width:100% !important;
+  width:100% !important;
+}
+body.web-mode .web-sidebar{
+  position:fixed !important;
+  top:0 !important;
+  left:0 !important;
+  bottom:0 !important;
+  width:256px !important;
+  height:100dvh !important;
+  z-index:45 !important;
+  overflow-y:auto !important;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(255,255,255,.16) transparent;
+}
+body.web-mode .web-sidebar::-webkit-scrollbar{width:6px}
+body.web-mode .web-sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:999px}
+body.web-mode .web-sidebar::-webkit-scrollbar-track{background:transparent}
+body.web-mode .app-bar{
+  position:sticky !important;
+  top:0 !important;
+  z-index:35 !important;
+  width:100% !important;
+  padding:12px 24px !important;
+}
+body.web-mode .search-drawer{
+  position:static !important;
+  height:auto !important;
+  min-height:0 !important;
+  padding:10px 24px 6px !important;
+  width:100% !important;
+}
+body.web-mode .feed{
+  padding:8px 24px 48px !important;
+  max-width:1540px !important;
+  width:100% !important;
+}
+body.web-mode .tabbar-wrap{display:none !important}
+.spot-card{
+  display:flex !important;
+  align-items:center !important;
+  gap:13px !important;
+  padding:14px 16px !important;
+  border-radius:20px !important;
+  text-decoration:none !important;
+  color:#fff !important;
+  background:linear-gradient(135deg,var(--c1,#6366f1),var(--c2,#ec4899)) !important;
+  box-shadow:0 10px 24px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.28) !important;
+  min-width:255px;
+  flex-shrink:0;
+  position:relative;
+  overflow:hidden;
+  transition:transform .16s ease, box-shadow .16s ease;
+}
+.spot-card:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(0,0,0,.38)}
+.spot-body{min-width:0;display:flex;flex-direction:column;gap:3px}
+.spot-tag{display:inline-block;align-self:flex-start;background:rgba(0,0,0,.26);color:#fef08a;font-size:10px;font-weight:900;padding:2px 8px;border-radius:999px;letter-spacing:.4px}
+.spot-card h3{font-size:15.5px;font-weight:900;color:#fff;margin:0;line-height:1.2}
+.spot-card p{font-size:12px;color:rgba(255,255,255,.88);margin:0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 </head>
@@ -946,7 +1010,7 @@ body.web-mode .shelf-row{grid-auto-columns:minmax(168px,184px);gap:14px}
       <span class="gs-coin" id="gsCoinPill">🪙 500</span>
       <button class="gs-btn" id="gsFinish" type="button" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#111827;border:none;font-weight:800">🏆 Bitir & Ödül Al</button>
       <button class="gs-btn" id="gsReload" type="button" title="Yenile">🔄</button>
-      <button class="gs-btn" id="gsFull" type="button" title="Tam Ekran">⛶</button>
+      <button class="gs-btn" id="gsFull" type="button" title="Tam Ekran"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
       <a class="gs-btn" id="gsExt" href="#" target="_blank" rel="noopener" title="Yeni Sekme">↗</a>
     </div>
   </div>
@@ -2782,7 +2846,7 @@ render();
       ALL_GAMES.filter(g => g.featured).slice(0, 12).forEach(g => {
         const [em1, em2] = artFor(g);
         const a = document.createElement('a');
-        a.className = 'spot';
+        a.className = 'spot-card';
         a.href = g.href;
         a.dataset.gameTitle = g.title;
         a.style.setProperty('--c1', g.c1);
@@ -2927,6 +2991,22 @@ render();
     const clM = document.getElementById('btnCloseMood');
     if(clM) clM.addEventListener('click', () => mm && mm.classList.remove('open'));
     if(mm) mm.addEventListener('click', e => { if(e.target === mm) mm.classList.remove('open'); });
+  })();
+
+  // === Normalize stale bv_recent hrefs ===
+  (function(){
+    try{
+      const rec = JSON.parse(localStorage.getItem('bv_recent') || '[]');
+      if(Array.isArray(rec) && rec.length && typeof ALL_GAMES !== 'undefined'){
+        const byTitle = new Map(ALL_GAMES.map(g => [g.title, g.href]));
+        let changed = false;
+        rec.forEach(r => {
+          const cur = byTitle.get(r.title);
+          if(cur && r.href !== cur){ r.href = cur; changed = true; }
+        });
+        if(changed){ localStorage.setItem('bv_recent', JSON.stringify(rec)); if(typeof renderRecent === 'function') renderRecent(); }
+      }
+    }catch(_){}
   })();
 </script>
 </body>
