@@ -7,109 +7,104 @@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
-  --bg1:#0b111e; --bg2:#151d33; --bg3:#060911;
-  --gold:#ffd166; --orange:#ff7b29; --green:#22d36b; --cyan:#38bdf8; --pink:#f43f5e;
-  --glass:rgba(255,255,255,.06); --glass-b:rgba(255,255,255,.12);
-  --txt:#f4f7ff; --dim:#9aa7c7;
+  --bg1:var(--m-bg); --bg2:var(--m-bg); --bg3:var(--m-bg);
+  --gold:var(--t-gold); --orange:var(--t-orange); --green:var(--t-green); --cyan:var(--t-cyan); --pink:var(--t-red);
+  --glass:var(--m-card); --glass-b:var(--m-edge);
+  --txt:var(--m-ink); --dim:var(--m-soft);
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 body{
-  margin:0; min-height:100vh; color:var(--txt);
-  font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
-  background:
-    radial-gradient(circle at 15% 0%, rgba(255,123,41,.22), transparent 44%),
-    radial-gradient(circle at 85% 5%, rgba(34,211,107,.18), transparent 44%),
-    linear-gradient(180deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+  margin:0; min-height:100vh; color:var(--m-ink);
+  font-family:var(--m-f);
+  background:var(--m-bg);
   background-attachment:fixed;
 }
 .topbar{
   display:flex; align-items:center; justify-content:space-between; gap:8px;
-  padding:10px 14px; background:rgba(8,12,24,.82); backdrop-filter:blur(10px);
-  border-bottom:1px solid var(--glass-b); position:sticky; top:0; z-index:40;
+  padding:10px 14px; background:var(--m-edge); backdrop-filter:none;
+  border-bottom:1px solid var(--m-edge); position:sticky; top:0; z-index:40;
 }
 .topbar-l,.topbar-r{display:flex; align-items:center; gap:8px;}
 .back-btn,.icon-btn{
   display:inline-flex; align-items:center; gap:6px; text-decoration:none;
-  background:var(--glass); border:1px solid var(--glass-b); color:var(--txt);
+  background:var(--m-card); border:1px solid var(--m-edge); color:var(--m-ink);
   padding:7px 12px; border-radius:12px; font-size:13px; font-weight:700; cursor:pointer;
 }
 .wrap{max-width:920px; margin:0 auto; padding:16px 12px 54px;}
 .logo{text-align:center; margin:12px 0 18px;}
 .logo-badge{
   display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:30px;
-  background:var(--glass); border:1px solid var(--glass-b); font-size:12px; font-weight:700; color:var(--dim);
+  background:var(--m-card); border:1px solid var(--m-edge); font-size:12px; font-weight:700; color:var(--m-soft);
 }
 .logo h1{
-  margin:10px 0 4px; font-size:clamp(28px,7.5vw,44px); font-weight:900;
-  background:linear-gradient(90deg, var(--gold), var(--orange), var(--green));
-  -webkit-background-clip:text; background-clip:text; color:transparent;
+  margin:10px 0 4px; font-size:clamp(28px,7.5vw,44px); font-weight:900; color:var(--m-ink);
 }
-.logo p{margin:0; color:var(--dim); font-size:14px;}
+.logo p{margin:0; color:var(--m-soft); font-size:14px;}
 
 .panel{
-  background:linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,255,255,.025));
-  border:1px solid var(--glass-b); border-radius:20px; padding:18px;
-  box-shadow:0 14px 36px rgba(0,0,0,.44); margin-bottom:14px;
+  background:var(--m-card);
+  border:1px solid var(--m-edge); border-radius:20px; padding:18px;
+  box-shadow:none; margin-bottom:14px;
 }
 .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
 .col{flex:1; min-width:130px;}
-label{display:block; font-size:12px; font-weight:700; color:var(--dim); margin-bottom:6px;}
+label{display:block; font-size:12px; font-weight:700; color:var(--m-soft); margin-bottom:6px;}
 input[type=text],select{
-  width:100%; padding:12px 14px; border-radius:14px; border:1px solid var(--glass-b);
-  background:rgba(6,10,20,.82); color:var(--txt); font-size:15px; font-weight:700; outline:none;
+  width:100%; padding:12px 14px; border-radius:14px; border:1px solid var(--m-edge);
+  background:var(--m-card); color:var(--m-ink); font-size:15px; font-weight:700; outline:none;
 }
 .btn{
   display:inline-flex; align-items:center; justify-content:center; gap:7px;
   border:none; border-radius:14px; padding:12px 16px; font-size:14.5px; font-weight:800;
-  cursor:pointer; color:#fff; transition:transform .12s, opacity .15s;
-  background:linear-gradient(135deg, var(--orange), var(--pink));
-  box-shadow:0 8px 20px rgba(255,123,41,.28);
+  cursor:pointer; color:var(--t-orange-on); transition:transform .12s, opacity .15s;
+  background:var(--t-orange-fill);
+  box-shadow:none;
 }
 .btn:active{transform:scale(.96);}
 .btn:disabled{opacity:.4; cursor:not-allowed; transform:none;}
-.btn.gold{background:linear-gradient(135deg, var(--gold), #f59e0b); color:#1a1000;}
-.btn.green{background:linear-gradient(135deg, var(--green), #059669); color:#041c10;}
-.btn.cyan{background:linear-gradient(135deg, var(--cyan), #0284c7); color:#041524;}
-.btn.ghost{background:var(--glass); border:1px solid var(--glass-b); box-shadow:none; color:var(--txt);}
+.btn.gold{background:var(--t-gold-fill); color:var(--t-gold-on);}
+.btn.green{background:var(--t-green-fill); color:var(--t-green-on);}
+.btn.cyan{background:var(--t-cyan-fill); color:var(--t-cyan-on);}
+.btn.ghost{background:var(--m-card); border:1px solid var(--m-edge); box-shadow:none; color:var(--m-ink);}
 .btn.sm{padding:8px 12px; font-size:13px; border-radius:11px;}
 .btn.full{width:100%;}
 
 .cat-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(155px, 1fr)); gap:8px; margin:10px 0 14px;}
 .cat-card{
-  padding:11px 10px; border-radius:14px; background:rgba(0,0,0,.32); border:1.5px solid var(--glass-b);
+  padding:11px 10px; border-radius:14px; background:var(--m-card); border:1.5px solid var(--m-edge);
   cursor:pointer; text-align:left; transition:transform .12s, border-color .15s, background .15s;
 }
-.cat-card:hover{transform:translateY(-2px); border-color:rgba(255,255,255,.35);}
-.cat-card.active{border-color:var(--gold); background:linear-gradient(145deg, rgba(255,209,102,.18), rgba(255,123,41,.12));}
+.cat-card:hover{transform:translateY(-2px); border-color:var(--m-edge);}
+.cat-card.active{border-color:var(--t-gold); background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));}
 .cat-card .ci{font-size:22px; margin-bottom:4px;}
 .cat-card .ct{font-size:13px; font-weight:800; line-height:1.25;}
-.cat-card .cs{font-size:11px; color:var(--dim); margin-top:3px;}
+.cat-card .cs{font-size:11px; color:var(--m-soft); margin-top:3px;}
 
-.code-box{text-align:center; padding:14px; border-radius:16px; background:rgba(0,0,0,.35); border:1px dashed rgba(255,209,102,.45); margin-bottom:14px;}
-.code-big{font-size:34px; font-weight:900; letter-spacing:8px; color:var(--gold);}
+.code-box{text-align:center; padding:14px; border-radius:16px; background:var(--m-card); border:1px dashed var(--t-gold); margin-bottom:14px;}
+.code-big{font-size:34px; font-weight:900; letter-spacing:8px; color:var(--t-gold);}
 .plist{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
-.pchip{padding:7px 12px; border-radius:12px; background:rgba(255,255,255,.08); border:1px solid var(--glass-b); font-size:13px; font-weight:700;}
+.pchip{padding:7px 12px; border-radius:12px; background:var(--m-card); border:1px solid var(--m-edge); font-size:13px; font-weight:700;}
 
 /* STAGE */
 .stage{
   text-align:center; padding:20px 16px; border-radius:22px; margin-bottom:12px;
-  background:radial-gradient(circle at 50% 0%, rgba(255,209,102,.18), rgba(255,255,255,.03) 68%);
-  border:1px solid rgba(255,209,102,.38);
+  background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));
+  border:1px solid var(--t-gold);
 }
 .cat-pill{
   display:inline-flex; align-items:center; gap:6px; padding:5px 13px; border-radius:20px;
-  background:rgba(0,0,0,.45); border:1px solid var(--glass-b); font-size:12px; font-weight:800; color:var(--gold);
+  background:var(--m-card); border:1px solid var(--m-edge); font-size:12px; font-weight:800; color:var(--t-gold);
 }
 .item-title{font-size:clamp(24px,6.5vw,34px); font-weight:900; margin:10px 0 4px;}
-.item-tag{font-size:13.5px; color:var(--dim); margin-bottom:14px;}
+.item-tag{font-size:13.5px; color:var(--m-soft); margin-bottom:14px;}
 .bid-box{
   display:inline-flex; align-items:center; gap:16px; padding:11px 22px; border-radius:18px;
-  background:rgba(0,0,0,.5); border:1px solid rgba(255,209,102,.42);
+  background:var(--m-card); border:1px solid var(--t-gold);
 }
-.bid-price{font-size:30px; font-weight:900; color:var(--gold);}
-.bid-lead{font-size:13.5px; font-weight:800; color:var(--green);}
-.timer-wrap{height:10px; border-radius:10px; background:rgba(255,255,255,.1); overflow:hidden; margin:14px 0 4px;}
-.timer-fill{height:100%; width:100%; background:linear-gradient(90deg, var(--green), var(--gold), var(--pink)); transition:width .12s linear;}
+.bid-price{font-size:30px; font-weight:900; color:var(--t-gold);}
+.bid-lead{font-size:13.5px; font-weight:800; color:var(--t-green);}
+.timer-wrap{height:10px; border-radius:10px; background:var(--m-card); overflow:hidden; margin:14px 0 4px;}
+.timer-fill{height:100%; width:100%; background:var(--t-green-fill); transition:width .12s linear;}
 
 .bid-btns{display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-bottom:10px;}
 @media(max-width:460px){.bid-btns{grid-template-columns:repeat(2, 1fr);}}
@@ -117,38 +112,41 @@ input[type=text],select{
 /* ROSTER / PLATE CARDS */
 .boards-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; margin-top:12px;}
 .bcard{
-  padding:13px; border-radius:16px; background:rgba(0,0,0,.35); border:1.5px solid var(--glass-b);
+  padding:13px; border-radius:16px; background:var(--m-card); border:1.5px solid var(--m-edge);
   display:flex; flex-direction:column; gap:8px;
 }
-.bcard.lead{border-color:var(--gold); box-shadow:0 0 18px rgba(255,209,102,.24);}
-.bcard.full{border-color:var(--green);}
+.bcard.lead{border-color:var(--t-gold); box-shadow:none;}
+.bcard.full{border-color:var(--t-green);}
 .bcard-head{display:flex; justify-content:space-between; align-items:center; font-weight:900; font-size:14px;}
 .slots{display:flex; flex-direction:column; gap:5px;}
 .slot{
   display:flex; justify-content:space-between; align-items:center; gap:6px;
   padding:6px 9px; border-radius:10px; font-size:12.5px; font-weight:700;
-  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.08);
+  background:var(--m-card); border:1px solid var(--m-edge);
 }
-.slot.empty{color:var(--dim); border-style:dashed; background:transparent; font-weight:600;}
+.slot.empty{color:var(--m-soft); border-style:dashed; background:transparent; font-weight:600;}
 
 /* VOTING */
 .vote-row{display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;}
 .vbtn{
-  flex:1; min-width:28px; padding:7px 4px; border-radius:9px; border:1px solid var(--glass-b);
-  background:rgba(255,255,255,.07); color:var(--txt); font-weight:800; font-size:13px; cursor:pointer;
+  flex:1; min-width:28px; padding:7px 4px; border-radius:9px; border:1px solid var(--m-edge);
+  background:var(--m-card); color:var(--m-ink); font-weight:800; font-size:13px; cursor:pointer;
 }
-.vbtn.sel{background:var(--gold); color:#1a1000; border-color:var(--gold);}
+.vbtn.sel{background:var(--t-gold-fill); color:var(--t-gold-on); border-color:var(--t-gold);}
 
-.err-msg{color:#ff7b93; font-size:13px; font-weight:700; margin-top:8px; text-align:center;}
+.err-msg{color:var(--t-red); font-size:13px; font-weight:700; margin-top:8px; text-align:center;}
 .hide{display:none !important;}
-.modal-bg{position:fixed; inset:0; background:rgba(4,6,14,.78); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:16px; z-index:90;}
-.modal{max-width:490px; width:100%; background:#12192e; border:1px solid var(--glass-b); border-radius:22px; padding:22px; max-height:88vh; overflow-y:auto;}
+.modal-bg{position:fixed; inset:0; background:var(--m-back); backdrop-filter:none; display:flex; align-items:center; justify-content:center; padding:16px; z-index:90;}
+.modal{max-width:490px; width:100%; background:var(--m-card); border:1px solid var(--m-edge); border-radius:22px; padding:22px; max-height:88vh; overflow-y:auto;}
 .modal h2{margin:0 0 10px;}
-.modal p,.modal li{font-size:14px; color:var(--dim); line-height:1.55;}
+.modal p,.modal li{font-size:14px; color:var(--m-soft); line-height:1.55;}
 .confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:95;}
 .confetti i{position:absolute; top:-20px; width:9px; height:15px; border-radius:2px; animation:fall linear forwards;}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg); opacity:.2;}}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <div class="topbar">
@@ -157,8 +155,8 @@ input[type=text],select{
     <span style="font-weight:900; font-size:15px;">🏆 En İyi Mezat</span>
   </div>
   <div class="topbar-r">
-    <button class="icon-btn" id="btnSound" type="button">🔊 Ses</button>
-    <button class="icon-btn" id="btnRules" type="button">❓ Kurallar</button>
+    <button class="icon-btn" id="btnSound" type="button">Ses</button>
+    <button class="icon-btn" id="btnRules" type="button">Kurallar</button>
   </div>
 </div>
 
@@ -166,8 +164,8 @@ input[type=text],select{
   <!-- ENTRY -->
   <div id="scrEntry">
     <div class="logo">
-      <div class="logo-badge">🥗 Gün Tabağı · 🍳 Menemen · 🍔 Burger · ⚽ Futbol Kadrosu · +6 Kategori</div>
-      <h1>EN İYİ MEZAT</h1>
+      <div class="logo-badge">Gün Tabağı · 🍳 Menemen · 🍔 Burger · ⚽ Futbol Kadrosu · +6 Kategori</div>
+      <h1>En iyi mezat</h1>
       <p>Açık artırmada bütçeni akıllıca harca, kendi efsane tabağını veya kadronu kur! Sonunda grupça oylayıp şampiyonu seçin.</p>
     </div>
 
@@ -179,23 +177,23 @@ input[type=text],select{
         </div>
       </div>
       <div class="row">
-        <button class="btn gold col" id="btnHost" type="button">🏠 Oda Kur</button>
-        <button class="btn cyan col" id="btnShowJoin" type="button">🔗 Odaya Katıl</button>
+        <button class="btn gold col" id="btnHost" type="button">Oda Kur</button>
+        <button class="btn cyan col" id="btnShowJoin" type="button">Odaya Katıl</button>
       </div>
-      <div id="joinBox" class="hide" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--glass-b);">
+      <div id="joinBox" class="hide" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--m-edge);">
         <div class="row">
           <div class="col">
             <label for="inpCode">Oda Kodu</label>
-            <input id="inpCode" type="text" maxlength="8" placeholder="ABCD" style="text-transform:uppercase; letter-spacing:4px; text-align:center;">
+            <input id="inpCode" type="text" maxlength="8" placeholder="ABCD" style="text-transform:none; letter-spacing:4px; text-align:center;">
           </div>
           <button class="btn cyan" id="btnJoin" type="button" style="align-self:flex-end;">Katıl</button>
         </div>
       </div>
 
-      <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--glass-b);">
+      <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--m-edge);">
         <label>Tek Başına Dene (Kategori Seç &amp; 3 Botla Mezat Yap)</label>
         <div class="cat-grid" id="entryCats"></div>
-        <button class="btn green full" id="btnSolo" type="button">🤖 Seçili Kategoride Botlarla Başla</button>
+        <button class="btn green full" id="btnSolo" type="button">Seçili Kategoride Botlarla Başla</button>
       </div>
       <div id="entryErr" class="err-msg"></div>
     </div>
@@ -205,13 +203,13 @@ input[type=text],select{
   <div id="scrLobby" class="hide">
     <div class="panel">
       <div class="code-box">
-        <div style="font-size:12px; color:var(--dim); font-weight:700;">ODA KODU</div>
+        <div style="font-size:12px; color:var(--m-soft); font-weight:700;">Oda kodu</div>
         <div class="code-big" id="lblCode">----</div>
         <div class="row" style="justify-content:center; margin-top:8px;">
-          <button class="btn gold sm" id="btnCopy" type="button">📋 Davet Linkini Kopyala</button>
+          <button class="btn gold sm" id="btnCopy" type="button">Davet Linkini Kopyala</button>
           <button class="btn ghost sm" id="btnLeave" type="button">Çıkış</button>
         </div>
-        <div id="copyNote" style="font-size:12px; color:var(--green); margin-top:6px; min-height:16px;"></div>
+        <div id="copyNote" style="font-size:12px; color:var(--t-green); margin-top:6px; min-height:16px;"></div>
       </div>
 
       <div style="font-weight:800; font-size:14px;">Katılımcılar (<span id="pCount">0</span>)</div>
@@ -237,10 +235,10 @@ input[type=text],select{
             </select>
           </div>
         </div>
-        <button class="btn gold full" id="btnStart" type="button">🔨 Draft Mezatını Başlat</button>
-        <div style="font-size:12px; color:var(--dim); text-align:center; margin-top:8px;">Ev sahibi ekranı açık tutmalı. Tüm slotlar dolunca büyük oylama başlar!</div>
+        <button class="btn gold full" id="btnStart" type="button">Draft Mezatını Başlat</button>
+        <div style="font-size:12px; color:var(--m-soft); text-align:center; margin-top:8px;">Ev sahibi ekranı açık tutmalı. Tüm slotlar dolunca büyük oylama başlar!</div>
       </div>
-      <div id="guestWait" class="hide" style="font-size:13px; color:var(--dim); text-align:center; margin-top:10px;">Ev sahibinin kategori seçip başlatması bekleniyor...</div>
+      <div id="guestWait" class="hide" style="font-size:13px; color:var(--m-soft); text-align:center; margin-top:10px;">Ev sahibinin kategori seçip başlatması bekleniyor...</div>
     </div>
   </div>
 
@@ -254,24 +252,24 @@ input[type=text],select{
         <div class="item-tag" id="itemTag"></div>
         <div class="bid-box">
           <div>
-            <div style="font-size:11px; color:var(--dim); font-weight:800;">GÜNCEL PEY</div>
+            <div style="font-size:11px; color:var(--m-soft); font-weight:800;">Güncel pey</div>
             <div class="bid-price" id="curBid">20 🪙</div>
           </div>
           <div style="text-align:left;">
-            <div style="font-size:11px; color:var(--dim); font-weight:800;">EN YÜKSEK</div>
+            <div style="font-size:11px; color:var(--m-soft); font-weight:800;">En yüksek</div>
             <div class="bid-lead" id="curLead">Henüz pey yok</div>
           </div>
         </div>
         <div class="timer-wrap"><div class="timer-fill" id="timerFill"></div></div>
-        <div style="font-size:13px; font-weight:900; color:var(--gold);" id="timerTxt">11.0 sn</div>
+        <div style="font-size:13px; font-weight:900; color:var(--t-gold);" id="timerTxt">11.0 sn</div>
       </div>
 
-      <div id="soldBanner" class="panel hide" style="text-align:center; border-color:var(--green); padding:13px;"></div>
+      <div id="soldBanner" class="panel hide" style="text-align:center; border-color:var(--t-green); padding:13px;"></div>
 
       <div class="panel" style="padding:14px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
-          <span style="font-weight:800; font-size:14px;">Bütçen: <span id="myCash" style="color:var(--gold);">1000 🪙</span> · Slot: <span id="mySlots" style="color:var(--cyan);">0/5</span></span>
-          <span id="myStatus" style="font-size:12px; color:var(--dim); font-weight:700;"></span>
+          <span style="font-weight:800; font-size:14px;">Bütçen: <span id="myCash" style="color:var(--t-gold);">1000 🪙</span> · Slot: <span id="mySlots" style="color:var(--t-cyan);">0/5</span></span>
+          <span id="myStatus" style="font-size:12px; color:var(--m-soft); font-weight:700;"></span>
         </div>
         <div class="bid-btns">
           <button class="btn gold" id="bPlus10" type="button">+10 🪙</button>
@@ -280,38 +278,38 @@ input[type=text],select{
           <button class="btn cyan" id="bPlus100" type="button">+100 🪙</button>
         </div>
         <div class="row">
-          <button class="btn ghost col" id="bPass" type="button">✋ Pas Geç</button>
-          <button class="btn green col hide" id="bNext" type="button">Sonraki Öğe ➡</button>
+          <button class="btn ghost col" id="bPass" type="button">Pas Geç</button>
+          <button class="btn green col hide" id="bNext" type="button">Sonraki Öğe</button>
         </div>
       </div>
     </div>
 
     <!-- VOTING AREA -->
     <div id="voteArea" class="panel hide">
-      <h2 style="margin:0 0 6px; color:var(--gold);">⭐ BÜYÜK SERGİ &amp; OYLAMA</h2>
-      <p style="margin:0 0 12px; font-size:13.5px; color:var(--dim);" id="voteDesc">Diğer oyuncuların kurduğu tabak/kadrolara 1–10 arası puan ver! (Kendi tabağına oy veremezsin.)</p>
+      <h2 style="margin:0 0 6px; color:var(--t-gold);">BÜYÜK SERGİ &amp; OYLAMA</h2>
+      <p style="margin:0 0 12px; font-size:13.5px; color:var(--m-soft);" id="voteDesc">Diğer oyuncuların kurduğu tabak/kadrolara 1–10 arası puan ver! (Kendi tabağına oy veremezsin.)</p>
       <div id="voteCards" class="boards-grid"></div>
       <div style="margin-top:14px;" class="row">
-        <button class="btn gold col" id="btnSubmitVotes" type="button">✅ Oylarımı Gönder</button>
+        <button class="btn gold col" id="btnSubmitVotes" type="button">Oylarımı Gönder</button>
         <button class="btn ghost col hide" id="btnForceResult" type="button">Sonuçları Aç (Host)</button>
       </div>
-      <div id="voteStatus" style="font-size:12.5px; color:var(--green); text-align:center; margin-top:8px;"></div>
+      <div id="voteStatus" style="font-size:12.5px; color:var(--t-green); text-align:center; margin-top:8px;"></div>
     </div>
 
     <!-- RESULTS AREA -->
     <div id="resultArea" class="panel hide" style="text-align:center;">
-      <h2 style="margin:0 0 6px; color:var(--gold);" id="resTitle">🏆 ŞAMPİYON BELLİ OLDU!</h2>
-      <p style="margin:0 0 12px; font-size:13.5px; color:var(--dim);" id="resSub"></p>
+      <h2 style="margin:0 0 6px; color:var(--t-gold);" id="resTitle">Şampiyon belli oldu!</h2>
+      <p style="margin:0 0 12px; font-size:13.5px; color:var(--m-soft);" id="resSub"></p>
       <div id="resBoards" class="boards-grid" style="text-align:left;"></div>
       <div class="row" style="margin-top:16px;">
-        <button class="btn gold col" id="btnAgain" type="button">🔄 Yeni Kategori / Tekrar Oyna</button>
+        <button class="btn gold col" id="btnAgain" type="button">Yeni Kategori / Tekrar Oyna</button>
         <button class="btn ghost col" id="btnHome" type="button">Ana Ekran</button>
       </div>
     </div>
 
     <!-- LIVE BOARDS DURING AUCTION -->
     <div id="liveBoardsWrap">
-      <div style="font-weight:800; font-size:13.5px; color:var(--dim); margin-bottom:4px;">📋 Herkesin Güncel Seçimleri</div>
+      <div style="font-weight:800; font-size:13.5px; color:var(--m-soft); margin-bottom:4px;">📋 Herkesin Güncel Seçimleri</div>
       <div class="boards-grid" id="liveBoards"></div>
     </div>
   </div>
@@ -853,10 +851,10 @@ function buildBoardCard(p, slots, extraHtml, highlight) {
   let rows = "";
   for (let i = 0; i < slots; i++) {
     const it = p.picks[i];
-    if (it) rows += `<div class="slot"><span>${i + 1}. ${esc(it.name)}</span><span style="color:var(--gold);font-size:11.5px;">${it.paid}🪙</span></div>`;
+    if (it) rows += `<div class="slot"><span>${i + 1}. ${esc(it.name)}</span><span style="color:var(--t-gold);font-size:11.5px;">${it.paid}🪙</span></div>`;
     else rows += `<div class="slot empty">${i + 1}. Boş slot</div>`;
   }
-  d.innerHTML = `<div class="bcard-head"><span>${esc(p.name)}</span><span style="color:var(--gold);font-size:13px;">${p.cash} 🪙</span></div><div class="slots">${rows}</div>${extraHtml || ""}`;
+  d.innerHTML = `<div class="bcard-head"><span>${esc(p.name)}</span><span style="color:var(--t-gold);font-size:13px;">${p.cash} 🪙</span></div><div class="slots">${rows}</div>${extraHtml || ""}`;
   return d;
 }
 
@@ -904,7 +902,7 @@ function render(st) {
     sb.classList.toggle("hide", !isSold);
     if (isSold && st.lastSold) {
       sb.innerHTML = st.lastSold.winnerName
-        ? `🎉 <b>${esc(st.lastSold.winnerName)}</b>, <b>${esc(st.lastSold.itemName)}</b> öğesini <b style="color:var(--gold);">${st.lastSold.paid} 🪙</b> ile kaptı!`
+        ? `🎉 <b>${esc(st.lastSold.winnerName)}</b>, <b>${esc(st.lastSold.itemName)}</b> öğesini <b style="color:var(--t-gold);">${st.lastSold.paid} 🪙</b> ile kaptı!`
         : `⏭ <b>${esc(st.lastSold.itemName)}</b> kimse almadığı için geçti.`;
     }
 
@@ -973,12 +971,12 @@ function render(st) {
       return { ...p, avg, sum: t.sum };
     }).sort((a, b) => b.avg - a.avg || b.cash - a.cash);
 
-    $("#resTitle").textContent = `🏆 ${cat.icon} ${ranked[0] ? ranked[0].name : ""} KAZANDI!`;
+    $("#resTitle").textContent = `${cat.icon} ${ranked[0] ? ranked[0].name : ""} KAZANDI!`;
     $("#resSub").textContent = `${cat.title} mezatında grubun en yüksek oyladığı seçim:`;
     const rb = $("#resBoards"); rb.innerHTML = "";
     ranked.forEach((p, idx) => {
       const medal = idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : `#${idx + 1} `;
-      const extra = `<div style="margin-top:4px;font-size:13px;font-weight:900;color:var(--gold);">${medal}Ortalama Puan: ${p.avg.toFixed(1)} / 10 (Toplam ${p.sum})</div>`;
+      const extra = `<div style="margin-top:4px;font-size:13px;font-weight:900;color:var(--t-gold);">${medal}Ortalama Puan: ${p.avg.toFixed(1)} / 10 (Toplam ${p.sum})</div>`;
       rb.appendChild(buildBoardCard(p, st.slots, extra, idx === 0 ? "lead" : ""));
     });
     $("#btnAgain").classList.toggle("hide", !(soloMode || Net.isHost()));

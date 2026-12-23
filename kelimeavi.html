@@ -6,59 +6,62 @@
 <title>Kelime Avı Arena — Babavance</title>
 <style>
   :root{
-    --bg:#090b1a;--card:#141830;--line:rgba(255,255,255,.11);
-    --accent:#38bdf8;--gold:#fbbf24;--green:#10b981;--pink:#f43f5e;--purple:#a78bfa;--text:#f8fafc;--muted:#94a3b8;
+    --bg:var(--m-bg);--card:var(--m-card);--line:var(--m-edge);
+    --accent:var(--t-cyan);--gold:var(--t-gold);--green:var(--t-green);--pink:var(--t-red);--purple:var(--t-purple);--text:var(--m-ink);--muted:var(--m-soft);
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-  html,body{width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 0%,#1a1f44,#090b1a 70%);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;display:flex;flex-direction:column}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--m-bg);color:var(--m-ink);font-family:var(--m-f);display:flex;flex-direction:column}
 
   .top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) 14px 8px}
-  .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(20,24,48,.88);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;color:var(--text);text-decoration:none;cursor:pointer}
-  .pill.gold{border-color:rgba(251,191,36,.45);color:#fde68a}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--m-card);border:1px solid var(--m-edge);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;color:var(--m-ink);text-decoration:none;cursor:pointer}
+  .pill.gold{border-color:var(--t-gold);color:var(--t-gold)}
 
   .stats{display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 14px}
-  .sbox{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:7px 14px;text-align:center;min-width:86px}
-  .sbox b{display:block;font-size:18px;font-weight:900;color:var(--gold);line-height:1.1}
-  .sbox span{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
-  .sbox.combo b{color:#34d399}
+  .sbox{background:var(--m-card);border:1px solid var(--m-edge);border-radius:14px;padding:7px 14px;text-align:center;min-width:86px}
+  .sbox b{display:block;font-size:18px;font-weight:900;color:var(--t-gold);line-height:1.1}
+  .sbox span{font-size:10px;font-weight:700;color:var(--m-soft);text-transform:none;letter-spacing:.4px}
+  .sbox.combo b{color:var(--t-green)}
 
   .word-preview{height:46px;display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 14px}
-  .wp-pill{min-width:120px;height:38px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.06);border:1.5px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;letter-spacing:3px;transition:.15s}
-  .wp-pill.ok{background:rgba(16,185,129,.22);border-color:#34d399;color:#6ee7b7;transform:scale(1.06)}
-  .wp-pill.bad{background:rgba(244,63,94,.22);border-color:#fb7185;color:#fda4af}
+  .wp-pill{min-width:120px;height:38px;padding:0 18px;border-radius:999px;background:var(--m-card);border:1.5px solid var(--m-edge);display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;letter-spacing:3px;transition:.15s}
+  .wp-pill.ok{background:color-mix(in srgb,var(--t-green) 14%,var(--m-card));border-color:var(--t-green);color:var(--t-green);transform:scale(1.06)}
+  .wp-pill.bad{background:color-mix(in srgb,var(--t-red) 14%,var(--m-card));border-color:var(--t-red);color:var(--t-red)}
 
   .board-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:6px 14px;position:relative}
   .board-box{position:relative;width:min(88vw,360px);height:min(88vw,360px);touch-action:none}
   .svg-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
   .grid{position:relative;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:10px;width:100%;height:100%}
-  .tile{border-radius:18px;background:linear-gradient(155deg,#232954,#141836);border:2px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff;position:relative;cursor:pointer;box-shadow:0 8px 0 #0c0f24,0 12px 20px rgba(0,0,0,.4);transition:transform .1s,border-color .12s,background .12s}
-  .tile.sel{background:linear-gradient(145deg,#38bdf8,#2563eb);border-color:#fef08a;transform:scale(.93) translateY(3px);box-shadow:0 4px 0 #1e3a8a,0 0 22px rgba(56,189,248,.6)}
-  .tile.hint{border-color:#34d399;box-shadow:0 0 22px rgba(16,185,129,.75);animation:pulse .7s infinite}
-  .tile .mul{position:absolute;top:5px;right:6px;font-size:10px;font-weight:900;padding:2px 5px;border-radius:6px;background:rgba(251,191,36,.22);color:#fde68a;border:1px solid rgba(251,191,36,.45)}
-  .tile .mul.x3{background:rgba(244,63,94,.25);color:#fda4af;border-color:rgba(244,63,94,.5)}
+  .tile{border-radius:18px;background:var(--m-card);border:2px solid var(--m-edge);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:var(--m-ink);position:relative;cursor:pointer;box-shadow:0 8px 0 var(--m-shade);transition:transform .1s,border-color .12s,background .12s}
+  .tile.sel{background:var(--t-cyan-fill);border-color:var(--t-gold);transform:scale(.93) translateY(3px);box-shadow:0 4px 0 var(--m-shade)}
+  .tile.hint{border-color:var(--t-green);box-shadow:none;animation:pulse .7s infinite}
+  .tile .mul{position:absolute;top:5px;right:6px;font-size:10px;font-weight:900;padding:2px 5px;border-radius:6px;background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));color:var(--t-gold);border:1px solid var(--t-gold)}
+  .tile .mul.x3{background:color-mix(in srgb,var(--t-red) 14%,var(--m-card));color:var(--t-red);border-color:var(--t-red)}
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 
   .found-bar{display:flex;gap:6px;overflow-x:auto;padding:4px 14px;min-height:34px;align-items:center;scrollbar-width:none}
   .found-bar::-webkit-scrollbar{display:none}
-  .fchip{flex:0 0 auto;background:rgba(16,185,129,.16);border:1px solid rgba(52,211,153,.35);color:#a7f3d0;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800}
+  .fchip{flex:0 0 auto;background:color-mix(in srgb,var(--t-green) 14%,var(--m-card));border:1px solid var(--t-green);color:var(--t-green);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:800}
 
   .controls{display:flex;justify-content:center;gap:8px;padding:6px 14px max(12px,env(safe-area-inset-bottom))}
-  .cbtn{border:none;border-radius:13px;padding:11px 16px;font-size:13px;font-weight:900;color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.14s}
+  .cbtn{border:none;border-radius:13px;padding:11px 16px;font-size:13px;font-weight:900;color:var(--m-ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.14s}
   .cbtn:active{transform:scale(.95)}
-  .cbtn.hint{background:linear-gradient(135deg,#10b981,#047857)}
-  .cbtn.shuf{background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
-  .cbtn.sub{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#111}
+  .cbtn.hint{background:var(--t-green-fill);color:var(--t-green-on)}
+  .cbtn.shuf{background:var(--t-purple-fill);color:var(--t-purple-on)}
+  .cbtn.sub{background:var(--t-gold-fill);color:var(--t-gold-on)}
 
-  .pop{position:fixed;z-index:50;font-size:20px;font-weight:900;color:#fde68a;text-shadow:0 4px 14px rgba(0,0,0,.6);pointer-events:none;animation:popUp .9s forwards}
+  .pop{position:fixed;z-index:50;font-size:20px;font-weight:900;color:var(--t-gold);text-shadow:none;pointer-events:none;animation:popUp .9s forwards}
   @keyframes popUp{0%{opacity:1;transform:translate(-50%,0) scale(.8)}40%{transform:translate(-50%,-28px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-68px) scale(.9)}}
 
-  .modal-bg{position:fixed;inset:0;z-index:60;background:rgba(6,8,18,.86);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal-bg{position:fixed;inset:0;z-index:60;background:var(--m-back);backdrop-filter:none;display:flex;align-items:center;justify-content:center;padding:16px}
   .modal-bg.hide{display:none}
-  .modal{width:100%;max-width:390px;background:linear-gradient(160deg,#181d3d,#0d1024);border:1px solid rgba(56,189,248,.3);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65)}
-  .modal h1{font-size:24px;font-weight:900;margin-bottom:8px;background:linear-gradient(90deg,#38bdf8,#fde68a);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-  .modal p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px}
-  .btn-main{width:100%;border:none;border-radius:14px;padding:13px;font-size:15px;font-weight:900;background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff;cursor:pointer}
+  .modal{width:100%;max-width:390px;background:var(--m-card);border:1px solid var(--m-edge);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:none}
+  .modal h1{font-size:24px;font-weight:900;margin-bottom:8px}
+  .modal p{font-size:13px;color:var(--m-soft);line-height:1.5;margin-bottom:16px}
+  .btn-main{width:100%;border:none;border-radius:14px;padding:13px;font-size:15px;font-weight:900;background:var(--t-cyan-fill);color:var(--t-cyan-on);cursor:pointer}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <div class="top">
@@ -74,7 +77,7 @@
 </div>
 
 <div class="word-preview">
-  <div class="wp-pill" id="wpPill">PARMAĞINI KAYDIR</div>
+  <div class="wp-pill" id="wpPill">Parmağını kaydır</div>
 </div>
 
 <div class="board-wrap">
@@ -87,8 +90,8 @@
 <div class="found-bar" id="foundBar"></div>
 
 <div class="controls">
-  <button class="cbtn hint" id="btnHint">💡 İpucu (<span id="hintLeft">3</span>)</button>
-  <button class="cbtn shuf" id="btnShuf">🔄 Yeni Tahta</button>
+  <button class="cbtn hint" id="btnHint">İpucu (<span id="hintLeft">3</span>)</button>
+  <button class="cbtn shuf" id="btnShuf">Yeni Tahta</button>
   <button class="cbtn sub" id="btnSubmit">✓ Onayla</button>
 </div>
 
@@ -325,7 +328,7 @@ function drawLines(){
 function updatePreview(stateCls=''){
   const wp=document.getElementById('wpPill');
   const word=selected.map(i=>board[i]).join('');
-  wp.textContent = word || 'PARMAĞINI KAYDIR';
+  wp.textContent = word || 'Parmağını kaydır';
   wp.className = 'wp-pill' + (stateCls ? ' '+stateCls : '');
 }
 

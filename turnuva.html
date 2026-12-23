@@ -7,33 +7,30 @@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
-  --bg1:#1a0b2e; --bg2:#16213e; --bg3:#0f3460;
-  --accent:#ff6b9d; --accent2:#7c3aed; --gold:#ffd166; --green:#2ec4b6; --red:#ef476f;
-  --glass:rgba(255,255,255,.07); --glass-b:rgba(255,255,255,.16);
-  --txt:#f4f1ff; --txt-dim:#b8b0d9;
+  --bg1:var(--m-bg); --bg2:var(--m-bg); --bg3:var(--m-bg);
+  --accent:var(--t-pink); --accent2:var(--t-purple); --gold:var(--t-gold); --green:var(--t-cyan); --red:var(--t-red);
+  --glass:var(--m-card); --glass-b:var(--m-edge);
+  --txt:var(--m-ink); --txt-dim:var(--m-ink);
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{height:100%;}
 body{
-  margin:0; min-height:100vh; color:var(--txt);
-  font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
-  background:
-    radial-gradient(circle at 15% 10%, rgba(124,58,237,.35), transparent 45%),
-    radial-gradient(circle at 85% 90%, rgba(255,107,157,.25), transparent 45%),
-    linear-gradient(160deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+  margin:0; min-height:100vh; color:var(--m-ink);
+  font-family:var(--m-f);
+  background:var(--m-bg);
   background-attachment:fixed;
   overflow-x:hidden;
 }
 .topbar{
   position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between;
-  padding:10px 14px; background:rgba(10,8,25,.55); backdrop-filter:blur(10px); border-bottom:1px solid var(--glass-b);
+  padding:10px 14px; background:var(--m-edge); backdrop-filter:none; border-bottom:1px solid var(--m-edge);
 }
-.topbar a{color:var(--txt-dim); text-decoration:none; font-size:14px; font-weight:600;}
-.topbar a:hover{color:var(--txt);}
+.topbar a{color:var(--m-soft); text-decoration:none; font-size:14px; font-weight:600;}
+.topbar a:hover{color:var(--m-ink);}
 .topbar .mid{font-weight:800; letter-spacing:.3px; font-size:15px; display:flex; align-items:center; gap:6px;}
 .topbar .btns{display:flex; gap:8px;}
 .iconbtn{
-  background:var(--glass); border:1px solid var(--glass-b); color:var(--txt); border-radius:10px;
+  background:var(--m-card); border:1px solid var(--m-edge); color:var(--m-ink); border-radius:10px;
   width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:16px;
 }
 .iconbtn:active{transform:scale(.92);}
@@ -44,36 +41,34 @@ body{
 
 .logo{text-align:center; margin:18px 0 26px;}
 .logo h1{
-  font-size:clamp(28px,7vw,42px); margin:0; font-weight:900; letter-spacing:.5px;
-  background:linear-gradient(90deg,var(--accent),var(--gold),var(--accent2));
-  -webkit-background-clip:text; background-clip:text; color:transparent;
+  font-size:clamp(28px,7vw,42px); margin:0; font-weight:900; letter-spacing:.5px; color:var(--m-ink);
   background-size:200% auto; animation:shine 4s linear infinite;
 }
 @keyframes shine{to{background-position:200% center;}}
-.logo p{color:var(--txt-dim); margin:6px 0 0; font-size:14px;}
+.logo p{color:var(--m-soft); margin:6px 0 0; font-size:14px;}
 
 .card{
-  background:var(--glass); border:1px solid var(--glass-b); border-radius:18px; padding:18px;
-  box-shadow:0 10px 30px rgba(0,0,0,.35); backdrop-filter:blur(8px); margin-bottom:16px;
+  background:var(--m-card); border:1px solid var(--m-edge); border-radius:18px; padding:18px;
+  box-shadow:none; backdrop-filter:none; margin-bottom:16px;
 }
-.card h3{margin:0 0 12px; font-size:16px; color:var(--gold); display:flex; align-items:center; gap:8px;}
-label{display:block; font-size:13px; color:var(--txt-dim); margin:10px 0 6px; font-weight:600;}
+.card h3{margin:0 0 12px; font-size:16px; color:var(--t-gold); display:flex; align-items:center; gap:8px;}
+label{display:block; font-size:13px; color:var(--m-soft); margin:10px 0 6px; font-weight:600;}
 input[type=text], textarea, select{
-  width:100%; background:rgba(0,0,0,.28); border:1px solid var(--glass-b); color:var(--txt);
+  width:100%; background:var(--m-card); border:1px solid var(--m-edge); color:var(--m-ink);
   border-radius:12px; padding:12px 14px; font-size:15px; outline:none; font-family:inherit;
 }
 textarea{min-height:90px; resize:vertical;}
-input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);}
+input[type=text]:focus, textarea:focus, select:focus{border-color:var(--t-pink);}
 .btn{
   display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%;
   padding:14px 18px; border:none; border-radius:14px; font-size:15px; font-weight:800; cursor:pointer;
-  background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; margin-top:10px;
-  box-shadow:0 6px 18px rgba(255,107,157,.3); transition:transform .12s;
+  background:var(--t-pink-fill); color:var(--t-pink-on); margin-top:10px;
+  box-shadow:none; transition:transform .12s;
 }
 .btn:active{transform:scale(.97);}
-.btn.secondary{background:var(--glass); border:1px solid var(--glass-b); box-shadow:none;}
-.btn.gold{background:linear-gradient(135deg,var(--gold),#f77f00); color:#241400;}
-.btn.green{background:linear-gradient(135deg,var(--green),#06d6a0); color:#032922;}
+.btn.secondary{background:var(--m-card); border:1px solid var(--m-edge); box-shadow:none;}
+.btn.gold{background:var(--t-gold-fill); color:var(--t-gold-on);}
+.btn.green{background:var(--t-cyan-fill); color:var(--t-cyan-on);}
 .btn.small{width:auto; padding:10px 16px; font-size:13px;}
 .btn:disabled{opacity:.45; cursor:not-allowed;}
 .row{display:flex; gap:10px;}
@@ -81,31 +76,31 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
 .chips{display:flex; gap:8px; flex-wrap:wrap;}
 .chip{
   flex:1; min-width:60px; text-align:center; padding:10px 8px; border-radius:12px; cursor:pointer;
-  background:rgba(0,0,0,.25); border:1px solid var(--glass-b); font-weight:700; font-size:14px;
+  background:var(--m-card); border:1px solid var(--m-edge); font-weight:700; font-size:14px;
 }
-.chip.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); border-color:transparent;}
+.chip.active{background:var(--t-pink-fill); border-color:transparent;}
 
-.err{background:rgba(239,71,111,.18); border:1px solid var(--red); color:#ffd7e0; padding:10px 14px; border-radius:12px; font-size:13px; margin-top:10px;}
-.hint{font-size:12px; color:var(--txt-dim); margin-top:8px; line-height:1.5;}
+.err{background:color-mix(in srgb,var(--t-red) 14%,var(--m-card)); border:1px solid var(--t-red); color:var(--m-soft); padding:10px 14px; border-radius:12px; font-size:13px; margin-top:10px;}
+.hint{font-size:12px; color:var(--m-soft); margin-top:8px; line-height:1.5;}
 
 .code-box{
   text-align:center; font-size:38px; font-weight:900; letter-spacing:8px; padding:16px;
-  background:rgba(0,0,0,.3); border-radius:16px; border:1px dashed var(--gold); color:var(--gold); margin:10px 0;
+  background:var(--m-card); border-radius:16px; border:1px dashed var(--t-gold); color:var(--t-gold); margin:10px 0;
 }
 .players{display:flex; flex-direction:column; gap:8px; margin:10px 0;}
 .player{
-  display:flex; align-items:center; gap:10px; padding:10px 12px; background:rgba(0,0,0,.22);
-  border-radius:12px; border:1px solid var(--glass-b);
+  display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--m-card);
+  border-radius:12px; border:1px solid var(--m-edge);
 }
 .avatar{
   width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center;
-  font-weight:800; font-size:14px; color:#fff; flex-shrink:0;
+  font-weight:800; font-size:14px; color:var(--m-ink); flex-shrink:0;
 }
 .player .nm{flex:1; font-weight:600; font-size:14px;}
 .crown{font-size:14px;}
-.voted-badge{font-size:11px; background:var(--green); color:#032922; padding:3px 8px; border-radius:20px; font-weight:800;}
+.voted-badge{font-size:11px; background:var(--t-cyan-fill); color:var(--t-cyan-on); padding:3px 8px; border-radius:20px; font-weight:800;}
 
-.spinner{width:40px; height:40px; border-radius:50%; border:4px solid rgba(255,255,255,.2); border-top-color:var(--accent); animation:spin 1s linear infinite; margin:20px auto;}
+.spinner{width:40px; height:40px; border-radius:50%; border:4px solid var(--m-edge); border-top-color:var(--t-pink); animation:spin 1s linear infinite; margin:20px auto;}
 @keyframes spin{to{transform:rotate(360deg);}}
 
 /* round title screen */
@@ -114,79 +109,79 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
 }
 .roundtitle h2{
   font-size:clamp(34px,10vw,64px); margin:0; font-weight:900; letter-spacing:1px;
-  color:var(--gold); text-shadow:0 0 30px rgba(255,209,102,.6);
+  color:var(--t-gold); text-shadow:none;
   animation:popIn .5s cubic-bezier(.2,1.4,.4,1);
 }
 @keyframes popIn{from{transform:scale(.3) rotate(-8deg); opacity:0;} to{transform:none; opacity:1;}}
-.roundtitle p{color:var(--txt-dim); margin-top:10px; font-size:15px;}
+.roundtitle p{color:var(--m-soft); margin-top:10px; font-size:15px;}
 
 /* match screen */
 .matchtop{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;}
-.matchtop .badge{background:var(--glass); border:1px solid var(--glass-b); padding:6px 12px; border-radius:20px; font-size:12px; font-weight:800; color:var(--gold);}
-.round-prog{width:100%; height:8px; border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden; margin-bottom:14px;}
-.round-prog .fill{height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg, var(--accent), var(--gold), var(--green)); transition:width .4s cubic-bezier(.34,1.56,.64,1);}
+.matchtop .badge{background:var(--m-card); border:1px solid var(--m-edge); padding:6px 12px; border-radius:20px; font-size:12px; font-weight:800; color:var(--t-gold);}
+.round-prog{width:100%; height:8px; border-radius:99px; background:var(--m-card); overflow:hidden; margin-bottom:14px;}
+.round-prog .fill{height:100%; width:0%; border-radius:99px; background:var(--t-pink-fill); transition:width .4s cubic-bezier(.34,1.56,.64,1);}
 .vsarea{position:relative; display:flex; flex-direction:column; gap:18px; margin:16px 0;}
 .vsdivider{
   position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
-  width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#ffd166,#ff6b9d,#7c3aed);
-  display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; color:#1c0b00;
-  border:2px solid rgba(255,255,255,.55);
-  box-shadow:0 0 0 7px rgba(255,209,102,.18), 0 0 28px rgba(255,107,157,.55), 0 8px 20px rgba(0,0,0,.48); z-index:3;
+  width:56px; height:56px; border-radius:50%; background:var(--t-gold-fill);
+  display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; color:var(--t-gold-on);
+  border:2px solid var(--m-edge);
+  box-shadow:0 0 0 7px var(--m-edge); z-index:3;
   animation:vspulse 1.5s ease-in-out infinite;
   letter-spacing:.4px;
 }
 @keyframes vspulse{0%,100%{transform:translate(-50%,-50%) scale(1) rotate(-3deg);} 50%{transform:translate(-50%,-50%) scale(1.14) rotate(3deg);}}
 .item-card{
-  position:relative; background:linear-gradient(155deg, rgba(255,255,255,.095), rgba(255,255,255,.03));
-  border:2px solid var(--glass-b); border-radius:22px;
+  position:relative; background:var(--m-card);
+  border:2px solid var(--m-edge); border-radius:22px;
   padding:28px 20px; text-align:center; cursor:pointer; overflow:hidden;
   animation:slideIn .48s cubic-bezier(.34,1.45,.64,1) both;
   transition:transform .22s cubic-bezier(.34,1.56,.64,1), border-color .2s, box-shadow .22s, background .22s;
   min-height:102px; display:flex; flex-direction:column; align-items:center; justify-content:center;
 }
-.item-card.a{animation-name:slideInL; border-left:5px solid #ff6b9d;}
-.item-card.b{animation-name:slideInR; border-left:5px solid #38bdf8;}
+.item-card.a{animation-name:slideInL; border-left:5px solid var(--t-pink);}
+.item-card.b{animation-name:slideInR; border-left:5px solid var(--t-cyan);}
 @keyframes slideInL{from{transform:translateX(-110%) rotate(-4deg); opacity:0;} to{transform:none; opacity:1;}}
 @keyframes slideInR{from{transform:translateX(110%) rotate(4deg); opacity:0;} to{transform:none; opacity:1;}}
 .item-card .nm{font-size:20px; font-weight:900; z-index:2; word-break:break-word; letter-spacing:.2px;}
-.item-card .idesc{font-size:12px; color:var(--txt-dim); margin-top:6px; z-index:2; font-weight:500; line-height:1.45; max-width:520px;}
+.item-card .idesc{font-size:12px; color:var(--m-soft); margin-top:6px; z-index:2; font-weight:500; line-height:1.45; max-width:520px;}
 .item-card .iwatch{margin-top:8px; z-index:2;}
 .iwatch-btn{width:auto; padding:6px 14px; font-size:12px; margin-top:0;}
-.item-card.pickable:hover{border-color:var(--gold); transform:translateY(-4px) scale(1.018); box-shadow:0 16px 34px rgba(124,58,237,.35), 0 0 22px rgba(255,209,102,.22);}
+.item-card.pickable:hover{border-color:var(--t-gold); transform:translateY(-4px) scale(1.018); box-shadow:none;}
 .item-card.pickable:active{transform:scale(.95);}
 .item-card.disabled{cursor:default; opacity:.85;}
-.item-card.mine-voted{border-color:var(--gold); box-shadow:0 0 0 2px rgba(255,209,102,.4) inset, 0 0 22px rgba(255,209,102,.25);}
-.item-card.winner{border-color:var(--green); box-shadow:0 0 30px rgba(46,196,182,.6); transform:scale(1.02);}
+.item-card.mine-voted{border-color:var(--t-gold); box-shadow:0 0 0 2px var(--m-edge) inset;}
+.item-card.winner{border-color:var(--t-cyan); box-shadow:none; transform:scale(1.02);}
 .item-card.loser{opacity:.38; filter:grayscale(.65); transform:scale(.97);}
-.votebar{height:8px; border-radius:6px; background:rgba(0,0,0,.3); overflow:hidden; margin-top:10px; width:100%;}
-.votebar .fill{height:100%; background:linear-gradient(90deg,var(--accent),var(--gold)); transition:width .4s;}
-.votecount{font-size:12px; color:var(--txt-dim); margin-top:4px;}
+.votebar{height:8px; border-radius:6px; background:var(--m-edge); overflow:hidden; margin-top:10px; width:100%;}
+.votebar .fill{height:100%; background:var(--t-pink-fill); transition:width .4s;}
+.votecount{font-size:12px; color:var(--m-soft); margin-top:4px;}
 .crownwin{position:absolute; top:-6px; right:-2px; font-size:22px; animation:dropIn .4s;}
 @keyframes dropIn{from{transform:translateY(-20px) scale(.5); opacity:0;} to{transform:none; opacity:1;}}
 
-.votestatus{text-align:center; font-size:13px; color:var(--txt-dim); margin-top:6px;}
-.turncall{text-align:center; font-weight:800; color:var(--gold); margin:10px 0; font-size:14px;}
+.votestatus{text-align:center; font-size:13px; color:var(--m-soft); margin-top:6px;}
+.turncall{text-align:center; font-weight:800; color:var(--t-gold); margin:10px 0; font-size:14px;}
 
-.bracketwrap{overflow-x:auto; overflow-y:hidden; border-radius:16px; background:rgba(0,0,0,.22); border:1px solid var(--glass-b); padding:12px 8px; margin-top:16px;}
+.bracketwrap{overflow-x:auto; overflow-y:hidden; border-radius:16px; background:var(--m-card); border:1px solid var(--m-edge); padding:12px 8px; margin-top:16px;}
 .bracket{display:flex; flex-direction:row; align-items:stretch; min-height:220px;}
 .bk-round{flex:0 0 150px; display:flex; flex-direction:column; min-height:100%;}
 .bk-slot{flex:1; display:flex; align-items:center; justify-content:center; padding:3px 6px;}
 .bk-box{
-  width:100%; background:rgba(255,255,255,.06); border:1px solid var(--glass-b); border-radius:10px; padding:6px 8px; font-size:11.5px;
+  width:100%; background:var(--m-card); border:1px solid var(--m-edge); border-radius:10px; padding:6px 8px; font-size:11.5px;
 }
 .bk-name{padding:3px 4px; border-radius:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-.bk-name.win{color:var(--green); font-weight:800;}
+.bk-name.win{color:var(--t-cyan); font-weight:800;}
 .bk-name.lose{opacity:.45; text-decoration:line-through;}
 .bk-name.pending{opacity:.6; font-style:italic;}
-.bk-roundlabel{text-align:center; font-size:10px; color:var(--txt-dim); font-weight:700; margin-bottom:6px; text-transform:uppercase; letter-spacing:.4px;}
+.bk-roundlabel{text-align:center; font-size:10px; color:var(--m-soft); font-weight:700; margin-bottom:6px; text-transform:none; letter-spacing:.4px;}
 
 /* champion */
 .champ{min-height:70vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; position:relative; padding:18px 0;}
 .podium-card{
   width:100%; max-width:520px; border-radius:26px; padding:26px 20px 22px;
-  background:radial-gradient(circle at 50% 0%, rgba(255,209,102,.28), rgba(255,107,157,.12) 45%, rgba(16,12,38,.82) 78%);
-  border:2px solid rgba(255,209,102,.65);
-  box-shadow:0 22px 55px rgba(0,0,0,.55), 0 0 40px rgba(255,209,102,.18);
+  background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));
+  border:2px solid var(--t-gold);
+  box-shadow:none;
   margin-bottom:14px;
 }
 .podium-base{
@@ -194,45 +189,48 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
 }
 .podium-step{
   flex:1; border-radius:14px 14px 6px 6px; padding:10px 6px; font-weight:800; font-size:12px;
-  border:1px solid var(--glass-b); background:rgba(255,255,255,.07);
+  border:1px solid var(--m-edge); background:var(--m-card);
 }
 .podium-step.first{
-  background:linear-gradient(180deg, rgba(255,209,102,.36), rgba(247,127,0,.18));
-  border-color:var(--gold); color:var(--gold); min-height:76px;
+  background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));
+  border-color:var(--t-gold); color:var(--t-gold); min-height:76px;
 }
-.podium-step.second{min-height:54px; color:#e2e8f0;}
-.trophy{width:110px; height:110px; margin-bottom:8px; animation:trophyPop .7s cubic-bezier(.2,1.6,.3,1); filter:drop-shadow(0 0 18px rgba(255,209,102,.55));}
+.podium-step.second{min-height:54px; color:var(--m-ink);}
+.trophy{width:110px; height:110px; margin-bottom:8px; animation:trophyPop .7s cubic-bezier(.2,1.6,.3,1); filter:none;}
 @keyframes trophyPop{from{transform:scale(0) rotate(-20deg); opacity:0;} to{transform:none; opacity:1;}}
-.champ h2{font-size:clamp(13px,4vw,15px); color:var(--txt-dim); margin:0; font-weight:800; letter-spacing:1.4px; text-transform:uppercase;}
-.champ .name{font-size:clamp(28px,9vw,44px); font-weight:900; color:var(--gold); margin:8px 0 4px; text-shadow:0 0 30px rgba(255,209,102,.55);}
+.champ h2{font-size:clamp(13px,4vw,15px); color:var(--m-soft); margin:0; font-weight:800; letter-spacing:1.4px; text-transform:none;}
+.champ .name{font-size:clamp(28px,9vw,44px); font-weight:900; color:var(--t-gold); margin:8px 0 4px; text-shadow:none;}
 .confetti-piece{position:fixed; top:-20px; width:9px; height:14px; z-index:999; pointer-events:none; animation:confettiFall linear forwards;}
 @keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg); opacity:.2;}}
 
-.modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.6); backdrop-filter:blur(3px); z-index:200; display:none; align-items:center; justify-content:center; padding:20px;}
+.modal-bg{position:fixed; inset:0; background:var(--m-back); backdrop-filter:none; z-index:200; display:none; align-items:center; justify-content:center; padding:20px;}
 .modal-bg.active{display:flex;}
-.modal{max-width:480px; width:100%; max-height:80vh; overflow:auto; background:linear-gradient(160deg,#1f1140,#17213e); border:1px solid var(--glass-b); border-radius:20px; padding:22px;}
-.modal h2{margin-top:0; color:var(--gold);}
-.modal ul{padding-left:18px; line-height:1.7; font-size:14px; color:var(--txt-dim);}
+.modal{max-width:480px; width:100%; max-height:80vh; overflow:auto; background:var(--m-card); border:1px solid var(--m-edge); border-radius:20px; padding:22px;}
+.modal h2{margin-top:0; color:var(--t-gold);}
+.modal ul{padding-left:18px; line-height:1.7; font-size:14px; color:var(--m-soft);}
 .modal li{margin-bottom:6px;}
 
 .cat-list{display:flex; flex-direction:column; gap:6px; max-height:260px; overflow:auto; margin-top:4px;}
 .cat-item{
-  display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:rgba(0,0,0,.22);
-  border:1px solid var(--glass-b); border-radius:10px; cursor:pointer; font-size:13.5px;
+  display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:var(--m-card);
+  border:1px solid var(--m-edge); border-radius:10px; cursor:pointer; font-size:13.5px;
 }
-.cat-item.active{border-color:var(--accent); background:rgba(124,58,237,.25);}
-.cat-item small{color:var(--txt-dim); font-weight:400;}
+.cat-item.active{border-color:var(--t-pink); background:color-mix(in srgb,var(--t-purple) 14%,var(--m-card));}
+.cat-item small{color:var(--m-soft); font-weight:400;}
 
 .center-txt{text-align:center;}
-.share-box{background:rgba(0,0,0,.3); border:1px solid var(--glass-b); border-radius:12px; padding:12px; font-size:12.5px; white-space:pre-wrap; color:var(--txt-dim); margin:12px 0; text-align:left;}
+.share-box{background:var(--m-card); border:1px solid var(--m-edge); border-radius:12px; padding:12px; font-size:12.5px; white-space:pre-wrap; color:var(--m-soft); margin:12px 0; text-align:left;}
 @media (min-width:600px){ .row.cols3>*{flex:1;} }
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 
 <div class="topbar">
   <a href="index.html">← Oyunlar</a>
-  <div class="mid">🏆 Turnuva</div>
+  <div class="mid">Turnuva</div>
   <div class="btns">
     <div class="iconbtn" id="btnMute" title="Ses">🔊</div>
     <div class="iconbtn" id="btnRules" title="Kurallar">❓</div>
@@ -245,7 +243,7 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
   <div class="screen active" id="scr-name">
     <div class="logo"><h1>En İyisi Hangisi?</h1><p>Arkadaşlarınla eleme usulü turnuva oyna</p></div>
     <div class="card">
-      <h3>👤 Adın ne?</h3>
+      <h3>Adın ne?</h3>
       <input type="text" id="inpName" placeholder="İsmini yaz" maxlength="16">
       <button class="btn" id="btnNameNext">Devam Et →</button>
       <div class="err" id="errName" style="display:none"></div>
@@ -256,10 +254,10 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
   <div class="screen" id="scr-choice">
     <div class="logo"><h1>En İyisi Hangisi?</h1></div>
     <div class="card">
-      <h3>🎮 Nasıl oynamak istersin?</h3>
-      <button class="btn" id="btnGoHost">🏠 Oda Kur (Ev Sahibi Ol)</button>
-      <button class="btn secondary" id="btnGoJoin">🔑 Odaya Katıl</button>
-      <button class="btn secondary" id="btnSolo">🙋 Tek Başıma Dene</button>
+      <h3>Nasıl oynamak istersin?</h3>
+      <button class="btn" id="btnGoHost">Oda Kur (Ev Sahibi Ol)</button>
+      <button class="btn secondary" id="btnGoJoin">Odaya Katıl</button>
+      <button class="btn secondary" id="btnSolo">Tek Başıma Dene</button>
     </div>
   </div>
 
@@ -268,7 +266,7 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
     <div class="logo"><h1>Odaya Katıl</h1></div>
     <div class="card">
       <label>Oda Kodu</label>
-      <input type="text" id="inpJoinCode" placeholder="ör. ABCD" maxlength="6" style="text-transform:uppercase; letter-spacing:4px; text-align:center; font-weight:800;">
+      <input type="text" id="inpJoinCode" placeholder="ör. ABCD" maxlength="6" style="text-transform:none; letter-spacing:4px; text-align:center; font-weight:800;">
       <button class="btn" id="btnDoJoin">Katıl →</button>
       <button class="btn secondary" id="btnBackJoin">← Geri</button>
       <div class="err" id="errJoin" style="display:none"></div>
@@ -285,17 +283,17 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
   <div class="screen" id="scr-room">
     <div class="logo"><h1>Lobi</h1></div>
     <div class="card">
-      <h3>📋 Oda Kodu</h3>
+      <h3>Oda Kodu</h3>
       <div class="code-box" id="roomCode">----</div>
-      <button class="btn secondary small" id="btnCopyLink">🔗 Davet Linkini Kopyala</button>
+      <button class="btn secondary small" id="btnCopyLink">Davet Linkini Kopyala</button>
       <div class="hint">📱 İpucu: Ev sahibi ekranını açık tutsun, telefon kilitlenmesin.</div>
     </div>
     <div class="card">
-      <h3>👥 Oyuncular (<span id="playerCount">1</span>)</h3>
+      <h3>Oyuncular (<span id="playerCount">1</span>)</h3>
       <div class="players" id="playerList"></div>
     </div>
     <div class="card" id="hostSetupCard">
-      <h3>⚙️ Turnuva Ayarları (Ev Sahibi)</h3>
+      <h3>Turnuva Ayarları (Ev Sahibi)</h3>
       <label>Kategori (<span id="catTotalCount">0</span> Turnuva)</label>
       <input type="text" id="catSearch" placeholder="🔍 Kategori ara... (ör. Yeşilçam, Tatlı, Dizi, Futbol)" style="margin-bottom:8px; padding:10px 12px; font-size:13.5px;">
       <div class="cat-list" id="catList"></div>
@@ -320,11 +318,11 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
           <div class="chip" data-v="rotate">🔄 Sırayla Herkes</div>
         </div>
       </div>
-      <button class="btn gold" id="btnStart">🚀 Turnuvayı Başlat</button>
+      <button class="btn gold" id="btnStart">Turnuvayı Başlat</button>
       <div class="err" id="errSetup" style="display:none"></div>
     </div>
     <div class="card" id="waitCard" style="display:none">
-      <h3>⏳ Ev sahibinin turnuvayı başlatması bekleniyor...</h3>
+      <h3>Ev sahibinin turnuvayı başlatması bekleniyor...</h3>
       <div class="spinner"></div>
     </div>
   </div>
@@ -332,7 +330,7 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
   <!-- TUR BAŞLIĞI -->
   <div class="screen" id="scr-roundtitle">
     <div class="roundtitle">
-      <h2 id="roundTitleText">ÇEYREK FİNAL</h2>
+      <h2 id="roundTitleText">Çeyrek final</h2>
       <p id="roundTitleSub">8 eşleşme başlıyor...</p>
     </div>
   </div>
@@ -348,22 +346,22 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
       <div class="item-card a" id="cardA">
         <div class="nm" id="nameA">-</div>
         <div class="idesc" id="descA" style="display:none"></div>
-        <div class="iwatch" id="watchA" style="display:none"><button class="btn small gold iwatch-btn" id="btnWatchA">🔍 Golü Ara</button></div>
+        <div class="iwatch" id="watchA" style="display:none"><button class="btn small gold iwatch-btn" id="btnWatchA">Golü Ara</button></div>
       </div>
       <div class="vsdivider">⚡VS</div>
       <div class="item-card b" id="cardB">
         <div class="nm" id="nameB">-</div>
         <div class="idesc" id="descB" style="display:none"></div>
-        <div class="iwatch" id="watchB" style="display:none"><button class="btn small gold iwatch-btn" id="btnWatchB">🔍 Golü Ara</button></div>
+        <div class="iwatch" id="watchB" style="display:none"><button class="btn small gold iwatch-btn" id="btnWatchB">Golü Ara</button></div>
       </div>
     </div>
     <div class="votestatus" id="voteStatus"></div>
     <div class="turncall" id="turnCall" style="display:none"></div>
     <div class="card" id="tieCard" style="display:none">
-      <h3>🤝 Berabere!</h3>
+      <h3>Berabere!</h3>
       <div class="row">
-        <button class="btn secondary" id="btnRevote">🔁 Tekrar Oylat</button>
-        <button class="btn gold" id="btnRandomPick">🎲 Rastgele Seç</button>
+        <button class="btn secondary" id="btnRevote">Tekrar Oylat</button>
+        <button class="btn gold" id="btnRandomPick">Rastgele Seç</button>
       </div>
     </div>
     <div class="bracketwrap"><div class="bracket" id="bracketTree"></div></div>
@@ -381,7 +379,7 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
           <rect x="32" y="58" width="36" height="8" rx="2" fill="#f77f00"/>
           <rect x="26" y="66" width="48" height="8" rx="3" fill="#ffd166"/>
         </svg>
-        <h2>🏆 Turnuva Şampiyonu</h2>
+        <h2>Turnuva Şampiyonu</h2>
         <div class="name" id="champName">-</div>
         <div class="podium-base" id="podiumBase">
           <div class="podium-step second">🥈 Finalist<br><span id="runnerUpName">-</span></div>
@@ -390,8 +388,8 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
       </div>
       <div class="share-box" id="shareText"></div>
       <div class="row" style="width:100%; max-width:520px;">
-        <button class="btn secondary" id="btnCopyShare">📋 Kopyala</button>
-        <button class="btn gold" id="btnReplay">🔁 Yeni Turnuva</button>
+        <button class="btn secondary" id="btnCopyShare">Kopyala</button>
+        <button class="btn gold" id="btnReplay">Yeni Turnuva</button>
       </div>
     </div>
   </div>
@@ -399,7 +397,7 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
   <!-- BAĞLANTI KOPTU -->
   <div class="screen" id="scr-closed">
     <div class="card center-txt">
-      <h3>😕 Bağlantı Koptu</h3>
+      <h3>Bağlantı Koptu</h3>
       <p id="closedMsg" class="hint">Ev sahibi ayrıldı.</p>
       <button class="btn" id="btnBackToLobby">Lobiye Dön</button>
     </div>
@@ -409,7 +407,7 @@ input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);
 
 <div class="modal-bg" id="rulesModal">
   <div class="modal">
-    <h2>❓ Nasıl Oynanır?</h2>
+    <h2>Nasıl Oynanır?</h2>
     <ul>
       <li>Ev sahibi bir kategori seçer (veya kendi listesini yazar) ve boyut seçer: 8, 16, 32 ya da 64 öğe.</li>
       <li><b>Grup Oylaması</b>: Herkes her eşleşmede bir tarafa oy verir, çoğunluk kazanır. Berabere kalırsa ev sahibi tekrar oylatabilir ya da rastgele seçebilir.</li>
@@ -580,11 +578,11 @@ function shuffle(arr, rng) {
 }
 function roundNameFromMatchCount(n) {
   if (n === 1) return "FİNAL";
-  if (n === 2) return "YARI FİNAL";
-  if (n === 4) return "ÇEYREK FİNAL";
-  if (n === 8) return "SON 16";
-  if (n === 16) return "SON 32";
-  if (n === 32) return "SON 64";
+  if (n === 2) return "Yarı final";
+  if (n === 4) return "Çeyrek final";
+  if (n === 8) return "Son 16";
+  if (n === 16) return "Son 32";
+  if (n === 32) return "Son 64";
   return n + " EŞLEŞMELİK TUR";
 }
 // items: güncel tur katılımcıları (2'nin kuvveti uzunlukta). -> eşleşme çiftleri
@@ -1265,11 +1263,11 @@ function renderMatch(st) {
     if (amChooser) {
       cardA.classList.add("pickable"); cardB.classList.add("pickable");
       document.getElementById("turnCall").style.display = "block";
-      document.getElementById("turnCall").textContent = "🎯 Sıra sende! Birini seç.";
+      document.getElementById("turnCall").textContent = "Sıra sende! Birini seç.";
     } else {
       cardA.classList.add("disabled"); cardB.classList.add("disabled");
       document.getElementById("turnCall").style.display = "block";
-      document.getElementById("turnCall").textContent = "⏳ Sıra " + (st.chooserName || "ev sahibinde") + "'de...";
+      document.getElementById("turnCall").textContent = "Sıra " + (st.chooserName || "ev sahibinde") + "'de...";
     }
     document.getElementById("voteStatus").textContent = "";
   }

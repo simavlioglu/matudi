@@ -6,22 +6,22 @@
 <title>3D Mücevher & Antika Ekspertiz — Babavance</title>
 <style>
 :root{
-  --bg:#09070d;
-  --glass:rgba(14,11,22,.78);
-  --glass-strong:rgba(11,9,18,.92);
-  --line:rgba(255,255,255,.14);
-  --txt:#faf7ff;
-  --muted:#b4abc7;
-  --accent:#fbbf24;
-  --accent2:#d97706;
-  --good:#34d399;
-  --bad:#fb7185;
-  --uv:#a855f7;
+  --bg:var(--m-bg);
+  --glass:var(--m-card);
+  --glass-strong:var(--m-card);
+  --line:var(--m-edge);
+  --txt:var(--m-ink);
+  --muted:var(--m-soft);
+  --accent:var(--t-gold);
+  --accent2:var(--t-orange);
+  --good:var(--t-green);
+  --bad:var(--t-red);
+  --uv:var(--t-purple);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;}
 html,body{
-  width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
-  font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+  width:100%;height:100%;overflow:hidden;background:var(--m-bg);color:var(--m-ink);
+  font-family:var(--m-f);
 }
 #stage{
   position:fixed;inset:0;width:100%;height:100%;z-index:1;
@@ -33,14 +33,14 @@ html,body{
 #loupeRing{
   position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);
   width:min(64vw,300px);height:min(64vw,300px);border-radius:50%;
-  border:2px solid rgba(251,191,36,.65);
-  box-shadow:0 0 0 9999px rgba(4,4,10,.38), inset 0 0 28px rgba(251,191,36,.22);
+  border:2px solid var(--t-gold);
+  box-shadow:0 0 0 9999px var(--m-edge);
   pointer-events:none;z-index:5;opacity:0;transition:opacity .3s,transform .3s;
 }
 #loupeRing.on{opacity:1;transform:translate(-50%,-50%) scale(1);}
 #uvWash{
   position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .35s;
-  background:radial-gradient(circle at 50% 42%, rgba(168,85,247,.16), rgba(35,8,72,.52) 72%);
+  background:color-mix(in srgb,var(--t-purple) 14%,var(--m-card));
 }
 #uvWash.on{opacity:1;}
 
@@ -57,16 +57,16 @@ html,body{
 .top-left,.top-right{display:flex;align-items:center;gap:7px;}
 .pill{
   display:inline-flex;align-items:center;gap:6px;
-  background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border:1px solid var(--line);border-radius:12px;padding:7px 11px;
-  font-size:12.5px;font-weight:700;color:var(--txt);text-decoration:none;
-  box-shadow:0 8px 24px rgba(0,0,0,.4);transition:transform .14s,border-color .2s;
+  background:var(--m-card);backdrop-filter:none;-webkit-backdrop-filter:none;
+  border:1px solid var(--m-edge);border-radius:12px;padding:7px 11px;
+  font-size:12.5px;font-weight:700;color:var(--m-ink);text-decoration:none;
+  box-shadow:none;transition:transform .14s,border-color .2s;
 }
-.pill:hover{border-color:rgba(255,255,255,.3);}
+.pill:hover{border-color:var(--m-edge);}
 .pill:active{transform:scale(.96);}
-.pill.accent{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent);}
+.pill.accent{border-color:color-mix(in srgb,var(--t-gold) 55%,transparent);color:var(--t-gold);}
 .icon-btn{width:36px;height:36px;padding:0;justify-content:center;cursor:pointer;font-size:15px;}
-.theme-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);}
+.theme-dot{width:8px;height:8px;border-radius:50%;background:var(--t-gold-fill);box-shadow:none;}
 
 /* Center Artifact Header */
 .center-meta{
@@ -77,17 +77,17 @@ html,body{
 .rarity-row{display:flex;align-items:center;gap:6px;}
 .rarity-tag{
   display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:999px;
-  font-size:10.5px;font-weight:900;text-transform:uppercase;letter-spacing:.7px;
-  background:rgba(0,0,0,.55);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);
-  color:var(--accent);backdrop-filter:blur(8px);
+  font-size:10.5px;font-weight:900;text-transform:none;letter-spacing:.7px;
+  background:var(--m-card);border:1px solid color-mix(in srgb,var(--t-gold) 55%,transparent);
+  color:var(--t-gold);backdrop-filter:none;
 }
 .art-title{
   font-size:clamp(17px,3.6vw,24px);font-weight:900;letter-spacing:-.3px;
-  text-shadow:0 4px 18px rgba(0,0,0,.9);line-height:1.15;
+  text-shadow:none;line-height:1.15;
 }
 .drag-hint{
-  font-size:11px;color:rgba(255,255,255,.68);background:rgba(0,0,0,.38);
-  padding:2px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.1);
+  font-size:11px;color:var(--m-soft);background:var(--m-card);
+  padding:2px 10px;border-radius:999px;border:1px solid var(--m-edge);
   transition:opacity .4s;
 }
 .drag-hint.hide{opacity:0;}
@@ -97,26 +97,26 @@ html,body{
   display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;
 }
 .rival-chip{
-  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  background:var(--m-card);border:1px solid var(--m-edge);
   border-radius:11px;padding:6px 8px;text-align:left;transition:border-color .2s,background .2s;
 }
 .rival-chip.leading{
-  border-color:color-mix(in srgb,var(--accent) 70%,transparent);
-  background:color-mix(in srgb,var(--accent) 13%,rgba(15,12,24,.7));
+  border-color:color-mix(in srgb,var(--t-gold) 70%,transparent);
+  background:var(--t-gold-fill);
 }
 .rival-chip.passed{opacity:.48;}
 .rival-top{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11.5px;font-weight:800;}
-.rival-bb{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;}
-.rival-say{font-size:10.5px;color:#e2d9f3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rival-bb{font-size:10.5px;color:var(--m-soft);font-variant-numeric:tabular-nums;}
+.rival-say{font-size:10.5px;color:var(--m-soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 
 /* Bottom Control Deck */
 .deck-wrap{
   width:100%;max-width:650px;margin:0 auto;pointer-events:auto;
 }
 .deck{
-  background:var(--glass-strong);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  border:1px solid var(--line);border-radius:20px;padding:12px 14px;
-  box-shadow:0 16px 48px rgba(0,0,0,.68);
+  background:var(--m-card);backdrop-filter:none;-webkit-backdrop-filter:none;
+  border:1px solid var(--m-edge);border-radius:20px;padding:12px 14px;
+  box-shadow:none;
 }
 
 /* Inspection Tools Row */
@@ -125,74 +125,74 @@ html,body{
 }
 .tool-btn{
   display:flex;align-items:center;justify-content:center;gap:6px;
-  background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt);
+  background:var(--m-card);border:1px solid var(--m-edge);color:var(--m-ink);
   border-radius:11px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer;
   transition:all .16s;
 }
-.tool-btn:hover{border-color:rgba(255,255,255,.3);}
+.tool-btn:hover{border-color:var(--m-edge);}
 .tool-btn.active-loupe{
-  background:rgba(251,191,36,.18);border-color:#fbbf24;color:#fde68a;
-  box-shadow:0 0 14px rgba(251,191,36,.28);
+  background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));border-color:var(--t-gold);color:var(--t-gold);
+  box-shadow:none;
 }
 .tool-btn.active-uv{
-  background:rgba(168,85,247,.22);border-color:#c084fc;color:#f3e8ff;
-  box-shadow:0 0 14px rgba(168,85,247,.38);
+  background:color-mix(in srgb,var(--t-purple) 14%,var(--m-card));border-color:var(--t-purple);color:var(--m-ink);
+  box-shadow:none;
 }
 
 .clue-feed{
-  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);
+  background:var(--m-card);border:1px solid var(--m-edge);
   border-radius:11px;padding:7px 10px;margin-bottom:9px;
-  font-size:12px;line-height:1.38;color:#e5ddf5;min-height:38px;
+  font-size:12px;line-height:1.38;color:var(--m-soft);min-height:38px;
   display:flex;flex-direction:column;gap:3px;
 }
 .clue-line{display:flex;align-items:flex-start;gap:6px;}
-.clue-line.uv{color:#e9d5ff;}
-.clue-line.loupe{color:#fef08a;}
+.clue-line.uv{color:var(--m-soft);}
+.clue-line.loupe{color:var(--t-gold);}
 
 /* Auction Status & Bid Buttons */
 .bid-banner{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:rgba(0,0,0,.38);border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);
+  background:var(--m-card);border:1px solid color-mix(in srgb,var(--t-gold) 42%,transparent);
   border-radius:12px;padding:8px 12px;margin-bottom:9px;
 }
 .bid-left{display:flex;flex-direction:column;}
-.bid-lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);}
-.bid-val{font-size:20px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums;}
+.bid-lbl{font-size:10px;font-weight:800;text-transform:none;letter-spacing:.6px;color:var(--m-soft);}
+.bid-val{font-size:20px;font-weight:900;color:var(--t-gold);font-variant-numeric:tabular-nums;}
 .bid-leader{font-size:12px;font-weight:800;text-align:right;}
-.bid-est{font-size:10.5px;color:var(--muted);text-align:right;}
+.bid-est{font-size:10.5px;color:var(--m-soft);text-align:right;}
 
 .bid-actions{
   display:grid;grid-template-columns:1fr 1fr 1fr 1.1fr;gap:6px;
 }
 .bid-btn{
   border:none;border-radius:11px;padding:10px 6px;cursor:pointer;
-  font-size:13px;font-weight:900;color:#0b0812;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 28%,transparent);
+  font-size:13px;font-weight:900;color:var(--t-gold-on);
+  background:var(--t-gold-fill);
+  box-shadow:none;
   transition:transform .12s,filter .15s,opacity .2s;
 }
 .bid-btn:hover:not(:disabled){filter:brightness(1.08);}
 .bid-btn:active:not(:disabled){transform:scale(.96);}
 .bid-btn:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.5);}
 .pass-btn{
-  border:1px solid rgba(251,113,133,.5);border-radius:11px;padding:10px 6px;cursor:pointer;
-  font-size:12.5px;font-weight:800;color:#fda4af;background:rgba(244,63,94,.14);
+  border:1px solid var(--t-red);border-radius:11px;padding:10px 6px;cursor:pointer;
+  font-size:12.5px;font-weight:800;color:var(--t-red);background:color-mix(in srgb,var(--t-red) 14%,var(--m-card));
   transition:background .15s,transform .12s;
 }
-.pass-btn:hover:not(:disabled){background:rgba(244,63,94,.24);}
+.pass-btn:hover:not(:disabled){background:color-mix(in srgb,var(--t-red) 14%,var(--m-card));}
 .pass-btn:active:not(:disabled){transform:scale(.96);}
 
 .btn-primary{
   width:100%;border:none;border-radius:13px;padding:11px 16px;cursor:pointer;
-  font-size:14.5px;font-weight:900;color:#0b0812;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 32%,transparent);
+  font-size:14.5px;font-weight:900;color:var(--t-gold-on);
+  background:var(--t-gold-fill);
+  box-shadow:none;
   transition:transform .14s,filter .15s;
 }
 .btn-primary:hover{filter:brightness(1.08);}
 .btn-secondary{
-  width:100%;border:1px solid var(--line);border-radius:13px;padding:11px 14px;cursor:pointer;
-  font-size:14px;font-weight:800;color:var(--txt);background:rgba(255,255,255,.08);
+  width:100%;border:1px solid var(--m-edge);border-radius:13px;padding:11px 14px;cursor:pointer;
+  font-size:14px;font-weight:800;color:var(--m-ink);background:var(--m-card);
 }
 
 /* Appraisal Reveal */
@@ -202,67 +202,67 @@ html,body{
 .auth-pill{
   padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:900;
 }
-.auth-pill.good{background:rgba(52,211,153,.18);border:1px solid rgba(52,211,153,.55);color:#6ee7b7;}
-.auth-pill.rare{background:rgba(251,191,36,.2);border:1px solid rgba(251,191,36,.6);color:#fde68a;}
-.auth-pill.bad{background:rgba(251,113,133,.18);border:1px solid rgba(251,113,133,.55);color:#fda4af;}
+.auth-pill.good{background:color-mix(in srgb,var(--t-green) 14%,var(--m-card));border:1px solid var(--t-green);color:var(--t-green);}
+.auth-pill.rare{background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));border:1px solid var(--t-gold);color:var(--t-gold);}
+.auth-pill.bad{background:color-mix(in srgb,var(--t-red) 14%,var(--m-card));border:1px solid var(--t-red);color:var(--t-red);}
 
 .rev-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:9px;}
 .rev-card{
-  background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:11px;
+  background:var(--m-card);border:1px solid var(--m-edge);border-radius:11px;
   padding:7px 6px;text-align:center;
 }
-.rev-k{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;}
+.rev-k{font-size:10px;color:var(--m-soft);font-weight:700;text-transform:none;}
 .rev-v{font-size:15px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums;}
 
 /* Overlays */
 .overlay{
   position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
-  padding:16px;background:radial-gradient(circle at 50% 40%,rgba(12,8,20,.48),rgba(6,4,12,.86));
-  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  padding:16px;background:var(--m-back);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
 }
 .modal{
   width:min(94vw,480px);max-height:90vh;overflow-y:auto;
-  background:var(--glass-strong);border:1px solid var(--line);border-radius:24px;
-  padding:22px 20px;box-shadow:0 24px 64px rgba(0,0,0,.78);text-align:center;
+  background:var(--m-back);border:1px solid var(--m-edge);border-radius:24px;
+  padding:22px 20px;box-shadow:none;text-align:center;
 }
 .logo-badge{
   display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
-  background:color-mix(in srgb,var(--accent) 16%,transparent);
-  border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
-  color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.6px;margin-bottom:10px;
+  background:var(--t-gold-fill);
+  border:1px solid color-mix(in srgb,var(--t-gold) 45%,transparent);
+  color:var(--t-gold-on);font-size:11px;font-weight:800;letter-spacing:.6px;margin-bottom:10px;
 }
 .modal h1{font-size:25px;font-weight:900;letter-spacing:-.4px;margin-bottom:6px;}
-.modal .sub{font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:14px;}
+.modal .sub{font-size:13px;color:var(--m-soft);line-height:1.45;margin-bottom:14px;}
 .mode-stack{display:flex;flex-direction:column;gap:9px;margin-bottom:14px;}
 .mode-btn{
   display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;
-  padding:13px 15px;border-radius:16px;cursor:pointer;border:1px solid var(--line);
-  background:rgba(255,255,255,.06);color:var(--txt);transition:transform .14s,border-color .2s;
+  padding:13px 15px;border-radius:16px;cursor:pointer;border:1px solid var(--m-edge);
+  background:var(--m-card);color:var(--m-ink);transition:transform .14s,border-color .2s;
 }
 .mode-btn.featured{
-  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 20%,rgba(20,14,32,.92)),rgba(18,13,28,.94));
-  border-color:color-mix(in srgb,var(--accent) 60%,transparent);
+  background:var(--t-gold-fill);
+  border-color:color-mix(in srgb,var(--t-gold) 60%,transparent);
 }
-.mode-btn:hover{transform:translateY(-1px);border-color:var(--accent);}
+.mode-btn:hover{transform:translateY(-1px);border-color:var(--t-gold);}
 .mode-t{font-size:14.5px;font-weight:900;}
-.mode-d{font-size:11.8px;color:var(--muted);margin-top:2px;}
-.mode-arr{font-size:18px;color:var(--accent);font-weight:900;}
+.mode-d{font-size:11.8px;color:var(--m-soft);margin-top:2px;}
+.mode-arr{font-size:18px;color:var(--t-gold);font-weight:900;}
 
 .mini-stats{
-  display:flex;justify-content:center;gap:14px;font-size:11.8px;color:var(--muted);
-  border-top:1px solid var(--line);padding-top:11px;
+  display:flex;justify-content:center;gap:14px;font-size:11.8px;color:var(--m-soft);
+  border-top:1px solid var(--m-edge);padding-top:11px;
 }
-.mini-stats b{color:var(--txt);}
+.mini-stats b{color:var(--m-ink);}
 
 /* Leaderboard in Final */
 .lb-list{display:flex;flex-direction:column;gap:6px;margin:12px 0 14px;text-align:left;}
 .lb-row{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+  background:var(--m-card);border:1px solid var(--m-edge);
   border-radius:12px;padding:9px 11px;font-size:12.5px;
 }
-.lb-row.me{border-color:color-mix(in srgb,var(--accent) 65%,transparent);background:color-mix(in srgb,var(--accent) 12%,rgba(20,16,30,.8));}
-.final-score{font-size:38px;font-weight:900;color:var(--accent);line-height:1.05;margin:4px 0;}
+.lb-row.me{border-color:color-mix(in srgb,var(--t-gold) 65%,transparent);background:var(--t-gold-fill);}
+.final-score{font-size:38px;font-weight:900;color:var(--t-gold);line-height:1.05;margin:4px 0;}
 .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 
 .hidden{display:none!important;}
@@ -273,6 +273,12 @@ html,body{
   .rev-v{font-size:13.5px;}
 }
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<style>
+.art-title{background:var(--m-box)!important;border-radius:99px;padding:4px 14px}
+</style>
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <div id="stage"></div>
@@ -282,8 +288,8 @@ html,body{
 <!-- Center Floating Artifact Header -->
 <div id="centerMeta" class="center-meta hidden">
   <div class="rarity-row">
-    <span id="rarityTag" class="rarity-tag">EŞSİZ</span>
-    <span id="eraTag" class="rarity-tag" style="color:#e2e8f0;border-color:rgba(255,255,255,.22);">18. YY</span>
+    <span id="rarityTag" class="rarity-tag">Eşsiz</span>
+    <span id="eraTag" class="rarity-tag" style="color:var(--m-ink);border-color:var(--m-edge);">18. YY</span>
   </div>
   <div id="artTitle" class="art-title">Eser Adı</div>
   <div id="dragHint" class="drag-hint">↔ 360° incele • 🔍 Büyüteç & 🔦 UV Işık kullan</div>
@@ -294,7 +300,7 @@ html,body{
   <div class="topbar">
     <div class="top-left">
       <a class="pill" href="index.html">← Ana Sayfa</a>
-      <div class="pill" style="color:var(--accent);"><span class="theme-dot"></span><span id="themeName">Müze Altın</span></div>
+      <div class="pill" style="color:var(--t-gold);"><span class="theme-dot"></span><span id="themeName">Müze Altın</span></div>
     </div>
     <div class="top-right">
       <div class="pill hidden" id="roundPill">Eser <span id="roundTxt">1/5</span></div>
@@ -310,8 +316,8 @@ html,body{
       <div class="rivals-bar" id="rivalsBar"></div>
 
       <div class="tools-row">
-        <button class="tool-btn" id="btnLoupe">🔍 Büyüteç İncele</button>
-        <button class="tool-btn" id="btnUV">🔦 UV Işık Tara</button>
+        <button class="tool-btn" id="btnLoupe">Büyüteç İncele</button>
+        <button class="tool-btn" id="btnUV">UV Işık Tara</button>
       </div>
 
       <div class="clue-feed" id="clueFeed">
@@ -333,7 +339,7 @@ html,body{
         <button class="bid-btn" data-add="25">+25 BB</button>
         <button class="bid-btn" data-add="50">+50 BB</button>
         <button class="bid-btn" data-add="100">+100 BB</button>
-        <button class="pass-btn" id="btnPass">✋ Pas Geç</button>
+        <button class="pass-btn" id="btnPass">Pas Geç</button>
       </div>
     </div>
 
@@ -348,16 +354,16 @@ html,body{
           <div class="rev-k">Kapanış Teklifi</div>
           <div class="rev-v" id="revPaid">0 BB</div>
         </div>
-        <div class="rev-card" style="border-color:color-mix(in srgb,var(--accent) 55%,transparent);">
+        <div class="rev-card" style="border-color:color-mix(in srgb,var(--t-gold) 55%,transparent);">
           <div class="rev-k">Gerçek Ekspertiz</div>
-          <div class="rev-v" style="color:var(--accent);" id="revTrueVal">0 BB</div>
+          <div class="rev-v" style="color:var(--t-gold);" id="revTrueVal">0 BB</div>
         </div>
         <div class="rev-card">
           <div class="rev-k">Net Değer Farkı</div>
           <div class="rev-v" id="revNet">+0 BB</div>
         </div>
       </div>
-      <div style="font-size:12px;color:#d8cfe8;margin-bottom:10px;line-height:1.38;" id="revNote">Ekspertiz raporu.</div>
+      <div style="font-size:12px;color:var(--m-soft);margin-bottom:10px;line-height:1.38;" id="revNote">Ekspertiz raporu.</div>
       <button class="btn-primary" id="btnNextRound">Sonraki Eseri Getir →</button>
     </div>
   </div>
@@ -366,7 +372,7 @@ html,body{
 <!-- Start Menu Overlay -->
 <div class="overlay" id="menuOverlay">
   <div class="modal">
-    <div class="logo-badge">💎 3D MÜZE EKSPERTİZ & KOLEKSİYON</div>
+    <div class="logo-badge">3D müze ekspertiz & koleksiyon</div>
     <h1>3D Mücevher Ekspertiz</h1>
     <p class="sub">Kadife yastıktaki mücevherleri 360° çevir, <b>🔍 Büyüteç</b> ve <b>🔦 UV Işık</b> ile gizli damgaları veya kusurları yakala; 3 AI koleksiyonere karşı sanal <b>BB Puan</b> ile en değerli koleksiyonu kur!</p>
     <div class="mode-stack">
@@ -396,14 +402,14 @@ html,body{
 <!-- Final Summary Overlay -->
 <div class="overlay hidden" id="finalOverlay">
   <div class="modal">
-    <div class="logo-badge" id="finalBadge">🏆 EKSPERTİZ SONUÇLARI</div>
+    <div class="logo-badge" id="finalBadge">Ekspertiz sonuçları</div>
     <div class="final-score" id="finalScore">0 BB</div>
     <div style="font-size:14px;font-weight:800;margin-bottom:6px;" id="finalVerdict">Galeri Şampiyonu!</div>
     <p class="sub" id="finalSub" style="margin-bottom:8px;">Kalan BB Puan + Kazandığın Eserlerin Gerçek Ekspertiz Değeri</p>
     <div class="lb-list" id="lbList"></div>
     <div class="btn-row">
-      <button class="btn-primary" id="btnReplay">🔄 Yeni Salon</button>
-      <button class="btn-secondary" id="btnMenu">🏠 Menüye Dön</button>
+      <button class="btn-primary" id="btnReplay">Yeni Salon</button>
+      <button class="btn-secondary" id="btnMenu">Menüye Dön</button>
     </div>
   </div>
 </div>
@@ -419,7 +425,7 @@ html,body{
   function tryNext(){
     if(window.THREE){ window.dispatchEvent(new Event('three-ready')); return; }
     if(idx >= urls.length){
-      document.body.innerHTML = '<div style="padding:32px;text-align:center;color:#fff;font-family:sans-serif;"><h2>3D Motoru Yüklenemedi</h2><p style="margin-top:8px;color:#94a3b8;">Bağlantını kontrol edip sayfayı yenile.</p><a href="index.html" style="display:inline-block;margin-top:16px;color:#fbbf24;">Ana Sayfaya Dön</a></div>';
+      document.body.innerHTML = '<div style="padding:32px;text-align:center;color:var(--m-ink);font-family:var(--m-f);"><h2>3D Motoru Yüklenemedi</h2><p style="margin-top:8px;color:var(--m-soft);">Bağlantını kontrol edip sayfayı yenile.</p><a href="index.html" style="display:inline-block;margin-top:16px;color:var(--t-gold);">Ana Sayfaya Dön</a></div>';
       return;
     }
     const s = document.createElement('script');
@@ -1426,7 +1432,7 @@ html,body{
       $('revWinnerTxt').textContent = `${winnerObj.emoji} ${winnerObj.name} Kazandı`;
       if(diff < 0) Snd.good(); // Clever pass!
     } else {
-      $('revWinnerTxt').textContent = '🏛️ Eser Müze Kasasına Döndü';
+      $('revWinnerTxt').textContent = 'Eser Müze Kasasına Döndü';
     }
 
     $('revAuthPill').textContent = am.label;
@@ -1475,9 +1481,9 @@ html,body{
       <div class="lb-row ${p.id==='me' ? 'me' : ''}">
         <div>
           <b>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'4.'} ${p.emoji} ${p.name}</b>
-          <div style="font-size:11px;color:var(--muted);">${p.items.length} eser (${fmtBB(p.colVal)}) + ${fmtBB(p.bb)} kalan</div>
+          <div style="font-size:11px;color:var(--m-soft);">${p.items.length} eser (${fmtBB(p.colVal)}) + ${fmtBB(p.bb)} kalan</div>
         </div>
-        <div style="font-weight:900;color:var(--accent);">${fmtBB(p.total)}</div>
+        <div style="font-weight:900;color:var(--t-gold);">${fmtBB(p.total)}</div>
       </div>
     `).join('');
 

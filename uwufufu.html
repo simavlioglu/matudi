@@ -7,75 +7,75 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0d0a1c; --surface:#17122e; --card:#211a40; --border:rgba(255,255,255,.13);
-  --text:#f8fafc; --muted:#a5b4fc; --pink:#ec4899; --cyan:#06b6d4; --gold:#fbbf24; --green:#22c55e;
+  --bg:var(--m-bg); --surface:var(--m-card); --card:var(--m-card); --border:var(--m-edge);
+  --text:var(--m-ink); --muted:var(--t-blue); --pink:var(--t-pink); --cyan:var(--t-cyan); --gold:var(--t-gold); --green:var(--t-green);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#23184d,#0b0818 65%);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif}
+html,body{min-height:100%;background:var(--m-bg);color:var(--m-ink);font-family:var(--m-f)}
 .app{max-width:1120px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:12px 16px max(24px,env(safe-area-inset-bottom))}
 
 /* Top Bar */
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .ibtn{
-  width:42px;height:42px;border-radius:14px;background:var(--surface);border:1px solid var(--border);
-  color:#fff;font-size:18px;display:grid;place-items:center;cursor:pointer;text-decoration:none;flex-shrink:0;
+  width:42px;height:42px;border-radius:14px;background:var(--m-card);border:1px solid var(--m-edge);
+  color:var(--m-ink);font-size:18px;display:grid;place-items:center;cursor:pointer;text-decoration:none;flex-shrink:0;
   transition:transform .14s, border-color .18s;
 }
-.ibtn:hover{border-color:var(--gold)}
+.ibtn:hover{border-color:var(--t-gold)}
 .ibtn:active{transform:scale(.92)}
 .brand{text-align:center;flex:1}
-.brand h1{font-family:'Fredoka',sans-serif;font-size:clamp(21px,4.5vw,28px);background:linear-gradient(90deg,#f472b6,#fbbf24,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.brand p{font-size:12px;color:var(--muted);font-weight:700}
+.brand h1{font-family:var(--m-fb);font-size:clamp(21px,4.5vw,28px)}
+.brand p{font-size:12px;color:var(--t-blue);font-weight:700}
 
 /* Lobby Filter Pills */
 .filter-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:4px}
 .fpill{
-  padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);
-  color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;
+  padding:8px 14px;border-radius:999px;border:1px solid var(--m-edge);background:var(--m-card);
+  color:var(--t-blue);font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;
   transition:all .16s cubic-bezier(.34,1.56,.64,1);
 }
-.fpill:hover{border-color:var(--gold);color:#fff;transform:translateY(-1px)}
-.fpill.active{background:linear-gradient(135deg,#ec4899,#8b5cf6);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(236,72,153,.35)}
+.fpill:hover{border-color:var(--t-gold);color:var(--m-ink);transform:translateY(-1px)}
+.fpill.active{background:var(--t-pink-fill);border-color:transparent;color:var(--t-pink-on);box-shadow:none}
 
 /* Lobby Cup Cards */
 .lobby{display:flex;flex-direction:column;gap:16px}
 .cup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .cup-card{
-  position:relative;overflow:hidden;border-radius:24px;background:var(--surface);
-  border:1.5px solid var(--border);cursor:pointer;color:#fff;text-align:left;
+  position:relative;overflow:hidden;border-radius:24px;background:var(--m-card);
+  border:1.5px solid var(--m-edge);cursor:pointer;color:var(--m-ink);text-align:left;
   transition:transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s, border-color .2s;display:flex;flex-direction:column;
 }
-.cup-card:hover{transform:translateY(-5px) scale(1.012);border-color:var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 22px rgba(251,191,36,.16)}
+.cup-card:hover{transform:translateY(-5px) scale(1.012);border-color:var(--t-gold);box-shadow:none}
 .cup-card:active{transform:scale(.97)}
-.cup-thumbs{display:grid;grid-template-columns:1fr 1fr;height:132px;position:relative;background:#090714}
+.cup-thumbs{display:grid;grid-template-columns:1fr 1fr;height:132px;position:relative;background:var(--m-edge)}
 .cup-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .cup-emoji-half{
   display:flex;align-items:center;justify-content:center;font-size:52px;position:relative;overflow:hidden;
-  text-shadow:0 8px 20px rgba(0,0,0,.45);
+  text-shadow:none;
 }
 .cup-thumbs::after{
   content:'⚡VS';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:42px;height:42px;border-radius:50%;background:var(--bg);border:2px solid var(--gold);
-  display:grid;place-items:center;font-family:'Fredoka',sans-serif;font-size:12px;font-weight:700;color:var(--gold);
-  box-shadow:0 4px 16px rgba(0,0,0,.6);
+  width:42px;height:42px;border-radius:50%;background:var(--m-edge);border:2px solid var(--t-gold);
+  display:grid;place-items:center;font-family:var(--m-fb);font-size:12px;font-weight:700;color:var(--t-gold);
+  box-shadow:none;
 }
 .cup-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
 .cup-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px}
-.cbadge{padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(236,72,153,.2);color:#f9a8d4;border:1px solid rgba(236,72,153,.35)}
-.cbadge.gold{background:rgba(251,191,36,.18);color:var(--gold);border-color:rgba(251,191,36,.4)}
-.cbadge.cyan{background:rgba(6,182,212,.18);color:#67e8f9;border-color:rgba(6,182,212,.38)}
-.cup-title{font-family:'Fredoka',sans-serif;font-size:20px;line-height:1.15}
-.cup-desc{font-size:12px;color:#cbd5e1;line-height:1.45}
+.cbadge{padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800;background:color-mix(in srgb,var(--t-pink) 14%,var(--m-card));color:var(--t-pink);border:1px solid var(--t-pink)}
+.cbadge.gold{background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));color:var(--t-gold);border-color:var(--t-gold)}
+.cbadge.cyan{background:color-mix(in srgb,var(--t-cyan) 14%,var(--m-card));color:var(--t-cyan);border-color:var(--t-cyan)}
+.cup-title{font-family:var(--m-fb);font-size:20px;line-height:1.15}
+.cup-desc{font-size:12px;color:var(--m-soft);line-height:1.45}
 
 /* Custom Video/Image Builder */
 .builder{
-  background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:18px;
+  background:var(--m-card);border:1px solid var(--m-edge);border-radius:24px;padding:18px;
 }
-.builder h3{font-family:'Fredoka',sans-serif;font-size:18px;color:var(--gold);margin-bottom:4px}
-.builder p{font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.45}
+.builder h3{font-family:var(--m-fb);font-size:18px;color:var(--t-gold);margin-bottom:4px}
+.builder p{font-size:12px;color:var(--t-blue);margin-bottom:10px;line-height:1.45}
 .builder textarea{
-  width:100%;min-height:100px;border-radius:14px;background:#0d0a1c;border:1px solid var(--border);
-  color:#fff;padding:11px 13px;font-family:inherit;font-size:12.5px;resize:vertical;margin-bottom:10px;
+  width:100%;min-height:100px;border-radius:14px;background:var(--m-card);border:1px solid var(--m-edge);
+  color:var(--m-ink);padding:11px 13px;font-family:inherit;font-size:12.5px;resize:vertical;margin-bottom:10px;
 }
 
 /* Match Arena */
@@ -83,12 +83,12 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#23184d,#0
 .arena-screen.show{display:flex}
 .round-bar{
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:11px 16px;margin-bottom:14px;
+  background:var(--m-edge);border:1px solid var(--m-edge);border-radius:18px;padding:11px 16px;margin-bottom:14px;
 }
-.round-name{font-family:'Fredoka',sans-serif;font-size:20px;color:var(--gold)}
-.round-sub{font-size:12px;color:var(--muted);font-weight:700}
-.prog-track{width:100%;height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:4px}
-.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#ec4899,#fbbf24,#38bdf8);transition:width .38s cubic-bezier(.34,1.56,.64,1)}
+.round-name{font-family:var(--m-fb);font-size:20px;color:var(--t-gold)}
+.round-sub{font-size:12px;color:var(--t-blue);font-weight:700}
+.prog-track{width:100%;height:8px;background:var(--m-edge);border-radius:99px;overflow:hidden;margin-top:4px}
+.prog-fill{height:100%;width:0%;background:var(--t-pink-fill);transition:width .38s cubic-bezier(.34,1.56,.64,1)}
 
 .duel-wrap{
   flex:1;display:grid;grid-template-columns:1fr 1fr;gap:18px;position:relative;align-items:stretch;
@@ -99,20 +99,20 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#23184d,#0
 }
 
 .fighter{
-  background:var(--surface);border-radius:26px;overflow:hidden;border:2px solid var(--border);
+  background:var(--m-card);border-radius:26px;overflow:hidden;border:2px solid var(--m-edge);
   display:flex;flex-direction:column;
   transition:transform .24s cubic-bezier(.34,1.56,.64,1), border-color .2s, box-shadow .24s, opacity .2s;
-  box-shadow:0 14px 34px rgba(0,0,0,.38);
+  box-shadow:none;
 }
-.fighter:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(0,0,0,.5)}
-.fighter.left{border-top:4px solid #f43f5e}
-.fighter.right{border-top:4px solid #38bdf8}
-.fighter.win{border-color:#fde047;box-shadow:0 0 0 4px rgba(253,224,71,.38),0 22px 48px rgba(0,0,0,.6);transform:scale(1.022)}
+.fighter:hover{transform:translateY(-4px);box-shadow:none}
+.fighter.left{border-top:4px solid var(--t-red)}
+.fighter.right{border-top:4px solid var(--t-cyan)}
+.fighter.win{border-color:var(--t-gold);box-shadow:0 0 0 4px var(--m-edge);transform:scale(1.022)}
 .fighter.lose{opacity:.34;transform:scale(.96);filter:grayscale(.45)}
 
 /* 16:9 Media / Visual Poster Area */
 .media-box{
-  position:relative;width:100%;aspect-ratio:16 / 9;background:#080612;overflow:hidden;
+  position:relative;width:100%;aspect-ratio:16 / 9;background:var(--m-card);overflow:hidden;
 }
 .media-box img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
 .media-box:hover img{transform:scale(1.04)}
@@ -123,71 +123,70 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#23184d,#0
 }
 .visual-poster::before{
   content:'';position:absolute;inset:0;
-  background:radial-gradient(circle at 30% 25%, rgba(255,255,255,.24), transparent 55%),
-             radial-gradient(circle at 80% 85%, rgba(0,0,0,.35), transparent 60%);
+  background:var(--m-card);
 }
 .vp-emoji{
   position:relative;z-index:2;font-size:clamp(64px,11vw,94px);line-height:1;
-  filter:drop-shadow(0 10px 22px rgba(0,0,0,.45));
+  filter:none;
   transition:transform .25s cubic-bezier(.34,1.56,.64,1);
 }
 .fighter:hover .vp-emoji{transform:scale(1.12) rotate(-3deg)}
 .vp-tag{
   position:relative;z-index:2;padding:4px 12px;border-radius:999px;
-  background:rgba(13,10,28,.65);border:1px solid rgba(255,255,255,.24);
-  font-size:11px;font-weight:800;letter-spacing:.4px;color:#fff;backdrop-filter:blur(4px);
+  background:var(--m-card);border:1px solid var(--m-edge);
+  font-size:11px;font-weight:800;letter-spacing:.4px;color:var(--m-ink);backdrop-filter:none;
 }
 
 .play-overlay{
-  position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.62));
+  position:absolute;inset:0;background:var(--m-back);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;
 }
 .play-circle{
-  width:64px;height:64px;border-radius:50%;background:rgba(236,72,153,.92);border:3px solid #fff;
-  display:grid;place-items:center;font-size:24px;color:#fff;box-shadow:0 8px 26px rgba(0,0,0,.55);
+  width:64px;height:64px;border-radius:50%;background:var(--t-pink-fill);border:3px solid var(--m-edge);
+  display:grid;place-items:center;font-size:24px;color:var(--t-pink-on);box-shadow:none;
   transition:transform .16s;padding-left:4px;
 }
 .play-overlay:hover .play-circle{transform:scale(1.1)}
 .play-label{
-  padding:4px 12px;border-radius:999px;background:rgba(13,10,28,.82);border:1px solid rgba(255,255,255,.22);
-  font-size:11.5px;font-weight:800;color:#fff;
+  padding:4px 12px;border-radius:999px;background:var(--m-card);border:1px solid var(--m-edge);
+  font-size:11.5px;font-weight:800;color:var(--m-ink);
 }
 .yt-ext{
   position:absolute;top:10px;right:10px;z-index:4;padding:5px 10px;border-radius:10px;
-  background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.2);color:#fff;
+  background:var(--m-card);border:1px solid var(--m-edge);color:var(--m-ink);
   font-size:10.5px;font-weight:800;text-decoration:none;
 }
-.yt-ext:hover{background:#dc2626}
+.yt-ext:hover{background:var(--t-red-fill)}
 
 /* Fighter Info & Description */
 .f-info{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
 .f-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .f-pill{
-  padding:3px 9px;border-radius:8px;background:rgba(255,255,255,.08);font-size:11px;font-weight:800;color:var(--muted);
+  padding:3px 9px;border-radius:8px;background:var(--m-card);font-size:11px;font-weight:800;color:var(--t-blue);
 }
-.f-pill.yr{background:rgba(251,191,36,.16);color:var(--gold)}
-.f-title{font-family:'Fredoka',sans-serif;font-size:23px;line-height:1.18}
-.f-artist{font-size:13px;font-weight:800;color:#f472b6}
-.fighter.right .f-artist{color:#38bdf8}
+.f-pill.yr{background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));color:var(--t-gold)}
+.f-title{font-family:var(--m-fb);font-size:23px;line-height:1.18}
+.f-artist{font-size:13px;font-weight:800;color:var(--t-pink)}
+.fighter.right .f-artist{color:var(--t-cyan)}
 .f-desc{
-  font-size:13px;color:#cbd5e1;line-height:1.5;flex:1;
-  background:rgba(0,0,0,.22);padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.07);
+  font-size:13px;color:var(--m-soft);line-height:1.5;flex:1;
+  background:var(--m-card);padding:10px 12px;border-radius:12px;border:1px solid var(--m-edge);
 }
 .pick-btn{
   margin-top:6px;width:100%;padding:13px;border-radius:16px;border:none;
-  font-family:'Fredoka',sans-serif;font-size:17px;font-weight:700;color:#fff;cursor:pointer;
+  font-family:var(--m-fb);font-size:17px;font-weight:700;color:var(--m-ink);cursor:pointer;
   transition:transform .16s cubic-bezier(.34,1.56,.64,1), filter .15s;
 }
 .pick-btn:hover{filter:brightness(1.08);transform:translateY(-2px)}
 .pick-btn:active{transform:scale(.95)}
-.fighter.left .pick-btn{background:linear-gradient(135deg,#e11d48,#f97316)}
-.fighter.right .pick-btn{background:linear-gradient(135deg,#2563eb,#06b6d4)}
+.fighter.left .pick-btn{background:var(--t-red-fill)}
+.fighter.right .pick-btn{background:var(--t-blue-fill)}
 
 .vs-orb{
   position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);z-index:8;
-  width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#1d123b,#0d0a1c);border:3px solid var(--gold);
-  display:grid;place-items:center;font-family:'Fredoka',sans-serif;font-size:19px;font-weight:700;color:var(--gold);
-  box-shadow:0 0 0 7px rgba(251,191,36,.15), 0 0 28px rgba(236,72,153,.45), 0 8px 28px rgba(0,0,0,.65);pointer-events:none;
+  width:66px;height:66px;border-radius:50%;background:var(--m-card);border:3px solid var(--t-gold);
+  display:grid;place-items:center;font-family:var(--m-fb);font-size:19px;font-weight:700;color:var(--t-gold);
+  box-shadow:0 0 0 7px var(--m-edge);pointer-events:none;
   animation:orbPulse 1.6s ease-in-out infinite;
 }
 @keyframes orbPulse{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-50%) scale(1.1);}}
@@ -196,45 +195,48 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#23184d,#0
 .champ-screen{
   display:none;flex-direction:column;align-items:center;text-align:center;margin:auto;
   max-width:580px;width:100%;padding:26px 24px;border-radius:30px;
-  background:radial-gradient(circle at 50% 0%,rgba(251,191,36,.3),rgba(236,72,153,.12) 42%,rgba(23,18,46,.97) 75%);
-  border:2px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 42px rgba(251,191,36,.2);
+  background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));
+  border:2px solid var(--t-gold);box-shadow:none;
   animation:champIn .45s cubic-bezier(.34,1.56,.64,1);
 }
 @keyframes champIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
 .champ-screen.show{display:flex}
-.ch-media{width:100%;border-radius:18px;overflow:hidden;margin:10px 0 14px;border:2px solid rgba(251,191,36,.55)}
-.ch-name{font-family:'Fredoka',sans-serif;font-size:30px;color:var(--gold);line-height:1.15;text-shadow:0 0 22px rgba(251,191,36,.4)}
-.ch-artist{font-size:14px;font-weight:800;color:#f472b6;margin:4px 0 8px}
-.ch-desc{font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:14px}
+.ch-media{width:100%;border-radius:18px;overflow:hidden;margin:10px 0 14px;border:2px solid var(--t-gold)}
+.ch-name{font-family:var(--m-fb);font-size:30px;color:var(--t-gold);line-height:1.15;text-shadow:none}
+.ch-artist{font-size:14px;font-weight:800;color:var(--t-pink);margin:4px 0 8px}
+.ch-desc{font-size:13px;color:var(--m-soft);line-height:1.5;margin-bottom:14px}
 .path-box{
-  width:100%;background:rgba(0,0,0,.28);border-radius:16px;padding:12px;margin-bottom:16px;
-  border:1px solid var(--border);text-align:left;font-size:12px;
+  width:100%;background:var(--m-card);border-radius:16px;padding:12px;margin-bottom:16px;
+  border:1px solid var(--m-edge);text-align:left;font-size:12px;
 }
-.path-box b{color:var(--gold);display:block;margin-bottom:6px}
+.path-box b{color:var(--t-gold);display:block;margin-bottom:6px}
 .path-pills{display:flex;flex-wrap:wrap;gap:6px}
-.pp{padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.08);font-weight:700}
+.pp{padding:4px 9px;border-radius:8px;background:var(--m-card);font-weight:700}
 
 .btn{
-  padding:12px 18px;border-radius:14px;border:none;font-family:'Fredoka',sans-serif;
-  font-size:15px;font-weight:700;color:#fff;cursor:pointer;
-  background:linear-gradient(135deg,#ec4899,#8b5cf6);
+  padding:12px 18px;border-radius:14px;border:none;font-family:var(--m-fb);
+  font-size:15px;font-weight:700;color:var(--t-pink-on);cursor:pointer;
+  background:var(--t-pink-fill);
   transition:transform .14s;
 }
 .btn:active{transform:scale(.96)}
-.btn.sec{background:var(--card);border:1px solid var(--border)}
-.btn.gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#111827}
+.btn.sec{background:var(--m-card);border:1px solid var(--m-edge)}
+.btn.gold{background:var(--t-gold-fill);color:var(--t-gold-on)}
 
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:99}
 .confetti i{position:absolute;top:-18px;width:9px;height:15px;border-radius:2px;animation:cfFall linear forwards}
 @keyframes cfFall{to{transform:translateY(108vh) rotate(680deg);opacity:.15}}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <div class="app">
   <div class="top">
     <a class="ibtn" href="index.html" title="Ana Sayfa">←</a>
     <div class="brand">
-      <h1>👑 Kralını Seç — Dev Turnuva</h1>
+      <h1>Kralını Seç — Dev Turnuva</h1>
       <p>12 Efsane Türkçe Turnuva · Video Klipler &amp; Kültür Kapışmaları!</p>
     </div>
     <button class="ibtn" id="btnHome" title="Turnuvalar">📋</button>
@@ -243,18 +245,18 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#23184d,#0
   <!-- Lobby -->
   <div class="lobby" id="lobbyScreen">
     <div class="filter-bar" id="filterBar">
-      <button class="fpill active" data-f="all" type="button">🏆 Tümü (12)</button>
-      <button class="fpill" data-f="video" type="button">🎬 Video Klipler (3)</button>
-      <button class="fpill" data-f="culture" type="button">🇹🇷 Kültür, Lezzet &amp; Eğlence (9)</button>
+      <button class="fpill active" data-f="all" type="button">Tümü (12)</button>
+      <button class="fpill" data-f="video" type="button">Video Klipler (3)</button>
+      <button class="fpill" data-f="culture" type="button">Kültür, Lezzet &amp; Eğlence (9)</button>
     </div>
 
     <div class="cup-grid" id="cupGrid"></div>
 
     <div class="builder">
-      <h3>✨ Kendi Görselli / Videolu Turnuvanı Kur</h3>
+      <h3>Kendi Görselli / Videolu Turnuvanı Kur</h3>
       <p>Her satıra <code>Başlık | YouTube Linki (veya Görsel URL) | Açıklama</code> şeklinde yaz (en az 4 satır) — kendi özel Kralını Seç turnuvan anında açılsın!</p>
       <textarea id="customInput" placeholder="Tarkan - Şımarık | https://www.youtube.com/watch?v=cpp69ghR1IM | 1997'nin dünyayı sallayan öpücük klasiği&#10;Duman - Senden Daha Güzel | https://www.youtube.com/watch?v=3bfkyXtuIXk | Türkçe rock'ın en sevilen aşk marşı&#10;Ceza - Holocaust | https://www.youtube.com/watch?v=UiyxPIvB89Q | Nefes kesen Türkçe rap klasiği&#10;Queen - Bohemian Rhapsody | https://www.youtube.com/watch?v=fJ9rUzIMcZQ | Rock tarihinin 6 dakikalık başyapıtı"></textarea>
-      <button class="btn gold" id="btnStartCustom">🚀 Özel Turnuvanı Başlat</button>
+      <button class="btn gold" id="btnStartCustom">Özel Turnuvanı Başlat</button>
     </div>
   </div>
 
@@ -266,7 +268,7 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#23184d,#0
         <div class="round-sub" id="cupTitleActive">En Efsane Türkçe Şarkılar</div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <button id="btnHoverMute" type="button" style="padding:5px 10px;border-radius:999px;border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.16);color:#fbbf24;font-family:inherit;font-size:11px;font-weight:800;cursor:pointer">🔊 Hover: Sesli</button>
+        <button id="btnHoverMute" type="button" style="padding:5px 10px;border-radius:999px;border:1px solid var(--t-gold);background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));color:var(--t-gold);font-family:inherit;font-size:11px;font-weight:800;cursor:pointer">Hover: Sesli</button>
         <div class="round-sub" id="matchCounter">Maç 1 / 8</div>
       </div>
       <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
@@ -285,7 +287,7 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#23184d,#0
           <div class="f-title" id="titleL">Şımarık</div>
           <div class="f-artist" id="artistL">Tarkan</div>
           <div class="f-desc" id="descL">Açıklama burada...</div>
-          <button class="pick-btn" id="pickL">🏆 BUNU SEÇ!</button>
+          <button class="pick-btn" id="pickL">Bunu seç!</button>
         </div>
       </div>
 
@@ -303,7 +305,7 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#23184d,#0
           <div class="f-title" id="titleR">Senden Daha Güzel</div>
           <div class="f-artist" id="artistR">Duman</div>
           <div class="f-desc" id="descR">Açıklama burada...</div>
-          <button class="pick-btn" id="pickR">🏆 BUNU SEÇ!</button>
+          <button class="pick-btn" id="pickR">Bunu seç!</button>
         </div>
       </div>
     </div>
@@ -311,7 +313,7 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#23184d,#0
 
   <!-- Champion Screen -->
   <div class="champ-screen" id="champScreen">
-    <div style="font-size:12.5px;font-weight:800;letter-spacing:1.4px;color:var(--gold)">👑 KRALINI SEÇ · BÜYÜK ŞAMPİYON</div>
+    <div style="font-size:12.5px;font-weight:800;letter-spacing:1.4px;color:var(--t-gold)">👑 Kralını seç · Büyük şampiyon</div>
     <div class="ch-media media-box" id="chMedia"></div>
     <div class="ch-name" id="chName">Şampiyon</div>
     <div class="ch-artist" id="chArtist">Kategori</div>
@@ -321,8 +323,8 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#23184d,#0
       <div class="path-pills" id="chPath"></div>
     </div>
     <div style="display:flex;gap:10px;width:100%">
-      <button class="btn" id="btnReplayCup" style="flex:1">🔄 Tekrar Oyna</button>
-      <button class="btn sec" id="btnBackLobby" style="flex:1">📋 Diğer Turnuvalar</button>
+      <button class="btn" id="btnReplayCup" style="flex:1">Tekrar Oyna</button>
+      <button class="btn sec" id="btnBackLobby" style="flex:1">Diğer Turnuvalar</button>
     </div>
   </div>
 </div>
@@ -820,7 +822,7 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#23184d,#0
         : `<div class="cup-emoji-half" style="background:${c.gradA}">${esc(c.coverEmojiA || '🏆')}</div><div class="cup-emoji-half" style="background:${c.gradB}">${esc(c.coverEmojiB || '🔥')}</div>`;
       const typeBadge = c.kind === 'video'
         ? `<span class="cbadge gold">▶ Videolu Klip</span>`
-        : `<span class="cbadge cyan">✨ Hızlı Eleme</span>`;
+        : `<span class="cbadge cyan">Hızlı Eleme</span>`;
       card.innerHTML = `
         <div class="cup-thumbs">${thumbsHtml}</div>
         <div class="cup-body">

@@ -7,35 +7,31 @@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
-  --bg1:#120624; --bg2:#1f0b3d; --bg3:#080312;
-  --pink:#ff2ec2; --cyan:#00e5ff; --gold:#ffd166; --green:#39ffb0; --red:#ff4d6d; --violet:#9d4edd;
-  --glass:rgba(255,255,255,.06); --glass-b:rgba(255,255,255,.14);
-  --txt:#f9f4ff; --dim:#b2a4cf;
+  --bg1:var(--m-bg); --bg2:var(--m-bg); --bg3:var(--m-bg);
+  --pink:var(--t-pink); --cyan:var(--t-cyan); --gold:var(--t-gold); --green:var(--t-green); --red:var(--t-red); --violet:var(--t-purple);
+  --glass:var(--m-card); --glass-b:var(--m-edge);
+  --txt:var(--m-ink); --dim:var(--m-soft);
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 body{
-  margin:0; min-height:100vh; color:var(--txt);
-  font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
-  background:
-    radial-gradient(circle at 15% 0%, rgba(255,46,194,.28), transparent 45%),
-    radial-gradient(circle at 85% 5%, rgba(0,229,255,.24), transparent 45%),
-    radial-gradient(circle at 50% 100%, rgba(157,78,221,.22), transparent 50%),
-    linear-gradient(180deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+  margin:0; min-height:100vh; color:var(--m-ink);
+  font-family:var(--m-f);
+  background:var(--m-bg);
   background-attachment:fixed;
 }
 .topbar{
   display:flex; align-items:center; justify-content:space-between; gap:8px;
-  padding:10px 14px; background:rgba(12,4,24,.84); backdrop-filter:blur(12px);
-  border-bottom:1px solid var(--glass-b); position:sticky; top:0; z-index:40;
+  padding:10px 14px; background:var(--m-edge); backdrop-filter:none;
+  border-bottom:1px solid var(--m-edge); position:sticky; top:0; z-index:40;
 }
 .topbar-l,.topbar-r{display:flex; align-items:center; gap:8px;}
 .back-btn,.icon-btn{
   display:inline-flex; align-items:center; gap:6px; text-decoration:none;
-  background:var(--glass); border:1px solid var(--glass-b); color:var(--txt);
+  background:var(--m-card); border:1px solid var(--m-edge); color:var(--m-ink);
   padding:7px 12px; border-radius:12px; font-size:13px; font-weight:700; cursor:pointer;
   transition:transform .14s, border-color .18s;
 }
-.back-btn:hover,.icon-btn:hover{border-color:var(--cyan);}
+.back-btn:hover,.icon-btn:hover{border-color:var(--t-cyan);}
 .back-btn:active,.icon-btn:active{transform:scale(.95);}
 .wrap{max-width:840px; margin:0 auto; padding:16px 12px 54px;}
 
@@ -43,7 +39,7 @@ body{
 .eq-bars{display:inline-flex; align-items:flex-end; gap:3px; height:18px; vertical-align:middle;}
 .eq-bars span{
   width:3.5px; border-radius:3px;
-  background:linear-gradient(180deg, var(--cyan), var(--pink));
+  background:var(--t-cyan-fill);
   animation:eqBounce 1s ease-in-out infinite alternate;
 }
 .eq-bars span:nth-child(1){height:45%; animation-delay:0s;}
@@ -59,50 +55,48 @@ body{
 .logo{text-align:center; margin:12px 0 18px;}
 .logo-badge{
   display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:30px;
-  background:rgba(255,46,194,.12); border:1px solid rgba(255,46,194,.35);
-  font-size:12px; font-weight:800; color:#ffd6f3;
+  background:color-mix(in srgb,var(--t-pink) 14%,var(--m-card)); border:1px solid var(--t-pink);
+  font-size:12px; font-weight:800; color:var(--m-soft);
 }
 .logo h1{
   margin:10px 0 4px; font-size:clamp(28px,7.5vw,44px); font-weight:900; letter-spacing:.5px;
-  background:linear-gradient(90deg, var(--cyan), var(--pink), var(--gold), var(--cyan));
-  background-size:220% auto; animation:gradFlow 5s linear infinite;
-  -webkit-background-clip:text; background-clip:text; color:transparent;
+  background-size:220% auto; animation:gradFlow 5s linear infinite; color:var(--m-ink);
 }
 @keyframes gradFlow{to{background-position:220% center;}}
-.logo p{margin:0; color:var(--dim); font-size:14px; line-height:1.45;}
+.logo p{margin:0; color:var(--m-soft); font-size:14px; line-height:1.45;}
 
 .panel{
-  background:linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.025));
-  border:1px solid var(--glass-b); border-radius:22px; padding:18px;
-  box-shadow:0 16px 38px rgba(0,0,0,.48); margin-bottom:14px;
+  background:var(--m-card);
+  border:1px solid var(--m-edge); border-radius:22px; padding:18px;
+  box-shadow:none; margin-bottom:14px;
 }
 .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
 .col{flex:1; min-width:130px;}
-label{display:block; font-size:12px; font-weight:700; color:var(--dim); margin-bottom:6px;}
+label{display:block; font-size:12px; font-weight:700; color:var(--m-soft); margin-bottom:6px;}
 input[type=text],select{
-  width:100%; padding:12px 14px; border-radius:14px; border:1px solid var(--glass-b);
-  background:rgba(8,3,18,.84); color:var(--txt); font-size:15px; font-weight:700; outline:none;
+  width:100%; padding:12px 14px; border-radius:14px; border:1px solid var(--m-edge);
+  background:var(--m-card); color:var(--m-ink); font-size:15px; font-weight:700; outline:none;
 }
-input:focus,select:focus{border-color:var(--pink); box-shadow:0 0 0 3px rgba(255,46,194,.22);}
+input:focus,select:focus{border-color:var(--t-pink); box-shadow:0 0 0 3px var(--m-edge);}
 .btn{
   display:inline-flex; align-items:center; justify-content:center; gap:7px;
   border:none; border-radius:14px; padding:12px 16px; font-size:14.5px; font-weight:800;
-  cursor:pointer; color:#fff; transition:transform .14s cubic-bezier(.34,1.56,.64,1), opacity .15s, box-shadow .18s;
-  background:linear-gradient(135deg, var(--pink), #7c3aed);
-  box-shadow:0 8px 22px rgba(255,46,194,.32);
+  cursor:pointer; color:var(--t-pink-on); transition:transform .14s cubic-bezier(.34,1.56,.64,1), opacity .15s, box-shadow .18s;
+  background:var(--t-pink-fill);
+  box-shadow:none;
 }
-.btn:hover:not(:disabled){transform:translateY(-2px); box-shadow:0 12px 26px rgba(255,46,194,.42);}
+.btn:hover:not(:disabled){transform:translateY(-2px); box-shadow:none;}
 .btn:active{transform:scale(.96);}
 .btn:disabled{opacity:.42; cursor:not-allowed;}
-.btn.gold{background:linear-gradient(135deg, var(--gold), #f59e0b); color:#1a1000; box-shadow:0 8px 22px rgba(255,209,102,.32);}
-.btn.cyan{background:linear-gradient(135deg, var(--cyan), #0284c7); color:#041524; box-shadow:0 8px 22px rgba(0,229,255,.3);}
-.btn.green{background:linear-gradient(135deg, var(--green), #059669); color:#031c10; box-shadow:0 8px 22px rgba(57,255,176,.28);}
+.btn.gold{background:var(--t-gold-fill); color:var(--t-gold-on); box-shadow:none;}
+.btn.cyan{background:var(--t-cyan-fill); color:var(--t-cyan-on); box-shadow:none;}
+.btn.green{background:var(--t-green-fill); color:var(--t-green-on); box-shadow:none;}
 .btn.daily{
-  background:linear-gradient(135deg, #ff2ec2, #f59e0b, #00e5ff);
-  background-size:200% auto; color:#10041f; font-weight:900;
-  box-shadow:0 10px 26px rgba(255,46,194,.38);
+  background:var(--t-pink-fill);
+  background-size:200% auto; color:var(--t-pink-on); font-weight:900;
+  box-shadow:none;
 }
-.btn.ghost{background:var(--glass); border:1px solid var(--glass-b); box-shadow:none; color:var(--txt);}
+.btn.ghost{background:var(--m-card); border:1px solid var(--m-edge); box-shadow:none; color:var(--m-ink);}
 .btn.sm{padding:8px 12px; font-size:13px; border-radius:11px;}
 .btn.full{width:100%;}
 
@@ -110,54 +104,51 @@ input:focus,select:focus{border-color:var(--pink); box-shadow:0 0 0 3px rgba(255
 .cat-pills{display:flex; flex-wrap:wrap; gap:7px; margin:6px 0 14px;}
 .cat-pill{
   padding:7px 12px; border-radius:999px; font-size:12.5px; font-weight:800;
-  background:rgba(255,255,255,.06); border:1px solid var(--glass-b); color:var(--dim);
+  background:var(--m-card); border:1px solid var(--m-edge); color:var(--m-soft);
   cursor:pointer; transition:all .16s cubic-bezier(.34,1.56,.64,1);
 }
-.cat-pill:hover{border-color:var(--cyan); color:var(--txt); transform:translateY(-1px);}
+.cat-pill:hover{border-color:var(--t-cyan); color:var(--m-ink); transform:translateY(-1px);}
 .cat-pill.active{
-  background:linear-gradient(135deg, rgba(255,46,194,.35), rgba(0,229,255,.28));
-  border-color:var(--pink); color:#fff; box-shadow:0 0 16px rgba(255,46,194,.35);
+  background:color-mix(in srgb,var(--t-pink) 14%,var(--m-card));
+  border-color:var(--t-pink); color:var(--m-ink); box-shadow:none;
 }
 .seen-info{
   display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;
-  font-size:12px; color:var(--dim); margin-top:8px; padding:8px 12px;
-  border-radius:12px; background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.08);
+  font-size:12px; color:var(--m-soft); margin-top:8px; padding:8px 12px;
+  border-radius:12px; background:var(--m-card); border:1px solid var(--m-edge);
 }
 .daily-badge{
   display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px;
-  background:rgba(57,255,176,.18); border:1px solid rgba(57,255,176,.45);
-  color:var(--green); font-size:11px; font-weight:800;
+  background:color-mix(in srgb,var(--t-green) 14%,var(--m-card)); border:1px solid var(--t-green);
+  color:var(--t-green); font-size:11px; font-weight:800;
 }
 
-.code-box{text-align:center; padding:14px; border-radius:16px; background:rgba(0,0,0,.35); border:1px dashed rgba(255,209,102,.45); margin-bottom:14px;}
-.code-big{font-size:34px; font-weight:900; letter-spacing:8px; color:var(--gold);}
+.code-box{text-align:center; padding:14px; border-radius:16px; background:var(--m-card); border:1px dashed var(--t-gold); margin-bottom:14px;}
+.code-big{font-size:34px; font-weight:900; letter-spacing:8px; color:var(--t-gold);}
 .plist{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;}
-.pchip{padding:7px 12px; border-radius:12px; background:rgba(255,255,255,.08); border:1px solid var(--glass-b); font-size:13px; font-weight:700;}
+.pchip{padding:7px 12px; border-radius:12px; background:var(--m-card); border:1px solid var(--m-edge); font-size:13px; font-weight:700;}
 
 /* STAGE */
 .stage{
   position:relative; text-align:center; padding:24px 16px; border-radius:24px; margin-bottom:12px;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(255,46,194,.26), transparent 62%),
-    radial-gradient(circle at 80% 100%, rgba(0,229,255,.16), transparent 55%),
-    rgba(16,6,34,.82);
-  border:1.5px solid rgba(255,46,194,.48);
-  box-shadow:0 0 36px rgba(255,46,194,.18), inset 0 1px 0 rgba(255,255,255,.12);
+  background:color-mix(in srgb,var(--t-pink) 14%,var(--m-card));
+  border:1.5px solid var(--t-pink);
+  box-shadow:none;
   overflow:hidden;
 }
 .stage-top{display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;}
 .round-pill{
   display:inline-flex; align-items:center; gap:6px; padding:5px 14px; border-radius:20px; font-size:12px; font-weight:800;
-  background:rgba(0,0,0,.5); border:1px solid var(--glass-b); color:var(--cyan);
+  background:var(--m-card); border:1px solid var(--m-edge); color:var(--t-cyan);
 }
 .era-pill{
   display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border-radius:20px; font-size:11.5px; font-weight:800;
-  background:rgba(255,46,194,.2); border:1px solid rgba(255,46,194,.4); color:#ffc2ef;
+  background:color-mix(in srgb,var(--t-pink) 14%,var(--m-card)); border:1px solid var(--t-pink); color:var(--m-soft);
 }
 .combo-pill{
   display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border-radius:20px; font-size:12px; font-weight:900;
-  background:linear-gradient(135deg, rgba(255,209,102,.25), rgba(255,46,194,.28));
-  border:1px solid var(--gold); color:var(--gold);
+  background:color-mix(in srgb,var(--t-pink) 14%,var(--m-card));
+  border:1px solid var(--t-gold); color:var(--t-gold);
   animation:comboPop .38s cubic-bezier(.34,1.56,.64,1);
 }
 @keyframes comboPop{0%{transform:scale(.5);}100%{transform:scale(1);}}
@@ -166,11 +157,11 @@ input:focus,select:focus{border-color:var(--pink); box-shadow:0 0 0 3px rgba(255
   position:relative;
   font-size:clamp(34px, 9.5vw, 56px); line-height:1.35; letter-spacing:5px;
   margin:8px 0 14px; padding:18px 12px; border-radius:20px;
-  background:linear-gradient(145deg, rgba(0,0,0,.48), rgba(255,46,194,.08));
-  border:1.5px solid rgba(0,229,255,.32);
-  box-shadow:0 0 28px rgba(0,229,255,.16), inset 0 0 20px rgba(255,46,194,.12);
+  background:color-mix(in srgb,var(--t-pink) 14%,var(--m-card));
+  border:1.5px solid var(--t-cyan);
+  box-shadow:none;
   animation:popIn .38s cubic-bezier(.34,1.56,.64,1);
-  text-shadow:0 4px 16px rgba(0,0,0,.5);
+  text-shadow:none;
 }
 @keyframes popIn{0%{transform:scale(.88); opacity:.35;}100%{transform:scale(1); opacity:1;}}
 .stage.hit-flash{animation:hitGlow .55s ease;}
@@ -180,58 +171,61 @@ input:focus,select:focus{border-color:var(--pink); box-shadow:0 0 0 3px rgba(255
   100%{box-shadow:0 0 36px rgba(255,46,194,.18);}
 }
 
-.hint-line{font-size:14px; font-weight:800; color:var(--gold); min-height:22px; margin:6px 0;}
+.hint-line{font-size:14px; font-weight:800; color:var(--t-gold); min-height:22px; margin:6px 0;}
 .mask-line{
   font-family:ui-monospace,Consolas,monospace; font-size:16px; font-weight:900;
-  letter-spacing:2px; color:var(--cyan); margin:6px 0 12px; min-height:22px;
+  letter-spacing:2px; color:var(--t-cyan); margin:6px 0 12px; min-height:22px;
 }
-.timer-wrap{height:10px; border-radius:10px; background:rgba(255,255,255,.1); overflow:hidden; margin:12px 0 4px;}
-.timer-fill{height:100%; width:100%; background:linear-gradient(90deg, var(--green), var(--gold), var(--red)); transition:width .12s linear;}
+.timer-wrap{height:10px; border-radius:10px; background:var(--m-card); overflow:hidden; margin:12px 0 4px;}
+.timer-fill{height:100%; width:100%; background:var(--t-green-fill); transition:width .12s linear;}
 
 .answer-reveal{
   padding:16px; border-radius:18px; text-align:center; margin-bottom:12px;
-  background:linear-gradient(145deg, rgba(57,255,176,.18), rgba(0,0,0,.44));
-  border:1.5px solid rgba(57,255,176,.5);
+  background:color-mix(in srgb,var(--t-green) 14%,var(--m-card));
+  border:1.5px solid var(--t-green);
   animation:popIn .3s ease;
 }
 .feed{
   max-height:140px; overflow-y:auto; display:flex; flex-direction:column; gap:5px;
-  padding:10px 12px; border-radius:14px; background:rgba(0,0,0,.32); border:1px solid var(--glass-b);
+  padding:10px 12px; border-radius:14px; background:var(--m-card); border:1px solid var(--m-edge);
   font-size:13px; margin-top:10px;
 }
-.feed-hit{color:var(--green); font-weight:800;}
-.feed-miss{color:var(--dim);}
+.feed-hit{color:var(--t-green); font-weight:800;}
+.feed-miss{color:var(--m-soft);}
 
 .scores{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:8px; margin-top:12px;}
 .scard{
-  padding:10px 12px; border-radius:14px; background:rgba(0,0,0,.34); border:1px solid var(--glass-b);
+  padding:10px 12px; border-radius:14px; background:var(--m-card); border:1px solid var(--m-edge);
   display:flex; justify-content:space-between; align-items:center; font-weight:800; font-size:13.5px;
 }
-.scard.solved{border-color:var(--green); background:rgba(57,255,176,.14);}
+.scard.solved{border-color:var(--t-green); background:color-mix(in srgb,var(--t-green) 14%,var(--m-card));}
 
-.err-msg{color:#ff7b93; font-size:13px; font-weight:700; margin-top:8px; text-align:center;}
+.err-msg{color:var(--t-red); font-size:13px; font-weight:700; margin-top:8px; text-align:center;}
 .hide{display:none !important;}
-.modal-bg{position:fixed; inset:0; background:rgba(5,2,12,.78); backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:16px; z-index:90;}
-.modal{max-width:480px; width:100%; background:#18092b; border:1px solid var(--glass-b); border-radius:22px; padding:22px; max-height:88vh; overflow-y:auto;}
+.modal-bg{position:fixed; inset:0; background:var(--m-back); backdrop-filter:none; display:flex; align-items:center; justify-content:center; padding:16px; z-index:90;}
+.modal{max-width:480px; width:100%; background:var(--m-card); border:1px solid var(--m-edge); border-radius:22px; padding:22px; max-height:88vh; overflow-y:auto;}
 .modal h2{margin:0 0 10px;}
-.modal p,.modal li{font-size:14px; color:var(--dim); line-height:1.55;}
+.modal p,.modal li{font-size:14px; color:var(--m-soft); line-height:1.55;}
 .confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:95;}
 .confetti i{position:absolute; top:-20px; width:9px; height:15px; border-radius:2px; animation:fall linear forwards;}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg); opacity:.2;}}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <div class="topbar">
   <div class="topbar-l">
     <a class="back-btn" href="index.html">← Oyunlar</a>
     <span style="font-weight:900; font-size:15px; display:inline-flex; align-items:center; gap:8px;">
-      🎵 Şarkı Emojisi
+      Şarkı Emojisi
       <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
     </span>
   </div>
   <div class="topbar-r">
-    <button class="icon-btn" id="btnSound" type="button">🔊 Ses</button>
-    <button class="icon-btn" id="btnRules" type="button">❓ Kurallar</button>
+    <button class="icon-btn" id="btnSound" type="button">Ses</button>
+    <button class="icon-btn" id="btnRules" type="button">Kurallar</button>
   </div>
 </div>
 
@@ -243,7 +237,7 @@ input:focus,select:focus{border-color:var(--pink); box-shadow:0 0 0 3px rgba(255
         <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
         125+ Türkçe Şarkı · Seri Bonusu · Günün Maratonu
       </div>
-      <h1>EMOJİDEN ŞARKI SÖZÜ</h1>
+      <h1>Emojiden şarkı sözü</h1>
       <p>Emojilerle anlatılan efsane Türkçe şarkıları ilk sen çöz! Süre ilerledikçe sanatçı ve harf ipuçları açılır.</p>
     </div>
 
@@ -259,26 +253,26 @@ input:focus,select:focus{border-color:var(--pink); box-shadow:0 0 0 3px rgba(255
       <div class="cat-pills" id="entryCatPills"></div>
 
       <div style="margin-bottom:12px;">
-        <button class="btn daily full" id="btnDaily" type="button">⚔️ Günün Şarkı Maratonu (10 Şarkı)</button>
-        <div id="dailyMeta" style="text-align:center; font-size:12px; color:var(--dim); margin-top:6px;"></div>
+        <button class="btn daily full" id="btnDaily" type="button">Günün Şarkı Maratonu (10 Şarkı)</button>
+        <div id="dailyMeta" style="text-align:center; font-size:12px; color:var(--m-soft); margin-top:6px;"></div>
       </div>
 
       <div style="margin-bottom:14px;">
-        <button class="btn gold full" id="btnSolo" type="button">🎧 Tek Başına Dene (Hız Yarışı)</button>
+        <button class="btn gold full" id="btnSolo" type="button">Tek Başına Dene (Hız Yarışı)</button>
       </div>
 
-      <div style="padding-top:14px; border-top:1px solid var(--glass-b);">
+      <div style="padding-top:14px; border-top:1px solid var(--m-edge);">
         <div class="row">
-          <button class="btn col" id="btnHost" type="button">🏠 Oda Kur</button>
-          <button class="btn cyan col" id="btnShowJoin" type="button">🔗 Odaya Katıl</button>
+          <button class="btn col" id="btnHost" type="button">Oda Kur</button>
+          <button class="btn cyan col" id="btnShowJoin" type="button">Odaya Katıl</button>
         </div>
       </div>
 
-      <div id="joinBox" class="hide" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--glass-b);">
+      <div id="joinBox" class="hide" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--m-edge);">
         <div class="row">
           <div class="col">
             <label for="inpCode">Oda Kodu</label>
-            <input id="inpCode" type="text" maxlength="8" placeholder="ABCD" style="text-transform:uppercase; letter-spacing:4px; text-align:center;">
+            <input id="inpCode" type="text" maxlength="8" placeholder="ABCD" style="text-transform:none; letter-spacing:4px; text-align:center;">
           </div>
           <button class="btn cyan" id="btnJoin" type="button" style="align-self:flex-end;">Katıl</button>
         </div>
@@ -286,7 +280,7 @@ input:focus,select:focus{border-color:var(--pink); box-shadow:0 0 0 3px rgba(255
 
       <div class="seen-info">
         <span id="seenCountTxt">📀 Katalog: 0 şarkı</span>
-        <button class="btn ghost sm" id="btnResetSeen" type="button" style="padding:4px 9px; font-size:11.5px;">🔄 Geçmişi Sıfırla</button>
+        <button class="btn ghost sm" id="btnResetSeen" type="button" style="padding:4px 9px; font-size:11.5px;">Geçmişi Sıfırla</button>
       </div>
       <div id="entryErr" class="err-msg"></div>
     </div>
@@ -296,13 +290,13 @@ input:focus,select:focus{border-color:var(--pink); box-shadow:0 0 0 3px rgba(255
   <div id="scrLobby" class="hide">
     <div class="panel">
       <div class="code-box">
-        <div style="font-size:12px; color:var(--dim); font-weight:700;">ODA KODU</div>
+        <div style="font-size:12px; color:var(--m-soft); font-weight:700;">Oda kodu</div>
         <div class="code-big" id="lblCode">----</div>
         <div class="row" style="justify-content:center; margin-top:8px;">
-          <button class="btn gold sm" id="btnCopy" type="button">📋 Davet Linkini Kopyala</button>
+          <button class="btn gold sm" id="btnCopy" type="button">Davet Linkini Kopyala</button>
           <button class="btn ghost sm" id="btnLeave" type="button">Çıkış</button>
         </div>
-        <div id="copyNote" style="font-size:12px; color:var(--green); margin-top:6px; min-height:16px;"></div>
+        <div id="copyNote" style="font-size:12px; color:var(--t-green); margin-top:6px; min-height:16px;"></div>
       </div>
       <div style="font-weight:800; font-size:14px;">Yarışmacılar (<span id="pCount">0</span>)</div>
       <div class="plist" id="lobbyPlayers"></div>
@@ -325,9 +319,9 @@ input:focus,select:focus{border-color:var(--pink); box-shadow:0 0 0 3px rgba(255
             </select>
           </div>
         </div>
-        <button class="btn gold full" id="btnStart" type="button">🎵 Yarışmayı Başlat</button>
+        <button class="btn gold full" id="btnStart" type="button">Yarışmayı Başlat</button>
       </div>
-      <div id="guestWait" class="hide" style="font-size:13px; color:var(--dim); text-align:center; margin-top:10px;">Ev sahibinin başlatması bekleniyor...</div>
+      <div id="guestWait" class="hide" style="font-size:13px; color:var(--m-soft); text-align:center; margin-top:10px;">Ev sahibinin başlatması bekleniyor...</div>
     </div>
   </div>
 
@@ -336,15 +330,15 @@ input:focus,select:focus{border-color:var(--pink); box-shadow:0 0 0 3px rgba(255
     <div id="playArea">
       <div class="stage" id="stageCard">
         <div class="stage-top">
-          <div class="round-pill" id="lblRound">ŞARKI 1 / 12</div>
+          <div class="round-pill" id="lblRound">Şarkı 1 / 12</div>
           <div class="era-pill" id="lblEra">🎤 Türkçe Pop</div>
-          <div class="combo-pill hide" id="lblCombo">🔥 2x SERİ!</div>
+          <div class="combo-pill hide" id="lblCombo">🔥 2X seri!</div>
         </div>
         <div class="emoji-stage" id="emojiStage">🌙 ⭐ 💔</div>
         <div class="hint-line" id="hintLine">İpucu: Birazdan sanatçı açılacak...</div>
         <div class="mask-line" id="maskLine"></div>
         <div class="timer-wrap"><div class="timer-fill" id="timerFill"></div></div>
-        <div style="font-size:13px; font-weight:900; color:var(--gold);" id="timerTxt">35 sn</div>
+        <div style="font-size:13px; font-weight:900; color:var(--t-gold);" id="timerTxt">35 sn</div>
       </div>
 
       <div id="revealBox" class="answer-reveal hide"></div>
@@ -357,19 +351,19 @@ input:focus,select:focus{border-color:var(--pink); box-shadow:0 0 0 3px rgba(255
           <button class="btn green" id="btnGuess" type="submit">Tahmin Et</button>
         </form>
         <div class="row" style="margin-top:10px;">
-          <button class="btn ghost sm hide" id="btnSkip" type="button">⏭ Cevabı Göster / Geç</button>
-          <button class="btn gold sm hide" id="btnNext" type="button">Sonraki Şarkı ➡</button>
+          <button class="btn ghost sm hide" id="btnSkip" type="button">Cevabı Göster / Geç</button>
+          <button class="btn gold sm hide" id="btnNext" type="button">Sonraki Şarkı</button>
         </div>
         <div class="feed" id="feedBox"></div>
       </div>
     </div>
 
     <div id="overArea" class="panel hide" style="text-align:center;">
-      <h2 id="overTitle" style="margin:0 0 8px; color:var(--gold);">🏆 GECENİN MÜZİK KULAĞI</h2>
-      <div id="overSub" style="font-size:13px; color:var(--dim); margin-bottom:10px;"></div>
+      <h2 id="overTitle" style="margin:0 0 8px; color:var(--t-gold);">Gecenin müzik kulağı</h2>
+      <div id="overSub" style="font-size:13px; color:var(--m-soft); margin-bottom:10px;"></div>
       <div id="finalScores" class="scores" style="margin:14px 0;"></div>
       <div class="row">
-        <button class="btn gold col" id="btnAgain" type="button">🔄 Tekrar Oyna</button>
+        <button class="btn gold col" id="btnAgain" type="button">Tekrar Oyna</button>
         <button class="btn ghost col" id="btnHome" type="button">Ana Ekran</button>
       </div>
     </div>
@@ -775,15 +769,15 @@ function renderEntryCatPills() {
 }
 function updateSeenUI() {
   const seen = getSeenSet();
-  $("#seenCountTxt").textContent = `📀 Katalog: ${SONGS.length} şarkı · Görülen: ${seen.size}/${SONGS.length} (tekrar etmez)`;
+  $("#seenCountTxt").textContent = `Katalog: ${SONGS.length} şarkı · Görülen: ${seen.size}/${SONGS.length} (tekrar etmez)`;
 }
 function updateDailyUI() {
   const rec = getDailyRecord();
   const meta = $("#dailyMeta");
   if (rec) {
-    meta.innerHTML = `<span class="daily-badge">✅ Bugün (${todayStr()}) Tamamlandı · En İyi: ${rec.score} puan (${rec.solved}/10)</span>`;
+    meta.innerHTML = `<span class="daily-badge">Bugün (${todayStr()}) Tamamlandı · En İyi: ${rec.score} puan (${rec.solved}/10)</span>`;
   } else {
-    meta.textContent = `📅 ${todayStr()} — Herkes için aynı 10 şarkılık günlük maraton!`;
+    meta.textContent = `${todayStr()} — Herkes için aynı 10 şarkılık günlük maraton!`;
   }
 }
 
@@ -976,7 +970,7 @@ function render(st) {
     const cPill = $("#lblCombo");
     if (myStreak >= 2) {
       cPill.classList.remove("hide");
-      cPill.textContent = `🔥 ${myStreak}x SERİ!`;
+      cPill.textContent = `${myStreak}x SERİ!`;
     } else {
       cPill.classList.add("hide");
     }
@@ -989,8 +983,8 @@ function render(st) {
     const rb = $("#revealBox");
     rb.classList.toggle("hide", !isRev);
     if (isRev && st.reveal) {
-      rb.innerHTML = `<div style="font-size:20px;font-weight:900;color:var(--green);">🎵 ${esc(st.reveal.song)}</div>
-        <div style="font-size:14px;color:var(--gold);font-weight:800;margin-top:4px;">${esc(st.reveal.artist)}</div>`;
+      rb.innerHTML = `<div style="font-size:20px;font-weight:900;color:var(--t-green);">🎵 ${esc(st.reveal.song)}</div>
+        <div style="font-size:14px;color:var(--t-gold);font-weight:800;margin-top:4px;">${esc(st.reveal.artist)}</div>`;
     }
 
     const iSolved = !!(st.solvedBy && st.solvedBy[myId]);
@@ -1017,7 +1011,7 @@ function render(st) {
     ranked.forEach((p, i) => {
       const d = document.createElement("div");
       d.className = "scard" + (i === 0 ? " solved" : "");
-      d.innerHTML = `<span>${i === 0 ? "🥇 " : i === 1 ? "🥈 " : i === 2 ? "🥉 " : ""}${esc(p.name)}</span><span style="color:var(--gold);">${p.score}</span>`;
+      d.innerHTML = `<span>${i === 0 ? "🥇 " : i === 1 ? "🥈 " : i === 2 ? "🥉 " : ""}${esc(p.name)}</span><span style="color:var(--t-gold);">${p.score}</span>`;
       fs.appendChild(d);
     });
     $("#btnAgain").classList.toggle("hide", !(soloMode || Net.isHost()));
@@ -1035,7 +1029,7 @@ function render(st) {
     const d = document.createElement("div");
     d.className = "scard" + (st.solvedBy && st.solvedBy[p.id] ? " solved" : "");
     const stTag = p.streak >= 2 ? ` 🔥${p.streak}` : "";
-    d.innerHTML = `<span>${st.solvedBy && st.solvedBy[p.id] ? "✅ " : ""}${esc(p.name)}${stTag}</span><span style="color:var(--gold);">${p.score}</span>`;
+    d.innerHTML = `<span>${st.solvedBy && st.solvedBy[p.id] ? "✅ " : ""}${esc(p.name)}${stTag}</span><span style="color:var(--t-gold);">${p.score}</span>`;
     sg.appendChild(d);
   });
 }

@@ -139,6 +139,7 @@
     <div class="gs-actions">
       <span class="gs-coin" id="gsCoinPill">🪙 500</span>
       <button class="gs-btn" id="gsFinish" type="button" title="Lobiye Dön">Bitir</button>
+      <button class="gs-btn gs-yan" id="gsYan" type="button" aria-pressed="false">Yan çevir</button>
       <button class="gs-btn" id="gsReload" type="button" title="Yenile">🔄</button>
       <button class="gs-btn" id="gsHideBar" type="button" title="Üst Barı Gizle">▲</button>
       <button class="gs-btn" id="gsFull" type="button" title="Tam Ekran"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button>
@@ -903,6 +904,8 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
       gsFrame.src = href;
       gameStage.classList.add('open');
       document.body.style.overflow = 'hidden';
+      yanAcik = false; try{ yanAcik = matchMedia('(pointer:coarse)').matches && localStorage.getItem('bv_yan_' + href.split('?')[0]) === '1'; }catch(e){}
+      yanUygula();
       const base = href.split('?')[0];   // oda parametreleri geçmişe kaydedilmez
       saveRecent(base, title || base);
       if(typeof window.__bvTrackGameOpen === 'function') window.__bvTrackGameOpen(base, title || base);
@@ -911,17 +914,38 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
     window.openInSite = openInSite;
     function closeInSite(){
       if(!gameStage || !gameStage.classList.contains('open')) return;
-      gameStage.classList.remove('open');
+      gameStage.classList.remove('open', 'yan');
+      try{ if(yanAcik && screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); if(yanAcik && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }catch(e){}
+      yanAcik = false;
       gsFrame.src = 'about:blank';
       document.body.style.overflow = '';
     }
     const gsBack = document.getElementById('gsBack');
     const gsReload = document.getElementById('gsReload');
     const gsFull = document.getElementById('gsFull');
+    // Telefonda oyunu yatay oynama: önce gerçek ekran kilidi, olmazsa (iPhone) sahne 90 derece çevrilir
+    const gsYan = document.getElementById('gsYan');
+    let yanAcik = false;
+    function yanUygula(){
+      const cevir = yanAcik && window.innerHeight > window.innerWidth;
+      gameStage.classList.toggle('yan', cevir);
+      gsYan.textContent = yanAcik ? 'Dik çevir' : 'Yan çevir'; gsYan.setAttribute('aria-pressed', String(yanAcik));
+    }
+    async function yanDegis(v){
+      yanAcik = v;
+      try { localStorage.setItem('bv_yan_' + curStageHref.split('?')[0], v ? '1' : '0'); } catch(e){}
+      const o = screen.orientation;
+      if(v && o && o.lock){ try{ if(!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); await o.lock('landscape'); }catch(e){} }
+      else if(!v){ try{ if(o && o.unlock) o.unlock(); if(document.fullscreenElement) await document.exitFullscreen(); }catch(e){} }
+      setTimeout(yanUygula, 250); yanUygula();
+    }
+    gsYan.addEventListener('click', () => yanDegis(!yanAcik));
+    window.addEventListener('resize', () => { if(yanAcik) yanUygula(); });
+    window.addEventListener('message', e => { if(e.source === gsFrame.contentWindow && e.data && e.data.type === 'bv_yatay') yanDegis(!yanAcik); });
     if(gsBack) gsBack.addEventListener('click', closeInSite);
     if(gsReload) gsReload.addEventListener('click', () => { if(curStageHref) gsFrame.src = curStageHref; });
     if(gsFull) gsFull.addEventListener('click', () => {
-      if(!document.fullscreenElement) gameStage.requestFullscreen && gameStage.requestFullscreen().catch(()=>{});
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(()=>{});
       else document.exitFullscreen && document.exitFullscreen().catch(()=>{});
     });
     window.addEventListener('popstate', () => {

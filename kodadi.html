@@ -10,25 +10,21 @@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
-  --bg1:#060a18; --bg2:#0d1633; --bg3:#040712;
-  --red:#ff3b6b; --red2:#c81943; --red-deep:#82102c; --red-glow:rgba(255,59,107,.45);
-  --blue:#2ec4ff; --blue2:#0284c7; --blue-deep:#07527d; --blue-glow:rgba(46,196,255,.45);
-  --neu:#e6d8bc; --neu2:#b8a37e; --neu-deep:#7b6a4e;
-  --ass:#14121d; --gold:#ffd166; --gold2:#f59e0b; --green:#39ffb0;
-  --glass:rgba(255,255,255,.065); --glass-b:rgba(255,255,255,.14);
-  --txt:#f4f7ff; --dim:#98a8cf;
-  --turn-aura:rgba(99,102,241,.18);
+  --bg1:var(--m-bg); --bg2:var(--m-bg); --bg3:var(--m-bg);
+  --red:var(--t-red); --red2:var(--t-red); --red-deep:var(--t-red); --red-glow:var(--t-red);
+  --blue:var(--t-cyan); --blue2:var(--t-blue); --blue-deep:var(--t-blue); --blue-glow:var(--t-cyan);
+  --neu:var(--m-card); --neu2:var(--t-gold); --neu-deep:var(--m-card);
+  --ass:var(--m-card); --gold:var(--t-gold); --gold2:var(--t-gold); --green:var(--t-green);
+  --glass:var(--m-card); --glass-b:var(--m-edge);
+  --txt:var(--m-ink); --dim:var(--m-soft);
+  --turn-aura:var(--t-purple);
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{overflow-x:hidden;}
 body{
-  margin:0; min-height:100vh; color:var(--txt);
-  font-family:'Outfit','Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
-  background:
-    radial-gradient(ellipse 65% 45% at 12% 0%, rgba(255,59,107,.24), transparent 55%),
-    radial-gradient(ellipse 65% 45% at 88% 0%, rgba(46,196,255,.24), transparent 55%),
-    radial-gradient(ellipse 75% 55% at 50% 100%, var(--turn-aura), transparent 65%),
-    linear-gradient(180deg, var(--bg1), var(--bg2) 52%, var(--bg3));
+  margin:0; min-height:100vh; color:var(--m-ink);
+  font-family:var(--m-f);
+  background:var(--m-bg);
   background-attachment:fixed;
   transition:background .5s ease;
   position:relative;
@@ -36,9 +32,7 @@ body{
 /* Subtle tactical radar / command-table grid */
 body::before{
   content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
-  background-image:
-    linear-gradient(rgba(148,163,218,.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148,163,218,.045) 1px, transparent 1px);
+  background-image:var(--m-bg);
   background-size:36px 36px;
   mask-image:radial-gradient(circle at 50% 35%, rgba(0,0,0,.9), transparent 85%);
   -webkit-mask-image:radial-gradient(circle at 50% 35%, rgba(0,0,0,.9), transparent 85%);
@@ -46,13 +40,13 @@ body::before{
 /* Dynamic Turn Aura Glow */
 body::after{
   content:""; position:fixed; inset:-20%; pointer-events:none; z-index:0;
-  background:radial-gradient(circle at 50% 28%, var(--turn-aura), transparent 56%);
+  background:var(--m-bg);
   opacity:.85; transition:opacity .45s ease;
   animation:radarBreath 6s ease-in-out infinite alternate;
 }
-body.turn-red{ --turn-aura:rgba(255,59,107,.26); }
-body.turn-blue{ --turn-aura:rgba(46,196,255,.26); }
-body.turn-over{ --turn-aura:rgba(255,209,102,.24); }
+body.turn-red{ --turn-aura:var(--t-red); }
+body.turn-blue{ --turn-aura:var(--t-cyan); }
+body.turn-over{ --turn-aura:var(--t-gold); }
 @keyframes radarBreath{
   0%{transform:scale(.96); opacity:.68;}
   100%{transform:scale(1.06); opacity:1;}
@@ -70,26 +64,24 @@ body.turn-over{ --turn-aura:rgba(255,209,102,.24); }
 
 .topbar{
   display:flex; align-items:center; justify-content:space-between; gap:8px;
-  padding:10px 16px; background:rgba(6,10,24,.82); backdrop-filter:blur(14px);
-  border-bottom:1px solid rgba(255,255,255,.11);
-  box-shadow:0 6px 24px rgba(0,0,0,.35);
+  padding:10px 16px; background:var(--m-edge); backdrop-filter:none;
+  border-bottom:1px solid var(--m-edge);
+  box-shadow:none;
   position:sticky; top:0; z-index:40;
 }
 .topbar-l,.topbar-r{display:flex; align-items:center; gap:8px;}
 .brand-mini{
   display:inline-flex; align-items:center; gap:6px;
-  font-weight:900; font-size:15.5px; letter-spacing:.5px;
-  background:linear-gradient(90deg, #fff, #cbd5f5);
-  -webkit-background-clip:text; background-clip:text; color:transparent;
+  font-weight:900; font-size:15.5px; letter-spacing:.5px; color:var(--m-ink);
 }
 .back-btn,.icon-btn{
   display:inline-flex; align-items:center; gap:6px; text-decoration:none;
-  background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.15); color:var(--txt);
+  background:var(--m-card); border:1px solid var(--m-edge); color:var(--m-ink);
   padding:7px 13px; border-radius:12px; font-size:13px; font-weight:700; cursor:pointer;
   transition:transform .14s, background .15s, border-color .15s;
 }
 .back-btn:hover,.icon-btn:hover{
-  background:rgba(255,255,255,.13); border-color:rgba(255,255,255,.32); transform:translateY(-1px);
+  background:var(--m-card); border-color:var(--m-edge); transform:translateY(-1px);
 }
 .back-btn:active,.icon-btn:active{transform:translateY(1px);}
 
@@ -99,119 +91,117 @@ body.turn-over{ --turn-aura:rgba(255,209,102,.24); }
 .logo{text-align:center; margin:16px 0 22px;}
 .logo-badge{
   display:inline-flex; align-items:center; gap:8px; padding:7px 16px; border-radius:999px;
-  background:linear-gradient(90deg, rgba(255,59,107,.16), rgba(46,196,255,.16));
-  border:1px solid rgba(255,255,255,.18); font-size:12px; font-weight:800; color:#dce6ff;
-  letter-spacing:.35px; box-shadow:0 4px 16px rgba(0,0,0,.25);
+  background:color-mix(in srgb,var(--t-red) 14%,var(--m-card));
+  border:1px solid var(--m-edge); font-size:12px; font-weight:800; color:var(--m-ink);
+  letter-spacing:.35px; box-shadow:none;
 }
 .logo h1{
-  margin:12px 0 6px; font-size:clamp(34px,9vw,54px); font-weight:900; letter-spacing:2px;
-  background:linear-gradient(95deg, #ff4d79 0%, #ffd166 48%, #38d2ff 100%);
-  -webkit-background-clip:text; background-clip:text; color:transparent;
-  filter:drop-shadow(0 6px 20px rgba(255,209,102,.18));
+  margin:12px 0 6px; font-size:clamp(34px,9vw,54px); font-weight:900; letter-spacing:2px; color:var(--m-ink);
+  filter:none;
 }
-.logo p{margin:0 auto; max-width:540px; color:var(--dim); font-size:14.5px; line-height:1.5;}
+.logo p{margin:0 auto; max-width:540px; color:var(--m-soft); font-size:14.5px; line-height:1.5;}
 
 .panel{
-  background:linear-gradient(160deg, rgba(255,255,255,.085), rgba(13,22,51,.62));
-  border:1px solid rgba(255,255,255,.15); border-radius:22px; padding:20px;
-  box-shadow:0 18px 42px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.14);
-  backdrop-filter:blur(10px);
+  background:var(--m-card);
+  border:1px solid var(--m-edge); border-radius:22px; padding:20px;
+  box-shadow:none;
+  backdrop-filter:none;
   margin-bottom:14px;
 }
 .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
 .col{flex:1; min-width:140px;}
 label{
-  display:block; font-size:11.5px; font-weight:800; color:#aebee4;
-  margin-bottom:6px; letter-spacing:.6px; text-transform:uppercase;
+  display:block; font-size:11.5px; font-weight:800; color:var(--m-soft);
+  margin-bottom:6px; letter-spacing:.6px; text-transform:none;
 }
 input[type=text],input[type=number],select{
-  width:100%; padding:12px 14px; border-radius:14px; border:1.5px solid rgba(255,255,255,.16);
-  background:rgba(4,8,20,.78); color:var(--txt); font-size:15px; font-weight:700; outline:none;
+  width:100%; padding:12px 14px; border-radius:14px; border:1.5px solid var(--m-edge);
+  background:var(--m-card); color:var(--m-ink); font-size:15px; font-weight:700; outline:none;
   font-family:inherit; transition:border-color .18s, box-shadow .18s, background .18s;
 }
 input:focus,select:focus{
-  border-color:var(--blue); background:rgba(6,12,28,.92);
-  box-shadow:0 0 0 3px rgba(46,196,255,.22);
+  border-color:var(--t-cyan); background:var(--m-card);
+  box-shadow:0 0 0 3px var(--m-edge);
 }
 
 /* Tactile 3D Buttons */
 .btn{
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
   border:none; border-radius:14px; padding:12px 18px; font-size:14.5px; font-weight:800;
-  font-family:inherit; cursor:pointer; color:#fff;
+  font-family:inherit; cursor:pointer; color:var(--t-purple-on);
   transition:transform .14s cubic-bezier(.22,1,.36,1), filter .15s, box-shadow .15s, opacity .15s;
-  background:linear-gradient(180deg, #7478ff, #5b5ef0);
-  box-shadow:0 4px 0 #3a3bb5, 0 10px 22px rgba(99,102,241,.35), inset 0 1px 0 rgba(255,255,255,.35);
+  background:var(--t-purple-fill);
+  box-shadow:0 4px 0 var(--m-shade);
 }
 .btn:hover:not(:disabled){transform:translateY(-2px); filter:brightness(1.07);}
-.btn:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 #3a3bb5, 0 4px 10px rgba(99,102,241,.28);}
+.btn:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 var(--m-shade);}
 .btn:disabled{opacity:.45; cursor:not-allowed; transform:none;}
 .btn.red{
-  background:linear-gradient(180deg, #ff4b78, #d91c48);
-  box-shadow:0 4px 0 var(--red-deep), 0 10px 22px var(--red-glow), inset 0 1px 0 rgba(255,255,255,.35);
+  background:var(--t-red-fill);
+  box-shadow:0 4px 0 var(--red-deep);
 }
-.btn.red:active:not(:disabled){box-shadow:0 1px 0 var(--red-deep), 0 4px 10px var(--red-glow);}
+.btn.red:active:not(:disabled){box-shadow:0 1px 0 var(--red-deep);}
 .btn.blue{
-  background:linear-gradient(180deg, #42ceff, #0284c7);
-  box-shadow:0 4px 0 var(--blue-deep), 0 10px 22px var(--blue-glow), inset 0 1px 0 rgba(255,255,255,.35);
+  background:var(--t-cyan-fill);
+  box-shadow:0 4px 0 var(--blue-deep);
 }
-.btn.blue:active:not(:disabled){box-shadow:0 1px 0 var(--blue-deep), 0 4px 10px var(--blue-glow);}
+.btn.blue:active:not(:disabled){box-shadow:0 1px 0 var(--blue-deep);}
 .btn.gold{
-  background:linear-gradient(180deg, #ffe07d, #f59e0b); color:#1f1300;
-  box-shadow:0 4px 0 #a36200, 0 10px 22px rgba(255,209,102,.34), inset 0 1px 0 rgba(255,255,255,.55);
+  background:var(--t-gold-fill); color:var(--t-gold-on);
+  box-shadow:0 4px 0 var(--m-shade);
 }
-.btn.gold:active:not(:disabled){box-shadow:0 1px 0 #a36200, 0 4px 10px rgba(255,209,102,.25);}
+.btn.gold:active:not(:disabled){box-shadow:0 1px 0 var(--m-shade);}
 .btn.ghost{
-  background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18);
-  box-shadow:0 3px 0 rgba(0,0,0,.35); color:var(--txt);
+  background:var(--m-card); border:1px solid var(--m-edge);
+  box-shadow:0 3px 0 var(--m-shade); color:var(--m-ink);
 }
-.btn.ghost:hover:not(:disabled){background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.3);}
-.btn.ghost:active:not(:disabled){box-shadow:0 1px 0 rgba(0,0,0,.35);}
+.btn.ghost:hover:not(:disabled){background:var(--m-card); border-color:var(--m-edge);}
+.btn.ghost:active:not(:disabled){box-shadow:0 1px 0 var(--m-shade);}
 .btn.sm{padding:8px 13px; font-size:13px; border-radius:11px;}
 .btn.full{width:100%;}
 
 /* LOBBY */
 .code-box{
   position:relative; text-align:center; padding:16px 14px; border-radius:18px;
-  background:linear-gradient(180deg, rgba(255,209,102,.09), rgba(0,0,0,.38));
-  border:1.5px dashed rgba(255,209,102,.52); margin-bottom:16px;
-  box-shadow:inset 0 0 28px rgba(255,209,102,.08);
+  background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));
+  border:1.5px dashed var(--t-gold); margin-bottom:16px;
+  box-shadow:none;
 }
 .code-big{
   font-family:'JetBrains Mono',monospace;
   font-size:clamp(30px,8vw,40px); font-weight:800; letter-spacing:9px;
-  color:var(--gold); margin:4px 0; text-shadow:0 0 22px rgba(255,209,102,.42);
+  color:var(--t-gold); margin:4px 0; text-shadow:none;
 }
-.hint-tip{font-size:12.5px; color:var(--dim); margin-top:10px; text-align:center; line-height:1.45;}
+.hint-tip{font-size:12.5px; color:var(--m-soft); margin-top:10px; text-align:center; line-height:1.45;}
 
 .teams-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0;}
 @media(max-width:580px){.teams-grid{grid-template-columns:1fr;}}
 .team-box{
-  border-radius:18px; padding:15px; border:1.5px solid var(--glass-b);
-  background:rgba(0,0,0,.28); box-shadow:0 10px 24px rgba(0,0,0,.3);
+  border-radius:18px; padding:15px; border:1.5px solid var(--m-edge);
+  background:var(--m-card); box-shadow:none;
 }
 .team-box.red{
-  border-color:rgba(255,59,107,.55);
-  background:linear-gradient(160deg, rgba(255,59,107,.2), rgba(14,16,34,.55));
+  border-color:var(--t-red);
+  background:color-mix(in srgb,var(--t-red) 14%,var(--m-card));
 }
 .team-box.blue{
-  border-color:rgba(46,196,255,.55);
-  background:linear-gradient(160deg, rgba(46,196,255,.2), rgba(14,16,34,.55));
+  border-color:var(--t-cyan);
+  background:color-mix(in srgb,var(--t-cyan) 14%,var(--m-card));
 }
 .team-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-weight:900; font-size:15.5px;}
 .plist{display:flex; flex-direction:column; gap:7px; min-height:48px; margin-bottom:12px;}
 .pchip{
   display:flex; align-items:center; justify-content:space-between; gap:8px;
-  padding:8px 11px; border-radius:11px; background:rgba(255,255,255,.08);
-  border:1px solid rgba(255,255,255,.09); font-size:13.5px; font-weight:700;
+  padding:8px 11px; border-radius:11px; background:var(--m-card);
+  border:1px solid var(--m-edge); font-size:13.5px; font-weight:700;
 }
 .role-tag{
   font-size:10.5px; padding:3px 9px; border-radius:999px; letter-spacing:.5px;
-  background:rgba(255,209,102,.2); border:1px solid rgba(255,209,102,.35);
-  color:var(--gold); font-weight:800;
+  background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card)); border:1px solid var(--t-gold);
+  color:var(--t-gold); font-weight:800;
 }
 .role-tag.agent{
-  background:rgba(255,255,255,.11); border-color:rgba(255,255,255,.2); color:#dce6ff;
+  background:var(--m-card); border-color:var(--m-edge); color:var(--m-ink);
 }
 
 /* HUD */
@@ -226,46 +216,46 @@ input:focus,select:focus{
 .score-pill{
   display:flex; flex-direction:column; justify-content:center; gap:6px;
   padding:10px 14px; border-radius:18px; font-weight:900;
-  border:1.5px solid var(--glass-b); position:relative; overflow:hidden;
+  border:1.5px solid var(--m-edge); position:relative; overflow:hidden;
   transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease;
 }
 .score-pill-top{display:flex; align-items:center; justify-content:space-between; gap:8px;}
-.score-label{font-size:13.5px; letter-spacing:.4px; text-transform:uppercase;}
+.score-label{font-size:13.5px; letter-spacing:.4px; text-transform:none;}
 .score-pill.red{
-  background:linear-gradient(135deg, rgba(255,59,107,.32), rgba(145,18,52,.25));
-  border-color:rgba(255,59,107,.55);
+  background:color-mix(in srgb,var(--t-red) 14%,var(--m-card));
+  border-color:var(--t-red);
 }
 .score-pill.blue{
-  background:linear-gradient(135deg, rgba(46,196,255,.32), rgba(2,102,163,.25));
-  border-color:rgba(46,196,255,.55);
+  background:color-mix(in srgb,var(--t-cyan) 14%,var(--m-card));
+  border-color:var(--t-cyan);
 }
 .score-pill.red.turn{
-  border-color:#ff7096; transform:translateY(-1px);
-  box-shadow:0 0 0 2px rgba(255,209,102,.85), 0 0 28px rgba(255,59,107,.55);
+  border-color:var(--t-pink); transform:translateY(-1px);
+  box-shadow:0 0 0 2px var(--m-edge);
 }
 .score-pill.blue.turn{
-  border-color:#78dcff; transform:translateY(-1px);
-  box-shadow:0 0 0 2px rgba(255,209,102,.85), 0 0 28px rgba(46,196,255,.55);
+  border-color:var(--t-cyan); transform:translateY(-1px);
+  box-shadow:0 0 0 2px var(--m-edge);
 }
 .score-num{
   font-family:'JetBrains Mono',monospace;
   font-size:28px; line-height:1; font-weight:800;
-  text-shadow:0 2px 12px rgba(0,0,0,.45);
+  text-shadow:none;
 }
 .pips{display:flex; gap:4px; align-items:center; flex-wrap:wrap;}
 .score-pill.blue .pips{justify-content:flex-end;}
 .pip{
   width:9px; height:9px; border-radius:50%;
-  background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.2);
+  background:var(--m-card); border:1px solid var(--m-edge);
   transition:transform .25s, background .25s, box-shadow .25s, opacity .25s;
 }
 .score-pill.red .pip.on{
-  background:#ff5a82; border-color:#ffc2d1;
-  box-shadow:0 0 8px rgba(255,59,107,.95);
+  background:var(--t-red-fill); border-color:var(--m-edge);
+  box-shadow:none;
 }
 .score-pill.blue .pip.on{
-  background:#4dd2ff; border-color:#c7f1ff;
-  box-shadow:0 0 8px rgba(46,196,255,.95);
+  background:var(--t-cyan-fill); border-color:var(--m-edge);
+  box-shadow:none;
 }
 .pip.off{opacity:.28; transform:scale(.78);}
 
@@ -276,40 +266,40 @@ input:focus,select:focus{
 .turn-badge{
   display:inline-flex; align-items:center; gap:6px;
   padding:7px 16px; border-radius:999px; font-size:12.5px; font-weight:900; letter-spacing:.6px;
-  background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.22);
-  box-shadow:0 6px 18px rgba(0,0,0,.3);
+  background:var(--m-card); border:1.5px solid var(--m-edge);
+  box-shadow:none;
   transition:background .25s, border-color .25s, box-shadow .25s;
 }
 .turn-badge.is-red{
-  background:linear-gradient(135deg, rgba(255,59,107,.35), rgba(200,25,67,.4));
-  border-color:rgba(255,112,150,.75); box-shadow:0 0 20px rgba(255,59,107,.35);
+  background:color-mix(in srgb,var(--t-red) 14%,var(--m-card));
+  border-color:var(--t-pink); box-shadow:none;
 }
 .turn-badge.is-blue{
-  background:linear-gradient(135deg, rgba(46,196,255,.35), rgba(2,132,199,.4));
-  border-color:rgba(120,220,255,.75); box-shadow:0 0 20px rgba(46,196,255,.35);
+  background:color-mix(in srgb,var(--t-blue) 14%,var(--m-card));
+  border-color:var(--t-cyan); box-shadow:none;
 }
 .turn-badge.is-over{
-  background:linear-gradient(135deg, rgba(255,209,102,.32), rgba(245,158,11,.32));
-  border-color:rgba(255,209,102,.8); color:#fff4d2;
+  background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));
+  border-color:var(--t-gold); color:var(--m-soft);
 }
 
 /* CLUE BANNER */
 .clue-banner{
   display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
   padding:13px 18px; border-radius:18px; margin-bottom:12px;
-  background:linear-gradient(100deg, rgba(255,209,102,.18), rgba(14,22,48,.78) 65%);
-  border:1.5px solid rgba(255,209,102,.42);
-  border-left:5px solid var(--gold);
-  box-shadow:0 10px 26px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.12);
+  background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));
+  border:1.5px solid var(--t-gold);
+  border-left:5px solid var(--t-gold);
+  box-shadow:none;
   transition:border-color .3s, background .3s;
 }
 .clue-banner.clue-red{
-  border-left-color:var(--red); border-color:rgba(255,59,107,.45);
-  background:linear-gradient(100deg, rgba(255,59,107,.2), rgba(14,22,48,.82) 65%);
+  border-left-color:var(--t-red); border-color:var(--t-red);
+  background:color-mix(in srgb,var(--t-red) 14%,var(--m-card));
 }
 .clue-banner.clue-blue{
-  border-left-color:var(--blue); border-color:rgba(46,196,255,.45);
-  background:linear-gradient(100deg, rgba(46,196,255,.2), rgba(14,22,48,.82) 65%);
+  border-left-color:var(--t-cyan); border-color:var(--t-cyan);
+  background:color-mix(in srgb,var(--t-cyan) 14%,var(--m-card));
 }
 .clue-banner.clue-pop{animation:cluePop .42s cubic-bezier(.22,1,.36,1);}
 @keyframes cluePop{
@@ -318,29 +308,29 @@ input:focus,select:focus{
   100%{transform:scale(1); filter:brightness(1);}
 }
 .clue-word{
-  font-size:clamp(19px,4.5vw,25px); font-weight:900; letter-spacing:1.3px; color:var(--gold);
-  text-shadow:0 2px 14px rgba(255,209,102,.32);
+  font-size:clamp(19px,4.5vw,25px); font-weight:900; letter-spacing:1.3px; color:var(--t-gold);
+  text-shadow:none;
 }
 .clue-num{
   display:inline-flex; align-items:center; justify-content:center;
   padding:0 12px; height:34px; border-radius:11px;
-  background:linear-gradient(180deg, #ffe285, #f59e0b); color:#1f1300;
+  background:var(--t-gold-fill); color:var(--t-gold-on);
   font-family:'JetBrains Mono',monospace; font-size:17px; font-weight:800; margin-left:10px;
-  box-shadow:0 3px 0 #9c5d00, 0 0 16px rgba(255,209,102,.45);
+  box-shadow:0 3px 0 var(--m-shade);
 }
 .guesses-pill{
-  font-size:12.5px; font-weight:800; color:#fff;
+  font-size:12.5px; font-weight:800; color:var(--m-ink);
   padding:6px 12px; border-radius:999px;
-  background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2);
+  background:var(--m-card); border:1px solid var(--m-edge);
 }
 .guesses-pill:empty{display:none;}
 
 /* 5x5 TACTILE DOSSIER BOARD */
 .board-frame{
   padding:11px; border-radius:22px; margin-bottom:14px;
-  background:linear-gradient(180deg, rgba(8,14,34,.82), rgba(4,8,20,.9));
-  border:1.5px solid rgba(255,255,255,.12);
-  box-shadow:0 20px 48px rgba(0,0,0,.55), inset 0 0 36px rgba(0,0,0,.45);
+  background:var(--m-card);
+  border:1.5px solid var(--m-edge);
+  box-shadow:none;
 }
 @media(max-width:520px){.board-frame{padding:6px; border-radius:16px;}}
 .board{
@@ -355,26 +345,23 @@ input:focus,select:focus{
   padding:18px 6px 14px;
   display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
   cursor:pointer; user-select:none; overflow:hidden;
-  background:linear-gradient(180deg, #fbf5e8 0%, #ede0c5 100%);
-  color:#1d160c;
-  border:1.5px solid rgba(255,255,255,.78);
-  box-shadow:
-    0 5px 0 #b49f78,
-    0 9px 18px rgba(0,0,0,.42),
-    inset 0 1px 0 rgba(255,255,255,.95);
+  background:var(--m-card);
+  color:var(--m-ink);
+  border:1.5px solid var(--m-edge);
+  box-shadow:0 5px 0 var(--m-shade);
   transition:transform .17s cubic-bezier(.22,1,.36,1), box-shadow .17s ease, border-color .17s ease, filter .17s ease;
   transform-style:preserve-3d;
 }
 /* Top dossier bar / gloss line */
 .card::before{
   content:""; position:absolute; top:0; left:0; right:0; height:5px;
-  background:linear-gradient(90deg, rgba(168,146,108,.45), rgba(214,195,156,.25));
+  background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));
   pointer-events:none;
 }
 /* Subtle inner dossier label plate */
 .card::after{
   content:""; position:absolute; inset:4px; border-radius:10px;
-  border:1px solid rgba(112,92,58,.14); pointer-events:none;
+  border:1px solid var(--m-edge); pointer-events:none;
 }
 .card-code{
   position:absolute; top:6px; left:7px;
@@ -397,7 +384,7 @@ input:focus,select:focus{
   opacity:.22; pointer-events:none; z-index:1;
 }
 @media(max-width:560px){
-  .card{min-height:66px; border-radius:11px; padding:14px 3px 10px; box-shadow:0 4px 0 #b49f78, 0 6px 12px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.9);}
+  .card{min-height:66px; border-radius:11px; padding:14px 3px 10px; box-shadow:0 4px 0 var(--m-shade);}
   .card::after{inset:3px; border-radius:8px;}
   .card-code{top:5px; left:5px; font-size:8px;}
   .card-badge{top:4px; right:4px; font-size:10px;}
@@ -407,61 +394,55 @@ input:focus,select:focus{
 /* Hover & Press Spring */
 .card.can-tap:hover:not(.rev){
   transform:translateY(-3px) scale(1.025);
-  box-shadow:
-    0 8px 0 #b49f78,
-    0 14px 24px rgba(0,0,0,.52),
-    0 0 0 2px rgba(255,209,102,.45),
-    inset 0 1px 0 #fff;
+  box-shadow:0 8px 0 var(--m-shade),
+    0 0 0 2px var(--m-edge);
 }
 .card.can-tap:active:not(.rev){
   transform:translateY(2px) scale(.98);
-  box-shadow:0 2px 0 #b49f78, 0 4px 10px rgba(0,0,0,.4);
+  box-shadow:0 2px 0 var(--m-shade);
 }
 
 /* Selected Card */
 .card.selected{
-  border-color:var(--gold) !important;
+  border-color:var(--t-gold) !important;
   transform:translateY(-4px) scale(1.035);
-  box-shadow:
-    0 7px 0 #c98a00,
-    0 0 0 3px rgba(255,209,102,.85),
-    0 0 26px rgba(255,209,102,.55),
-    inset 0 1px 0 #fff !important;
+  box-shadow:0 7px 0 var(--m-shade),
+    0 0 0 3px var(--m-edge) !important;
   z-index:4;
 }
 
 /* Spymaster ("Şef / Kaptan") Unrevealed Key View — Razor-Sharp Words + Vivid Top Bar & Border Tint */
 .card.key-red:not(.rev){
-  background:linear-gradient(180deg, #fff4f6 0%, #ffe0e7 100%);
-  border-color:#ff4b78; color:#4f0618;
-  box-shadow:0 5px 0 #d4375f, 0 8px 18px rgba(255,59,107,.24), inset 0 1px 0 #fff;
+  background:var(--m-card);
+  border-color:var(--t-red); color:var(--m-ink);
+  box-shadow:0 5px 0 var(--m-shade);
 }
-.card.key-red:not(.rev)::before{height:6px; background:linear-gradient(90deg, #ff3b6b, #ff7597);}
+.card.key-red:not(.rev)::before{height:6px; background:var(--t-red-fill);}
 
 .card.key-blue:not(.rev){
-  background:linear-gradient(180deg, #f0faff 0%, #d4f1ff 100%);
-  border-color:#2ec4ff; color:#042f4b;
-  box-shadow:0 5px 0 #0891cc, 0 8px 18px rgba(46,196,255,.24), inset 0 1px 0 #fff;
+  background:var(--m-card);
+  border-color:var(--t-cyan); color:var(--m-ink);
+  box-shadow:0 5px 0 var(--m-shade);
 }
-.card.key-blue:not(.rev)::before{height:6px; background:linear-gradient(90deg, #0ea5e9, #5ce1ff);}
+.card.key-blue:not(.rev)::before{height:6px; background:var(--t-cyan-fill);}
 
 .card.key-neu:not(.rev){
-  background:linear-gradient(180deg, #faf4e6 0%, #e7dac0 100%);
-  border-color:#bba884; color:#3e3322;
-  box-shadow:0 5px 0 #9f8c68, 0 7px 14px rgba(0,0,0,.32), inset 0 1px 0 #fff;
+  background:var(--m-card);
+  border-color:var(--m-edge); color:var(--m-ink);
+  box-shadow:0 5px 0 var(--m-shade);
 }
-.card.key-neu:not(.rev)::before{height:6px; background:linear-gradient(90deg, #c9b58e, #dfd0b0);}
+.card.key-neu:not(.rev)::before{height:6px; background:var(--t-gold-fill);}
 
 .card.key-ass:not(.rev){
-  background:linear-gradient(180deg, #272235 0%, #13111c 100%);
-  border-color:#ff476f; color:#ffe082;
-  box-shadow:0 5px 0 #07060b, 0 0 18px rgba(255,71,111,.42), inset 0 1px 0 rgba(255,255,255,.16);
+  background:var(--m-card);
+  border-color:var(--t-red); color:var(--t-gold);
+  box-shadow:0 5px 0 var(--m-shade);
 }
 .card.key-ass:not(.rev)::before{
   height:6px;
-  background:repeating-linear-gradient(-45deg, #ff3b6b 0 7px, #ffd166 7px 14px);
+  background:var(--t-red-fill);
 }
-.card.key-ass:not(.rev)::after{border-color:rgba(255,209,102,.2);}
+.card.key-ass:not(.rev)::after{border-color:var(--m-edge);}
 
 /* Revealed States */
 .card.rev{cursor:default;}
@@ -474,60 +455,48 @@ input:focus,select:focus{
 
 /* 🔴 Kırmızı Ajan Revealed */
 .card.rev.t-red{
-  background:linear-gradient(155deg, #ff4b78 0%, #d41945 62%, #a80f33 100%);
-  color:#fff; border-color:#ff9ab3;
-  box-shadow:
-    0 5px 0 #7a0b26,
-    0 10px 22px rgba(255,59,107,.42),
-    inset 0 1px 0 rgba(255,255,255,.45);
+  background:var(--t-red-fill);
+  color:var(--t-red-on); border-color:var(--t-red);
+  box-shadow:0 5px 0 var(--m-shade);
 }
-.card.rev.t-red::before{background:linear-gradient(90deg, rgba(255,255,255,.45), transparent);}
-.card.rev.t-red::after{border-color:rgba(255,255,255,.22);}
-.card.rev.t-red .card-word{text-shadow:0 2px 6px rgba(90,0,20,.45);}
-.card.rev.t-red .card-code{color:#fff; opacity:.62;}
+.card.rev.t-red::before{background:var(--m-card);}
+.card.rev.t-red::after{border-color:var(--m-edge);}
+.card.rev.t-red .card-word{text-shadow:none;}
+.card.rev.t-red .card-code{color:inherit; opacity:.62;}
 
 /* 🔵 Mavi Ajan Revealed */
 .card.rev.t-blue{
-  background:linear-gradient(155deg, #3fd0ff 0%, #0284c7 62%, #035f96 100%);
-  color:#fff; border-color:#9ce7ff;
-  box-shadow:
-    0 5px 0 #04436b,
-    0 10px 22px rgba(46,196,255,.42),
-    inset 0 1px 0 rgba(255,255,255,.45);
+  background:var(--t-cyan-fill);
+  color:var(--t-cyan-on); border-color:var(--t-cyan);
+  box-shadow:0 5px 0 var(--m-shade);
 }
-.card.rev.t-blue::before{background:linear-gradient(90deg, rgba(255,255,255,.45), transparent);}
-.card.rev.t-blue::after{border-color:rgba(255,255,255,.22);}
-.card.rev.t-blue .card-word{text-shadow:0 2px 6px rgba(0,40,75,.45);}
-.card.rev.t-blue .card-code{color:#fff; opacity:.62;}
+.card.rev.t-blue::before{background:var(--m-card);}
+.card.rev.t-blue::after{border-color:var(--m-edge);}
+.card.rev.t-blue .card-word{text-shadow:none;}
+.card.rev.t-blue .card-code{color:inherit; opacity:.62;}
 
 /* 🟡 Sivil Revealed */
 .card.rev.t-neu{
-  background:linear-gradient(155deg, #c2b293 0%, #968566 100%);
-  color:#261f14; border-color:rgba(245,234,210,.45);
-  box-shadow:
-    0 3px 0 #5e513b,
-    0 5px 12px rgba(0,0,0,.3),
-    inset 0 1px 0 rgba(255,255,255,.32);
-  opacity:.84;
+  background:color-mix(in srgb,var(--t-gold-fill) 45%,var(--m-card));
+  color:var(--m-ink); border-color:var(--m-edge);
+  box-shadow:0 3px 0 var(--m-shade);
+  opacity:1;
 }
-.card.rev.t-neu::before{background:rgba(70,58,38,.28);}
+.card.rev.t-neu::before{background:var(--m-card);}
 .card.rev.t-neu .card-word{text-decoration:line-through; text-decoration-color:rgba(38,31,20,.42);}
 
 /* 💀 Suikastçı Revealed */
 .card.rev.t-ass{
-  background:linear-gradient(155deg, #21182c 0%, #09070d 75%);
-  color:#ff4d73; border-color:#ff4d73;
-  box-shadow:
-    0 5px 0 #030205,
-    0 0 28px rgba(255,59,107,.7),
-    inset 0 0 18px rgba(255,59,107,.25);
+  background:var(--m-card);
+  color:var(--t-red); border-color:var(--t-red);
+  box-shadow:0 5px 0 var(--m-shade);
 }
 .card.rev.t-ass::before{
   height:6px;
-  background:repeating-linear-gradient(-45deg, #ff3b6b 0 7px, #ffd166 7px 14px);
+  background:var(--t-red-fill);
 }
-.card.rev.t-ass::after{border-color:rgba(255,77,115,.4);}
-.card.rev.t-ass .card-word{text-shadow:0 0 12px rgba(255,77,115,.65); color:#ff6b8b;}
+.card.rev.t-ass::after{border-color:var(--t-red);}
+.card.rev.t-ass .card-word{text-shadow:none; color:var(--t-red);}
 .card.rev.t-ass .card-wm{opacity:.42;}
 
 /* Votes on cards */
@@ -537,58 +506,61 @@ input:focus,select:focus{
 }
 .card .vchip{
   font-size:9px; padding:1px 5px; border-radius:6px;
-  background:rgba(10,14,30,.86); border:1px solid rgba(255,209,102,.55);
-  color:var(--gold); font-weight:800;
+  background:var(--m-card); border:1px solid var(--t-gold);
+  color:var(--t-gold); font-weight:800;
   max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 
 .action-bar{
   display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;
   padding:13px 16px; border-radius:18px;
-  background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(6,10,24,.72));
-  border:1px solid rgba(255,255,255,.15);
-  box-shadow:0 10px 26px rgba(0,0,0,.35);
+  background:var(--m-edge);
+  border:1px solid var(--m-edge);
+  box-shadow:none;
 }
 .log-box{
-  max-height:130px; overflow-y:auto; font-size:12.5px; color:#b4c3e6;
+  max-height:130px; overflow-y:auto; font-size:12.5px; color:var(--m-soft);
   display:flex; flex-direction:column; gap:5px; padding:11px 14px; border-radius:16px;
-  background:rgba(4,8,20,.58); border:1px solid rgba(255,255,255,.11); margin-top:10px;
+  background:var(--m-card); border:1px solid var(--m-edge); margin-top:10px;
 }
-.log-box div:first-child{color:#f4f7ff; font-weight:700;}
+.log-box div:first-child{color:var(--m-ink); font-weight:700;}
 
-.err-msg{color:#ff7b93; font-size:13px; font-weight:700; margin-top:8px; text-align:center;}
+.err-msg{color:var(--t-red); font-size:13px; font-weight:700; margin-top:8px; text-align:center;}
 .hide{display:none !important;}
 
 /* Modal */
 .modal-bg{
-  position:fixed; inset:0; background:rgba(2,5,15,.8); backdrop-filter:blur(8px);
+  position:fixed; inset:0; background:var(--m-back); backdrop-filter:none;
   display:flex; align-items:center; justify-content:center; padding:16px; z-index:90;
 }
 .modal{
-  max-width:480px; width:100%; background:linear-gradient(160deg, #121c38, #0b1124);
-  border:1.5px solid rgba(255,255,255,.18);
-  border-radius:22px; padding:24px; box-shadow:0 24px 64px rgba(0,0,0,.68);
+  max-width:480px; width:100%; background:var(--m-card);
+  border:1.5px solid var(--m-edge);
+  border-radius:22px; padding:24px; box-shadow:none;
   max-height:88vh; overflow-y:auto;
 }
-.modal h2{margin:0 0 10px; font-size:22px; color:#fff;}
-.modal p,.modal li{font-size:14px; color:var(--dim); line-height:1.58;}
+.modal h2{margin:0 0 10px; font-size:22px; color:var(--m-ink);}
+.modal p,.modal li{font-size:14px; color:var(--m-soft); line-height:1.58;}
 .modal ul{padding-left:18px; margin:8px 0 16px;}
 
 .confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:95;}
 .confetti i{position:absolute; top:-20px; width:9px; height:15px; border-radius:2px; animation:fall linear forwards;}
 @keyframes fall{to{transform:translateY(105vh) rotate(540deg); opacity:.2;}}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 
 <div class="topbar">
   <div class="topbar-l">
     <a class="back-btn" href="index.html">← Oyunlar</a>
-    <span class="brand-mini">🕵️ Kod Adı</span>
+    <span class="brand-mini">Kod Adı</span>
   </div>
   <div class="topbar-r">
-    <button class="icon-btn" id="btnSound" type="button">🔊 Ses</button>
-    <button class="icon-btn" id="btnRules" type="button">❓ Kurallar</button>
+    <button class="icon-btn" id="btnSound" type="button">Ses</button>
+    <button class="icon-btn" id="btnRules" type="button">Kurallar</button>
   </div>
 </div>
 
@@ -596,7 +568,7 @@ input:focus,select:focus{
   <!-- ENTRY SCREEN -->
   <div id="scrEntry">
     <div class="logo">
-      <div class="logo-badge">🕵️ 2 Takım · 5×5 Ajan Tahtası · Discord Sesli Sohbet</div>
+      <div class="logo-badge">2 Takım · 5×5 Ajan Tahtası · Discord Sesli Sohbet</div>
       <h1>KOD ADI</h1>
       <p>İstihbarat şefi tek kelimeyle ipucu verir, ajanlar gizli kartları bulur. Siyah karta basan kaybeder!</p>
     </div>
@@ -609,24 +581,24 @@ input:focus,select:focus{
         </div>
       </div>
       <div class="row">
-        <button class="btn red col" id="btnHost" type="button">🏠 Oda Kur</button>
-        <button class="btn blue col" id="btnShowJoin" type="button">🔗 Odaya Katıl</button>
+        <button class="btn red col" id="btnHost" type="button">Oda Kur</button>
+        <button class="btn blue col" id="btnShowJoin" type="button">Odaya Katıl</button>
       </div>
 
-      <div id="joinBox" class="hide" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--glass-b);">
+      <div id="joinBox" class="hide" style="margin-top:14px; padding-top:14px; border-top:1px solid var(--m-edge);">
         <div class="row">
           <div class="col">
             <label for="inpCode">Oda Kodu</label>
-            <input id="inpCode" type="text" maxlength="8" placeholder="ABCD" style="text-transform:uppercase; letter-spacing:4px; text-align:center;">
+            <input id="inpCode" type="text" maxlength="8" placeholder="ABCD" style="text-transform:none; letter-spacing:4px; text-align:center;">
           </div>
           <button class="btn blue" id="btnJoin" type="button" style="align-self:flex-end;">Katıl</button>
         </div>
       </div>
 
-      <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--glass-b);">
+      <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--m-edge);">
         <div class="row">
-          <button class="btn gold col" id="btnSoloAgent" type="button">🤖 Tek Başına Dene (Ajan Ol)</button>
-          <button class="btn ghost col" id="btnSoloLeader" type="button">🧠 Tek Başına Dene (Lider Ol)</button>
+          <button class="btn gold col" id="btnSoloAgent" type="button">Tek Başına Dene (Ajan Ol)</button>
+          <button class="btn ghost col" id="btnSoloLeader" type="button">Tek Başına Dene (Lider Ol)</button>
         </div>
       </div>
       <div id="entryErr" class="err-msg"></div>
@@ -637,46 +609,46 @@ input:focus,select:focus{
   <div id="scrLobby" class="hide">
     <div class="panel">
       <div class="code-box">
-        <div style="font-size:11.5px; color:var(--dim); font-weight:800; letter-spacing:1.2px;">GİZLİ ODA KODU</div>
+        <div style="font-size:11.5px; color:var(--m-soft); font-weight:800; letter-spacing:1.2px;">Gizli oda kodu</div>
         <div class="code-big" id="lblCode">----</div>
-        <div id="poolBadge" style="display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:999px; background:rgba(57,255,176,.12); border:1px solid rgba(57,255,176,.32); color:#7effcb; font-size:11.5px; font-weight:800; margin-bottom:6px;">✨ 450+ Kelime · Tekrarsız Havuz</div>
+        <div id="poolBadge" style="display:inline-flex; align-items:center; gap:6px; padding:4px 11px; border-radius:999px; background:color-mix(in srgb,var(--t-green) 14%,var(--m-card)); border:1px solid var(--t-green); color:var(--t-green); font-size:11.5px; font-weight:800; margin-bottom:6px;">✨ 450+ Kelime · Tekrarsız Havuz</div>
         <div class="row" style="justify-content:center; margin-top:6px;">
-          <button class="btn gold sm" id="btnCopyLink" type="button">📋 Davet Linkini Kopyala</button>
+          <button class="btn gold sm" id="btnCopyLink" type="button">Davet Linkini Kopyala</button>
           <button class="btn ghost sm" id="btnLeaveLobby" type="button">Çıkış</button>
         </div>
-        <div id="copyNote" style="font-size:12px; color:var(--green); margin-top:6px; min-height:16px; font-weight:700;"></div>
+        <div id="copyNote" style="font-size:12px; color:var(--t-green); margin-top:6px; min-height:16px; font-weight:700;"></div>
       </div>
 
       <div class="teams-grid">
         <div class="team-box red">
           <div class="team-head">
-            <span style="color:#ff6b8b;">🔴 Kırmızı Takım</span>
-            <span id="cntRed" style="font-size:12px; color:#ffc2d1;">0</span>
+            <span style="color:var(--t-red);">🔴 Kırmızı Takım</span>
+            <span id="cntRed" style="font-size:12px; color:var(--m-soft);">0</span>
           </div>
           <div class="plist" id="listRed"></div>
           <div class="row">
-            <button class="btn red sm col" id="btnJoinRedAgent" type="button">🕵️ Ajan Ol</button>
-            <button class="btn ghost sm col" id="btnJoinRedLeader" type="button">👑 Lider Ol</button>
+            <button class="btn red sm col" id="btnJoinRedAgent" type="button">Ajan Ol</button>
+            <button class="btn ghost sm col" id="btnJoinRedLeader" type="button">Lider Ol</button>
           </div>
         </div>
 
         <div class="team-box blue">
           <div class="team-head">
-            <span style="color:#63d4ff;">🔵 Mavi Takım</span>
-            <span id="cntBlue" style="font-size:12px; color:#c4efff;">0</span>
+            <span style="color:var(--t-cyan);">🔵 Mavi Takım</span>
+            <span id="cntBlue" style="font-size:12px; color:var(--m-soft);">0</span>
           </div>
           <div class="plist" id="listBlue"></div>
           <div class="row">
-            <button class="btn blue sm col" id="btnJoinBlueAgent" type="button">🕵️ Ajan Ol</button>
-            <button class="btn ghost sm col" id="btnJoinBlueLeader" type="button">👑 Lider Ol</button>
+            <button class="btn blue sm col" id="btnJoinBlueAgent" type="button">Ajan Ol</button>
+            <button class="btn ghost sm col" id="btnJoinBlueLeader" type="button">Lider Ol</button>
           </div>
         </div>
       </div>
 
       <div id="hostControls" class="hide" style="margin-top:12px;">
         <div class="row">
-          <button class="btn ghost col" id="btnAutoTeams" type="button">🎲 Takımları Otomatik Dağıt</button>
-          <button class="btn gold col" id="btnStartGame" type="button">🚀 Oyunu Başlat</button>
+          <button class="btn ghost col" id="btnAutoTeams" type="button">Takımları Otomatik Dağıt</button>
+          <button class="btn gold col" id="btnStartGame" type="button">Oyunu Başlat</button>
         </div>
         <div class="hint-tip">İpucu: Ev sahibi oyun boyunca ekranı açık tutmalı. En az 4 kişi (her takımda 1 Lider + 1 Ajan) önerilir.</div>
       </div>
@@ -690,14 +662,14 @@ input:focus,select:focus{
     <div class="hud">
       <div class="score-pill red" id="pillRed">
         <div class="score-pill-top">
-          <span class="score-label">🔴 Kırmızı</span>
+          <span class="score-label">Kırmızı</span>
           <span class="score-num" id="remRed">9</span>
         </div>
         <div class="pips" id="pipsRed"></div>
       </div>
       <div class="turn-center">
-        <div class="turn-badge" id="turnBadge">SIRA</div>
-        <div id="myRoleBadge" style="font-size:11.5px; color:#c0cef0; margin-top:5px; font-weight:700;"></div>
+        <div class="turn-badge" id="turnBadge">Sıra</div>
+        <div id="myRoleBadge" style="font-size:11.5px; color:var(--m-soft); margin-top:5px; font-weight:700;"></div>
       </div>
       <div class="score-pill blue" id="pillBlue">
         <div class="score-pill-top">
@@ -710,7 +682,7 @@ input:focus,select:focus{
 
     <div class="clue-banner" id="clueBanner">
       <div>
-        <div style="font-size:11px; color:#c8d5f5; font-weight:800; letter-spacing:.7px; text-transform:uppercase;" id="clueTitle">🎯 GÜNCEL İPUCU</div>
+        <div style="font-size:11px; color:var(--m-soft); font-weight:800; letter-spacing:.7px; text-transform:none;" id="clueTitle">🎯 Güncel ipucu</div>
         <div style="display:flex; align-items:center; flex-wrap:wrap; margin-top:3px;">
           <span class="clue-word" id="clueWord">Lider ipucu hazırlıyor...</span>
           <span class="clue-num hide" id="clueNum">× 0</span>
@@ -735,7 +707,7 @@ input:focus,select:focus{
             <option value="0">∞</option>
           </select>
         </div>
-        <button class="btn gold" id="btnSendClue" type="button" style="align-self:flex-end;">🎯 İpucu Ver</button>
+        <button class="btn gold" id="btnSendClue" type="button" style="align-self:flex-end;">İpucu Ver</button>
       </div>
       <div id="clueErr" class="err-msg"></div>
     </div>
@@ -747,11 +719,11 @@ input:focus,select:focus{
 
     <!-- AGENT CONTROLS -->
     <div class="action-bar" id="agentBar">
-      <div id="statusText" style="font-size:13.5px; font-weight:700; color:var(--txt);">Durum yükleniyor...</div>
+      <div id="statusText" style="font-size:13.5px; font-weight:700; color:var(--m-ink);">Durum yükleniyor...</div>
       <div class="row">
-        <button class="btn gold sm hide" id="btnConfirmCard" type="button">✅ Seçili Kartı Aç</button>
-        <button class="btn ghost sm hide" id="btnEndTurn" type="button">⏭ Turu Bitir</button>
-        <button class="btn gold sm hide" id="btnNewRound" type="button">🔄 Yeni Oyun</button>
+        <button class="btn gold sm hide" id="btnConfirmCard" type="button">Seçili Kartı Aç</button>
+        <button class="btn ghost sm hide" id="btnEndTurn" type="button">Turu Bitir</button>
+        <button class="btn gold sm hide" id="btnNewRound" type="button">Yeni Oyun</button>
         <button class="btn ghost sm" id="btnBackToLobby" type="button">Lobi</button>
       </div>
     </div>
@@ -1543,7 +1515,7 @@ function render(st) {
     $("#hostControls").classList.toggle("hide", !Net.isHost());
     $("#guestWait").classList.toggle("hide", Net.isHost());
     const pb = $("#poolBadge");
-    if (pb) pb.textContent = `✨ ${ALL_WORDS.length} Kelime · Tekrarsız Havuz`;
+    if (pb) pb.textContent = `${ALL_WORDS.length} Kelime · Tekrarsız Havuz`;
 
     const rEl = $("#listRed"), bEl = $("#listBlue");
     rEl.innerHTML = ""; bEl.innerHTML = "";
@@ -1615,7 +1587,7 @@ function render(st) {
   clueBanner.classList.toggle("clue-blue", st.phase === "play" && st.turn === "blue");
 
   if (st.phase === "over") {
-    $("#clueTitle").textContent = "🏁 GÖREV SONUCU";
+    $("#clueTitle").textContent = "Görev sonucu";
     $("#clueWord").textContent = st.winReason;
     $("#clueNum").classList.add("hide");
     $("#guessesLeftBox").textContent = "";
@@ -1626,7 +1598,7 @@ function render(st) {
   } else {
     lastWinnerShown = null;
     if (st.step === "clue") {
-      $("#clueTitle").textContent = "⏳ İPUCU BEKLENİYOR";
+      $("#clueTitle").textContent = "İpucu bekleniyor";
       $("#clueWord").textContent = (st.turn === "red" ? "Kırmızı" : "Mavi") + " Şef düşünüyor...";
       $("#clueNum").classList.add("hide");
       $("#guessesLeftBox").textContent = "";
@@ -1638,7 +1610,7 @@ function render(st) {
         void clueBanner.offsetWidth;
         clueBanner.classList.add("clue-pop");
       }
-      $("#clueTitle").textContent = `🎯 İPUCU · ${st.clue.by}`;
+      $("#clueTitle").textContent = `İPUCU · ${st.clue.by}`;
       $("#clueWord").textContent = st.clue.word;
       $("#clueNum").textContent = "× " + (st.clue.count === 0 ? "∞" : String(st.clue.count));
       $("#clueNum").classList.remove("hide");
@@ -1817,7 +1789,7 @@ $("#btnRules").onclick = () => {
     <ul>
       <li><b>İki Takım:</b> Kırmızı ve Mavi. Her takımda 1 <b>Lider</b> ve 1+ <b>Ajan</b> olur.</li>
       <li><b>Gizli Harita:</b> Sadece Liderler 25 kartın gerçek rengini görür (9 başlayan takım, 8 diğer takım, 7 tarafsız, 1 <b>Suikastçı</b>).</li>
-      <li><b>İpucu:</b> Lider sırası gelince tek kelime + sayı verir (örn. <i>DENİZ 2</i>). Tahtadaki açılmamış bir kelimeyi söyleyemez.</li>
+      <li><b>İpucu:</b> Lider sırası gelince tek kelime + sayı verir (örn. <i>Deniz 2</i>). Tahtadaki açılmamış bir kelimeyi söyleyemez.</li>
       <li><b>Tahmin:</b> Ajanlar kendi kartlarını bulmaya çalışır. Doğruysa devam edebilir (ipucu+1 hakka kadar), tarafsız/rakip çıkarsa sıra geçer.</li>
       <li><b>Suikastçı (Siyah Kart):</b> Açan takım anında oyunu kaybeder!</li>
     </ul>
@@ -1926,7 +1898,7 @@ $("#btnBackToLobby").onclick = () => {
 };
 $("#inpClue").addEventListener("keydown", e => { if (e.key === "Enter") $("#btnSendClue").click(); });
 $("#inpCode").addEventListener("keydown", e => { if (e.key === "Enter") $("#btnJoin").click(); });
-if ($("#poolBadge")) $("#poolBadge").textContent = `✨ ${ALL_WORDS.length} Kelime · Tekrarsız Havuz`;
+if ($("#poolBadge")) $("#poolBadge").textContent = `${ALL_WORDS.length} Kelime · Tekrarsız Havuz`;
 </script>
 <script src="bv-oda.js"></script>
 </body>

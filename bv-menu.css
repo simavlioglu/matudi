@@ -86,3 +86,72 @@ html body :is(.bvr-open,.online-btn){background:var(--m-sec)!important;color:var
   .hud-top .scoreboard :is(.sb-score,.sb-time,.sb-clock){font-size:17px!important;min-width:0!important;padding:0 2px!important}
   .hud-meta-row{flex-wrap:wrap;justify-content:center;max-width:56vw}
 }
+
+/* ===== 3D, aksiyon ve kart oyunları: yalnızca <html data-bv3> taşıyan sayfalar ===== */
+html[data-bv3]:not(#_),html[data-bv3]:not(#_) body{--txt:var(--m-ink)!important;--muted:var(--m-soft)!important;--dim:var(--m-soft)!important;--line:var(--m-edge)!important;--gold:#765000!important}
+html[data-tema="koyu"][data-bv3],html[data-tema="koyu"][data-bv3] body{--gold:#ffd766!important}
+html[data-bv3]:not(#_) body{font-family:var(--m-f)!important}
+html[data-bv3]:not(#_) body *{text-transform:none!important}
+html[data-bv3]:not(#_) body :is(input[id*="ode"],input[id*="Code"]){text-transform:uppercase!important}
+
+/* perde ve pencere */
+html[data-bv3]:not(#_) :is(.overlay,.ov,.modal-bg){background:var(--m-back)!important;backdrop-filter:blur(7px)!important;-webkit-backdrop-filter:blur(7px)!important}
+html[data-bv3]:not(#_) :is(.overlay,.ov,.modal-bg) > :is(.box,.card,.modal,.card-ov,.ov-card){
+  background:var(--m-box)!important;border:0!important;border-radius:32px!important;box-shadow:0 18px 50px var(--m-shade)!important;color:var(--m-ink)!important;
+  font-family:var(--m-f)!important;max-height:calc(100dvh - 32px);overflow-y:auto!important;scrollbar-width:thin;scrollbar-color:var(--m-tedge) transparent}
+html[data-bv3]:not(#_) :is(.box,.card,.modal,.card-ov,.ov-card) :not(input,svg,svg *,canvas){color:inherit!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important}
+html[data-bv3]:not(#_) :is(.box,.card,.modal,.card-ov,.ov-card) :is(h1,h2,h3){font-family:var(--m-fb)!important;font-weight:800!important;letter-spacing:-.01em!important;line-height:1.12!important;background:none!important;filter:none!important}
+
+/* pencere içi etiketler ve bilgi kutuları */
+html[data-bv3]:not(#_) :is(.box,.card,.modal,.card-ov,.ov-card) :is(.theme-tag,.biome-tag,.meta-chips .chip,.code-pill){background:var(--m-tab)!important;color:var(--m-tink)!important;border:0!important;border-radius:99px!important;box-shadow:none!important}
+html[data-bv3]:not(#_) :is(.box,.card,.modal,.card-ov,.ov-card) :is(.tip,.ladder-box,.ladder-item,.stat-box,.sum-box,.sum-box > div,.note-free,.note-virtual,.up-row,.kbd,kbd){background:var(--m-card)!important;border:0!important;border-radius:16px!important;box-shadow:none!important}
+html[data-bv3]:not(#_) :is(.box,.card,.modal,.card-ov,.ov-card) :is(.kbd,kbd){background:var(--m-field)!important;border-radius:8px!important;padding:2px 7px}
+html[data-bv3]:not(#_) .ladder-box .ladder-item{background:var(--m-field)!important}
+html[data-bv3]:not(#_) .ladder-box .ladder-item:is(.cur,.current,.active,.now){background:var(--m-tab)!important;color:var(--m-tink)!important}
+html[data-bv3]:not(#_) :is(.box,.card,.modal) input:not([type=range]){background:var(--m-field)!important;color:var(--m-ink)!important;border:2px solid var(--m-edge)!important;border-radius:99px!important;min-height:46px;font-family:var(--m-f)!important}
+html[data-bv3]:not(#_) input[type=range]{accent-color:var(--m-pri)}
+
+/* pencere düğmeleri: seçenek, birincil, ikincil */
+html[data-bv3]:not(#_) :is(.box,.card,.modal,.card-ov,.ov-card) button{
+  background:var(--m-field)!important;color:var(--m-ink)!important;border:0!important;border-radius:22px!important;box-shadow:0 3px 0 var(--m-edge)!important;
+  min-height:44px;font-family:var(--m-f)!important;font-weight:800!important;letter-spacing:0!important;text-shadow:none!important;cursor:pointer}
+html[data-bv3]:not(#_) :is(.box,.card,.modal,.card-ov,.ov-card) button:is(.on,.active,.sel,.selected,.pick),html[data-bv3]:not(#_) .mode-card:is(.sel,.pick,.on,.active){background:var(--m-tab)!important;color:var(--m-tink)!important;box-shadow:0 3px 0 var(--m-tedge)!important}
+html[data-bv3]:not(#_) .mode-card{background:var(--m-field)!important;color:var(--m-ink)!important;border:0!important;border-radius:22px!important}
+html[data-bv3]:not(#_) :is(.box,.card,.modal,.card-ov,.ov-card) button:is(.btn-sec,.sec-btn,.btn-blue,.btn-purple,.btn-pink,.btn-gold,.gold,.btn-tactic){background:var(--m-sec)!important;color:var(--m-secink)!important;border-radius:99px!important;box-shadow:0 4px 0 var(--m-secd)!important}
+html[data-bv3]:not(#_) :is(.box,.card,.modal,.card-ov,.ov-card) button.btn-sec{background:var(--m-card)!important;color:var(--m-ink)!important;box-shadow:0 3px 0 var(--m-edge)!important}
+html[data-bv3]:not(#_) :is(.box,.card,.modal,.card-ov,.ov-card) button:is(.start-btn,.btn-main:not(.btn-tactic),.btn-go,.primary-btn,.btn-next,.deal,.btn-green,#btnPlay,.btn:not([class*="btn-"],.sec,.gold)){
+  background:var(--m-pri)!important;color:var(--m-prink)!important;border-radius:99px!important;min-height:52px;box-shadow:0 5px 0 var(--m-prid)!important}
+html[data-bv3]:not(#_) :is(.box,.card,.modal,.card-ov,.ov-card) button:active{transform:translateY(3px);box-shadow:none!important}
+
+/* oyun içi: üst çubuk, rozet, skor kutusu */
+html[data-bv3]:not(#_) :is(.back,.back-btn,a.pill,a.pbtn,.pill,.ibtn,.iconbtn,.pbtn,.pill-btn,.hbtn,.hud-pill,.theme-pill,.best,.hpill,.score-pill,.round-pill,.arena-pill,.mod-pill,.buff-pill,.mpill,.koz-pill,.mode-badge,.hint-pill,.pwr-pill,.pot-badge,.score-badge,.bank-pill,.streak-pill,.dbox,.sbadge,.score-board,.score-bar,.rally,.next-box,.hint-txt,.turn-hint,.phase-lbl,.hand-rank,.bot-tag,.status-bar,.mode-sub,.cap-tray,.top-mid,.brand,.badge3d,.mini-stat,.claim-bar,.sub-status,.big-mult,.free-note,.evo,.tap-hint,.fighter-box,.seat-tag,.seat,.pbox,.st-name,.taunt-sub){
+  background:var(--m-field)!important;color:var(--m-ink)!important;border-color:transparent!important;box-shadow:0 3px 0 var(--m-shade)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;font-family:var(--m-f)!important;font-weight:800!important;text-shadow:none!important}
+html[data-bv3]:not(#_) :is(.pill,.hud-pill,.dbox,.sbadge,.score-board,.score-bar,.fighter-box,.seat-tag,.seat,.pbox,.claim-bar,.next-box,.pot-badge,.score-badge,.bank-pill,.mini-stat,.hpill,.big-mult,.status-bar) *:not(.hp-fill,.st-fill,.hp-track,.st-track,.col-dot){color:inherit!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important}
+html[data-bv3]:not(#_) :is(.back,.back-btn,a.pill,a.pbtn,.ibtn,.iconbtn,.pbtn,.pill-btn,.hbtn){border-radius:99px!important;min-height:40px;min-width:40px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;text-decoration:none}
+html[data-bv3]:not(#_) :is(button.pill,.theme-pill){cursor:pointer}
+html[data-bv3]:not(#_) :is(.seat-tag,.seat,.pbox,.fighter-box):is(.active,.turn,.on,.act,.cur){background:var(--m-tab)!important;color:var(--m-tink)!important;box-shadow:0 4px 0 var(--m-tedge)!important}
+html[data-bv3]:not(#_) :is(.hp-track,.st-track,.hp-wrap,.nitro-wrap,.pwr-track,.boss-track){background:var(--m-card)!important;border-color:var(--m-edge)!important;box-shadow:none!important}
+html[data-bv3]:not(#_) .nitro-fill{background:var(--m-sec)!important;box-shadow:none!important}
+
+/* oyun içi bildirim ve yazı */
+html[data-bv3]:not(#_) :is(.toast,.banner,.combo,.combo-pop,.combo-tag,.combo-badge,.sub-msg,.wave-banner,.pisti-pop,.result-banner){
+  background:var(--m-tab)!important;color:var(--m-tink)!important;border:0!important;border-radius:28px!important;box-shadow:0 8px 24px var(--m-shade)!important;
+  font-family:var(--m-fb)!important;font-weight:800!important;text-shadow:none!important;letter-spacing:0!important}
+html[data-bv3]:not(#_) :is(.toast,.banner,.combo,.combo-pop,.combo-tag,.combo-badge,.sub-msg,.wave-banner,.pisti-pop,.result-banner) *{color:inherit!important;background:none!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important}
+html[data-bv3]:not(#_) :is(.banner,.combo,.combo-tag,.wave-banner){padding:8px 22px!important;white-space:nowrap}
+html[data-bv3]:not(#_) :is(.banner,.wave-banner):empty{display:none!important}
+html[data-bv3]:not(#_) .score-big{font-family:var(--m-fb)!important;text-shadow:0 2px 8px rgba(0,0,0,.6)!important;letter-spacing:0!important}
+
+/* oyun içi eylem düğmeleri */
+html[data-bv3]:not(#_) :is(.abtn,.mtab,.chip-btn,.act-btn,.fbtn,.tool-btn,.bbtn,.tbtn,.ctrl > .btn){
+  background:var(--m-field)!important;color:var(--m-ink)!important;border:0!important;border-radius:22px!important;box-shadow:0 4px 0 var(--m-shade)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;font-family:var(--m-f)!important;font-weight:800!important;text-shadow:none!important;letter-spacing:0!important;min-height:44px}
+html[data-bv3]:not(#_) :is(.abtn,.mtab,.chip-btn,.act-btn,.fbtn,.tool-btn,.bbtn,.tbtn) *:not(svg,svg *){color:inherit!important;text-shadow:none!important}
+html[data-bv3]:not(#_) :is(.mtab,.chip-btn):is(.active,.sel,.on){background:var(--m-tab)!important;color:var(--m-tink)!important}
+html[data-bv3]:not(#_) :is(.abtn:is(.deal,.hit,.abtn-play,.abtn-draw),.act-btn,.ctrl > .btn,.btn-next,.btn-call){background:var(--m-pri)!important;color:var(--m-prink)!important;box-shadow:0 5px 0 var(--m-prid)!important}
+html[data-bv3]:not(#_) :is(.abtn:is(.abtn-liar,.abtn-last,.stand),.btn-raise,.btn-allin){background:var(--m-sec)!important;color:var(--m-secink)!important;box-shadow:0 5px 0 var(--m-secd)!important}
+html[data-bv3]:not(#_) :is(.abtn,.act-btn,.ctrl > .btn):disabled{opacity:.55}
+html[data-bv3]:not(#_) :is(.ctrl,.power-dock,.bid-bar,.ins-bar){background:var(--m-box)!important;color:var(--m-ink)!important;border:0!important;border-radius:28px!important;box-shadow:0 8px 24px var(--m-shade)!important}
+html[data-bv3]:not(#_) :is(.ctrl,.power-dock,.bid-bar,.ins-bar) :is(label,.hint,.pwr-label,.pwr-pct,#bidPrompt){color:var(--m-ink)!important;text-shadow:none!important}
+html[data-bv3]:not(#_) :is(.back,.back-btn,a.pill,a.pbtn){flex:none;width:auto;padding-left:13px!important;padding-right:13px!important}

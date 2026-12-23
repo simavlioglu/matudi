@@ -20,6 +20,7 @@
   @keyframes pulseWarn{from{box-shadow:0 0 0 rgba(239,68,68,0)}to{box-shadow:0 0 16px rgba(239,68,68,.55)}}
 
   /* Scoreboard strip */
+  @media(max-width:560px){.fighters-bar{top:98px!important}}
   .fighters-bar{position:fixed;top:max(54px,calc(env(safe-area-inset-top) + 46px));left:50%;transform:translateX(-50%);display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap;pointer-events:none;z-index:10;max-width:96%}
   .f-chip{background:rgba(10,16,30,.82);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;gap:6px;backdrop-filter:blur(6px);transition:opacity .25s,transform .25s}
   .f-chip.dead{opacity:.36;text-decoration:line-through;transform:scale(.92)}
@@ -697,6 +698,7 @@ window.BVRoom = window.BVRoom || function (opts) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 220);
+  camera.fov = 2 * Math.atan(Math.tan(44 * Math.PI / 360) * Math.max(1, .85 / camera.aspect)) * 180 / Math.PI; camera.updateProjectionMatrix();
   camera.position.set(0, 24, 24);
   camera.lookAt(0, -0.5, 0);
 
@@ -2669,7 +2671,7 @@ window.BVRoom = window.BVRoom || function (opts) {
   underCore.scale.set(INITIAL_RADIUS, 1, INITIAL_RADIUS);
 
   window.addEventListener('resize', function(){
-    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.aspect = window.innerWidth / window.innerHeight; camera.fov = 2 * Math.atan(Math.tan(44 * Math.PI / 360) * Math.max(1, .85 / camera.aspect)) * 180 / Math.PI;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });

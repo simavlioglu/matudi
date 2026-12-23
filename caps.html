@@ -7,14 +7,14 @@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
-  --bg0:#0c0a18; --bg1:#17122b; --card:#1f1938; --line:rgba(255,255,255,.13);
-  --txt:#f8fafc; --muted:#a5b4fc; --pink:#f43f5e; --gold:#fbbf24; --cyan:#22d3ee; --ok:#22c55e;
+  --bg0:var(--m-bg); --bg1:var(--m-bg); --card:var(--m-card); --line:var(--m-edge);
+  --txt:var(--m-ink); --muted:var(--t-blue); --pink:var(--t-red); --gold:var(--t-gold); --cyan:var(--t-cyan); --ok:var(--t-green);
 }
 *{box-sizing:border-box; margin:0; padding:0;}
 body{
-  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
-  background:radial-gradient(ellipse at 50% 0%, #2a1847, var(--bg0) 70%);
-  color:var(--txt); min-height:100vh; display:flex; flex-direction:column; align-items:center;
+  font-family:var(--m-f);
+  background:var(--m-bg);
+  color:var(--m-ink); min-height:100vh; display:flex; flex-direction:column; align-items:center;
   padding:10px 12px 26px;
 }
 .topbar{
@@ -22,75 +22,75 @@ body{
   gap:8px; margin-bottom:10px;
 }
 .back{
-  text-decoration:none; color:var(--txt); background:rgba(255,255,255,.08);
-  border:1px solid var(--line); padding:7px 12px; border-radius:10px; font-size:13px; font-weight:700;
+  text-decoration:none; color:var(--m-ink); background:var(--m-card);
+  border:1px solid var(--m-edge); padding:7px 12px; border-radius:10px; font-size:13px; font-weight:700;
 }
 .brand{font-weight:900; font-size:17px; display:flex; align-items:center; gap:7px;}
-.pill-new{background:linear-gradient(135deg,#f43f5e,#fbbf24); color:#180710; font-size:10.5px; font-weight:900; padding:2px 7px; border-radius:999px;}
+.pill-new{background:var(--t-red-fill); color:var(--t-red-on); font-size:10.5px; font-weight:900; padding:2px 7px; border-radius:999px;}
 .topbtns{display:flex; gap:6px;}
 .iconbtn{
-  background:rgba(255,255,255,.08); border:1px solid var(--line); color:var(--txt);
+  background:var(--m-card); border:1px solid var(--m-edge); color:var(--m-ink);
   width:36px; height:36px; border-radius:10px; cursor:pointer; font-size:16px; display:grid; place-items:center;
 }
 #app{width:100%; max-width:740px;}
 .card{
-  background:linear-gradient(180deg, rgba(35,28,62,.95), rgba(22,18,40,.97));
-  border:1px solid var(--line); border-radius:18px; padding:18px; box-shadow:0 16px 40px rgba(0,0,0,.5);
+  background:var(--m-card);
+  border:1px solid var(--m-edge); border-radius:18px; padding:18px; box-shadow:none;
 }
 h1{font-size:24px; font-weight:900; margin-bottom:6px;}
 h2{font-size:18px; font-weight:800; margin-bottom:8px;}
-p{color:#cbd5e1; font-size:14px; line-height:1.5;}
+p{color:var(--m-soft); font-size:14px; line-height:1.5;}
 .field{margin:12px 0;}
-.field label{display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase;}
+.field label{display:block; font-size:12px; font-weight:700; color:var(--t-blue); margin-bottom:5px; text-transform:none;}
 input[type=text], textarea{
-  width:100%; padding:11px 13px; border-radius:11px; border:1px solid var(--line);
-  background:rgba(0,0,0,.35); color:var(--txt); font-size:15px; outline:none; font-family:inherit;
+  width:100%; padding:11px 13px; border-radius:11px; border:1px solid var(--m-edge);
+  background:var(--m-card); color:var(--m-ink); font-size:15px; outline:none; font-family:inherit;
 }
-input[type=text]:focus, textarea:focus{border-color:var(--gold);}
+input[type=text]:focus, textarea:focus{border-color:var(--t-gold);}
 .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
 .btn{
-  background:linear-gradient(135deg, #f43f5e, #fb923c); color:#fff; border:none;
+  background:var(--t-red-fill); color:var(--t-red-on); border:none;
   padding:11px 16px; border-radius:12px; font-size:14px; font-weight:900; cursor:pointer;
   transition:transform .12s, filter .12s; flex:1; min-width:120px; text-align:center;
 }
 .btn:hover{filter:brightness(1.08);}
 .btn:active{transform:scale(.97);}
-.btn.sec{background:rgba(255,255,255,.1); color:var(--txt); border:1px solid var(--line);}
+.btn.sec{background:var(--m-card); color:var(--m-ink); border:1px solid var(--m-edge);}
 .btn.small{padding:7px 11px; font-size:12.5px; min-width:auto; flex:0 0 auto;}
 .codebox{
   display:flex; align-items:center; justify-content:space-between; gap:10px;
-  background:rgba(0,0,0,.4); border:1px dashed var(--gold); border-radius:12px; padding:10px 14px; margin:10px 0;
+  background:var(--m-card); border:1px dashed var(--t-gold); border-radius:12px; padding:10px 14px; margin:10px 0;
 }
-.codeval{font-size:24px; font-weight:900; letter-spacing:.18em; color:var(--gold);}
+.codeval{font-size:24px; font-weight:900; letter-spacing:.18em; color:var(--t-gold);}
 .plist{display:flex; flex-wrap:wrap; gap:7px; margin:10px 0;}
 .pchip{
-  background:rgba(255,255,255,.08); border:1px solid var(--line); border-radius:999px;
+  background:var(--m-card); border:1px solid var(--m-edge); border-radius:999px;
   padding:5px 11px; font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:6px;
 }
-.pchip.done{border-color:var(--ok); color:#86efac;}
+.pchip.done{border-color:var(--t-green); color:var(--t-green);}
 
 /* Meme / Classic Turkish Caps Card */
 .meme-frame{
-  background:#0f172a; border:3px solid #fff; border-radius:12px; overflow:hidden;
-  max-width:460px; margin:10px auto 14px; box-shadow:0 14px 36px rgba(0,0,0,.6);
+  background:var(--m-card); border:3px solid var(--m-edge); border-radius:12px; overflow:hidden;
+  max-width:460px; margin:10px auto 14px; box-shadow:none;
 }
 .meme-art{
   width:100%; height:210px; display:flex; flex-direction:column; align-items:center; justify-content:center;
   position:relative; padding:12px; text-align:center;
 }
 .meme-tag{
-  position:absolute; top:8px; left:8px; background:rgba(0,0,0,.65); color:#fde68a;
+  position:absolute; top:8px; left:8px; background:var(--m-card); color:var(--t-gold);
   font-size:11px; font-weight:800; padding:3px 9px; border-radius:999px;
 }
-.meme-scene-emoji{font-size:66px; line-height:1; filter:drop-shadow(0 6px 12px rgba(0,0,0,.45)); margin-bottom:8px;}
+.meme-scene-emoji{font-size:66px; line-height:1; filter:none; margin-bottom:8px;}
 .meme-scene-title{
-  font-size:16px; font-weight:900; color:#fff; text-shadow:0 2px 6px rgba(0,0,0,.85);
-  background:rgba(0,0,0,.45); padding:5px 12px; border-radius:8px; max-width:94%;
+  font-size:16px; font-weight:900; color:var(--m-ink); text-shadow:none;
+  background:var(--m-card); padding:5px 12px; border-radius:8px; max-width:94%;
 }
 .caps-redbar{
-  background:#dc2626; color:#fff; font-weight:900; font-size:16.5px; line-height:1.35;
-  padding:11px 14px; text-align:center; border-top:3px solid #fff;
-  text-shadow:0 2px 0 rgba(0,0,0,.45); letter-spacing:.01em; min-height:48px;
+  background:var(--t-red-fill); color:var(--t-red-on); font-weight:900; font-size:16.5px; line-height:1.35;
+  padding:11px 14px; text-align:center; border-top:3px solid var(--m-edge);
+  text-shadow:none; letter-spacing:.01em; min-height:48px;
   display:flex; align-items:center; justify-content:center;
 }
 
@@ -98,44 +98,47 @@ input[type=text]:focus, textarea:focus{border-color:var(--gold);}
 .hand-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0;}
 @media(max-width:520px){.hand-grid{grid-template-columns:1fr;}}
 .joke-card{
-  background:rgba(255,255,255,.07); border:1.5px solid var(--line); border-radius:12px;
-  padding:10px 12px; text-align:left; color:#fff; font-size:13.5px; font-weight:700;
+  background:var(--m-card); border:1.5px solid var(--m-edge); border-radius:12px;
+  padding:10px 12px; text-align:left; color:var(--m-ink); font-size:13.5px; font-weight:700;
   cursor:pointer; transition:all .14s; line-height:1.35;
 }
-.joke-card:hover{border-color:var(--gold); background:rgba(251,191,36,.14); transform:translateY(-2px);}
+.joke-card:hover{border-color:var(--t-gold); background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card)); transform:translateY(-2px);}
 
 /* Voting cards */
 .sub-list{display:flex; flex-direction:column; gap:12px; margin-top:12px;}
 .sub-item{
-  background:rgba(0,0,0,.35); border:1.5px solid var(--line); border-radius:14px; padding:12px;
+  background:var(--m-card); border:1.5px solid var(--m-edge); border-radius:14px; padding:12px;
 }
-.sub-item.win{border-color:var(--gold); box-shadow:0 0 22px rgba(251,191,36,.28);}
+.sub-item.win{border-color:var(--t-gold); box-shadow:none;}
 .sub-caption{
-  background:#dc2626; color:#fff; font-weight:900; font-size:15.5px; padding:10px 12px;
-  border-radius:9px; text-align:center; margin-bottom:8px; border:2px solid #fff;
+  background:var(--t-red-fill); color:var(--t-red-on); font-weight:900; font-size:15.5px; padding:10px 12px;
+  border-radius:9px; text-align:center; margin-bottom:8px; border:2px solid var(--m-edge);
 }
 .vote-row{display:flex; gap:6px; justify-content:center; flex-wrap:wrap;}
 .vbtn{
-  background:rgba(255,255,255,.09); border:1px solid var(--line); color:#fff;
+  background:var(--m-card); border:1px solid var(--m-edge); color:var(--m-ink);
   padding:7px 12px; border-radius:10px; font-size:13px; font-weight:800; cursor:pointer;
 }
-.vbtn:hover{background:rgba(251,191,36,.22); border-color:var(--gold);}
-.vbtn.picked{background:var(--gold); color:#1a1004; border-color:var(--gold);}
+.vbtn:hover{background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card)); border-color:var(--t-gold);}
+.vbtn.picked{background:var(--t-gold-fill); color:var(--t-gold-on); border-color:var(--t-gold);}
 
-.timerbar{height:7px; background:rgba(255,255,255,.12); border-radius:999px; overflow:hidden; margin:8px 0;}
-.timerfill{height:100%; background:linear-gradient(90deg,#22d3ee,#f43f5e); transition:width .25s linear;}
+.timerbar{height:7px; background:var(--m-edge); border-radius:999px; overflow:hidden; margin:8px 0;}
+.timerfill{height:100%; background:var(--t-cyan-fill); transition:width .25s linear;}
 
-.modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.74); display:none; place-items:center; z-index:100; padding:16px;}
+.modal-bg{position:fixed; inset:0; background:var(--m-back); display:none; place-items:center; z-index:100; padding:16px;}
 .modal-bg.open{display:grid;}
-.modal{background:#1f1938; border:1px solid var(--line); border-radius:18px; max-width:460px; width:100%; padding:18px;}
-.modal ul{margin:10px 0 14px 18px; color:#cbd5e1; font-size:14px; line-height:1.6;}
-.toast{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#111; border:1px solid var(--gold); color:#fff; padding:9px 16px; border-radius:999px; font-size:13px; font-weight:700; z-index:120; display:none;}
+.modal{background:var(--m-card); border:1px solid var(--m-edge); border-radius:18px; max-width:460px; width:100%; padding:18px;}
+.modal ul{margin:10px 0 14px 18px; color:var(--m-soft); font-size:14px; line-height:1.6;}
+.toast{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--m-card); border:1px solid var(--t-gold); color:var(--m-ink); padding:9px 16px; border-radius:999px; font-size:13px; font-weight:700; z-index:120; display:none;}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <div class="topbar">
   <a class="back" href="index.html">← Oyunlar</a>
-  <div class="brand">😂 Caps & Meme Arena <span class="pill-new">TR ŞAKA</span></div>
+  <div class="brand">Caps & Meme Arena <span class="pill-new">TR ŞAKA</span></div>
   <div class="topbtns">
     <button class="iconbtn" id="btnMute" title="Ses">🔊</button>
     <button class="iconbtn" id="btnRules" title="Kurallar">?</button>
@@ -146,7 +149,7 @@ input[type=text]:focus, textarea:focus{border-color:var(--gold);}
 
 <div class="modal-bg" id="rulesModal">
   <div class="modal">
-    <h2>😂 Caps & Meme Arena Nasıl Oynanır?</h2>
+    <h2>Caps & Meme Arena Nasıl Oynanır?</h2>
     <ul>
       <li>Her tur ekrana Türk sosyal medya & gündelik hayat kültüründen efsane bir <b>Caps / Meme Sahnesi</b> gelir.</li>
       <li>İster kırmızı şeride <b>kendi şakanı yaz</b>, ister elindeki <b>4 hazır Türk meme kartından</b> en cuk oturanı seç!</li>
@@ -594,18 +597,18 @@ function render() {
   if (mode === "lobby") {
     app.innerHTML = `
       <div class="card">
-        <h1>😂 Caps & Meme Arena</h1>
+        <h1>Caps & Meme Arena</h1>
         <p>Türk sosyal medya şaka kültürü kapışması! Sahneye en komik kırmızı şeridi yaz ya da hazır meme kartlarından seç, en çok kahkaha toplayan kazansın.</p>
         <div class="field">
           <label>Oyuncu Adın</label>
           <input type="text" id="inpName" maxlength="16" placeholder="Örn: Tahasonn" value="${esc(myName)}" />
         </div>
         <div class="row" style="margin-bottom:10px;">
-          <button class="btn" id="btnSolo">🤖 Tek Kişi (3 Meme Botuna Karşı)</button>
-          <button class="btn sec" id="btnHost">🌐 Arkadaşlarla Oda Kur</button>
+          <button class="btn" id="btnSolo">Tek Kişi (3 Meme Botuna Karşı)</button>
+          <button class="btn sec" id="btnHost">Arkadaşlarla Oda Kur</button>
         </div>
         <div class="row">
-          <input type="text" id="inpCode" maxlength="6" placeholder="Oda Kodu" value="${esc(joinCode)}" style="flex:1;text-transform:uppercase;" />
+          <input type="text" id="inpCode" maxlength="6" placeholder="Oda Kodu" value="${esc(joinCode)}" style="flex:1;text-transform:none;" />
           <button class="btn sec small" id="btnJoin">Katıl</button>
         </div>
       </div>`;
@@ -635,14 +638,14 @@ function render() {
     const r = Net.roster();
     app.innerHTML = `
       <div class="card">
-        <h2>🌐 Caps Odası</h2>
+        <h2>Caps Odası</h2>
         <div class="codebox">
-          <div><div style="font-size:11px;color:var(--muted);">ODA KODU</div><div class="codeval">${esc(Net.code())}</div></div>
-          <button class="btn small sec" id="btnCopy">📋 Kopyala</button>
+          <div><div style="font-size:11px;color:var(--t-blue);">Oda kodu</div><div class="codeval">${esc(Net.code())}</div></div>
+          <button class="btn small sec" id="btnCopy">Kopyala</button>
         </div>
         <div class="plist">${r.map(p => `<div class="pchip">${p.host ? "👑 " : ""}${esc(p.name)}</div>`).join("")}</div>
         <div class="row">
-          ${Net.isHost() ? `<button class="btn" id="btnStart">😂 Yarışmayı Başlat (${r.length} Kişi)</button>` : `<p>Ev sahibinin başlatması bekleniyor...</p>`}
+          ${Net.isHost() ? `<button class="btn" id="btnStart">Yarışmayı Başlat (${r.length} Kişi)</button>` : `<p>Ev sahibinin başlatması bekleniyor...</p>`}
           <button class="btn sec small" id="btnLeave">Çık</button>
         </div>
       </div>`;
@@ -674,11 +677,11 @@ function render() {
         <p style="margin-bottom:14px;">5 turun sonunda en çok kahkaha toplayan sıralama:</p>
         <div class="sub-list" style="text-align:left; margin-bottom:16px;">
           ${ranked.map((p, i) => `<div class="sub-item ${i === 0 ? "win" : ""}" style="display:flex;justify-content:space-between;align-items:center;">
-            <b>#${i + 1} ${esc(p.name)}</b><span style="color:var(--gold);font-weight:900;">${p.score} puan</span>
+            <b>#${i + 1} ${esc(p.name)}</b><span style="color:var(--t-gold);font-weight:900;">${p.score} puan</span>
           </div>`).join("")}
         </div>
         <div class="row">
-          ${(soloMode || Net.isHost()) ? `<button class="btn" id="btnReplay">🔄 Yeni 5 Tur Oyna</button>` : ""}
+          ${(soloMode || Net.isHost()) ? `<button class="btn" id="btnReplay">Yeni 5 Tur Oyna</button>` : ""}
           <button class="btn sec" id="btnExit">← Lobiye Dön</button>
         </div>
       </div>`;
@@ -706,15 +709,15 @@ function render() {
         <div class="plist">${scoreChips}</div>
         <div class="timerbar"><div class="timerfill" data-tfill="1" style="width:100%;"></div></div>
         ${memeCardHtml(alreadySub || localDraft)}
-        ${alreadySub ? `<p style="text-align:center;color:#86efac;font-weight:800;">✅ Caps'in hazır! Diğer oyuncular bekleniyor...</p>` : `
+        ${alreadySub ? `<p style="text-align:center;color:var(--t-green);font-weight:800;">✅ Caps'in hazır! Diğer oyuncular bekleniyor...</p>` : `
           <div class="field">
             <label>Kendi Kırmızı Şeridini Yaz (veya aşağıdan hazır kart seç)</label>
             <div class="row">
               <input type="text" id="inpCap" maxlength="110" placeholder="En komik tepkiyi patlat..." value="${esc(localDraft)}" style="flex:1;" />
-              <button class="btn small" id="btnSendCap">Gönder 🚀</button>
+              <button class="btn small" id="btnSendCap">Gönder</button>
             </div>
           </div>
-          <div style="font-size:12px;font-weight:800;color:var(--muted);margin-top:8px;">🃏 HAZIR TÜRK MEME KARTLARIN (Tek Tıkla Gönder):</div>
+          <div style="font-size:12px;font-weight:800;color:var(--t-blue);margin-top:8px;">🃏 HAZIR TÜRK MEME KARTLARIN (Tek Tıkla Gönder):</div>
           <div class="hand-grid">
             ${myHand.map((h, i) => `<button class="joke-card" data-i="${i}">${esc(h)}</button>`).join("")}
           </div>
@@ -738,18 +741,18 @@ function render() {
       <div class="card">
         <div class="plist">${scoreChips}</div>
         <div class="timerbar"><div class="timerfill" data-tfill="1" style="width:100%;"></div></div>
-        <h2 style="text-align:center;">🗳️ En Komik Caps Hangisi? Oyla!</h2>
+        <h2 style="text-align:center;">En Komik Caps Hangisi? Oyla!</h2>
         ${memeCardHtml("Aşağıdaki şeritlerden en efsanesine oy ver 👇")}
         <div class="sub-list">
           ${order.map(pid => {
             const mine = pid === myId;
             return `<div class="sub-item">
               <div class="sub-caption">${esc(S.subs[pid])}</div>
-              ${mine ? `<div style="text-align:center;font-size:12px;color:var(--muted);">Senin caps'in (kendi caps'ine oy veremezsin)</div>` : `
+              ${mine ? `<div style="text-align:center;font-size:12px;color:var(--t-blue);">Senin caps'in (kendi caps'ine oy veremezsin)</div>` : `
                 <div class="vote-row">
-                  <button class="vbtn ${myVotedId === pid + ":200" ? "picked" : ""}" data-p="${esc(pid)}" data-pts="200">💀 Öldüm (+200)</button>
-                  <button class="vbtn ${myVotedId === pid + ":150" ? "picked" : ""}" data-p="${esc(pid)}" data-pts="150">😂 Efsane (+150)</button>
-                  <button class="vbtn ${myVotedId === pid + ":50" ? "picked" : ""}" data-p="${esc(pid)}" data-pts="50">🗿 Eh (+50)</button>
+                  <button class="vbtn ${myVotedId === pid + ":200" ? "picked" : ""}" data-p="${esc(pid)}" data-pts="200">Öldüm (+200)</button>
+                  <button class="vbtn ${myVotedId === pid + ":150" ? "picked" : ""}" data-p="${esc(pid)}" data-pts="150">Efsane (+150)</button>
+                  <button class="vbtn ${myVotedId === pid + ":50" ? "picked" : ""}" data-p="${esc(pid)}" data-pts="50">Eh (+50)</button>
                 </div>
               `}
             </div>`;
@@ -768,7 +771,7 @@ function render() {
     app.innerHTML = `
       <div class="card">
         <div class="plist">${scoreChips}</div>
-        <h2 style="text-align:center;">🎉 Tur ${S.round} Sonuçları</h2>
+        <h2 style="text-align:center;">Tur ${S.round} Sonuçları</h2>
         <div class="sub-list" style="margin-bottom:14px;">
           ${order.map(pid => {
             const pl = byId[pid] || { name: "?", lastGain: 0 };
@@ -777,7 +780,7 @@ function render() {
               <div class="sub-caption">${esc(S.subs[pid])}</div>
               <div style="display:flex;justify-content:space-between;font-size:13px;">
                 <span>${isWin ? "🏆 " : ""}<b>${esc(pl.name)}</b></span>
-                <span style="color:var(--gold);font-weight:900;">+${pl.lastGain || 0} puan</span>
+                <span style="color:var(--t-gold);font-weight:900;">+${pl.lastGain || 0} puan</span>
               </div>
             </div>`;
           }).join("")}

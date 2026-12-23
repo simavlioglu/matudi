@@ -6,45 +6,48 @@
 <title>3D Grup Mahkemesi — Babavance</title>
 <style>
   :root{
-    --bg:#0d0907;--panel:rgba(24,17,14,.9);--line:rgba(251,191,36,.22);
-    --gold:#fbbf24;--red:#f43f5e;--green:#10b981;--text:#fefce8;--muted:#d6c7b2;
+    --bg:var(--m-bg);--panel:var(--m-card);--line:var(--t-gold);
+    --gold:var(--t-gold);--red:var(--t-red);--green:var(--t-green);--text:var(--m-ink);--muted:var(--m-soft);
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--m-bg);color:var(--m-ink);font-family:var(--m-f)}
   #c3d{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 
   .hud-top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 8px}
-  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;color:var(--text);text-decoration:none;cursor:pointer}
-  .pill.gold{border-color:rgba(251,191,36,.55);color:#fde68a}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--m-card);backdrop-filter:none;border:1px solid var(--m-edge);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;color:var(--m-ink);text-decoration:none;cursor:pointer}
+  .pill.gold{border-color:var(--t-gold);color:var(--t-gold)}
 
-  .court-panel{position:fixed;bottom:0;left:0;right:0;z-index:22;padding:12px 14px max(16px,env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(13,9,7,.95) 24%,rgba(13,9,7,.99));display:flex;flex-direction:column;align-items:center;gap:10px}
-  .case-card{width:100%;max-width:520px;background:var(--panel);border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.55)}
-  .case-tag{display:inline-block;font-size:10.5px;font-weight:900;padding:3px 10px;border-radius:999px;background:rgba(251,191,36,.18);color:var(--gold);margin-bottom:6px;letter-spacing:.5px}
-  .case-txt{font-size:16px;font-weight:900;line-height:1.4;color:#fff}
+  .court-panel{position:fixed;bottom:0;left:0;right:0;z-index:22;padding:12px 14px max(16px,env(safe-area-inset-bottom));background:var(--m-card);display:flex;flex-direction:column;align-items:center;gap:10px}
+  .case-card{width:100%;max-width:520px;background:var(--m-card);border:1.5px solid var(--m-edge);border-radius:20px;padding:14px 16px;text-align:center;box-shadow:none}
+  .case-tag{display:inline-block;font-size:10.5px;font-weight:900;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));color:var(--t-gold);margin-bottom:6px;letter-spacing:.5px}
+  .case-txt{font-size:16px;font-weight:900;line-height:1.4;color:var(--m-ink)}
   .vote-bar{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px;font-size:13px;font-weight:900}
-  .vb-g{color:#fb7185}
-  .vb-i{color:#34d399}
+  .vb-g{color:var(--t-red)}
+  .vb-i{color:var(--t-green)}
 
   .actions{display:flex;gap:8px;width:100%;max-width:520px;flex-wrap:wrap;justify-content:center}
-  .btn{flex:1;min-width:120px;border:none;border-radius:14px;padding:13px 14px;font-size:14px;font-weight:900;color:#fff;cursor:pointer;transition:.14s;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+  .btn{flex:1;min-width:120px;border:none;border-radius:14px;padding:13px 14px;font-size:14px;font-weight:900;color:var(--m-ink);cursor:pointer;transition:.14s;box-shadow:none}
   .btn:active{transform:scale(.95)}
-  .btn-guilty{background:linear-gradient(135deg,#f43f5e,#be123c)}
-  .btn-free{background:linear-gradient(135deg,#10b981,#047857)}
-  .btn-gavel{background:linear-gradient(135deg,#fbbf24,#d97706);color:#111}
-  .btn-new{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+  .btn-guilty{background:var(--t-red-fill)}
+  .btn-free{background:var(--t-green-fill)}
+  .btn-gavel{background:var(--t-gold-fill);color:var(--t-gold-on)}
+  .btn-new{background:var(--m-card);border:1px solid var(--m-edge)}
 
-  .verdict-pop{position:fixed;top:22%;left:50%;transform:translate(-50%,-50%) scale(.85);z-index:30;background:rgba(20,14,10,.95);border:2px solid var(--gold);border-radius:20px;padding:14px 22px;text-align:center;max-width:88vw;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 20px 50px rgba(0,0,0,.7)}
+  .verdict-pop{position:fixed;top:22%;left:50%;transform:translate(-50%,-50%) scale(.85);z-index:30;background:var(--m-card);border:2px solid var(--t-gold);border-radius:20px;padding:14px 22px;text-align:center;max-width:88vw;opacity:0;pointer-events:none;transition:.25s;box-shadow:none}
   .verdict-pop.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
   .verdict-pop h2{font-size:24px;font-weight:900;margin-bottom:4px}
-  .verdict-pop p{font-size:13px;color:var(--muted);font-weight:700}
+  .verdict-pop p{font-size:13px;color:var(--m-soft);font-weight:700}
 
-  .modal-bg{position:fixed;inset:0;z-index:40;background:rgba(10,7,5,.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal-bg{position:fixed;inset:0;z-index:40;background:var(--m-back);backdrop-filter:none;display:flex;align-items:center;justify-content:center;padding:16px}
   .modal-bg.hide{display:none}
-  .modal{width:100%;max-width:400px;background:linear-gradient(160deg,#231812,#120c09);border:1px solid rgba(251,191,36,.38);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.7)}
-  .modal h1{font-size:24px;font-weight:900;margin-bottom:8px;color:#fde68a}
-  .modal p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px}
-  .btn-main{width:100%;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:900;background:linear-gradient(135deg,#fbbf24,#d97706);color:#111;cursor:pointer}
+  .modal{width:100%;max-width:400px;background:var(--m-card);border:1px solid var(--t-gold);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:none}
+  .modal h1{font-size:24px;font-weight:900;margin-bottom:8px;color:var(--t-gold)}
+  .modal p{font-size:13px;color:var(--m-soft);line-height:1.5;margin-bottom:16px}
+  .btn-main{width:100%;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:900;background:var(--t-gold-fill);color:var(--t-gold-on);cursor:pointer}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <canvas id="c3d"></canvas>
@@ -56,13 +59,13 @@
 </div>
 
 <div class="verdict-pop" id="vPop">
-  <h2 id="vHead">KARAR!</h2>
+  <h2 id="vHead">Karar!</h2>
   <p id="vSub">Tokmak indi!</p>
 </div>
 
 <div class="court-panel">
   <div class="case-card">
-    <div class="case-tag" id="caseTag">GÜNDEM DAVASI</div>
+    <div class="case-tag" id="caseTag">Gündem davası</div>
     <div class="case-txt" id="caseTxt">Dava dosyası açılıyor...</div>
     <div class="vote-bar">
       <span class="vb-g">🔴 Suçlu: <b id="vGuilty">0</b></span>
@@ -70,9 +73,9 @@
     </div>
   </div>
   <div class="actions" id="actBar">
-    <button class="btn btn-guilty" id="btnGuilty">🔴 Suçlu Oyu (+1)</button>
-    <button class="btn btn-free" id="btnFree">🟢 Beraat Oyu (+1)</button>
-    <button class="btn btn-gavel" id="btnGavel">🔨 TOKMAĞI VUR!</button>
+    <button class="btn btn-guilty" id="btnGuilty">Suçlu Oyu (+1)</button>
+    <button class="btn btn-free" id="btnFree">Beraat Oyu (+1)</button>
+    <button class="btn btn-gavel" id="btnGavel">Tokmağı vur!</button>
   </div>
 </div>
 

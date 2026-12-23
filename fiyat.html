@@ -6,22 +6,22 @@
 <title>3D Vitrin Tahmini — Babavance</title>
 <style>
 :root{
-  --bg:#090b10;
-  --glass:rgba(12,15,24,.76);
-  --glass-strong:rgba(10,13,22,.90);
-  --line:rgba(255,255,255,.14);
-  --txt:#f8fafc;
-  --muted:#a5b4cc;
-  --accent:#fbbf24;
-  --accent2:#f59e0b;
-  --good:#22c55e;
-  --bad:#f43f5e;
-  --cyan:#38bdf8;
+  --bg:var(--m-bg);
+  --glass:var(--m-card);
+  --glass-strong:var(--m-card);
+  --line:var(--m-edge);
+  --txt:var(--m-ink);
+  --muted:var(--m-soft);
+  --accent:var(--t-gold);
+  --accent2:var(--t-gold);
+  --good:var(--t-green);
+  --bad:var(--t-red);
+  --cyan:var(--t-cyan);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;}
 html,body{
-  width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
-  font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+  width:100%;height:100%;overflow:hidden;background:var(--m-bg);color:var(--m-ink);
+  font-family:var(--m-f);
 }
 #stage{
   position:fixed;inset:0;width:100%;height:100%;z-index:1;
@@ -42,22 +42,22 @@ html,body{
 .top-left,.top-right{display:flex;align-items:center;gap:8px;}
 .pill{
   display:inline-flex;align-items:center;gap:6px;
-  background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border:1px solid var(--line);border-radius:12px;padding:7px 11px;
-  font-size:12.5px;font-weight:700;color:var(--txt);text-decoration:none;
-  box-shadow:0 8px 24px rgba(0,0,0,.35);transition:transform .15s,border-color .2s;
+  background:var(--m-card);backdrop-filter:none;-webkit-backdrop-filter:none;
+  border:1px solid var(--m-edge);border-radius:12px;padding:7px 11px;
+  font-size:12.5px;font-weight:700;color:var(--m-ink);text-decoration:none;
+  box-shadow:none;transition:transform .15s,border-color .2s;
 }
-.pill:hover{border-color:rgba(255,255,255,.3);}
+.pill:hover{border-color:var(--m-edge);}
 .pill:active{transform:scale(.96);}
-.pill.accent{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent);}
+.pill.accent{border-color:color-mix(in srgb,var(--t-gold) 55%,transparent);color:var(--t-gold);}
 .icon-btn{
   width:36px;height:36px;padding:0;justify-content:center;cursor:pointer;font-size:15px;
 }
 .theme-badge{
   display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;
-  letter-spacing:.3px;color:var(--accent);
+  letter-spacing:.3px;color:var(--t-gold);
 }
-.theme-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);}
+.theme-dot{width:8px;height:8px;border-radius:50%;background:var(--t-gold-fill);box-shadow:none;}
 
 /* Floating Center Hint & Product Tag */
 .center-meta{
@@ -67,17 +67,17 @@ html,body{
 }
 .cat-tag{
   display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;
-  background:rgba(0,0,0,.48);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
-  font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);
-  backdrop-filter:blur(8px);
+  background:var(--m-card);border:1px solid color-mix(in srgb,var(--t-gold) 45%,transparent);
+  font-size:11px;font-weight:800;text-transform:none;letter-spacing:.8px;color:var(--t-gold);
+  backdrop-filter:none;
 }
 .prod-title{
   font-size:clamp(18px,3.8vw,26px);font-weight:900;letter-spacing:-.3px;
-  text-shadow:0 4px 18px rgba(0,0,0,.85);line-height:1.15;
+  text-shadow:none;line-height:1.15;
 }
 .drag-hint{
-  font-size:11px;color:rgba(255,255,255,.68);background:rgba(0,0,0,.36);
-  padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.1);
+  font-size:11px;color:var(--m-soft);background:var(--m-card);
+  padding:3px 10px;border-radius:999px;border:1px solid var(--m-edge);
   transition:opacity .4s;
 }
 .drag-hint.hide{opacity:0;}
@@ -87,47 +87,47 @@ html,body{
   width:100%;max-width:600px;margin:0 auto;pointer-events:auto;
 }
 .deck{
-  background:var(--glass-strong);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  border:1px solid var(--line);border-radius:20px;padding:14px 16px;
-  box-shadow:0 16px 48px rgba(0,0,0,.6);
+  background:var(--m-card);backdrop-filter:none;-webkit-backdrop-filter:none;
+  border:1px solid var(--m-edge);border-radius:20px;padding:14px 16px;
+  box-shadow:none;
 }
 .clue-box{
   display:flex;align-items:flex-start;gap:8px;
-  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+  background:var(--m-card);border:1px solid var(--m-edge);
   border-radius:12px;padding:8px 11px;margin-bottom:10px;
-  font-size:12.5px;line-height:1.38;color:#dbe4f3;
+  font-size:12.5px;line-height:1.38;color:var(--m-soft);
 }
 .clue-icon{font-size:15px;flex-shrink:0;margin-top:1px;}
 
 .price-row{
   display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;
 }
-.price-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);}
+.price-label{font-size:11px;font-weight:800;text-transform:none;letter-spacing:.6px;color:var(--m-soft);}
 .price-input-wrap{
-  display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.45);
-  border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);
+  display:flex;align-items:center;gap:6px;background:var(--m-card);
+  border:1.5px solid color-mix(in srgb,var(--t-gold) 55%,transparent);
   border-radius:12px;padding:4px 10px;
 }
 .price-input{
-  width:120px;background:transparent;border:none;outline:none;color:var(--accent);
+  width:120px;background:transparent;border:none;outline:none;color:var(--t-gold);
   font-size:21px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums;
   user-select:text;-webkit-user-select:text;
 }
-.price-unit{font-size:18px;font-weight:900;color:var(--accent);}
+.price-unit{font-size:18px;font-weight:900;color:var(--t-gold);}
 
 .slider-wrap{margin:4px 0 10px;}
 input[type=range]{
   -webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;
-  background:linear-gradient(90deg,rgba(255,255,255,.12),color-mix(in srgb,var(--accent) 70%,transparent));
+  background:var(--t-gold-fill);
   outline:none;cursor:pointer;
 }
 input[type=range]::-webkit-slider-thumb{
   -webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:50%;
-  background:radial-gradient(circle at 35% 35%,#fff,var(--accent));
-  border:2px solid #0b0e17;box-shadow:0 0 14px var(--accent);cursor:pointer;
+  background:var(--t-gold-fill);
+  border:2px solid var(--m-edge);box-shadow:none;cursor:pointer;
 }
 .range-bounds{
-  display:flex;justify-content:space-between;font-size:11px;color:var(--muted);
+  display:flex;justify-content:space-between;font-size:11px;color:var(--m-soft);
   margin-top:4px;font-variant-numeric:tabular-nums;
 }
 
@@ -135,28 +135,28 @@ input[type=range]::-webkit-slider-thumb{
   display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;
 }
 .nudge-btn{
-  background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--txt);
+  background:var(--m-card);border:1px solid var(--m-edge);color:var(--m-ink);
   border-radius:10px;padding:6px 4px;font-size:12px;font-weight:800;cursor:pointer;
   transition:background .15s,transform .1s;
 }
-.nudge-btn:hover{background:rgba(255,255,255,.14);}
+.nudge-btn:hover{background:var(--m-card);}
 .nudge-btn:active{transform:scale(.95);}
 
 .btn-primary{
   width:100%;border:none;border-radius:13px;padding:12px 16px;cursor:pointer;
-  font-size:15px;font-weight:900;letter-spacing:.2px;color:#0a0d14;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 35%,transparent);
+  font-size:15px;font-weight:900;letter-spacing:.2px;color:var(--t-gold-on);
+  background:var(--t-gold-fill);
+  box-shadow:none;
   transition:transform .14s,filter .15s;
 }
 .btn-primary:hover{filter:brightness(1.08);}
 .btn-primary:active{transform:scale(.98);}
 .btn-secondary{
-  width:100%;border:1px solid var(--line);border-radius:13px;padding:11px 14px;cursor:pointer;
-  font-size:14px;font-weight:800;color:var(--txt);background:rgba(255,255,255,.08);
+  width:100%;border:1px solid var(--m-edge);border-radius:13px;padding:11px 14px;cursor:pointer;
+  font-size:14px;font-weight:800;color:var(--m-ink);background:var(--m-card);
   transition:background .15s,transform .14s;
 }
-.btn-secondary:hover{background:rgba(255,255,255,.14);}
+.btn-secondary:hover{background:var(--m-card);}
 .btn-secondary:active{transform:scale(.98);}
 
 /* Reveal Panel */
@@ -164,13 +164,13 @@ input[type=range]::-webkit-slider-thumb{
   display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;
 }
 .stat-card{
-  background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;
+  background:var(--m-card);border:1px solid var(--m-edge);border-radius:12px;
   padding:8px 10px;text-align:center;
 }
-.stat-k{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;}
+.stat-k{font-size:10.5px;font-weight:700;color:var(--m-soft);text-transform:none;}
 .stat-v{font-size:18px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums;}
 .acc-bar-wrap{
-  height:9px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin:6px 0 8px;
+  height:9px;background:var(--m-edge);border-radius:999px;overflow:hidden;margin:6px 0 8px;
 }
 .acc-bar{height:100%;border-radius:999px;transition:width .65s cubic-bezier(.2,.8,.2,1);}
 .reveal-verdict{
@@ -179,49 +179,49 @@ input[type=range]::-webkit-slider-thumb{
 }
 .pts-badge{
   padding:4px 10px;border-radius:999px;font-size:13px;font-weight:900;
-  background:rgba(34,197,94,.18);border:1px solid rgba(34,197,94,.5);color:#4ade80;
+  background:color-mix(in srgb,var(--t-green) 14%,var(--m-card));border:1px solid var(--t-green);color:var(--t-green);
 }
 
 /* Overlays (Menu & Final) */
 .overlay{
   position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
-  padding:16px;background:radial-gradient(circle at 50% 40%,rgba(8,10,18,.48),rgba(5,7,14,.84));
-  backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  padding:16px;background:var(--m-back);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
 }
 .modal{
   width:min(94vw,470px);max-height:90vh;overflow-y:auto;
-  background:var(--glass-strong);border:1px solid var(--line);border-radius:24px;
-  padding:22px 20px;box-shadow:0 24px 64px rgba(0,0,0,.72);text-align:center;
+  background:var(--m-back);border:1px solid var(--m-edge);border-radius:24px;
+  padding:22px 20px;box-shadow:none;text-align:center;
 }
 .logo-badge{
   display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;
-  background:color-mix(in srgb,var(--accent) 16%,transparent);
-  border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
-  color:var(--accent);font-size:11.5px;font-weight:800;letter-spacing:.6px;margin-bottom:10px;
+  background:var(--t-gold-fill);
+  border:1px solid color-mix(in srgb,var(--t-gold) 45%,transparent);
+  color:var(--t-gold-on);font-size:11.5px;font-weight:800;letter-spacing:.6px;margin-bottom:10px;
 }
 .modal h1{font-size:26px;font-weight:900;letter-spacing:-.4px;margin-bottom:6px;}
-.modal .sub{font-size:13.5px;color:var(--muted);line-height:1.45;margin-bottom:16px;}
+.modal .sub{font-size:13.5px;color:var(--m-soft);line-height:1.45;margin-bottom:16px;}
 .mode-stack{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
 .mode-btn{
   display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;
-  padding:13px 15px;border-radius:16px;cursor:pointer;border:1px solid var(--line);
-  background:rgba(255,255,255,.06);color:var(--txt);transition:transform .14s,border-color .2s,background .2s;
+  padding:13px 15px;border-radius:16px;cursor:pointer;border:1px solid var(--m-edge);
+  background:var(--m-card);color:var(--m-ink);transition:transform .14s,border-color .2s,background .2s;
 }
 .mode-btn.featured{
-  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,rgba(20,24,38,.9)),rgba(20,24,38,.92));
-  border-color:color-mix(in srgb,var(--accent) 60%,transparent);
+  background:var(--t-gold-fill);
+  border-color:color-mix(in srgb,var(--t-gold) 60%,transparent);
 }
-.mode-btn:hover{transform:translateY(-1px);border-color:var(--accent);}
+.mode-btn:hover{transform:translateY(-1px);border-color:var(--t-gold);}
 .mode-btn:active{transform:scale(.98);}
 .mode-t{font-size:15px;font-weight:900;}
-.mode-d{font-size:12px;color:var(--muted);margin-top:2px;}
-.mode-arr{font-size:18px;color:var(--accent);font-weight:900;}
+.mode-d{font-size:12px;color:var(--m-soft);margin-top:2px;}
+.mode-arr{font-size:18px;color:var(--t-gold);font-weight:900;}
 
 .mini-stats{
-  display:flex;justify-content:center;gap:14px;font-size:12px;color:var(--muted);
-  border-top:1px solid var(--line);padding-top:12px;
+  display:flex;justify-content:center;gap:14px;font-size:12px;color:var(--m-soft);
+  border-top:1px solid var(--m-edge);padding-top:12px;
 }
-.mini-stats b{color:var(--txt);}
+.mini-stats b{color:var(--m-ink);}
 
 /* Final Summary List */
 .sum-list{
@@ -229,17 +229,17 @@ input[type=range]::-webkit-slider-thumb{
 }
 .sum-row{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  background:var(--m-card);border:1px solid var(--m-edge);
   border-radius:11px;padding:8px 10px;font-size:12px;
 }
-.sum-name{font-weight:800;color:var(--txt);}
-.sum-sub{font-size:11px;color:var(--muted);}
-.sum-pts{font-weight:900;color:var(--accent);white-space:nowrap;}
+.sum-name{font-weight:800;color:var(--m-ink);}
+.sum-sub{font-size:11px;color:var(--m-soft);}
+.sum-pts{font-weight:900;color:var(--t-gold);white-space:nowrap;}
 .final-score{
-  font-size:42px;font-weight:900;color:var(--accent);line-height:1;margin:6px 0 4px;
-  text-shadow:0 0 24px color-mix(in srgb,var(--accent) 45%,transparent);
+  font-size:42px;font-weight:900;color:var(--t-gold);line-height:1;margin:6px 0 4px;
+  text-shadow:none;
 }
-.final-rank{font-size:14px;font-weight:800;color:#e2e8f0;margin-bottom:8px;}
+.final-rank{font-size:14px;font-weight:800;color:var(--m-ink);margin-bottom:8px;}
 .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 
 .hidden{display:none!important;}
@@ -251,13 +251,19 @@ input[type=range]::-webkit-slider-thumb{
   .hide-xs{display:none;}
 }
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<style>
+input.price-input{background:transparent!important;border:0!important;padding:0!important;min-height:0}
+</style>
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <div id="stage"></div>
 
 <!-- Center Floating Product Header -->
 <div id="centerMeta" class="center-meta hidden">
-  <div id="catTag" class="cat-tag">KATEGORİ</div>
+  <div id="catTag" class="cat-tag">Kategori</div>
   <div id="prodTitle" class="prod-title">Ürün Adı</div>
   <div id="dragHint" class="drag-hint">↔ 360° incelemek için sürükle</div>
 </div>
@@ -287,7 +293,7 @@ input[type=range]::-webkit-slider-thumb{
       <div class="price-row">
         <div>
           <div class="price-label">Tahminin (TL)</div>
-          <div id="modeBadgeSmall" style="font-size:11px;color:var(--accent);font-weight:800;">5 Turluk Vitrin Yarışı</div>
+          <div id="modeBadgeSmall" style="font-size:11px;color:var(--t-gold);font-weight:800;">5 Turluk Vitrin Yarışı</div>
         </div>
         <div class="price-input-wrap">
           <input id="priceInput" class="price-input" type="number" inputmode="numeric" step="50" />
@@ -308,7 +314,7 @@ input[type=range]::-webkit-slider-thumb{
         <button class="nudge-btn" data-nudge="250">+250</button>
         <button class="nudge-btn" data-nudge="1000">+1.000</button>
       </div>
-      <button class="btn-primary" id="btnLock">✨ Tahmini Kilitle</button>
+      <button class="btn-primary" id="btnLock">Tahmini Kilitle</button>
     </div>
 
     <!-- Reveal Mode -->
@@ -322,13 +328,13 @@ input[type=range]::-webkit-slider-thumb{
           <div class="stat-k">Senin Tahminin</div>
           <div class="stat-v" id="revGuess">0 ₺</div>
         </div>
-        <div class="stat-card" style="border-color:color-mix(in srgb,var(--accent) 55%,transparent);">
+        <div class="stat-card" style="border-color:color-mix(in srgb,var(--t-gold) 55%,transparent);">
           <div class="stat-k">Gerçek Vitrin Fiyatı</div>
-          <div class="stat-v" style="color:var(--accent);" id="revActual">0 ₺</div>
+          <div class="stat-v" style="color:var(--t-gold);" id="revActual">0 ₺</div>
         </div>
       </div>
       <div class="acc-bar-wrap"><div class="acc-bar" id="accBar" style="width:0%;"></div></div>
-      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--m-soft);margin-bottom:10px;">
         <span id="diffTxt">Fark: 0 ₺</span>
         <span id="accTxt">İsabet: %0</span>
       </div>
@@ -340,7 +346,7 @@ input[type=range]::-webkit-slider-thumb{
 <!-- Start Menu Overlay -->
 <div class="overlay" id="menuOverlay">
   <div class="modal">
-    <div class="logo-badge">✨ 3D LÜKS VİTRİN SHOWROOM</div>
+    <div class="logo-badge">3D lüks vitrin showroom</div>
     <h1>3D Vitrin Tahmini</h1>
     <p class="sub">Dönen 3D podyumdaki ürünleri 360° incele, ipuçlarını oku ve gerçek Türkiye vitrin fiyatına en yakın tahmini yap!</p>
     <div class="mode-stack">
@@ -370,14 +376,14 @@ input[type=range]::-webkit-slider-thumb{
 <!-- Final Overlay -->
 <div class="overlay hidden" id="finalOverlay">
   <div class="modal">
-    <div class="logo-badge" id="finalModeBadge">🏁 VİTRİN YARIŞI TAMAMLANDI</div>
+    <div class="logo-badge" id="finalModeBadge">Vitrin yarışı tamamlandı</div>
     <div class="final-score" id="finalScore">0</div>
     <div class="final-rank" id="finalRank">Vitrin Ustası</div>
     <p class="sub" id="finalSub" style="margin-bottom:8px;">300+ puan ile galibiyet rozetini kazandın!</p>
     <div class="sum-list" id="sumList"></div>
     <div class="btn-row">
-      <button class="btn-primary" id="btnReplay">🔄 Yeni Yarış</button>
-      <button class="btn-secondary" id="btnMenu">🏠 Menüye Dön</button>
+      <button class="btn-primary" id="btnReplay">Yeni Yarış</button>
+      <button class="btn-secondary" id="btnMenu">Menüye Dön</button>
     </div>
   </div>
 </div>
@@ -393,7 +399,7 @@ input[type=range]::-webkit-slider-thumb{
   function tryNext(){
     if(window.THREE){ window.dispatchEvent(new Event('three-ready')); return; }
     if(idx >= urls.length){
-      document.body.innerHTML = '<div style="padding:32px;text-align:center;color:#fff;font-family:sans-serif;"><h2>3D Motoru Yüklenemedi</h2><p style="margin-top:8px;color:#94a3b8;">Lütfen internet bağlantını kontrol edip sayfayı yenile.</p><a href="index.html" style="display:inline-block;margin-top:16px;color:#fbbf24;">Ana Sayfaya Dön</a></div>';
+      document.body.innerHTML = '<div style="padding:32px;text-align:center;color:var(--m-ink);font-family:var(--m-f);"><h2>3D Motoru Yüklenemedi</h2><p style="margin-top:8px;color:var(--m-soft);">Lütfen internet bağlantını kontrol edip sayfayı yenile.</p><a href="index.html" style="display:inline-block;margin-top:16px;color:var(--t-gold);">Ana Sayfaya Dön</a></div>';
       return;
     }
     const s = document.createElement('script');

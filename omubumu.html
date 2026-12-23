@@ -8,60 +8,60 @@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
-  --bg:#130f26; --surface:#1d1738; --card:#261f47; --border:rgba(255,255,255,.12);
-  --text:#f8fafc; --muted:#a5b4fc; --pink:#f43f5e; --cyan:#0ea5e9; --gold:#fbbf24; --green:#22c55e;
+  --bg:var(--m-bg); --surface:var(--m-card); --card:var(--m-card); --border:var(--m-edge);
+  --text:var(--m-ink); --muted:var(--t-blue); --pink:var(--t-red); --cyan:var(--t-cyan); --gold:var(--t-gold); --green:var(--t-green);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;overflow-x:hidden}
+html,body{min-height:100%;background:var(--m-bg);color:var(--m-ink);font-family:var(--m-f);overflow-x:hidden}
 .app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:10px 14px max(16px,env(safe-area-inset-bottom))}
 
 /* Top Bar */
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .icon-btn{
-  width:40px;height:40px;border-radius:14px;background:var(--surface);border:1px solid var(--border);
-  color:#fff;font-size:17px;display:grid;place-items:center;cursor:pointer;text-decoration:none;flex-shrink:0;
+  width:40px;height:40px;border-radius:14px;background:var(--m-card);border:1px solid var(--m-edge);
+  color:var(--m-ink);font-size:17px;display:grid;place-items:center;cursor:pointer;text-decoration:none;flex-shrink:0;
 }
 .icon-btn:active{transform:scale(.92)}
 .title-box{text-align:center;flex:1}
-.title-box h1{font-family:'Fredoka',sans-serif;font-size:21px;line-height:1.1}
-.title-box p{font-size:11px;color:var(--muted);font-weight:700}
+.title-box h1{font-family:var(--m-fb);font-size:21px;line-height:1.1}
+.title-box p{font-size:11px;color:var(--t-blue);font-weight:700}
 
 /* Mode Tabs */
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;background:var(--surface);padding:5px;border-radius:16px;border:1px solid var(--border)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;background:var(--m-card);padding:5px;border-radius:16px;border:1px solid var(--m-edge)}
 .tab{
-  padding:9px;border-radius:12px;border:none;background:transparent;color:var(--muted);
+  padding:9px;border-radius:12px;border:none;background:transparent;color:var(--t-blue);
   font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;transition:.2s;
 }
-.tab.on{background:linear-gradient(135deg,#ec4899,#8b5cf6);color:#fff;box-shadow:0 4px 14px rgba(236,72,153,.35)}
+.tab.on{background:var(--t-pink-fill);color:var(--t-pink-on);box-shadow:none}
 
 /* Category Chips */
 .cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;scrollbar-width:none}
 .cats::-webkit-scrollbar{display:none}
 .cat{
-  padding:7px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);
-  color:#e2e8f0;font-size:11.5px;font-weight:800;white-space:nowrap;cursor:pointer;flex-shrink:0;
+  padding:7px 12px;border-radius:999px;background:var(--m-card);border:1px solid var(--m-edge);
+  color:var(--m-ink);font-size:11.5px;font-weight:800;white-space:nowrap;cursor:pointer;flex-shrink:0;
 }
-.cat.on{background:var(--gold);color:#111827;border-color:transparent}
+.cat.on{background:var(--t-gold-fill);color:var(--t-gold-on);border-color:transparent}
 
 /* Stats Strip */
 .stats{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;font-weight:800}
-.badge{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--border)}
-.badge.gold{color:var(--gold);border-color:rgba(251,191,36,.35)}
+.badge{padding:5px 10px;border-radius:999px;background:var(--m-card);border:1px solid var(--m-edge)}
+.badge.gold{color:var(--t-gold);border-color:var(--t-gold)}
 
 /* Split VS Arena */
 .arena{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;position:relative}
 .vs-card{
   position:relative;overflow:hidden;border-radius:26px;padding:24px 18px;min-height:175px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-  cursor:pointer;border:2px solid rgba(255,255,255,.16);transition:transform .18s, box-shadow .2s, opacity .2s;
+  cursor:pointer;border:2px solid var(--m-edge);transition:transform .18s, box-shadow .2s, opacity .2s;
 }
 .vs-card:active{transform:scale(.97)}
-.vs-card.top-c{background:linear-gradient(135deg,#e11d48,#f97316)}
-.vs-card.bot-c{background:linear-gradient(135deg,#2563eb,#06b6d4)}
-.vs-card.picked{border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.28),0 14px 32px rgba(0,0,0,.45)}
+.vs-card.top-c,.vs-card.top-c .vs-text{background-color:var(--t-red-fill);color:var(--t-red-on)!important}
+.vs-card.bot-c,.vs-card.bot-c .vs-text{background-color:var(--t-blue-fill);color:var(--t-blue-on)!important}
+.vs-card.picked{border-color:var(--m-edge);box-shadow:0 0 0 4px var(--m-edge)}
 .vs-card.dim{opacity:.58;transform:scale(.97)}
-.vs-emoji{font-size:48px;line-height:1;margin-bottom:10px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
-.vs-text{font-family:'Fredoka',sans-serif;font-size:22px;font-weight:700;line-height:1.2;text-shadow:0 2px 6px rgba(0,0,0,.25)}
+.vs-emoji{font-size:48px;line-height:1;margin-bottom:10px;filter:none}
+.vs-text{font-family:var(--m-fb);font-size:22px;font-weight:700;line-height:1.2;text-shadow:none}
 .vs-sub{font-size:12px;opacity:.9;margin-top:4px;font-weight:600}
 
 /* Result Bar inside card */
@@ -69,63 +69,66 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Pl
   width:100%;margin-top:14px;display:none;flex-direction:column;gap:4px;
 }
 .pct-wrap.show{display:flex}
-.pct-num{font-family:'Fredoka',sans-serif;font-size:26px;font-weight:700}
-.pct-bar{height:9px;width:100%;border-radius:99px;background:rgba(0,0,0,.28);overflow:hidden}
-.pct-fill{height:100%;width:0%;background:#fff;border-radius:99px;transition:width .55s cubic-bezier(.22,1,.36,1)}
+.pct-num{font-family:var(--m-fb);font-size:26px;font-weight:700}
+.pct-bar{height:9px;width:100%;border-radius:99px;background:var(--m-edge);overflow:hidden}
+.pct-fill{height:100%;width:0%;background:var(--m-edge);border-radius:99px;transition:width .55s cubic-bezier(.22,1,.36,1)}
 
 .vs-orb{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;
-  width:54px;height:54px;border-radius:50%;background:var(--bg);border:3px solid var(--gold);
-  display:grid;place-items:center;font-family:'Fredoka',sans-serif;font-size:18px;font-weight:700;color:var(--gold);
-  box-shadow:0 6px 20px rgba(0,0,0,.55);pointer-events:none;
+  width:54px;height:54px;border-radius:50%;background:var(--m-card);border:3px solid var(--t-gold);
+  display:grid;place-items:center;font-family:var(--m-fb);font-size:18px;font-weight:700;color:var(--t-gold);
+  box-shadow:none;pointer-events:none;
 }
 
 /* Next / Verdict Bar */
 .verdict{
-  margin-top:12px;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--border);
+  margin-top:12px;padding:12px 14px;border-radius:18px;background:var(--m-card);border:1px solid var(--m-edge);
   display:none;align-items:center;justify-content:space-between;gap:10px;
 }
 .verdict.show{display:flex}
 .verdict-txt{font-size:12.5px;font-weight:700;line-height:1.35}
 .next-btn{
-  padding:10px 16px;border-radius:14px;border:none;background:linear-gradient(135deg,#22c55e,#16a34a);
-  color:#fff;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;
+  padding:10px 16px;border-radius:14px;border:none;background:var(--t-green-fill);
+  color:var(--t-green-on);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;
 }
 .next-btn:active{transform:scale(.95)}
 
 /* Champion Card */
 .champ-box{
   display:none;flex-direction:column;align-items:center;text-align:center;
-  padding:28px 20px;border-radius:28px;background:linear-gradient(145deg,#2e1065,#1e1b4b);
-  border:2px solid var(--gold);box-shadow:0 18px 45px rgba(0,0,0,.5);margin:auto 0;
+  padding:28px 20px;border-radius:28px;background:var(--t-purple-fill);
+  border:2px solid var(--t-gold);box-shadow:none;margin:auto 0;
 }
 .champ-box.show{display:flex}
 .champ-crown{font-size:56px;margin-bottom:8px}
-.champ-title{font-family:'Fredoka',sans-serif;font-size:28px;color:var(--gold);margin-bottom:6px}
-.champ-sub{font-size:13px;color:#cbd5e1;margin-bottom:18px}
+.champ-title{font-family:var(--m-fb);font-size:28px;color:var(--t-gold);margin-bottom:6px}
+.champ-sub{font-size:13px;color:var(--m-soft);margin-bottom:18px}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <div class="app">
   <div class="top">
     <a class="icon-btn" href="index.html" title="Ana Sayfa">←</a>
     <div class="title-box">
-      <h1>⚖️ O mu Bu mu?</h1>
+      <h1>O mu Bu mu?</h1>
       <p id="modeSub">Anında Seç · Çoğunluğu Gör</p>
     </div>
     <button class="icon-btn" id="btnSound" title="Ses">🔊</button>
   </div>
 
   <div class="tabs">
-    <button class="tab on" data-mode="duel">⚡ Hızlı Düello</button>
-    <button class="tab" data-mode="bracket">🏆 16'lı Turnuva</button>
+    <button class="tab on" data-mode="duel">Hızlı Düello</button>
+    <button class="tab" data-mode="bracket">16'lı Turnuva</button>
   </div>
 
   <div class="cats" id="catsBar"></div>
 
   <div class="stats">
     <div class="badge" id="progressBadge">Soru 1 / 12</div>
-    <div class="badge gold" id="streakBadge">🔥 Seri: 0</div>
+    <div class="badge gold" id="streakBadge">Seri: 0</div>
   </div>
 
   <div class="arena" id="arena">
@@ -154,10 +157,10 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Pl
 
   <div class="champ-box" id="champBox">
     <div class="champ-crown" id="champEmoji">👑</div>
-    <div style="font-size:12px;font-weight:800;letter-spacing:1px;color:var(--muted);margin-bottom:4px">TURNUVA ŞAMPİYONU</div>
+    <div style="font-size:12px;font-weight:800;letter-spacing:1px;color:var(--t-blue);margin-bottom:4px">Turnuva şampiyonu</div>
     <div class="champ-title" id="champName">Adana Kebap</div>
     <div class="champ-sub" id="champDesc">16 rakibini eleyerek zirveye oturdu!</div>
-    <button class="next-btn" id="btnReplay" style="padding:12px 24px;font-size:14px">🔄 Yeni Turnuva Başlat</button>
+    <button class="next-btn" id="btnReplay" style="padding:12px 24px;font-size:14px">Yeni Turnuva Başlat</button>
   </div>
 
   <div class="verdict" id="verdict">
@@ -322,7 +325,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Pl
     resetCards();
     const item = duelList[duelIdx % duelList.length];
     document.getElementById('progressBadge').textContent = `Soru ${(duelIdx % duelList.length)+1} / ${duelList.length}`;
-    document.getElementById('streakBadge').textContent = `🔥 Seri: ${streak}`;
+    document.getElementById('streakBadge').textContent = `Seri: ${streak}`;
     document.getElementById('emA').textContent = item[0].e;
     document.getElementById('txA').textContent = item[0].t;
     document.getElementById('subA').textContent = item[0].s || '';
@@ -337,7 +340,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Pl
     const roundName = n === 16 ? 'Son 16' : n === 8 ? 'Çeyrek Final' : n === 4 ? 'Yarı Final' : 'BÜYÜK FİNAL 🏆';
     const totalMatches = n / 2;
     document.getElementById('progressBadge').textContent = `${roundName} · Maç ${matchIdx + 1}/${totalMatches}`;
-    document.getElementById('streakBadge').textContent = `🏆 Kalan: ${n}`;
+    document.getElementById('streakBadge').textContent = `Kalan: ${n}`;
 
     const a = roundPool[matchIdx * 2];
     const b = roundPool[matchIdx * 2 + 1];
@@ -374,7 +377,7 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Pl
       const majority = (side === 0 && pctA >= 50) || (side === 1 && pctB >= 50);
       if(majority) streak++;
       else streak = 0;
-      document.getElementById('streakBadge').textContent = `🔥 Seri: ${streak}`;
+      document.getElementById('streakBadge').textContent = `Seri: ${streak}`;
       document.getElementById('verdictTxt').textContent = majority
         ? `Çoğunlukla aynı kafadasın! (%${side===0?pctA:pctB}) 🔥`
         : `Azınlıktasın ama zevkin farklı! (%${side===0?pctA:pctB}) 😎`;

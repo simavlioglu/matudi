@@ -6,44 +6,47 @@
 <title>3D Zamanı Durdur — Babavance</title>
 <style>
   :root{
-    --bg:#070815;--panel:rgba(15,16,38,.86);--line:rgba(255,255,255,.12);
-    --gold:#fbbf24;--cyan:#38bdf8;--green:#10b981;--red:#f43f5e;--text:#f8fafc;--muted:#94a3b8;
+    --bg:var(--m-bg);--panel:var(--m-card);--line:var(--m-edge);
+    --gold:var(--t-gold);--cyan:var(--t-cyan);--green:var(--t-green);--red:var(--t-red);--text:var(--m-ink);--muted:var(--m-soft);
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--m-bg);color:var(--m-ink);font-family:var(--m-f)}
   #c3d{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 
   .hud-top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 8px}
-  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;color:var(--text);text-decoration:none;cursor:pointer}
-  .pill.gold{border-color:rgba(251,191,36,.5);color:#fde68a}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--m-card);backdrop-filter:none;border:1px solid var(--m-edge);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;color:var(--m-ink);text-decoration:none;cursor:pointer}
+  .pill.gold{border-color:var(--t-gold);color:var(--t-gold)}
 
   .center-stage{position:fixed;top:46%;left:50%;transform:translate(-50%,-50%);z-index:18;text-align:center;pointer-events:none;width:90vw;max-width:440px}
-  .target-lbl{font-size:13px;font-weight:800;color:#cbd5e1;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
-  .target-val{font-size:28px;font-weight:900;color:var(--gold);margin-bottom:10px;text-shadow:0 4px 18px rgba(251,191,36,.4)}
-  .clock-readout{font-size:64px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-2px;color:#fff;text-shadow:0 6px 32px rgba(56,189,248,.55);transition:opacity .35s,transform .15s}
-  .clock-readout.blind{opacity:.32;color:#38bdf8}
-  .clock-readout.good{color:#34d399;text-shadow:0 0 36px rgba(16,185,129,.7)}
-  .clock-readout.bad{color:#fb7185;text-shadow:0 0 36px rgba(244,63,94,.65)}
-  .diff-badge{display:inline-block;margin-top:10px;padding:6px 16px;border-radius:999px;background:rgba(15,16,38,.86);border:1px solid var(--line);font-size:14px;font-weight:900;min-height:34px}
+  .target-lbl{font-size:13px;font-weight:800;color:var(--m-soft);letter-spacing:1px;text-transform:none;margin-bottom:4px}
+  .target-val{font-size:28px;font-weight:900;color:var(--t-gold);margin-bottom:10px;text-shadow:none}
+  .clock-readout{font-size:64px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-2px;color:var(--m-ink);text-shadow:none;transition:opacity .35s,transform .15s}
+  .clock-readout.blind{opacity:.32;color:var(--t-cyan)}
+  .clock-readout.good{color:var(--t-green);text-shadow:none}
+  .clock-readout.bad{color:var(--t-red);text-shadow:none}
+  .diff-badge{display:inline-block;margin-top:10px;padding:6px 16px;border-radius:999px;background:var(--m-card);border:1px solid var(--m-edge);font-size:14px;font-weight:900;min-height:34px}
 
-  .bot-hud{position:fixed;bottom:0;left:0;right:0;z-index:22;padding:12px 16px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;background:linear-gradient(180deg,transparent,rgba(7,8,21,.95) 35%)}
+  .bot-hud{position:fixed;bottom:0;left:0;right:0;z-index:22;padding:12px 16px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:10px;background:var(--m-card)}
   .dots{display:flex;gap:8px}
-  .dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.25)}
-  .dot.cur{background:var(--gold);box-shadow:0 0 12px var(--gold)}
-  .dot.done{background:var(--green)}
-  .big-btn{width:100%;max-width:340px;border:none;border-radius:20px;padding:18px;font-size:19px;font-weight:900;cursor:pointer;transition:.12s;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--m-edge);border:1.5px solid var(--m-edge)}
+  .dot.cur{background:var(--t-gold-fill);box-shadow:none}
+  .dot.done{background:var(--t-green-fill)}
+  .big-btn{width:100%;max-width:340px;border:none;border-radius:20px;padding:18px;font-size:19px;font-weight:900;cursor:pointer;transition:.12s;box-shadow:none}
   .big-btn:active{transform:scale(.95)}
-  .big-btn.go{background:linear-gradient(135deg,#38bdf8,#2563eb);color:#fff}
-  .big-btn.stop{background:linear-gradient(135deg,#f43f5e,#be123c);color:#fff;box-shadow:0 0 28px rgba(244,63,94,.55)}
-  .big-btn.next{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#111}
+  .big-btn.go{background:var(--t-cyan-fill);color:var(--t-cyan-on)}
+  .big-btn.stop{background:var(--t-red-fill);color:var(--t-red-on);box-shadow:none}
+  .big-btn.next{background:var(--t-gold-fill);color:var(--t-gold-on)}
 
-  .modal-bg{position:fixed;inset:0;z-index:40;background:rgba(6,7,18,.86);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal-bg{position:fixed;inset:0;z-index:40;background:var(--m-back);backdrop-filter:none;display:flex;align-items:center;justify-content:center;padding:16px}
   .modal-bg.hide{display:none}
-  .modal{width:100%;max-width:390px;background:linear-gradient(160deg,#16183a,#0b0d22);border:1px solid rgba(56,189,248,.32);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65)}
-  .modal h1{font-size:24px;font-weight:900;margin-bottom:8px;background:linear-gradient(90deg,#38bdf8,#fde68a);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-  .modal p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px}
-  .btn-main{width:100%;border:none;border-radius:14px;padding:13px;font-size:15px;font-weight:900;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#111;cursor:pointer}
+  .modal{width:100%;max-width:390px;background:var(--m-card);border:1px solid var(--t-cyan);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:none}
+  .modal h1{font-size:24px;font-weight:900;margin-bottom:8px}
+  .modal p{font-size:13px;color:var(--m-soft);line-height:1.5;margin-bottom:16px}
+  .btn-main{width:100%;border:none;border-radius:14px;padding:13px;font-size:15px;font-weight:900;background:var(--t-gold-fill);color:var(--t-gold-on);cursor:pointer}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <canvas id="c3d"></canvas>
@@ -58,7 +61,7 @@
 </div>
 
 <div class="center-stage">
-  <div class="target-lbl">HEDEF SÜRE</div>
+  <div class="target-lbl">Hedef süre</div>
   <div class="target-val" id="targetVal">3.00 sn</div>
   <div class="clock-readout" id="clockTxt">0.00</div>
   <div class="diff-badge" id="diffBadge">Başlat'a bas, içinden say ve tam zamanında durdur!</div>
@@ -66,14 +69,14 @@
 
 <div class="bot-hud">
   <div class="dots" id="dots"></div>
-  <button class="big-btn go" id="mainBtn">⏱️ SAYACI BAŞLAT</button>
+  <button class="big-btn go" id="mainBtn">Sayacı Başlat</button>
 </div>
 
 <div class="modal-bg" id="startModal">
   <div class="modal">
     <div style="font-size:48px;margin-bottom:6px">⏱️</div>
     <h1>3D Zamanı Durdur</h1>
-    <p>3D kronometre halkaları dönmeye başlar, 1.35 saniye sonra ekran kararır! İçinden say ve tam hedef saniyede <b>DURDUR</b> butonuna (veya Boşluk tuşuna) bas!</p>
+    <p>3D kronometre halkaları dönmeye başlar, 1.35 saniye sonra ekran kararır! İçinden say ve tam hedef saniyede <b>Durdur</b> butonuna (veya Boşluk tuşuna) bas!</p>
     <button class="btn-main" id="btnStart">5 Turluk Meydan Okumayı Başlat</button>
   </div>
 </div>
@@ -205,7 +208,7 @@ function loadRound(){
   ct.textContent='0.00'; ct.className='clock-readout';
   document.getElementById('diffBadge').textContent='Hazır ol! 1.35 sn sonra ekran kararır.';
   const mb=document.getElementById('mainBtn');
-  mb.textContent='⏱️ SAYACI BAŞLAT'; mb.className='big-btn go';
+  mb.textContent='Sayacı Başlat'; mb.className='big-btn go';
   renderDots();
 }
 
@@ -216,7 +219,7 @@ function startRun(){
   ringColorTarget.setHex(0xf43f5e);
   sfxStart();
   const mb=document.getElementById('mainBtn');
-  mb.textContent='✋ ŞİMDİ DURDUR!'; mb.className='big-btn stop';
+  mb.textContent='Şimdi durdur!'; mb.className='big-btn stop';
   document.getElementById('diffBadge').textContent='İçinden say...';
 }
 

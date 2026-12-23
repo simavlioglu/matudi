@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html data-bv3 lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -43,9 +43,10 @@
   .toast{position:fixed;bottom:118px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.9);border:1px solid rgba(255,255,255,.22);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:800;color:#fff;opacity:0;transition:opacity .22s,transform .22s;pointer-events:none;z-index:16;white-space:nowrap}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
 </style>
-<link rel="stylesheet" href="bv-tema.css">
-<script src="bv-tema.js"></script>
 <script src="bv-kontrol.js"></script>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-menu.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -149,6 +150,7 @@ if(typeof THREE==='undefined'){
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 110);
+  camera.fov = 2 * Math.atan(Math.tan(50 * Math.PI / 360) * Math.max(1, .85 / camera.aspect)) * 180 / Math.PI; camera.updateProjectionMatrix();
   camera.position.set(0, 22, 16);
   camera.lookAt(0, 0, 0);
 
@@ -1011,7 +1013,7 @@ if(typeof THREE==='undefined'){
   K.goster(false);
 
   window.addEventListener('resize', ()=>{
-    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.aspect = window.innerWidth/window.innerHeight; camera.fov = 2 * Math.atan(Math.tan(50 * Math.PI / 360) * Math.max(1, .85 / camera.aspect)) * 180 / Math.PI;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });

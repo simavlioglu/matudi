@@ -10,12 +10,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#151226; --card:#201b38; --card-2:#292347; --line:rgba(255,255,255,.11);
-  --txt:#ffffff; --muted:#a9a2c9;
-  --pink:#ff4d8d; --cyan:#38bdf8; --gold:#ffcf40; --green:#2ed573; --red:#ff5252; --purple:#8b5cf6;
+  --bg:var(--m-bg); --card:var(--m-card); --card-2:var(--m-card); --line:var(--m-edge);
+  --txt:var(--m-ink); --muted:var(--m-soft);
+  --pink:var(--t-pink); --cyan:var(--t-cyan); --gold:var(--t-gold); --green:var(--t-green); --red:var(--t-red); --purple:var(--t-purple);
 }
 *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
-html,body{min-height:100%; background:#0c081a !important; color:var(--txt); font-family:'Plus Jakarta Sans', system-ui, sans-serif;}
+html,body{min-height:100%; background:var(--m-bg) !important; color:var(--m-ink); font-family:var(--m-f);}
 
 #stage3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block;touch-action:none}
 .app{position:relative; z-index:2; max-width:520px; margin:0 auto; min-height:100vh; padding:calc(12px + env(safe-area-inset-top)) 14px calc(36px + env(safe-area-inset-bottom));}
@@ -23,43 +23,43 @@ html,body{min-height:100%; background:#0c081a !important; color:var(--txt); font
 /* Topbar */
 .top{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;}
 .back{
-  text-decoration:none; color:var(--txt); background:rgba(32,27,56,.86); border:1.5px solid var(--line);
-  padding:8px 13px; border-radius:14px; font-size:13px; font-weight:700; backdrop-filter:blur(10px);
+  text-decoration:none; color:var(--m-ink); background:var(--m-card); border:1.5px solid var(--m-edge);
+  padding:8px 13px; border-radius:14px; font-size:13px; font-weight:700; backdrop-filter:none;
 }
-.title{font-family:'Fredoka', sans-serif; font-size:19px; font-weight:700;}
+.title{font-family:var(--m-fb); font-size:19px; font-weight:700;}
 .ibtn{
-  width:36px; height:36px; border-radius:12px; background:rgba(32,27,56,.86); border:1.5px solid var(--line);
-  color:var(--txt); font-size:15px; font-weight:800; display:grid; place-items:center; cursor:pointer;
+  width:36px; height:36px; border-radius:12px; background:var(--m-card); border:1.5px solid var(--m-edge);
+  color:var(--m-ink); font-size:15px; font-weight:800; display:grid; place-items:center; cursor:pointer;
 }
 
 /* Cards & Inputs */
 .card{
-  background:rgba(24,19,46,.82) !important; backdrop-filter:blur(12px);
-  border:1.5px solid var(--line); border-radius:22px;
-  padding:16px; margin-bottom:12px; box-shadow:0 12px 28px rgba(0,0,0,.35);
+  background:var(--m-card) !important; backdrop-filter:none;
+  border:1.5px solid var(--m-edge); border-radius:22px;
+  padding:16px; margin-bottom:12px; box-shadow:none;
 }
-.card h2{font-family:'Fredoka', sans-serif; font-size:17px; margin-bottom:10px; color:var(--gold);}
-label{display:block; font-size:12px; font-weight:700; color:var(--muted); margin:10px 0 5px;}
+.card h2{font-family:var(--m-fb); font-size:17px; margin-bottom:10px; color:var(--t-gold);}
+label{display:block; font-size:12px; font-weight:700; color:var(--m-soft); margin:10px 0 5px;}
 input[type=text], textarea{
-  width:100%; background:rgba(0,0,0,.32); border:1.5px solid var(--line); color:var(--txt);
+  width:100%; background:var(--m-card); border:1.5px solid var(--m-edge); color:var(--m-ink);
   border-radius:14px; padding:10px 13px; font-size:13.5px; font-weight:600; font-family:inherit; outline:none;
 }
-input[type=text]:focus, textarea:focus{border-color:var(--pink);}
+input[type=text]:focus, textarea:focus{border-color:var(--t-pink);}
 textarea{min-height:84px; resize:vertical; line-height:1.45;}
 
 .btn{
   width:100%; border:none; border-radius:16px; padding:13px 16px;
-  font-family:'Fredoka', sans-serif; font-size:15.5px; font-weight:700;
+  font-family:var(--m-fb); font-size:15.5px; font-weight:700;
   cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px;
   margin-top:8px; transition:transform .08s, opacity .15s;
 }
 .btn:active{transform:translateY(2px);}
 .btn:disabled{opacity:.45; cursor:not-allowed;}
-.btn-pink{background:linear-gradient(145deg,#ff5c97,#d92672); color:#fff; box-shadow:0 4px 0 #94144b;}
-.btn-gold{background:#ffcf40; color:#1c1404; box-shadow:0 4px 0 #c7940a;}
-.btn-green{background:linear-gradient(145deg,#34d399,#10b981); color:#052216; box-shadow:0 4px 0 #047857;}
-.btn-cyan{background:linear-gradient(145deg,#38bdf8,#0284c7); color:#041e2e; box-shadow:0 4px 0 #075985;}
-.btn-sec{background:var(--card-2); color:var(--txt); border:1.5px solid var(--line); box-shadow:0 3px 0 #100d1f;}
+.btn-pink{background:var(--t-pink-fill); color:var(--t-pink-on); box-shadow:0 4px 0 var(--m-shade);}
+.btn-gold{background:var(--t-gold-fill); color:var(--t-gold-on); box-shadow:0 4px 0 var(--m-shade);}
+.btn-green{background:var(--t-green-fill); color:var(--t-green-on); box-shadow:0 4px 0 var(--m-shade);}
+.btn-cyan{background:var(--t-cyan-fill); color:var(--t-cyan-on); box-shadow:0 4px 0 var(--m-shade);}
+.btn-sec{background:var(--m-card); color:var(--m-ink); border:1.5px solid var(--m-edge); box-shadow:0 3px 0 var(--m-shade);}
 .btn-sm{width:auto; padding:8px 12px; font-size:12.5px; border-radius:12px; margin-top:0; white-space:nowrap;}
 .row{display:flex; gap:8px; align-items:center;}
 .row > *{flex:1;}
@@ -67,28 +67,28 @@ textarea{min-height:84px; resize:vertical; line-height:1.45;}
 /* Category Pills & Song List */
 .cat-pills{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .cat-pills::-webkit-scrollbar{display:none}
-.cat-pill{flex:0 0 auto;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#e2e8f0;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
-.cat-pill.on{background:#f472b6;border-color:#f472b6;color:#111827}
+.cat-pill{flex:0 0 auto;background:var(--m-card);border:1px solid var(--m-edge);color:var(--m-ink);padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.cat-pill.on{background:var(--t-pink-fill);border-color:var(--t-pink);color:var(--t-pink-on)}
 #songSearch{margin:0 0 8px !important;}
 .song-list{display:flex; flex-direction:column; gap:7px; max-height:290px; overflow-y:auto; padding-right:3px;}
 .song-item{
-  background:rgba(0,0,0,.28); border:1.5px solid var(--line); border-radius:14px;
+  background:var(--m-card); border:1.5px solid var(--m-edge); border-radius:14px;
   padding:9px 11px; display:flex; align-items:center; justify-content:space-between; gap:8px;
-  cursor:pointer; text-align:left; color:var(--txt); font-family:inherit; transition:border-color .12s, background .12s;
+  cursor:pointer; text-align:left; color:var(--m-ink); font-family:inherit; transition:border-color .12s, background .12s;
 }
-.song-item:hover{border-color:rgba(255,255,255,.28);}
-.song-item.on{border-color:var(--gold); background:rgba(255,207,64,.14);}
+.song-item:hover{border-color:var(--m-edge);}
+.song-item.on{border-color:var(--t-gold); background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));}
 .song-item b{font-size:13.5px; display:block;}
-.song-item span.art{font-size:11.5px; color:var(--muted); display:block; margin-top:1px;}
-.s-badge{font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:999px; white-space:nowrap; flex-shrink:0; background:rgba(56,189,248,.16); border:1px solid rgba(56,189,248,.4); color:#bae6fd;}
-.song-empty{padding:16px;text-align:center;color:#94a3b8;font-size:13px}
+.song-item span.art{font-size:11.5px; color:var(--m-soft); display:block; margin-top:1px;}
+.s-badge{font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:999px; white-space:nowrap; flex-shrink:0; background:color-mix(in srgb,var(--t-cyan) 14%,var(--m-card)); border:1px solid var(--t-cyan); color:var(--m-soft);}
+.song-empty{padding:16px;text-align:center;color:var(--m-soft);font-size:13px}
 
 /* Shared Live Room Banner */
 .room-watch{
   display:none; align-items:center; justify-content:space-between; gap:8px;
   padding:10px 12px; border-radius:14px; margin-bottom:10px;
-  background:linear-gradient(135deg,rgba(255,77,141,.22),rgba(139,92,246,.22));
-  border:1.5px solid rgba(255,77,141,.5); font-size:12.5px; font-weight:700;
+  background:color-mix(in srgb,var(--t-pink) 14%,var(--m-card));
+  border:1.5px solid var(--t-pink); font-size:12.5px; font-weight:700;
 }
 .room-watch.show{display:flex; flex-wrap:wrap;}
 
@@ -99,36 +99,36 @@ textarea{min-height:84px; resize:vertical; line-height:1.45;}
   padding:11px 12px; margin-bottom:10px;
 }
 .bk-head{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;}
-.bk-title{font-size:12px; font-weight:800; color:var(--cyan); display:flex; align-items:center; gap:6px;}
+.bk-title{font-size:12px; font-weight:800; color:var(--t-cyan); display:flex; align-items:center; gap:6px;}
 .beat-dots{display:flex; align-items:center; gap:4px;}
-.bdot{width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.18); transition:transform .08s, background .08s;}
-.bdot.on{background:var(--gold); transform:scale(1.35); box-shadow:0 0 8px var(--gold);}
+.bdot{width:8px; height:8px; border-radius:50%; background:var(--m-edge); transition:transform .08s, background .08s;}
+.bdot.on{background:var(--t-gold-fill); transform:scale(1.35); box-shadow:none;}
 
 .chord-pills{display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:8px;}
 .cpill{
   text-align:center; padding:8px 4px; border-radius:12px;
-  background:rgba(0,0,0,.35); border:1.5px solid rgba(255,255,255,.12);
-  font-family:'Fredoka', sans-serif; font-size:17px; font-weight:700; color:#cbd5e1;
+  background:var(--m-card); border:1.5px solid var(--m-edge);
+  font-family:var(--m-fb); font-size:17px; font-weight:700; color:var(--m-soft);
   transition:transform .12s, border-color .12s, background .12s, box-shadow .12s;
 }
 .cpill.now{
-  background:linear-gradient(135deg, rgba(255,77,141,.38), rgba(139,92,246,.38));
-  border-color:var(--gold); color:#fff; transform:scale(1.05);
-  box-shadow:0 0 16px rgba(255,207,64,.45);
+  background:color-mix(in srgb,var(--t-pink) 14%,var(--m-card));
+  border-color:var(--t-gold); color:var(--m-ink); transform:scale(1.05);
+  box-shadow:none;
 }
 
 .bk-controls{display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap;}
-.trans-grp{display:flex; align-items:center; gap:4px; font-size:11px; color:var(--muted); font-weight:700;}
+.trans-grp{display:flex; align-items:center; gap:4px; font-size:11px; color:var(--m-soft); font-weight:700;}
 .tp-btn{
-  background:rgba(255,255,255,.08); border:1px solid var(--line); color:#fff;
+  background:var(--m-card); border:1px solid var(--m-edge); color:var(--m-ink);
   border-radius:8px; padding:4px 7px; font-size:11px; font-weight:800; cursor:pointer;
 }
-.tp-btn.on{background:var(--cyan); color:#041e2e; border-color:var(--cyan);}
+.tp-btn.on{background:var(--t-cyan-fill); color:var(--t-cyan-on); border-color:var(--t-cyan);}
 
 .stage-yt-bar{display:flex; gap:6px; align-items:center; margin-top:8px;}
 .stage-yt-bar input{padding:7px 10px; font-size:12px; border-radius:10px; flex:1;}
 .stage-yt-bar button{padding:7px 11px; font-size:12px; border-radius:10px; border:none; font-weight:800; background:linear-gradient(135deg,#ef4444,#b91c1c); color:#fff; cursor:pointer; white-space:nowrap;}
-.yt-wrap{position:relative; width:100%; aspect-ratio:16/9; border-radius:14px; overflow:hidden; background:#000; margin-top:8px; display:none; border:1px solid rgba(255,255,255,.15);}
+.yt-wrap{position:relative; width:100%; aspect-ratio:16/9; border-radius:14px; overflow:hidden; background:var(--m-card); margin-top:8px; display:none; border:1px solid var(--m-edge);}
 .yt-wrap.show{display:block;}
 .yt-wrap iframe{position:absolute; inset:0; width:100%; height:100%; border:0;}
 
@@ -136,10 +136,10 @@ textarea{min-height:84px; resize:vertical; line-height:1.45;}
 .stage-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;}
 .rec-pill{
   display:inline-flex; align-items:center; gap:6px; padding:5px 11px; border-radius:999px;
-  background:rgba(255,82,82,.16); border:1px solid rgba(255,82,82,.4); color:#ff8a8a;
+  background:color-mix(in srgb,var(--t-red) 14%,var(--m-card)); border:1px solid var(--t-red); color:var(--t-red);
   font-size:12px; font-weight:800;
 }
-.rec-pill.live .dot{width:8px; height:8px; border-radius:50%; background:var(--red); animation:pulse 1s infinite;}
+.rec-pill.live .dot{width:8px; height:8px; border-radius:50%; background:var(--t-red-fill); animation:pulse 1s infinite;}
 @keyframes pulse{0%,100%{opacity:1; transform:scale(1);} 50%{opacity:.3; transform:scale(.75);}}
 
 .lyrics-stage{
@@ -150,81 +150,87 @@ textarea{min-height:84px; resize:vertical; line-height:1.45;}
 }
 .l-line{
   padding:6px 8px; border-radius:11px; font-weight:700; line-height:1.38;
-  color:rgba(255,255,255,.32); transition:all .22s ease; cursor:pointer;
+  color:var(--m-soft); transition:all .22s ease; cursor:pointer;
 }
-.l-line.past{color:rgba(255,255,255,.22);}
+.l-line.past{color:var(--m-soft);}
 .l-line.now{
-  color:#ffffff; background:rgba(255,77,141,.2);
-  text-shadow:0 0 18px rgba(255,77,141,.75);
+  color:var(--m-ink); background:color-mix(in srgb,var(--t-pink) 14%,var(--m-card));
+  text-shadow:none;
   transform:scale(1.03);
 }
-.l-line.next{color:rgba(255,255,255,.7);}
+.l-line.next{color:var(--m-soft);}
 
 .lyrics-bar{display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center; margin-top:9px;}
 .pill-mini{
-  background:var(--card-2); border:1px solid var(--line); color:var(--txt);
+  background:var(--m-card); border:1px solid var(--m-edge); color:var(--m-ink);
   padding:6px 10px; border-radius:10px; font-size:11.5px; font-weight:700; cursor:pointer;
 }
-.pill-mini.on{background:var(--pink); border-color:transparent;}
-.pill-mini.bk-on{background:linear-gradient(135deg,#10b981,#059669); border-color:transparent; color:#022c22;}
+.pill-mini.on{background:var(--t-pink-fill); color:var(--t-pink-on); border-color:transparent;}
+.pill-mini.bk-on{background:var(--t-green-fill); border-color:transparent; color:var(--t-green-on);}
 
 /* Audio Visualizer & Pitch Meter */
 .viz-box{
-  margin-top:9px; background:rgba(0,0,0,.32); border:1px solid var(--line);
+  margin-top:9px; background:var(--m-card); border:1px solid var(--m-edge);
   border-radius:16px; padding:9px 12px;
 }
-.viz-top{display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:5px;}
-.note-badge{background:rgba(56,189,248,.16); color:var(--cyan); padding:3px 9px; border-radius:999px; font-weight:800;}
+.viz-top{display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:var(--m-soft); margin-bottom:5px;}
+.note-badge{background:color-mix(in srgb,var(--t-cyan) 14%,var(--m-card)); color:var(--t-cyan); padding:3px 9px; border-radius:999px; font-weight:800;}
 #waveCanvas{width:100%; height:44px; display:block; border-radius:10px;}
 
 /* Room Leaderboard */
 .score-row{
   display:flex; align-items:center; justify-content:space-between; gap:8px;
-  padding:8px 11px; border-radius:12px; background:rgba(0,0,0,.28); border:1px solid var(--line);
+  padding:8px 11px; border-radius:12px; background:var(--m-card); border:1px solid var(--m-edge);
   margin-top:6px; font-size:13px;
 }
-.score-row b{color:var(--gold); font-family:'Fredoka',sans-serif; font-size:15px;}
+.score-row b{color:var(--t-gold); font-family:var(--m-fb); font-size:15px;}
 
 /* AI Objective Jury Report */
 .ai-hero{text-align:center; padding:8px 0 12px;}
 .ai-score{
-  font-family:'Fredoka', sans-serif; font-size:52px; font-weight:700; line-height:1;
-  background:linear-gradient(135deg, var(--gold), var(--pink));
-  -webkit-background-clip:text; background-clip:text; color:transparent;
+  font-family:var(--m-fb); font-size:52px; font-weight:700; line-height:1; color:var(--m-ink);
 }
-.ai-grade{font-size:13px; font-weight:800; color:var(--cyan); margin-top:4px;}
+.ai-grade{font-size:13px; font-weight:800; color:var(--t-cyan); margin-top:4px;}
 .ai-comment{
-  background:rgba(0,0,0,.26); border:1px solid var(--line); border-radius:16px;
-  padding:12px 14px; font-size:13.5px; line-height:1.52; color:#f1efff; margin:12px 0;
+  background:var(--m-card); border:1px solid var(--m-edge); border-radius:16px;
+  padding:12px 14px; font-size:13.5px; line-height:1.52; color:var(--m-ink); margin:12px 0;
 }
 .metric{margin-bottom:9px;}
 .metric-head{display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:4px;}
-.mbar{height:8px; border-radius:999px; background:rgba(255,255,255,.1); overflow:hidden;}
+.mbar{height:8px; border-radius:999px; background:var(--m-edge); overflow:hidden;}
 .mbar span{display:block; height:100%; border-radius:999px; transition:width .5s ease;}
 
 /* Recordings Playback */
 .rec-item{
-  background:rgba(0,0,0,.26); border:1px solid var(--line); border-radius:16px;
+  background:var(--m-card); border:1px solid var(--m-edge); border-radius:16px;
   padding:11px 12px; margin-top:8px;
 }
 .rec-item-top{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;}
 .rec-item audio{width:100%; height:36px; border-radius:10px;}
-.dl-link{font-size:11.5px; font-weight:800; color:var(--gold); text-decoration:none;}
+.dl-link{font-size:11.5px; font-weight:800; color:var(--t-gold); text-decoration:none;}
 
 .screen{display:none;}
 .screen.active{display:block;}
-.err{color:#fca5a5; font-size:12.5px; text-align:center; margin-top:8px; min-height:16px;}
+.err{color:var(--t-red); font-size:12.5px; text-align:center; margin-top:8px; min-height:16px;}
 .code-box{
   text-align:center; font-size:28px; font-weight:900; letter-spacing:6px;
-  color:var(--gold); background:rgba(0,0,0,.3); border:1.5px dashed var(--gold);
+  color:var(--t-gold); background:var(--m-card); border:1.5px dashed var(--t-gold);
   border-radius:14px; padding:10px; margin:8px 0;
 }
 .modal-bg{
-  position:fixed; inset:0; z-index:80; background:rgba(10,8,20,.82); backdrop-filter:blur(8px);
+  position:fixed; inset:0; z-index:80; background:var(--m-back); backdrop-filter:none;
   display:none; place-items:center; padding:16px;
 }
 .modal-bg.open{display:grid;}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<style>
+.backing-stage,.lyrics-stage{background:var(--m-card)!important;border-color:var(--m-edge)!important}
+.bk-title{color:var(--t-cyan)}
+.stage-yt-bar button{background:var(--t-red-fill)!important;color:var(--t-red-on)!important}
+</style>
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <canvas id="stage3d"></canvas>
@@ -270,30 +276,30 @@ textarea{min-height:84px; resize:vertical; line-height:1.45;}
       <label for="inpCustomLyrics">Sahne Notları / Kendi Şarkı Sözlerin</label>
       <textarea id="inpCustomLyrics" placeholder="Her satıra bir dize yaz..."></textarea>
 
-      <button class="btn btn-pink" id="btnStartSolo" type="button">🎤 Sahneye Çık (Canlı Altyapı + Akor)</button>
+      <button class="btn btn-pink" id="btnStartSolo" type="button">Sahneye Çık (Canlı Altyapı + Akor)</button>
     </div>
 
     <div class="card">
       <h2>Arkadaşlarla Yarışma Odası (Online)</h2>
       <div class="row">
         <button class="btn btn-gold" id="btnHost" type="button" style="margin-top:0;">Oda Kur</button>
-        <input id="inpCode" type="text" maxlength="4" placeholder="Kod" style="text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:3px;">
+        <input id="inpCode" type="text" maxlength="4" placeholder="Kod" style="text-transform:none;text-align:center;font-weight:800;letter-spacing:3px;">
         <button class="btn btn-sec btn-sm" id="btnJoin" type="button">Katıl</button>
       </div>
       <div id="roomInfo" style="display:none;margin-top:10px;">
         <div class="code-box" id="roomCodeTxt">----</div>
-        <div style="font-size:12px;color:var(--muted);text-align:center;" id="roomPlayersTxt">Bağlı oyuncular: 1</div>
+        <div style="font-size:12px;color:var(--m-soft);text-align:center;" id="roomPlayersTxt">Bağlı oyuncular: 1</div>
       </div>
       <div class="err" id="lobbyErr"></div>
     </div>
 
     <div class="card" id="roomScoresCard" style="display:none;">
-      <h2>🏆 Canlı Oda Skor Tablosu</h2>
+      <h2>Canlı Oda Skor Tablosu</h2>
       <div id="roomScoresList"></div>
     </div>
 
     <div class="card" id="savedCard" style="display:none;">
-      <h2>🎧 Kayıtlarım (Tekrar Dinle)</h2>
+      <h2>Kayıtlarım (Tekrar Dinle)</h2>
       <div id="savedList"></div>
     </div>
   </section>
@@ -304,7 +310,7 @@ textarea{min-height:84px; resize:vertical; line-height:1.45;}
       <div class="stage-head">
         <div style="min-width:0">
           <div style="font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="stSongTitle">Şarkı</div>
-          <div style="font-size:12px;color:var(--muted);" id="stSinger">Oyuncu sahnede</div>
+          <div style="font-size:12px;color:var(--m-soft);" id="stSinger">Oyuncu sahnede</div>
         </div>
         <div class="rec-pill" id="recPill"><span class="dot"></span><span id="recTimer">00:00</span></div>
       </div>
@@ -312,14 +318,14 @@ textarea{min-height:84px; resize:vertical; line-height:1.45;}
       <!-- SHARED IN-STAGE BACKING TRACK & CHORD DECK -->
       <div class="backing-stage" id="backingStage">
         <div class="bk-head">
-          <span class="bk-title">🎹 Canlı Altyapı &amp; Akorlar · <span id="bpmLabel">96 BPM</span></span>
+          <span class="bk-title">Canlı Altyapı &amp; Akorlar · <span id="bpmLabel">96 BPM</span></span>
           <div class="beat-dots" id="beatDots">
             <span class="bdot"></span><span class="bdot"></span><span class="bdot"></span><span class="bdot"></span>
           </div>
         </div>
         <div class="chord-pills" id="chordPills"></div>
         <div class="bk-controls">
-          <button class="pill-mini" id="btnBeat" type="button">🎵 Altyapı: Kapalı</button>
+          <button class="pill-mini" id="btnBeat" type="button">Altyapı: Kapalı</button>
           <div class="trans-grp" id="transGrp">
             <span>Ton:</span>
             <button class="tp-btn" data-tr="-2" type="button">-2</button>
@@ -360,7 +366,7 @@ textarea{min-height:84px; resize:vertical; line-height:1.45;}
       </div>
 
       <div class="row" style="margin-top:10px;">
-        <button class="btn btn-pink" id="btnRecToggle" type="button">🔴 Kayda Başla &amp; Söyle</button>
+        <button class="btn btn-pink" id="btnRecToggle" type="button">Kayda Başla &amp; Söyle</button>
         <button class="btn btn-green" id="btnFinish" type="button" disabled>✓ Bitir &amp; Yorumla</button>
       </div>
       <button class="btn btn-sec" id="btnBackLobby" type="button">← Şarkı Değiştir</button>
@@ -371,7 +377,7 @@ textarea{min-height:84px; resize:vertical; line-height:1.45;}
   <!-- SCREEN 3: AI OBJECTIVE JURY & PLAYBACK -->
   <section class="screen" id="scrResult">
     <div class="card">
-      <h2>🤖 Objektif Yapay Zeka Jürisi</h2>
+      <h2>Objektif Yapay Zeka Jürisi</h2>
       <div class="ai-hero">
         <div class="ai-score" id="resScore">0</div>
         <div class="ai-grade" id="resGrade">Değerlendirme</div>
@@ -381,25 +387,25 @@ textarea{min-height:84px; resize:vertical; line-height:1.45;}
 
       <div class="metric">
         <div class="metric-head"><span>Perde / Ton İstikrarı</span><span id="mPitchVal">0/100</span></div>
-        <div class="mbar"><span id="mPitchBar" style="width:0%;background:var(--cyan);"></span></div>
+        <div class="mbar"><span id="mPitchBar" style="width:0%;background:var(--t-cyan-fill);"></span></div>
       </div>
       <div class="metric">
         <div class="metric-head"><span>Ses Gücü &amp; Netlik</span><span id="mVolVal">0/100</span></div>
-        <div class="mbar"><span id="mVolBar" style="width:0%;background:var(--gold);"></span></div>
+        <div class="mbar"><span id="mVolBar" style="width:0%;background:var(--t-gold-fill);"></span></div>
       </div>
       <div class="metric">
         <div class="metric-head"><span>Ritim &amp; Dinamik Akış</span><span id="mRhythmVal">0/100</span></div>
-        <div class="mbar"><span id="mRhythmBar" style="width:0%;background:var(--pink);"></span></div>
+        <div class="mbar"><span id="mRhythmBar" style="width:0%;background:var(--t-pink-fill);"></span></div>
       </div>
       <div class="metric">
         <div class="metric-head"><span>Nefes &amp; Aktif Söyleme</span><span id="mBreathVal">0/100</span></div>
-        <div class="mbar"><span id="mBreathBar" style="width:0%;background:var(--green);"></span></div>
+        <div class="mbar"><span id="mBreathBar" style="width:0%;background:var(--t-green-fill);"></span></div>
       </div>
 
       <div id="latestAudioBox" style="margin-top:14px;"></div>
 
       <div id="resRoomBoard" style="display:none;margin-top:12px;">
-        <h2 style="font-size:15px;margin-bottom:4px;">🏆 Canlı Oda Sıralaması</h2>
+        <h2 style="font-size:15px;margin-bottom:4px;">Canlı Oda Sıralaması</h2>
         <div id="resRoomScoresList"></div>
       </div>
 
@@ -415,7 +421,7 @@ textarea{min-height:84px; resize:vertical; line-height:1.45;}
 <div class="modal-bg" id="helpModal">
   <div class="card" style="max-width:400px;width:100%;">
     <h2>Karaoke Nasıl Çalışır?</h2>
-    <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:12px;">
+    <p style="font-size:13px;color:var(--m-soft);line-height:1.55;margin-bottom:12px;">
       1. <b>76 gerçek sanatçılı</b> listeden (Semicenk, Ati242, Tutamıyorum Zamanı, Son Arzum, Repertuarım popüler akorlar...) bir şarkı seç.<br><br>
       2. Sahneye çıktığında <b>canlı akorlu dahili altyapı</b> ve <b>ton/transpoze (-2/+2)</b> yarışmanın içinde herkesle paylaşılır; istersen YouTube karaoke linkini sahne içi oynatıcıya yükleyince odadaki herkeste aynı anda açılır.<br><br>
       3. <b>Kayda Başla &amp; Söyle</b> ile mikrofon kaydı başlar; bitirince Yapay Zeka Jürisi sesini objektif olarak analiz edip oda skor tablosuna yazar.
@@ -700,7 +706,7 @@ function stopBacking() {
   bkOn = false;
   if (bkInt) { clearInterval(bkInt); bkInt = null; }
   const b = document.getElementById("btnBeat");
-  if (b) { b.classList.remove("bk-on"); b.textContent = "🎵 Altyapı: Kapalı"; }
+  if (b) { b.classList.remove("bk-on"); b.textContent = "Altyapı: Kapalı"; }
   setBeatDot(-1);
   renderChordDeck(-1);
 }
@@ -777,7 +783,7 @@ function startBacking() {
   stopBacking();
   bkOn = true;
   const b = document.getElementById("btnBeat");
-  if (b) { b.classList.add("bk-on"); b.textContent = "🎵 Altyapı: Açık"; }
+  if (b) { b.classList.add("bk-on"); b.textContent = "Altyapı: Açık"; }
   if (!bkCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) bkCtx = new AC(); }
   if (bkCtx && bkCtx.state === "suspended") bkCtx.resume();
   bkStep = 0;
@@ -949,7 +955,7 @@ async function startRecording() {
 
   document.getElementById("recPill").classList.add("live");
   document.getElementById("micStatus").textContent = "Kaydediliyor ve analiz ediliyor...";
-  document.getElementById("btnRecToggle").textContent = "⏸ Kaydı Duraklat";
+  document.getElementById("btnRecToggle").textContent = "Kaydı Duraklat";
   document.getElementById("btnFinish").disabled = false;
 
   timerInt = setInterval(() => {
@@ -1094,7 +1100,7 @@ function renderRoomScores() {
   }
   const html = roomScores.map((s, i) => {
     const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "#" + (i + 1);
-    return `<div class="score-row"><span>${medal} ${s.singer} — <small style="color:var(--muted)">${s.song}</small></span><b>${s.score}/100</b></div>`;
+    return `<div class="score-row"><span>${medal} ${s.singer} — <small style="color:var(--m-soft)">${s.song}</small></span><b>${s.score}/100</b></div>`;
   }).join("");
   if (lobbyCard && lobbyList) { lobbyCard.style.display = "block"; lobbyList.innerHTML = html; }
   if (resBoard && resList) { resBoard.style.display = "block"; resList.innerHTML = html; }
@@ -1119,8 +1125,8 @@ function showResults(rep, audioUrl, mime) {
   const box = document.getElementById("latestAudioBox"); box.innerHTML = "";
   const wrap = document.createElement("div"); wrap.className = "rec-item";
   const top = document.createElement("div"); top.className = "rec-item-top";
-  const lbl = document.createElement("strong"); lbl.style.fontSize = "13px"; lbl.textContent = "🎧 Kendi Kaydını Dinle";
-  const dl = document.createElement("a"); dl.className = "dl-link"; dl.href = audioUrl; dl.download = "babavance-karaoke." + ext; dl.textContent = "⬇ İndir";
+  const lbl = document.createElement("strong"); lbl.style.fontSize = "13px"; lbl.textContent = "Kendi Kaydını Dinle";
+  const dl = document.createElement("a"); dl.className = "dl-link"; dl.href = audioUrl; dl.download = "babavance-karaoke." + ext; dl.textContent = "İndir";
   top.append(lbl, dl);
   const audio = document.createElement("audio"); audio.controls = true; audio.src = audioUrl;
   wrap.append(top, audio); box.appendChild(wrap);
@@ -1137,7 +1143,7 @@ function renderSavedRecordings() {
     const item = document.createElement("div"); item.className = "rec-item";
     const top = document.createElement("div"); top.className = "rec-item-top";
     const info = document.createElement("div"); info.style.fontSize = "12.5px"; info.style.fontWeight = "700"; info.textContent = r.title + " · " + r.score + "/100";
-    const dl = document.createElement("a"); dl.className = "dl-link"; dl.href = r.url; dl.download = "karaoke-" + r.score + "." + r.ext; dl.textContent = "⬇ İndir";
+    const dl = document.createElement("a"); dl.className = "dl-link"; dl.href = r.url; dl.download = "karaoke-" + r.score + "." + r.ext; dl.textContent = "İndir";
     top.append(info, dl);
     const audio = document.createElement("audio"); audio.controls = true; audio.src = r.url;
     item.append(top, audio); list.appendChild(item);
@@ -1155,7 +1161,7 @@ function enterStage(fromSync) {
   document.getElementById("recTimer").textContent = "00:00";
   document.getElementById("micStatus").textContent = "Mikrofon hazır — kayda başla!";
   document.getElementById("noteBadge").textContent = "—";
-  document.getElementById("btnRecToggle").textContent = "🔴 Kayda Başla & Söyle";
+  document.getElementById("btnRecToggle").textContent = "Kayda Başla & Söyle";
   document.getElementById("btnFinish").disabled = true;
   document.getElementById("stageErr").textContent = "";
 
@@ -1209,7 +1215,7 @@ document.getElementById("btnRecToggle").onclick = () => {
     if (isPaused) { totalPausedMs += Date.now() - pausedAt; isPaused = false; }
     mediaRecorder.resume(); if (autoLine) startLineAutoAdvance();
     document.getElementById("recPill").classList.add("live");
-    document.getElementById("btnRecToggle").textContent = "⏸ Kaydı Duraklat";
+    document.getElementById("btnRecToggle").textContent = "Kaydı Duraklat";
     document.getElementById("micStatus").textContent = "Kaydediliyor ve analiz ediliyor...";
   }
 };

@@ -7,95 +7,98 @@
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 :root{
-  --bg0:#0b1220; --card:#152036; --line:rgba(255,255,255,.13);
-  --txt:#f8fafc; --muted:#94a3b8; --cyan:#22d3ee; --pink:#f43f5e; --gold:#fbbf24; --ok:#22c55e;
+  --bg0:var(--m-bg); --card:var(--m-card); --line:var(--m-edge);
+  --txt:var(--m-ink); --muted:var(--m-soft); --cyan:var(--t-cyan); --pink:var(--t-red); --gold:var(--t-gold); --ok:var(--t-green);
 }
 *{box-sizing:border-box; margin:0; padding:0;}
 body{
-  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
-  background:radial-gradient(ellipse at 50% 0%, #1e2d4f, var(--bg0) 70%);
-  color:var(--txt); min-height:100vh; display:flex; flex-direction:column; align-items:center;
+  font-family:var(--m-f);
+  background:var(--m-bg);
+  color:var(--m-ink); min-height:100vh; display:flex; flex-direction:column; align-items:center;
   padding:10px 12px 26px;
 }
 .topbar{width:100%; max-width:740px; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;}
-.back{text-decoration:none; color:var(--txt); background:rgba(255,255,255,.08); border:1px solid var(--line); padding:7px 12px; border-radius:10px; font-size:13px; font-weight:700;}
+.back{text-decoration:none; color:var(--m-ink); background:var(--m-card); border:1px solid var(--m-edge); padding:7px 12px; border-radius:10px; font-size:13px; font-weight:700;}
 .brand{font-weight:900; font-size:17px;}
 .topbtns{display:flex; gap:6px;}
-.iconbtn{background:rgba(255,255,255,.08); border:1px solid var(--line); color:var(--txt); width:36px; height:36px; border-radius:10px; cursor:pointer; font-size:16px; display:grid; place-items:center;}
+.iconbtn{background:var(--m-card); border:1px solid var(--m-edge); color:var(--m-ink); width:36px; height:36px; border-radius:10px; cursor:pointer; font-size:16px; display:grid; place-items:center;}
 #app{width:100%; max-width:740px;}
-.card{background:linear-gradient(180deg, rgba(24,35,60,.96), rgba(14,22,38,.98)); border:1px solid var(--line); border-radius:20px; padding:18px; box-shadow:0 16px 40px rgba(0,0,0,.5);}
+.card{background:var(--m-card); border:1px solid var(--m-edge); border-radius:20px; padding:18px; box-shadow:none;}
 h1{font-size:24px; font-weight:900; margin-bottom:6px;}
 h2{font-size:18px; font-weight:800; margin-bottom:8px;}
-p{color:var(--muted); font-size:14px; line-height:1.5;}
+p{color:var(--m-soft); font-size:14px; line-height:1.5;}
 .field{margin:12px 0;}
-.field label{display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase;}
-input[type=text]{width:100%; padding:11px 13px; border-radius:11px; border:1px solid var(--line); background:rgba(0,0,0,.35); color:var(--txt); font-size:15px; outline:none;}
+.field label{display:block; font-size:12px; font-weight:700; color:var(--m-soft); margin-bottom:5px; text-transform:none;}
+input[type=text]{width:100%; padding:11px 13px; border-radius:11px; border:1px solid var(--m-edge); background:var(--m-card); color:var(--m-ink); font-size:15px; outline:none;}
 .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
 .btn{
-  background:linear-gradient(135deg,#06b6d4,#3b82f6); color:#fff; border:none;
+  background:var(--t-cyan-fill); color:var(--t-cyan-on); border:none;
   padding:12px 16px; border-radius:14px; font-size:14px; font-weight:900; cursor:pointer;
-  box-shadow:0 5px 0 #1e3a8a; transition:transform .08s, box-shadow .08s; flex:1; min-width:120px; text-align:center;
+  box-shadow:0 5px 0 var(--m-shade); transition:transform .08s, box-shadow .08s; flex:1; min-width:120px; text-align:center;
 }
-.btn:active{transform:translateY(3px); box-shadow:0 2px 0 #1e3a8a;}
-.btn.sec{background:#1e293b; color:var(--txt); border:1px solid var(--line); box-shadow:0 4px 0 #0f172a;}
-.btn.sec:active{transform:translateY(2px); box-shadow:0 2px 0 #0f172a;}
+.btn:active{transform:translateY(3px); box-shadow:0 2px 0 var(--m-shade);}
+.btn.sec{background:var(--m-card); color:var(--m-ink); border:1px solid var(--m-edge); box-shadow:0 4px 0 var(--m-shade);}
+.btn.sec:active{transform:translateY(2px); box-shadow:0 2px 0 var(--m-shade);}
 .btn.small{padding:8px 12px; font-size:12.5px; min-width:auto; flex:0 0 auto;}
-.codebox{display:flex; align-items:center; justify-content:space-between; gap:10px; background:rgba(0,0,0,.38); border:1px dashed var(--gold); border-radius:12px; padding:10px 14px; margin:10px 0;}
-.codeval{font-size:24px; font-weight:900; letter-spacing:.18em; color:var(--gold);}
+.codebox{display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--m-card); border:1px dashed var(--t-gold); border-radius:12px; padding:10px 14px; margin:10px 0;}
+.codeval{font-size:24px; font-weight:900; letter-spacing:.18em; color:var(--t-gold);}
 .plist{display:flex; flex-wrap:wrap; gap:7px; margin:10px 0;}
-.pchip{background:rgba(255,255,255,.08); border:1px solid var(--line); border-radius:999px; padding:5px 11px; font-size:12.5px; font-weight:700;}
-.pchip.done{border-color:var(--ok); color:#86efac;}
+.pchip{background:var(--m-card); border:1px solid var(--m-edge); border-radius:999px; padding:5px 11px; font-size:12.5px; font-weight:700;}
+.pchip.done{border-color:var(--t-green); color:var(--t-green);}
 
 .cat-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0;}
 @media(max-width:500px){.cat-grid{grid-template-columns:1fr;}}
 .cat-btn{
-  background:rgba(255,255,255,.06); border:1.5px solid var(--line); border-radius:14px;
-  padding:11px 12px; text-align:left; color:#fff; cursor:pointer; font-weight:800; font-size:13.5px;
+  background:var(--m-card); border:1.5px solid var(--m-edge); border-radius:14px;
+  padding:11px 12px; text-align:left; color:var(--m-ink); cursor:pointer; font-weight:800; font-size:13.5px;
   transition:all .14s;
 }
-.cat-btn:hover, .cat-btn.sel{border-color:var(--cyan); background:rgba(34,211,238,.14);}
+.cat-btn:hover, .cat-btn.sel{border-color:var(--t-cyan); background:color-mix(in srgb,var(--t-cyan) 14%,var(--m-card));}
 
 .mystery-box{
-  background:linear-gradient(135deg, rgba(244,63,94,.2), rgba(34,211,238,.18));
-  border:2px solid var(--gold); border-radius:18px; padding:18px; text-align:center; margin:10px 0 14px;
+  background:color-mix(in srgb,var(--t-red) 14%,var(--m-card));
+  border:2px solid var(--t-gold); border-radius:18px; padding:18px; text-align:center; margin:10px 0 14px;
 }
-.mystery-step{font-size:11.5px; font-weight:900; color:var(--gold); letter-spacing:.08em; text-transform:uppercase; margin-bottom:6px;}
-.mystery-item{font-size:26px; font-weight:900; color:#fff;}
+.mystery-step{font-size:11.5px; font-weight:900; color:var(--t-gold); letter-spacing:.08em; text-transform:none; margin-bottom:6px;}
+.mystery-item{font-size:26px; font-weight:900; color:var(--m-ink);}
 
 .slots{display:flex; flex-direction:column; gap:8px; margin:12px 0;}
 .slot{
-  display:flex; align-items:center; gap:12px; background:rgba(0,0,0,.35);
-  border:1.5px dashed rgba(255,255,255,.22); border-radius:14px; padding:12px 14px;
+  display:flex; align-items:center; gap:12px; background:var(--m-card);
+  border:1.5px dashed var(--m-edge); border-radius:14px; padding:12px 14px;
   cursor:pointer; transition:all .14s;
 }
-.slot:hover:not(.filled){border-color:var(--gold); background:rgba(251,191,36,.12); transform:translateX(3px);}
-.slot.filled{border-style:solid; border-color:rgba(34,211,238,.45); background:rgba(34,211,238,.1); cursor:default;}
+.slot:hover:not(.filled){border-color:var(--t-gold); background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card)); transform:translateX(3px);}
+.slot.filled{border-style:solid; border-color:var(--t-cyan); background:color-mix(in srgb,var(--t-cyan) 14%,var(--m-card)); cursor:default;}
 .slot-num{
   width:34px; height:34px; border-radius:10px; display:grid; place-items:center; font-weight:900; font-size:16px;
-  background:linear-gradient(135deg,#fbbf24,#f97316); color:#1a0e04; flex-shrink:0;
+  background:var(--t-gold-fill); color:var(--t-gold-on); flex-shrink:0;
 }
-.slot-num.s2{background:linear-gradient(135deg,#e2e8f0,#94a3b8);}
-.slot-num.s3{background:linear-gradient(135deg,#d97706,#92400e); color:#fff;}
-.slot-num.s4, .slot-num.s5{background:rgba(255,255,255,.12); color:#cbd5e1;}
-.slot-val{font-size:15.5px; font-weight:800; color:#fff;}
-.slot-empty{font-size:13.5px; color:var(--muted); font-style:italic;}
+.slot-num.s2{background:var(--m-card);}
+.slot-num.s3{background:var(--t-orange-fill); color:var(--t-orange-on);}
+.slot-num.s4, .slot-num.s5{background:var(--m-card); color:var(--m-soft);}
+.slot-val{font-size:15.5px; font-weight:800; color:var(--m-ink);}
+.slot-empty{font-size:13.5px; color:var(--m-soft); font-style:italic;}
 
 .compare-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin:12px 0;}
-.comp-card{background:rgba(0,0,0,.34); border:1px solid var(--line); border-radius:14px; padding:12px;}
-.comp-card h3{font-size:14px; color:var(--gold); margin-bottom:8px;}
-.comp-row{display:flex; gap:8px; font-size:13px; padding:4px 0; border-bottom:1px solid rgba(255,255,255,.06);}
+.comp-card{background:var(--m-card); border:1px solid var(--m-edge); border-radius:14px; padding:12px;}
+.comp-card h3{font-size:14px; color:var(--t-gold); margin-bottom:8px;}
+.comp-row{display:flex; gap:8px; font-size:13px; padding:4px 0; border-bottom:1px solid var(--m-edge);}
 
-.modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.74); display:none; place-items:center; z-index:100; padding:16px;}
+.modal-bg{position:fixed; inset:0; background:var(--m-back); display:none; place-items:center; z-index:100; padding:16px;}
 .modal-bg.open{display:grid;}
-.modal{background:#152036; border:1px solid var(--line); border-radius:18px; max-width:460px; width:100%; padding:18px;}
-.modal ul{margin:10px 0 14px 18px; color:var(--muted); font-size:14px; line-height:1.6;}
-.toast{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#111; border:1px solid var(--gold); color:#fff; padding:9px 16px; border-radius:999px; font-size:13px; font-weight:700; z-index:120; display:none;}
+.modal{background:var(--m-card); border:1px solid var(--m-edge); border-radius:18px; max-width:460px; width:100%; padding:18px;}
+.modal ul{margin:10px 0 14px 18px; color:var(--m-soft); font-size:14px; line-height:1.6;}
+.toast{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--m-card); border:1px solid var(--t-gold); color:var(--m-ink); padding:9px 16px; border-radius:999px; font-size:13px; font-weight:700; z-index:120; display:none;}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <div class="topbar">
   <a class="back" href="index.html">← Oyunlar</a>
-  <div class="brand">🙈 Kör Sıralama</div>
+  <div class="brand">Kör Sıralama</div>
   <div class="topbtns">
     <button class="iconbtn" id="btnMute" title="Ses">🔊</button>
     <button class="iconbtn" id="btnRules" title="Kurallar">?</button>
@@ -106,7 +109,7 @@ input[type=text]{width:100%; padding:11px 13px; border-radius:11px; border:1px s
 
 <div class="modal-bg" id="rulesModal">
   <div class="modal">
-    <h2>🙈 Kör Sıralama Nasıl Oynanır?</h2>
+    <h2>Kör Sıralama Nasıl Oynanır?</h2>
     <ul>
       <li>Seçilen kategoriden 5 şey <b>sırayla tek tek</b> karşına çıkar — sonraki ne gelecek bilmezsin!</li>
       <li>Her geleni <b>1 (En İyi)</b> ile <b>5 (En Kötü)</b> arasındaki boş bir sıraya anında kilitlemen gerekir. Yer değiştirmek yok!</li>
@@ -291,19 +294,19 @@ function render() {
   if (mode === "lobby") {
     app.innerHTML = `
       <div class="card">
-        <h1>🙈 Kör Sıralama</h1>
+        <h1>Kör Sıralama</h1>
         <p>5 rastgele item tek tek gelir — sonraki ne olacak bilmeden 1'den 5'e sırala! Sonunda kimin sıralaması efsane, kimin sıralaması linçlik görelim.</p>
         <div class="field"><label>Oyuncu Adın</label><input type="text" id="inpName" maxlength="16" placeholder="Örn: Tahasonn" value="${esc(myName)}" /></div>
-        <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:4px;">KATEGORİ SEÇ</div>
+        <div style="font-size:12px;font-weight:800;color:var(--m-soft);margin-bottom:4px;">Kategori seç</div>
         <div class="cat-grid">
           ${Object.entries(CATEGORIES).map(([k, v]) => `<button class="cat-btn ${selectedCat === k ? "sel" : ""}" data-k="${k}">${esc(v.label)}</button>`).join("")}
         </div>
         <div class="row" style="margin-bottom:10px;">
-          <button class="btn" id="btnSolo">🤖 Tek Kişi (Botlarla Karşılaştır)</button>
-          <button class="btn sec" id="btnHost">🌐 Arkadaşlarla Oda Kur</button>
+          <button class="btn" id="btnSolo">Tek Kişi (Botlarla Karşılaştır)</button>
+          <button class="btn sec" id="btnHost">Arkadaşlarla Oda Kur</button>
         </div>
         <div class="row">
-          <input type="text" id="inpCode" maxlength="6" placeholder="Oda Kodu" value="${esc(joinCode)}" style="flex:1;text-transform:uppercase;" />
+          <input type="text" id="inpCode" maxlength="6" placeholder="Oda Kodu" value="${esc(joinCode)}" style="flex:1;text-transform:none;" />
           <button class="btn sec small" id="btnJoin">Katıl</button>
         </div>
       </div>`;
@@ -323,12 +326,12 @@ function render() {
     const r = Net.roster();
     app.innerHTML = `
       <div class="card">
-        <h2>🌐 Kör Sıralama Odası</h2>
-        <div class="codebox"><div><div style="font-size:11px;color:var(--muted);">ODA KODU</div><div class="codeval">${esc(Net.code())}</div></div><button class="btn small sec" id="btnCopy">📋 Kopyala</button></div>
+        <h2>Kör Sıralama Odası</h2>
+        <div class="codebox"><div><div style="font-size:11px;color:var(--m-soft);">Oda kodu</div><div class="codeval">${esc(Net.code())}</div></div><button class="btn small sec" id="btnCopy">Kopyala</button></div>
         <div class="plist">${r.map(p => `<div class="pchip">${p.host ? "👑 " : ""}${esc(p.name)}</div>`).join("")}</div>
         ${Net.isHost() ? `<div class="cat-grid">${Object.entries(CATEGORIES).map(([k, v]) => `<button class="cat-btn ${selectedCat === k ? "sel" : ""}" data-k="${k}">${esc(v.label)}</button>`).join("")}</div>` : ""}
         <div class="row">
-          ${Net.isHost() ? `<button class="btn" id="btnStart">🙈 Başlat (${r.length} Kişi)</button>` : `<p>Ev sahibi bekleniyor...</p>`}
+          ${Net.isHost() ? `<button class="btn" id="btnStart">Başlat (${r.length} Kişi)</button>` : `<p>Ev sahibi bekleniyor...</p>`}
           <button class="btn sec small" id="btnLeave">Çık</button>
         </div>
       </div>`;
@@ -372,19 +375,19 @@ function render() {
   // Reveal Comparison
   app.innerHTML = `
     <div class="card">
-      <h2>👀 Sıralamalar Açıldı! (${esc(S.catLabel)})</h2>
+      <h2>Sıralamalar Açıldı! (${esc(S.catLabel)})</h2>
       <p style="margin-bottom:10px;">Bakalım kimin 1 numarası efsane, kimin listesi linç yiyecek!</p>
       <div class="compare-grid">
         ${S.players.map(p => {
           const b = S.boards[p.id] || [];
           return `<div class="comp-card">
             <h3>${p.bot ? "🤖 " : "👤 "}${esc(p.name)}</h3>
-            ${b.map((it, i) => `<div class="comp-row"><b style="color:var(--gold);">#${i + 1}</b><span>${esc(it)}</span></div>`).join("")}
+            ${b.map((it, i) => `<div class="comp-row"><b style="color:var(--t-gold);">#${i + 1}</b><span>${esc(it)}</span></div>`).join("")}
           </div>`;
         }).join("")}
       </div>
       <div class="row" style="margin-top:12px;">
-        ${(soloMode || Net.isHost()) ? `<button class="btn" id="btnNextCat">🔄 Yeni Kategoriyle Oyna</button>` : ""}
+        ${(soloMode || Net.isHost()) ? `<button class="btn" id="btnNextCat">Yeni Kategoriyle Oyna</button>` : ""}
         <button class="btn sec" id="btnExit">← Lobiye Dön</button>
       </div>
     </div>`;

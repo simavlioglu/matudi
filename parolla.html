@@ -7,31 +7,31 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0b1120; --surface:#131c33; --card:#1b2847; --border:rgba(255,255,255,.13);
-  --text:#f8fafc; --muted:#94a3b8; --blue:#3b82f6; --green:#22c55e; --red:#ef4444; --gold:#f59e0b;
+  --bg:var(--m-bg); --surface:var(--m-card); --card:var(--m-card); --border:var(--m-edge);
+  --text:var(--m-ink); --muted:var(--m-soft); --blue:var(--t-blue); --green:var(--t-green); --red:var(--t-red); --gold:var(--t-gold);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#162447,#090e1a);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif}
+html,body{min-height:100%;background:var(--m-bg);color:var(--m-ink);font-family:var(--m-f)}
 .app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:10px 14px max(16px,env(safe-area-inset-bottom))}
 
 /* Top */
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .ibtn{
-  width:40px;height:40px;border-radius:13px;background:var(--surface);border:1px solid var(--border);
-  color:#fff;font-size:17px;display:grid;place-items:center;cursor:pointer;text-decoration:none;flex-shrink:0;
+  width:40px;height:40px;border-radius:13px;background:var(--m-card);border:1px solid var(--m-edge);
+  color:var(--m-ink);font-size:17px;display:grid;place-items:center;cursor:pointer;text-decoration:none;flex-shrink:0;
 }
-.title{font-family:'Fredoka',sans-serif;font-size:22px;letter-spacing:.5px}
-.title span{color:var(--gold)}
+.title{font-family:var(--m-fb);font-size:22px;letter-spacing:.5px}
+.title span{color:var(--t-gold)}
 
 /* Stats Row */
 .stats{display:flex;justify-content:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .stat-pill{
-  padding:5px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);
+  padding:5px 12px;border-radius:999px;background:var(--m-card);border:1px solid var(--m-edge);
   font-size:12px;font-weight:800;display:flex;align-items:center;gap:5px;
 }
-.stat-pill.time{border-color:rgba(245,158,11,.5);color:var(--gold)}
-.stat-pill.ok{border-color:rgba(34,197,94,.45);color:#86efac}
-.stat-pill.bad{border-color:rgba(239,68,68,.45);color:#fca5a5}
+.stat-pill.time{border-color:var(--t-gold);color:var(--t-gold)}
+.stat-pill.ok{border-color:var(--t-green);color:var(--t-green)}
+.stat-pill.bad{border-color:var(--t-red);color:var(--t-red)}
 
 /* Alphabet Wheel (Harf Çarkı Signature!) */
 .wheel-wrap{
@@ -39,92 +39,95 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#162447,#0
 }
 .letter-orb{
   position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
-  background:linear-gradient(135deg,#1e3a8a,#1d4ed8);border:2px solid rgba(255,255,255,.35);
-  color:#fff;font-family:'Fredoka',sans-serif;font-size:13.5px;font-weight:700;
+  background:var(--t-blue-fill);border:2px solid var(--m-edge);
+  color:var(--t-blue-on);font-family:var(--m-fb);font-size:13.5px;font-weight:700;
   display:grid;place-items:center;transition:transform .2s, background .2s, box-shadow .2s;
 }
 .letter-orb.active{
-  transform:scale(1.38);background:linear-gradient(135deg,#38bdf8,#2563eb);
-  border-color:#fff;box-shadow:0 0 18px rgba(56,189,248,.85);z-index:5;
+  transform:scale(1.38);background:var(--t-cyan-fill);
+  border-color:var(--m-edge);box-shadow:none;z-index:5;
 }
-.letter-orb.ok{background:linear-gradient(135deg,#22c55e,#15803d);border-color:#bbf7d0}
-.letter-orb.bad{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:#fecaca}
-.letter-orb.pass{background:linear-gradient(135deg,#f59e0b,#d97706);border-color:#fef08a;color:#111827}
+.letter-orb.ok{background:var(--t-green-fill);border-color:var(--m-edge)}
+.letter-orb.bad{background:var(--t-red-fill);border-color:var(--m-edge)}
+.letter-orb.pass{background:var(--t-gold-fill);border-color:var(--t-gold);color:var(--t-gold-on)}
 
 /* Center Big Active Letter & Timer */
 .wheel-center{
-  position:absolute;inset:54px;border-radius:50%;background:rgba(19,28,51,.9);
-  border:2px solid rgba(255,255,255,.12);display:flex;flex-direction:column;
+  position:absolute;inset:54px;border-radius:50%;background:var(--m-card);
+  border:2px solid var(--m-edge);display:flex;flex-direction:column;
   align-items:center;justify-content:center;text-align:center;padding:12px;
-  box-shadow:inset 0 0 30px rgba(0,0,0,.45);
+  box-shadow:none;
 }
-.big-letter{font-family:'Fredoka',sans-serif;font-size:58px;line-height:1;color:var(--gold);text-shadow:0 4px 16px rgba(245,158,11,.4)}
-.big-sub{font-size:11px;font-weight:800;color:var(--muted);margin-top:2px}
+.big-letter{font-family:var(--m-fb);font-size:58px;line-height:1;color:var(--t-gold);text-shadow:none}
+.big-sub{font-size:11px;font-weight:800;color:var(--m-soft);margin-top:2px}
 .feedback-msg{font-size:12px;font-weight:800;margin-top:6px;min-height:16px}
 
 /* Question Box */
 .q-card{
-  background:var(--surface);border:1.5px solid rgba(56,189,248,.35);border-radius:20px;
+  background:var(--m-card);border:1.5px solid var(--t-cyan);border-radius:20px;
   padding:14px 16px;margin-bottom:10px;text-align:center;min-height:84px;
   display:flex;flex-direction:column;justify-content:center;
 }
-.q-cat{font-size:10.5px;font-weight:800;color:#38bdf8;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+.q-cat{font-size:10.5px;font-weight:800;color:var(--t-cyan);letter-spacing:.5px;text-transform:none;margin-bottom:4px}
 .q-text{font-size:15px;font-weight:700;line-height:1.4}
 
 /* Answer Input Form */
 .ans-form{display:flex;gap:8px;margin-bottom:8px}
 .ans-input{
-  flex:1;padding:13px 14px;border-radius:16px;background:var(--card);border:1.5px solid var(--border);
-  color:#fff;font-family:inherit;font-size:16px;font-weight:700;outline:none;
+  flex:1;padding:13px 14px;border-radius:16px;background:var(--m-card);border:1.5px solid var(--m-edge);
+  color:var(--m-ink);font-family:inherit;font-size:16px;font-weight:700;outline:none;
 }
-.ans-input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.2)}
+.ans-input:focus{border-color:var(--t-cyan);box-shadow:0 0 0 3px var(--m-edge)}
 .btn{
-  padding:12px 16px;border-radius:15px;border:none;font-family:'Fredoka',sans-serif;
-  font-size:15px;font-weight:700;color:#fff;cursor:pointer;white-space:nowrap;
+  padding:12px 16px;border-radius:15px;border:none;font-family:var(--m-fb);
+  font-size:15px;font-weight:700;color:var(--m-ink);cursor:pointer;white-space:nowrap;
 }
 .btn:active{transform:scale(.95)}
-.btn.send{background:linear-gradient(135deg,#22c55e,#16a34a)}
-.btn.pass{background:linear-gradient(135deg,#f59e0b,#d97706);color:#111827;width:100%}
-.btn.sec{background:var(--card);border:1px solid var(--border)}
+.btn.send{background:var(--t-green-fill)}
+.btn.pass{background:var(--t-gold-fill);color:var(--t-gold-on);width:100%}
+.btn.sec{background:var(--m-card);border:1px solid var(--m-edge)}
 
 /* Pack Picker & End Modal */
 .modal-bg{
-  position:fixed;inset:0;z-index:50;background:rgba(7,11,22,.86);backdrop-filter:blur(6px);
+  position:fixed;inset:0;z-index:50;background:var(--m-back);backdrop-filter:none;
   display:none;align-items:center;justify-content:center;padding:18px;
 }
 .modal-bg.open{display:flex}
 .modal{
-  width:100%;max-width:370px;background:var(--surface);border:1.5px solid var(--border);
-  border-radius:24px;padding:20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6);
+  width:100%;max-width:370px;background:var(--m-card);border:1.5px solid var(--m-edge);
+  border-radius:24px;padding:20px;text-align:center;box-shadow:none;
 }
-.modal h2{font-family:'Fredoka',sans-serif;font-size:24px;color:var(--gold);margin-bottom:6px}
-.modal p{font-size:12.5px;color:#cbd5e1;line-height:1.5;margin-bottom:14px}
+.modal h2{font-family:var(--m-fb);font-size:24px;color:var(--t-gold);margin-bottom:6px}
+.modal p{font-size:12.5px;color:var(--m-soft);line-height:1.5;margin-bottom:14px}
 .pack-list{display:grid;gap:8px;margin-bottom:14px}
 .pack-btn{
-  padding:12px 14px;border-radius:16px;background:var(--card);border:1.5px solid var(--border);
-  color:#fff;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;
+  padding:12px 14px;border-radius:16px;background:var(--m-card);border:1.5px solid var(--m-edge);
+  color:var(--m-ink);text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;
 }
-.pack-btn:hover{border-color:#38bdf8}
+.pack-btn:hover{border-color:var(--t-cyan)}
 .pack-btn b{font-size:14px;display:block}
-.pack-btn span{font-size:11px;color:var(--muted)}
+.pack-btn span{font-size:11px;color:var(--m-soft)}
 .review-list{
-  max-height:190px;overflow-y:auto;text-align:left;background:#0b1120;border-radius:14px;
+  max-height:190px;overflow-y:auto;text-align:left;background:var(--m-card);border-radius:14px;
   padding:8px 10px;margin-bottom:14px;font-size:11.5px;display:flex;flex-direction:column;gap:5px;
 }
 
 
 #stage3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 .app{position:relative;z-index:2}
-html,body{background:#060a18 !important}
+html,body{background:var(--m-bg) !important}
 
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <canvas id="stage3d"></canvas>
 <div class="app">
   <div class="top">
     <a class="ibtn" href="index.html" title="Ana Sayfa">←</a>
-    <div class="title">🔤 PARO<span>LLA</span></div>
+    <div class="title">PARO<span>LLA</span></div>
     <button class="ibtn" id="btnMenu" title="Set Seç">⚙️</button>
   </div>
 
@@ -143,7 +146,7 @@ html,body{background:#060a18 !important}
   </div>
 
   <div class="q-card">
-    <div class="q-cat" id="qCat">GENEL KÜLTÜR</div>
+    <div class="q-cat" id="qCat">Genel kültür</div>
     <div class="q-text" id="qText">Set seçip başla!</div>
   </div>
 
@@ -151,13 +154,13 @@ html,body{background:#060a18 !important}
     <input class="ans-input" id="ansInput" placeholder="Cevabını yaz..." autocomplete="off">
     <button class="btn send" type="submit">Gönder</button>
   </form>
-  <button class="btn pass" id="btnPass">⏭️ PAS GEÇ (Sonra Tekrar Gelir)</button>
+  <button class="btn pass" id="btnPass">PAS GEÇ (Sonra Tekrar Gelir)</button>
 </div>
 
 <!-- Start / Pack Modal -->
 <div class="modal-bg open" id="packModal">
   <div class="modal">
-    <h2>🔤 Harf Çarkı</h2>
+    <h2>Harf Çarkı</h2>
     <p>A'dan Z'ye 26 harflik çarkı 180 saniyede tamamla! Bilemediğini <b>PAS</b> geç, çark dönünce tekrar karşına gelsin.</p>
     <div class="pack-list">
       <button class="pack-btn" data-pack="0">
@@ -179,12 +182,12 @@ html,body{background:#060a18 !important}
 <!-- End Modal -->
 <div class="modal-bg" id="endModal">
   <div class="modal">
-    <h2 id="endTitle">🏆 Yarışma Bitti!</h2>
+    <h2 id="endTitle">Yarışma Bitti!</h2>
     <p id="endSub"></p>
     <div class="review-list" id="reviewList"></div>
     <div style="display:flex;gap:8px">
-      <button class="btn send" id="btnAgain" style="flex:1">🔄 Tekrar Oyna</button>
-      <button class="btn sec" id="btnSwitchPack" style="flex:1">📚 Başka Set</button>
+      <button class="btn send" id="btnAgain" style="flex:1">Tekrar Oyna</button>
+      <button class="btn sec" id="btnSwitchPack" style="flex:1">Başka Set</button>
     </div>
   </div>
 </div>
@@ -453,7 +456,7 @@ html,body{background:#060a18 !important}
     statuses[curIdx] = 'pass';
     const fb = document.getElementById('fbMsg');
     fb.style.color = '#fde047';
-    fb.textContent = '⏭️ PAS GEÇİLDİ';
+    fb.textContent = 'Pas geçildi';
     sfx('pass');
     advance();
     document.getElementById('ansInput').focus();

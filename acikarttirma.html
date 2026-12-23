@@ -7,74 +7,74 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#120d1d; --surface:#1c152e; --card:#261d3d; --border:rgba(255,255,255,.12);
-  --text:#f8fafc; --muted:#c4b5fd; --gold:#fbbf24; --green:#22c55e; --red:#ef4444; --cyan:#38bdf8;
+  --bg:var(--m-bg); --surface:var(--m-card); --card:var(--m-card); --border:var(--m-edge);
+  --text:var(--m-ink); --muted:var(--m-soft); --gold:var(--t-gold); --green:var(--t-green); --red:var(--t-red); --cyan:var(--t-cyan);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif}
+html,body{min-height:100%;background:var(--m-bg);color:var(--m-ink);font-family:var(--m-f)}
 .app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:10px 14px max(16px,env(safe-area-inset-bottom))}
 
 /* Header */
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .ibtn{
-  width:40px;height:40px;border-radius:14px;background:var(--surface);border:1px solid var(--border);
-  color:#fff;font-size:17px;display:grid;place-items:center;cursor:pointer;text-decoration:none;flex-shrink:0;
+  width:40px;height:40px;border-radius:14px;background:var(--m-card);border:1px solid var(--m-edge);
+  color:var(--m-ink);font-size:17px;display:grid;place-items:center;cursor:pointer;text-decoration:none;flex-shrink:0;
 }
 .title-box{text-align:center;flex:1}
-.title-box h1{font-family:'Fredoka',sans-serif;font-size:21px;color:var(--gold)}
-.title-box p{font-size:11px;color:var(--muted);font-weight:700}
+.title-box h1{font-family:var(--m-fb);font-size:21px;color:var(--t-gold)}
+.title-box p{font-size:11px;color:var(--m-soft);font-weight:700}
 
 /* Wallet & Leaderboard Strip */
 .wallet-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
 .w-card{
-  background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:7px 9px;text-align:center;
+  background:var(--m-card);border:1px solid var(--m-edge);border-radius:14px;padding:7px 9px;text-align:center;
 }
-.w-lbl{font-size:9.5px;color:var(--muted);font-weight:700;text-transform:uppercase}
-.w-val{font-family:'Fredoka',sans-serif;font-size:16px;font-weight:700;margin-top:1px}
-.w-val.gold{color:var(--gold)}
-.w-val.green{color:var(--green)}
+.w-lbl{font-size:9.5px;color:var(--m-soft);font-weight:700;text-transform:none}
+.w-val{font-family:var(--m-fb);font-size:16px;font-weight:700;margin-top:1px}
+.w-val.gold{color:var(--t-gold)}
+.w-val.green{color:var(--t-green)}
 
 /* Stage Lot Card */
 .lot-card{
   position:relative;border-radius:24px;padding:18px 16px;text-align:center;
-  background:radial-gradient(circle at 50% 0%,rgba(251,191,36,.22),rgba(38,29,61,.95) 70%);
-  border:1.5px solid rgba(251,191,36,.35);margin-bottom:10px;
+  background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));
+  border:1.5px solid var(--t-gold);margin-bottom:10px;
 }
 .lot-tag{
-  display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(251,191,36,.18);
-  color:var(--gold);font-size:11px;font-weight:800;margin-bottom:8px;
+  display:inline-block;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card));
+  color:var(--t-gold);font-size:11px;font-weight:800;margin-bottom:8px;
 }
-.lot-emoji{font-size:58px;line-height:1;margin:4px 0 8px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.4))}
-.lot-name{font-family:'Fredoka',sans-serif;font-size:22px;line-height:1.15;margin-bottom:4px}
-.lot-desc{font-size:12px;color:#cbd5e1;line-height:1.4;margin-bottom:10px}
+.lot-emoji{font-size:58px;line-height:1;margin:4px 0 8px;filter:none}
+.lot-name{font-family:var(--m-fb);font-size:22px;line-height:1.15;margin-bottom:4px}
+.lot-desc{font-size:12px;color:var(--m-soft);line-height:1.4;margin-bottom:10px}
 .lot-hint{
-  display:inline-block;padding:5px 12px;border-radius:10px;background:rgba(56,189,248,.14);
-  border:1px solid rgba(56,189,248,.35);color:var(--cyan);font-size:11.5px;font-weight:800;
+  display:inline-block;padding:5px 12px;border-radius:10px;background:color-mix(in srgb,var(--t-cyan) 14%,var(--m-card));
+  border:1px solid var(--t-cyan);color:var(--t-cyan);font-size:11.5px;font-weight:800;
 }
 
 /* Live Price & Timer */
 .bid-panel{
-  background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:12px 14px;
+  background:var(--m-card);border:1px solid var(--m-edge);border-radius:20px;padding:12px 14px;
   margin-bottom:10px;
 }
 .bid-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.cur-price{font-family:'Fredoka',sans-serif;font-size:30px;color:var(--gold);line-height:1}
-.cur-leader{font-size:12px;font-weight:800;color:#e2e8f0;margin-top:2px}
+.cur-price{font-family:var(--m-fb);font-size:30px;color:var(--t-gold);line-height:1}
+.cur-leader{font-size:12px;font-weight:800;color:var(--m-ink);margin-top:2px}
 .timer-ring{
-  min-width:64px;padding:8px 12px;border-radius:16px;background:rgba(239,68,68,.18);
-  border:1.5px solid var(--red);text-align:center;
+  min-width:64px;padding:8px 12px;border-radius:16px;background:color-mix(in srgb,var(--t-red) 14%,var(--m-card));
+  border:1.5px solid var(--t-red);text-align:center;
 }
-.timer-ring.safe{background:rgba(34,197,94,.16);border-color:var(--green)}
-.timer-num{font-family:'Fredoka',sans-serif;font-size:24px;line-height:1}
+.timer-ring.safe{background:color-mix(in srgb,var(--t-green) 14%,var(--m-card));border-color:var(--t-green)}
+.timer-num{font-family:var(--m-fb);font-size:24px;line-height:1}
 .timer-sub{font-size:9px;font-weight:800;letter-spacing:.4px}
-.tbar{height:7px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
-.tbar-fill{height:100%;width:100%;background:linear-gradient(90deg,#22c55e,#fbbf24,#ef4444);transition:width .15s linear}
+.tbar{height:7px;border-radius:99px;background:var(--m-edge);overflow:hidden}
+.tbar-fill{height:100%;width:100%;background:var(--t-green-fill);transition:width .15s linear}
 
 /* Power-ups */
 .powers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
 .pbtn{
-  padding:8px 10px;border-radius:13px;background:var(--card);border:1px solid var(--border);
-  color:#fff;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;
+  padding:8px 10px;border-radius:13px;background:var(--m-card);border:1px solid var(--m-edge);
+  color:var(--m-ink);font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;
 }
 .pbtn:disabled{opacity:.35;pointer-events:none}
 .pbtn:active{transform:scale(.95)}
@@ -82,54 +82,57 @@ html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'Pl
 /* Bid Action Buttons */
 .bid-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
 .bbtn{
-  padding:13px 6px;border-radius:16px;border:none;font-family:'Fredoka',sans-serif;
-  font-size:16px;font-weight:700;color:#fff;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35);
+  padding:13px 6px;border-radius:16px;border:none;font-family:var(--m-fb);
+  font-size:16px;font-weight:700;color:var(--m-ink);cursor:pointer;box-shadow:none;
 }
 .bbtn:active{transform:scale(.94)}
 .bbtn:disabled{opacity:.35;pointer-events:none}
-.bbtn.b1{background:linear-gradient(135deg,#22c55e,#16a34a)}
-.bbtn.b2{background:linear-gradient(135deg,#f59e0b,#d97706)}
-.bbtn.b3{background:linear-gradient(135deg,#ec4899,#be123c)}
+.bbtn.b1{background:var(--t-green-fill);color:var(--t-green-on)!important}
+.bbtn.b2{background:var(--t-gold-fill);color:var(--t-gold-on)!important}
+.bbtn.b3{background:var(--t-pink-fill);color:var(--t-pink-on)!important}
 
 /* Live Auction Feed */
 .feed{
-  flex:1;min-height:92px;max-height:130px;overflow-y:auto;background:rgba(0,0,0,.24);
-  border-radius:14px;padding:8px 10px;border:1px solid var(--border);font-size:11.5px;
+  flex:1;min-height:92px;max-height:130px;overflow-y:auto;background:var(--m-card);
+  border-radius:14px;padding:8px 10px;border:1px solid var(--m-edge);font-size:11.5px;
   display:flex;flex-direction:column;gap:4px;
 }
-.f-item{display:flex;justify-content:space-between;color:#cbd5e1}
-.f-item.me{color:var(--gold);font-weight:800}
+.f-item{display:flex;justify-content:space-between;color:var(--m-soft)}
+.f-item.me{color:var(--t-gold);font-weight:800}
 
 /* Modal */
 .modal-bg{
-  position:fixed;inset:0;z-index:50;background:rgba(8,5,16,.84);backdrop-filter:blur(6px);
+  position:fixed;inset:0;z-index:50;background:var(--m-back);backdrop-filter:none;
   display:none;align-items:center;justify-content:center;padding:18px;
 }
 .modal-bg.open{display:flex}
 .modal{
-  width:100%;max-width:360px;background:var(--surface);border:1.5px solid rgba(251,191,36,.4);
-  border-radius:24px;padding:20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.65);
+  width:100%;max-width:360px;background:var(--m-card);border:1.5px solid var(--t-gold);
+  border-radius:24px;padding:20px;text-align:center;box-shadow:none;
 }
-.modal h2{font-family:'Fredoka',sans-serif;font-size:24px;color:var(--gold);margin-bottom:6px}
-.modal p{font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:14px}
+.modal h2{font-family:var(--m-fb);font-size:24px;color:var(--t-gold);margin-bottom:6px}
+.modal p{font-size:13px;color:var(--m-soft);line-height:1.5;margin-bottom:14px}
 .score-list{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;text-align:left}
 .s-row{
   display:flex;justify-content:space-between;align-items:center;padding:9px 12px;
-  border-radius:12px;background:var(--card);font-size:13px;font-weight:800;
+  border-radius:12px;background:var(--m-card);font-size:13px;font-weight:800;
 }
-.s-row.top{border:1.5px solid var(--gold);background:rgba(251,191,36,.15)}
+.s-row.top{border:1.5px solid var(--t-gold);background:color-mix(in srgb,var(--t-gold) 14%,var(--m-card))}
 .main-btn{
   width:100%;padding:13px;border-radius:16px;border:none;
-  background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;
-  font-family:'Fredoka',sans-serif;font-size:16px;font-weight:700;cursor:pointer;
+  background:var(--t-green-fill);color:var(--t-green-on);
+  font-family:var(--m-fb);font-size:16px;font-weight:700;cursor:pointer;
 }
 
 
 #stage3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 .app{position:relative;z-index:2}
-html,body{background:#0b0714 !important}
+html,body{background:var(--m-bg) !important}
 
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <canvas id="stage3d"></canvas>
@@ -137,7 +140,7 @@ html,body{background:#0b0714 !important}
   <div class="top">
     <a class="ibtn" href="index.html" title="Ana Sayfa">←</a>
     <div class="title-box">
-      <h1>🔨 Açık Arttırma</h1>
+      <h1>Açık Arttırma</h1>
       <p>Gidiyor... Gidiyor... SATILDI!</p>
     </div>
     <button class="ibtn" id="btnSound" title="Ses">🔊</button>
@@ -150,7 +153,7 @@ html,body{background:#0b0714 !important}
   </div>
 
   <div class="lot-card">
-    <div class="lot-tag" id="lotTag">LOT #1 · GİZEMLİ DEPO</div>
+    <div class="lot-tag" id="lotTag">Lot #1 · Gizemli depo</div>
     <div class="lot-emoji" id="lotEmoji">📦</div>
     <div class="lot-name" id="lotName">Kapalı Konteyner #42</div>
     <div class="lot-desc" id="lotDesc">İçinden antika da çıkabilir, boş koliler de!</div>
@@ -160,21 +163,21 @@ html,body{background:#0b0714 !important}
   <div class="bid-panel">
     <div class="bid-top">
       <div>
-        <div style="font-size:10px;color:var(--muted);font-weight:800">EN YÜKSEK TEKLİF</div>
+        <div style="font-size:10px;color:var(--m-soft);font-weight:800">En yüksek teklif</div>
         <div class="cur-price" id="curPrice">5.000 ₺</div>
         <div class="cur-leader" id="curLeader">Açılış Fiyatı</div>
       </div>
       <div class="timer-ring safe" id="timerBox">
         <div class="timer-num" id="timerNum">10</div>
-        <div class="timer-sub">SANİYE</div>
+        <div class="timer-sub">Saniye</div>
       </div>
     </div>
     <div class="tbar"><div class="tbar-fill" id="tbarFill"></div></div>
   </div>
 
   <div class="powers">
-    <button class="pbtn" id="btnAppraise">🔍 Ekspertiz (2 Hak)</button>
-    <button class="pbtn" id="btnFreeze">🧊 Rakipleri Dondur (1 Hak)</button>
+    <button class="pbtn" id="btnAppraise">Ekspertiz (2 Hak)</button>
+    <button class="pbtn" id="btnFreeze">Rakipleri Dondur (1 Hak)</button>
   </div>
 
   <div class="bid-grid">
@@ -189,7 +192,7 @@ html,body{background:#0b0714 !important}
 <!-- Lot Result Modal -->
 <div class="modal-bg" id="resModal">
   <div class="modal">
-    <h2 id="resTitle">🔨 SATILDI!</h2>
+    <h2 id="resTitle">Satıldı!</h2>
     <p id="resBody"></p>
     <button class="main-btn" id="btnNextLot">Sıradaki Ürün →</button>
   </div>
@@ -198,10 +201,10 @@ html,body{background:#0b0714 !important}
 <!-- Final Podium Modal -->
 <div class="modal-bg" id="endModal">
   <div class="modal">
-    <h2>🏆 Mezat Sona Erdi!</h2>
+    <h2>Mezat Sona Erdi!</h2>
     <p id="endSub">En yüksek kârı yapan açık arttırma kralı belli oldu!</p>
     <div class="score-list" id="scoreList"></div>
-    <button class="main-btn" id="btnRestart">🔄 Yeni Açık Arttırma</button>
+    <button class="main-btn" id="btnRestart">Yeni Açık Arttırma</button>
   </div>
 </div>
 
@@ -237,7 +240,7 @@ html,body{background:#0b0714 !important}
   const fmt = n => Math.round(n).toLocaleString('tr-TR') + ' ₺';
 
   const LOTS_POOL = [
-    {e:'📦', tag:'GİZEMLİ DEPO', name:'Unutulmuş Depo Konteyneri', desc:'İçinde 90’lardan kalma mühürlü kutular var.', min:12000, max:48000, start:6000},
+    {e:'📦', tag:'Gizemli depo', name:'Unutulmuş Depo Konteyneri', desc:'İçinde 90’lardan kalma mühürlü kutular var.', min:12000, max:48000, start:6000},
     {e:'🪙', tag:'ANTİKA', name:'Nadir Osmanlı Altın Sikkesi', desc:'Koleksiyoncuların gözdesi, sertifikası şüpheli.', min:18000, max:52000, start:8000},
     {e:'🎮', tag:'NOSTALJİ', name:'Sıfır Kutusunda 1996 Konsol', desc:'Jelatini bile açılmamış efsane retro set.', min:10000, max:38000, start:5000},
     {e:'🫖', tag:'GAYRİMENKUL', name:'Boğaz Manzaralı Çay Ocağı', desc:'Günde 600 çay satan köşe başı dükkan hakkı.', min:22000, max:60000, start:10000},
@@ -315,9 +318,9 @@ html,body{background:#0b0714 !important}
     document.getElementById('timerBox').classList.toggle('safe', timeLeft > 4);
     document.getElementById('tbarFill').style.width = (timeLeft * 10) + '%';
 
-    document.getElementById('btnAppraise').textContent = `🔍 Ekspertiz (${appraiseLeft} Hak)`;
+    document.getElementById('btnAppraise').textContent = `Ekspertiz (${appraiseLeft} Hak)`;
     document.getElementById('btnAppraise').disabled = appraiseLeft <= 0;
-    document.getElementById('btnFreeze').textContent = `🧊 Rakipleri Dondur (${freezeLeft} Hak)`;
+    document.getElementById('btnFreeze').textContent = `Rakipleri Dondur (${freezeLeft} Hak)`;
     document.getElementById('btnFreeze').disabled = freezeLeft <= 0;
 
     const amLeader = curLeader && curLeader.id === 'me';
@@ -371,18 +374,18 @@ html,body{background:#0b0714 !important}
     sfx('gavel');
     const modal = document.getElementById('resModal');
     if(!curLeader){
-      document.getElementById('resTitle').textContent = '😶 Teklif Gelmedi!';
+      document.getElementById('resTitle').textContent = 'Teklif Gelmedi!';
       document.getElementById('resBody').innerHTML = `Ürün satılamadı. Gerçek değeri <b>${fmt(trueValue)}</b> idi!`;
     } else {
       curLeader.cash -= curBid;
       const diff = trueValue - curBid;
       curLeader.profit += diff;
-      document.getElementById('resTitle').textContent = `🔨 ${curLeader.name} ALDI!`;
+      document.getElementById('resTitle').textContent = `${curLeader.name} ALDI!`;
       document.getElementById('resBody').innerHTML =
-        `Ödenen: <b>${fmt(curBid)}</b><br>Gerçek Ekspertiz Değeri: <b style="color:var(--gold)">${fmt(trueValue)}</b><br>` +
+        `Ödenen: <b>${fmt(curBid)}</b><br>Gerçek Ekspertiz Değeri: <b style="color:var(--t-gold)">${fmt(trueValue)}</b><br>` +
         (diff >= 0
-          ? `<span style="color:var(--green);font-weight:800">🎉 +${fmt(diff)} NET KÂR!</span>`
-          : `<span style="color:var(--red);font-weight:800">😬 ${fmt(diff)} ZARAR!</span>`);
+          ? `<span style="color:var(--t-green);font-weight:800">🎉 +${fmt(diff)} NET KÂR!</span>`
+          : `<span style="color:var(--t-red);font-weight:800">😬 ${fmt(diff)} ZARAR!</span>`);
     }
     updateHUD();
     document.getElementById('btnNextLot').textContent = lotIdx + 1 >= lots.length ? '🏆 Sonuçları Gör' : 'Sıradaki Ürün →';
@@ -416,7 +419,7 @@ html,body{background:#0b0714 !important}
     appraiseLeft--;
     const lo = Math.max(curLot.min, Math.round((trueValue - 3500) / 500) * 500);
     const hi = Math.min(curLot.max, Math.round((trueValue + 3500) / 500) * 500);
-    document.getElementById('lotHint').textContent = `🔍 EKSPERTİZ: ${fmt(lo)} – ${fmt(hi)}`;
+    document.getElementById('lotHint').textContent = `EKSPERTİZ: ${fmt(lo)} – ${fmt(hi)}`;
     logFeed('🔍 Gizli ekspertiz raporu açıldı!', true);
     updateHUD();
   };
