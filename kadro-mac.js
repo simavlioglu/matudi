@@ -173,7 +173,8 @@ function turSonu() {
 }
 /* Şampiyonu maçlar belirler. Kadro puanı ve para yalnız tabloda görünür. */
 function bitir() {
-  const A = H.acik; macDur(); A.faz = 'son'; A.macs = []; A.tablo = A.sirala.map(id => { const q = A.puan[id], o = A.oy.find(x => x.id === id); return { id, mac: q.p, a: q.a, y: q.y, kp: kPuan(o.kad), para: o.para }; });
+  const A = H.acik; macDur(); A.faz = 'son'; A.macs = []; A.tablo = A.sirala.map(id => { const q = A.puan[id], o = A.oy.find(x => x.id === id); const S_m = { g: 0, b: 0 }; A.gecmis.forEach(x => { if (x[1] !== id && x[2] !== id) return; const t = x[1] === id ? 0 : 1, at = x[3 + t], ye = x[4 - t]; if (at === ye && x[5]) { const p = String(x[5]).split('-').map(Number); if (p[t] > p[1 - t]) S_m.g++; } else if (at > ye) S_m.g++; else if (at === ye) S_m.b++; });
+    const kim = Math.round(kimya(o.kad) / 2); return { id, gal: S_m.g, ber: S_m.b, mp: Math.max(0, S_m.g * 30 + S_m.b * 10 + q.a * 5 - q.y * 2), kim, mac: q.p, a: q.a, y: q.y, kp: kPuan(o.kad), para: o.para }; });
   clearTimeout(zaman); H.bitis = 0; yayin();
 }
 
@@ -216,7 +217,7 @@ function macUst(s) {
   const A_ = mv.q('.ta'), B_ = mv.q('.tb'); A_.textContent = oyAd(m.a); B_.textContent = oyAd(m.b); A_.style.setProperty('--r', takimRenk(m.a)); B_.style.setProperty('--r', takimRenk(m.b)); mv.q('.mgsk b').textContent = g.join(' - '); mv.q('.mgalt').hidden = bend < 0 || !!m.pen;
   if (bend >= 0) { const tk = (ben() || {}).tk; mv.kok.querySelectorAll('.tkb').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === tk))); const dz = (ben() || {}).dz || 'denge'; mv.kok.querySelectorAll('.dzb').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.d === dz))); const e = m.en[bend], r = S().oy.find(o => o.id === (bend ? m.a : m.b)); mv.q('.mgen i').style.width = e + '%'; mv.q('.mgen').classList.toggle('az', e < 35); mv.q('.mgtk0').textContent = (e < 35 ? 'Takımın yoruldu, dinlendir. ' : 'Enerjin ' + Math.round(e) + '. ') + 'Rakip: ' + TAKTIK[r.tk][0] + ' ' + TAKTIK[r.tk][1]; }
   if (mv.sahne) { const dk = m.bitti || m.pen ? 0 : parseInt(B.dk != null ? B.dk : m.dk, 10) || 0, ok = [0, 1].map(t => dk >= 80 && g[t] < g[1 - t]);
-    mv.sahne.taktik([m.a, m.b].map((id, t) => { const o = oyuncu(id) || {}, T_ = TAKTIK[o.tk] || TAKTIK.dengeli; return { ikon: ok[t] ? '💀' : T_[0], ad: ok[t] ? 'Ölüm kalım' : T_[1], tk: ok[t] ? 'olum' : o.tk || 'dengeli', dz: DIZILIS[o.dz || 'denge'], renk: takimRenk(id), takim: oyAd(id) }; }));
+    mv.sahne.taktik([m.a, m.b].map((id, t) => { const o = oyuncu(id) || {}, T_ = TAKTIK[o.tk] || TAKTIK.dengeli; return { ikon: ok[t] ? '💀' : T_[0], ad: ok[t] ? 'Ölüm kalım' : T_[1], tk: ok[t] ? 'olum' : o.tk || 'dengeli', dz: DIZILIS[o.dz || 'denge'][1], renk: takimRenk(id), takim: oyAd(id) }; }));
     const yeni = ok[0] ? 0 : ok[1] ? 1 : -1; if (yeni >= 0 && mv.olum !== s.sira + '|' + mv.sec + '|' + yeni) { mv.olum = s.sira + '|' + mv.sec + '|' + yeni; yazi('💀 ' + oyAd(yeni ? m.b : m.a) + ': ölüm kalım!', 'kisa', 2200); S_.kotu(); } }
   const p = m.bitti || !mv.sahne ? 1e9 : anlik(), ol = m.ol.filter(o => o[5] <= p + .05), pn = m.pen && m.pen.map(x => x.slice()); if (pn && B.gizle != null && !m.bitti) { const q = pn[B.gizle]; if (q.length > B.pn[B.gizle]) q[q.length - 1] = -1; }
   const iz = [mv.sec, s.sira, ol.length, JSON.stringify(pn), s.gecmis.length].join(); if (iz === mv.iz) return; mv.iz = iz; const Q = mv.q('.mgbilgi'); Q.textContent = '';
