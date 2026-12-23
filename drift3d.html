@@ -37,12 +37,6 @@
   .combo-badge.x4{background:linear-gradient(135deg,rgba(251,191,36,.98),rgba(239,68,68,.98));box-shadow:0 0 34px rgba(251,191,36,.85);transform:translateX(-50%) scale(1.08)}
   .combo-mult{font-size:18px;color:#fef08a;text-shadow:0 2px 8px rgba(0,0,0,.5)}
 
-  .ctrl-left{position:fixed;left:16px;bottom:max(18px,env(safe-area-inset-bottom));z-index:24;display:flex;gap:10px}
-  .ctrl-right{position:fixed;right:16px;bottom:max(18px,env(safe-area-inset-bottom));z-index:24;display:flex;gap:10px;align-items:flex-end}
-  .dbtn{width:68px;height:68px;border-radius:20px;background:rgba(18,20,44,.82);backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.22);color:#fff;font-size:24px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:none}
-  .dbtn:active{transform:scale(.92);background:rgba(56,189,248,.35)}
-  .dbtn.nitro{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#f43f5e,#d97706);border-color:#fde68a;font-size:13px;flex-direction:column;box-shadow:0 0 24px rgba(244,63,94,.45)}
-
   .modal-bg{position:fixed;inset:0;z-index:40;background:rgba(6,7,18,.86);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px}
   .modal-bg.hide{display:none}
   .modal{width:100%;max-width:410px;background:linear-gradient(160deg,#18173c,#0b0b20);border:1px solid rgba(244,63,94,.38);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.7)}
@@ -60,6 +54,9 @@
     .dbox b{font-size:14px}
   }
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 <canvas id="c3d"></canvas>
@@ -88,23 +85,15 @@
   <span id="comboPts">+0</span>
 </div>
 
-<div class="ctrl-left">
-  <button class="dbtn" id="bLeft">◀</button>
-  <button class="dbtn" id="bRight">▶</button>
-</div>
-<div class="ctrl-right">
-  <button class="dbtn nitro" id="bNitro">🔥<br>NİTRO</button>
-</div>
-
 <div class="modal-bg" id="startModal">
   <div class="modal">
-    <div style="font-size:50px;margin-bottom:6px">🏎️</div>
+    <div style="font-size:50px;margin-bottom:6px"></div>
     <h1>3D Drift Yarışı</h1>
     <p>3 farklı 3D pistte 3 turluk drift ve hız şöleni! Uzun pürüzsüz driftlerle <b>x2, x3, x4 Kombo</b> yap, Nitro barını doldur ve alevleri ateşle!</p>
     <div class="arena-grid" id="arenaGrid">
-      <button class="arena-opt" data-arena="tokyo"><span class="ico">🌃</span><span>Gece Tokyo</span></button>
-      <button class="arena-opt" data-arena="mountain"><span class="ico">🏔️</span><span>Gün Batımı</span></button>
-      <button class="arena-opt" data-arena="cyber"><span class="ico">⚡</span><span>Siber Pist</span></button>
+      <button class="arena-opt" data-arena="tokyo"><span class="ico"></span><span>Gece Tokyo</span></button>
+      <button class="arena-opt" data-arena="mountain"><span class="ico"></span><span>Gün Batımı</span></button>
+      <button class="arena-opt" data-arena="cyber"><span class="ico"></span><span>Siber Pist</span></button>
     </div>
     <button class="btn-main" id="btnStart">Motoru Çalıştır</button>
   </div>
@@ -112,7 +101,7 @@
 
 <div class="modal-bg hide" id="endModal">
   <div class="modal">
-    <div style="font-size:50px;margin-bottom:6px">🏁</div>
+    <div style="font-size:50px;margin-bottom:6px"></div>
     <h1 id="endTitle">Yarış Bitti!</h1>
     <p id="endDesc">3 tur tamamlandı.</p>
     <button class="btn-main" id="btnAgain">Yeni Yarış</button>
@@ -596,6 +585,7 @@ function endRace(){
 let lastT=performance.now();
 function animate(){
   requestAnimationFrame(animate);
+  if(K) K.goster(running);
   const now=performance.now();
   const dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
 
@@ -743,14 +733,14 @@ function animate(){
 
 window.addEventListener('keydown',e=>{ keys[e.code]=true; });
 window.addEventListener('keyup',e=>{ keys[e.code]=false; });
-function bindHold(id, key){
-  const el=document.getElementById(id);
-  el.addEventListener('pointerdown',e=>{ e.preventDefault(); ctrl[key]=true; });
-  el.addEventListener('pointerup',()=>{ ctrl[key]=false; });
-  el.addEventListener('pointerleave',()=>{ ctrl[key]=false; });
-  el.addEventListener('pointercancel',()=>{ ctrl[key]=false; });
-}
-bindHold('bLeft','left'); bindHold('bRight','right'); bindHold('bNitro','nitro');
+// Telefon tuşları + bilgisayar kısayolları (ortak katman)
+const K = BVKontrol({
+  joyYatay: true,
+  joy: (x) => { ctrl.left = x < -0.2; ctrl.right = x > 0.2; },
+  tuslar: [{ ad:'Nitro', bas(){ ctrl.nitro = true; }, birak(){ ctrl.nitro = false; } }],
+  kisayol: [['A|D','Dön'],['Boşluk|Shift','Nitro']]
+});
+K.goster(false);
 document.getElementById('btnStart').onclick=()=>{ ensureAudio(); startRace(); };
 document.getElementById('btnAgain').onclick=()=>{ ensureAudio(); startRace(); };
 document.getElementById('btnSfx').onclick=()=>{ sfxOn=!sfxOn; document.getElementById('btnSfx').textContent=sfxOn?'🔊':'🔇'; };

@@ -52,23 +52,6 @@ html,body{height:100%; background:var(--bg); color:#fff; font-family:'Segoe UI',
 }
 .toast.show{opacity:1; transform:translateX(-50%) scale(1);}
 
-.ctrl{
-  position:fixed; left:0; right:0; bottom:0; z-index:25;
-  padding:10px 14px calc(16px + env(safe-area-inset-bottom));
-  max-width:460px; margin:0 auto; display:none; grid-template-columns:1fr 1.15fr 1fr; gap:8px;
-}
-.cbtn{
-  border:none; border-radius:16px; padding:15px 8px; font-size:15.5px; font-weight:900;
-  cursor:pointer; font-family:inherit; background:rgba(16,12,34,.84); color:#fff;
-  border:1.5px solid var(--line); backdrop-filter:blur(10px); transition:transform .08s;
-}
-.cbtn:active{transform:scale(.94);}
-.cbtn-nitro{
-  background:linear-gradient(135deg,#ff2e88,#ff8a3d); border-color:transparent;
-  box-shadow:0 4px 0 #9f1239, 0 0 18px rgba(255,46,136,.35);
-}
-.cbtn-nitro.empty{opacity:.48; filter:grayscale(.6);}
-
 .overlay{
   position:fixed; inset:0; z-index:60; background:rgba(9,6,22,.84); backdrop-filter:blur(12px);
   display:none; place-items:center; padding:16px;
@@ -91,6 +74,9 @@ html,body{height:100%; background:var(--bg); color:#fff; font-family:'Segoe UI',
 }
 .btn:active{transform:translateY(2px);}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 
@@ -106,19 +92,13 @@ html,body{height:100%; background:var(--bg); color:#fff; font-family:'Segoe UI',
 <div class="toast" id="toast">⚡ MAKAS +50!</div>
 <canvas id="canvas3d"></canvas>
 
-<div class="ctrl" id="ctrl">
-  <button class="cbtn" id="btnL" type="button">◀ SOL</button>
-  <button class="cbtn cbtn-nitro" id="btnNitro" type="button">🔥 NİTRO</button>
-  <button class="cbtn" id="btnR" type="button">SAĞ ▶</button>
-</div>
-
 <div class="overlay open" id="startOv">
   <div class="box">
-    <div class="theme-tag" id="themeTag">🌃 Gece Otoyolu</div>
+    <div class="theme-tag" id="themeTag">Gece Otoyolu</div>
     <h1>3D Trafik Yarışı</h1>
-    <p>3 şeritli otoyolda trafikten sıyrıl! Yakın geçişlerle <strong>⚡ MAKAS kombosu</strong> yap ve Nitro doldur. Kaydır, ok tuşları veya butonlarla sür.</p>
+    <p>3 şeritli otoyolda trafikten sıyrıl! Yakın geçişlerle <strong>makas kombosu</strong> yap ve Nitro doldur. Kaydır, ok tuşları veya butonlarla sür.</p>
     <p id="bestTxt" style="color:var(--gold);font-weight:900;font-size:14px;"></p>
-    <button class="btn" id="btnPlay" type="button">🏎️ GAZLA</button>
+    <button class="btn" id="btnPlay" type="button">Gazla</button>
   </div>
 </div>
 
@@ -509,7 +489,6 @@ function startGame() {
   playerCar.rotation.set(0, 0, 0);
   playing = true;
   document.getElementById("startOv").classList.remove("open");
-  document.getElementById("ctrl").style.display = "grid";
   document.getElementById("nitroBar").style.width = "100%";
 }
 
@@ -537,9 +516,8 @@ function triggerCrash() {
 
   setTimeout(() => {
     document.getElementById("bestTxt").textContent = "Skorun: " + sc + " m · Rekor: " + best + " m";
-    document.getElementById("btnPlay").textContent = "🔄 YENİ OTOYOLDA GAZLA";
+    document.getElementById("btnPlay").textContent = "Yeni otoyolda gazla";
     document.getElementById("startOv").classList.add("open");
-    document.getElementById("ctrl").style.display = "none";
   }, 680);
 }
 
@@ -552,11 +530,19 @@ function moveLane(dir) {
   }
 }
 
-document.getElementById("btnL").onclick = () => moveLane(-1);
-document.getElementById("btnR").onclick = () => moveLane(1);
-const btnN = document.getElementById("btnNitro");
-btnN.onpointerdown = e => { e.preventDefault(); nitroPressed = true; };
-btnN.onpointerup = btnN.onpointerleave = btnN.onpointercancel = () => { nitroPressed = false; };
+// Telefon tuşları + bilgisayar kısayolları (ortak katman). Joystick'i yana her itiş bir şerit.
+let joyYon = 0;
+const K = BVKontrol({
+  joyYatay: true,
+  joy: x => {
+    const yon = x > 0.35 ? 1 : x < -0.35 ? -1 : 0;
+    if (yon && yon !== joyYon) moveLane(yon);
+    if (yon || Math.abs(x) < 0.15) joyYon = yon;
+  },
+  tuslar: [{ ad: "Nitro", bas() { nitroPressed = true; }, birak() { nitroPressed = false; } }],
+  kisayol: [["A|D", "Şerit değiştir"], ["W|Boşluk", "Nitro"]]
+});
+K.goster(false);
 document.getElementById("btnPlay").onclick = startGame;
 document.getElementById("btnMute").onclick = () => {
   muted = !muted;
@@ -595,6 +581,7 @@ function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.04, (now - lastT) / 1000);
   lastT = now;
+  K.goster(playing);
 
   // Update crash sparks
   for (let i = sparks.length - 1; i >= 0; i--) {
@@ -628,7 +615,6 @@ function loop(now) {
       nitroFuel = Math.min(100, nitroFuel + dt * 11.5);
     }
     document.getElementById("nitroBar").style.width = nitroFuel.toFixed(1) + "%";
-    btnN.classList.toggle("empty", nitroFuel < 5);
 
     const curSpd = activeNitro ? speed * 1.48 : speed;
     score += curSpd * dt * 0.65;

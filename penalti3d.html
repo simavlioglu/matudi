@@ -258,11 +258,13 @@ html,body{
 }
 #oppName{display:inline-block;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 .online-btn{position:fixed;right:10px;top:42%;z-index:30;padding:10px 14px;border-radius:14px;border:1px solid rgba(251,191,36,.5);background:rgba(15,23,42,.85);color:#fff;font:800 12px inherit;font-family:inherit;cursor:pointer}
+@media (hover:hover) and (pointer:fine){ .role-banner{margin-bottom:96px} }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <link rel="stylesheet" href="bv-tema.css">
 <link rel="stylesheet" href="bv-menu.css">
 <script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 <div id="app">
@@ -301,7 +303,7 @@ html,body{
     </div>
   </header>
 
-  <button class="online-btn" id="btnOnline">👥 Oda Kur / Katıl</button>
+  <button class="online-btn" id="btnOnline">Arkadaşlarla oyna</button>
   <div class="atmo-pill" id="atmoPill">🌙 Şampiyonlar Gecesi</div>
 
   <div class="shot-meter" id="shotMeter">
@@ -354,7 +356,7 @@ var BVOda = (function(){
   var peer = null, timers = [], dead = false;
   var clean = function(s){ return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 16); };
   var cleanCode = function(s){ return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); };
-  var randomCode = function(){ var a = 'ABCDEFGHJKLMNPRSTUVYZ23456789', c = ''; for (var i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)]; return c; };
+  var randomCode = function(){ return String(1000 + Math.floor(Math.random() * 9000)); };
   function send(conn, msg){ try { if (conn && conn.open) conn.send(msg); } catch (e) {} }
   function stop(){ dead = true; timers.forEach(clearInterval); timers = []; if (peer) { try { peer.destroy(); } catch (e) {} peer = null; } }
 
@@ -435,7 +437,7 @@ var BVOda = (function(){
     (o.lines || []).forEach(function(l){ add('div', l, 'font-size:13px;line-height:1.7;color:#cbd5e1'); });
     var inputs = (o.inputs || []).map(function(i){
       var n = add('input', null, 'display:block;width:100%;box-sizing:border-box;margin:10px 0 0;padding:11px;border-radius:10px;border:1px solid #47645a;background:#0b1612;color:#fff;font-size:15px;text-align:center;user-select:text');
-      n.placeholder = i.placeholder; n.value = i.value || ''; n.maxLength = i.max || 16; return n;
+      n.placeholder = i.placeholder; n.value = i.value || ''; n.maxLength = i.max || 16; if (i.num) n.inputMode = 'numeric'; return n;
     });
     (o.buttons || []).forEach(function(b){
       var n = add('button', b.label, 'display:block;width:100%;margin:10px 0 0;padding:12px;border:0;border-radius:12px;font:800 14px inherit;font-family:inherit;cursor:pointer;color:#fff;background:' + (b.alt ? '#334155' : '#15803d'));
@@ -448,7 +450,7 @@ var BVOda = (function(){
   // Menü: Oda Kur / Katıl
   function menu(title, onHost, onJoin){
     var nm = function(v){ var n = clean(v) || 'Oyuncu'; saveName(n); return n; };
-    panel({ title: title, inputs: [{ placeholder: 'Adın', value: savedName() }, { placeholder: 'Oda kodu (katılmak için)', max: 8 }], buttons: [
+    panel({ title: title, inputs: [{ placeholder: 'Adın', value: savedName() }, { placeholder: '4 haneli oda kodu (katılmak için)', max: 4, num: true }], buttons: [
       { label: 'Oda Kur', fn: function(v){ onHost(randomCode(), nm(v[0])); } },
       { label: 'Katıl', fn: function(v){ var c = cleanCode(v[1]); if (c) onJoin(c, nm(v[0])); } },
       { label: 'Vazgeç', alt: true, fn: hide }
@@ -2986,6 +2988,10 @@ var BVOda = (function(){
       drag.active = drag.valid = drag.keys = true;
       if(isFire) firePlayerShot(); else updateAimPreview();
     });
+
+    // Bilgisayarda kısayol çubuğu (maç sonu / oda penceresi açıkken gizli)
+    const K = BVKontrol({ kisayol: [['◀|▲|▼|▶','Nişan'],['Boşluk','Şut'],['Q|E|A|W|D','Kaleci atlayışı'],['M','Ses'],['R','Yeni maç']] });
+    setInterval(()=> K.goster(!document.getElementById('endModal').classList.contains('open') && !document.getElementById('odaPanel')), 300);
 
     document.getElementById('btnOnline').addEventListener('click', ()=>{ SFX.unlock(); BVOda.menu('Arkadaşınla Penaltı', hostRoom, joinRoom); });
 

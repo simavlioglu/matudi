@@ -61,27 +61,14 @@ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:#07091
 .tbtn.maxed .tc{color:#d8b4fe}
 .tbtn:disabled{cursor:default}
 
-.hint-bar{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:rgba(9,13,24,.72);border:1px solid rgba(255,255,255,.1);padding:4px 13px;border-radius:999px;font-size:11px;color:#cbd5e1;font-weight:600;z-index:16;pointer-events:none;white-space:nowrap;backdrop-filter:blur(6px)}
-
-/* Mobile Controls */
-.mob-ctrls{position:fixed;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));padding:0 16px;display:none;justify-content:space-between;align-items:flex-end;z-index:22;pointer-events:none}
 @media (pointer:coarse),(max-width:860px){
-  .mob-ctrls{display:flex}
-  .hint-bar{display:none}
-  .tycoon-bar{bottom:max(132px,calc(env(safe-area-inset-bottom) + 124px));gap:4px;padding:5px;border-radius:14px}
+  .tycoon-bar{bottom:max(190px,calc(env(safe-area-inset-bottom) + 182px));gap:4px;padding:5px;border-radius:14px}
   .tbtn{min-width:60px;padding:5px 5px 4px;border-radius:9px}
   .tbtn .tk{display:none}
   .tbtn .ti{font-size:16px;margin-top:2px}
   .tbtn .tn{font-size:9px}
   .tbtn .tc{font-size:9.5px}
 }
-.joy{pointer-events:auto;width:112px;height:112px;border-radius:50%;background:rgba(9,13,24,.58);border:2px solid rgba(255,255,255,.26);position:relative;touch-action:none;backdrop-filter:blur(8px)}
-.knob{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#fb923c,#ef4444);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.65)}
-.mob-btns{display:flex;gap:10px;align-items:flex-end;pointer-events:none}
-.mbtn{pointer-events:auto;border-radius:50%;border:2px solid rgba(255,255,255,.38);color:#fff;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;touch-action:none;box-shadow:0 10px 26px rgba(0,0,0,.55)}
-.mbtn.bomb{width:82px;height:82px;background:radial-gradient(circle at 30% 30%,#fb923c,#dc2626);font-size:12px}
-.mbtn.det{width:60px;height:60px;background:radial-gradient(circle at 30% 30%,#38bdf8,#2563eb);font-size:10.5px}
-
 /* Overlays */
 .ov{position:fixed;inset:0;background:rgba(5,7,14,.74);backdrop-filter:blur(10px);z-index:40;display:flex;align-items:center;justify-content:center;padding:14px}
 .ov.hide{display:none}
@@ -122,7 +109,13 @@ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:#07091
 .item-card small{font-size:11px;color:#94a3b8;line-height:1.3}
 .star-swatch{display:inline-flex;width:20px;height:20px;border-radius:50%;overflow:hidden;border:1.5px solid rgba(255,255,255,.65);vertical-align:middle;margin-right:5px}
 .star-swatch i{flex:1;height:100%;display:block}
+@media (hover:hover) and (pointer:fine){.tycoon-bar{bottom:100px}}
+/* dokunmatik yatay: yükseltmeler üstte, başparmaklara yer kalsın */
+@media (pointer:coarse) and (orientation:landscape){.tycoon-bar{bottom:auto;top:58px}}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 <canvas id="gameCanvas"></canvas>
@@ -153,8 +146,6 @@ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:#07091
 <div class="banner" id="banner"><h2 id="banTitle">TUR 1</h2><p id="banSub">Sandıkları patlat, nakit topla, anında evrimleş!</p></div>
 <div class="toast" id="toast">+45 💵</div>
 
-<div class="hint-bar"><b>WASD / Oklar</b> Hareket · <b>Space</b> Bomba · <b>Q</b> Patlat · <b>1–5</b> Maç İçi Yükselt · Bombaya Yürü = <b>Tekmele!</b></div>
-
 <!-- LIVE ON-SCREEN IN-GAME TYCOON BAR -->
 <div class="tycoon-bar" id="tycoonBar">
   <button class="tbtn" id="tb-bomb" type="button" data-act="bomb"><span class="tk">1</span><span class="tl" id="tl-bomb">Sv.1</span><span class="ti">💣</span><span class="tn">+Bomba</span><span class="tc" id="tc-bomb">60 💵</span></button>
@@ -164,27 +155,19 @@ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:#07091
   <button class="tbtn evo" id="tb-evo" type="button" data-act="evo"><span class="tk">5</span><span class="tl" id="tl-evo">Evr.1</span><span class="ti" id="ti-evo">👑</span><span class="tn" id="tn-evo">Plazma</span><span class="tc" id="tc-evo">180 💵</span></button>
 </div>
 
-<div class="mob-ctrls">
-  <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
-  <div class="mob-btns">
-    <button class="mbtn det" id="mDet" type="button">⚡<br>Patlat</button>
-    <button class="mbtn bomb" id="mBomb" type="button">💣<br>Bomba</button>
-  </div>
-</div>
-
 <!-- LOBBY OVERLAY -->
 <div class="ov" id="lobbyOv">
   <div class="card">
-    <h1>💣 BOMBA USTASI 3D</h1>
-    <p class="sub">Dev <b>19×15</b> 3D arenada <b>6 yıldız karakter</b> aynı anda sahada! Sandıklardan <b>💵 nakit</b> kazan, durmadan <b>1–5</b> butonlarıyla bomba, menzil, hız, kalkan ve <b>Bomba Evrimi</b> satın al!</p>
+    <h1>Bomba Ustası 3D</h1>
+    <p class="sub">Dev <b>19×15</b> 3D arenada <b>6 yıldız karakter</b> aynı anda sahada! Sandıklardan <b>nakit</b> kazan, durmadan <b>1–5</b> butonlarıyla bomba, menzil, hız, kalkan ve <b>Bomba Evrimi</b> satın al!</p>
     <div class="map-grid" id="mapGrid">
-      <button class="map-opt on" data-map="kale" type="button"><b>🏰 Antik Kale</b><small>Meşaleli taş sütunlar &amp; dengeli</small></button>
-      <button class="map-opt" data-map="lav" type="button"><b>🌋 Lav Madeni</b><small>Lav hendeği · +%25 Bonus Nakit</small></button>
-      <button class="map-opt" data-map="buzul" type="button"><b>❄️ Buzul Kalesi</b><small>Kristal buz arena · +%15 Hız</small></button>
-      <button class="map-opt" data-map="neon" type="button"><b>⚡ Neon Siber</b><small>Siber kuleler · Hızlı fitil</small></button>
+      <button class="map-opt on" data-map="kale" type="button"><b>Antik Kale</b><small>Meşaleli taş sütunlar &amp; dengeli</small></button>
+      <button class="map-opt" data-map="lav" type="button"><b>Lav Madeni</b><small>Lav hendeği · +%25 Bonus Nakit</small></button>
+      <button class="map-opt" data-map="buzul" type="button"><b>Buzul Kalesi</b><small>Kristal buz arena · +%15 Hız</small></button>
+      <button class="map-opt" data-map="neon" type="button"><b>Neon Siber</b><small>Siber kuleler · Hızlı fitil</small></button>
     </div>
-    <button class="primary-btn" id="btnStart" type="button">▶ Dev Arenaya Gir (6 Yıldız)</button>
-    <button class="sec-btn" id="btnLobbyShop" type="button">🛒 Atölye &amp; Yıldızlar (Altın: <span id="lobbyCoin">0</span>)</button>
+    <button class="primary-btn" id="btnStart" type="button">Dev Arenaya Gir (6 Yıldız)</button>
+    <button class="sec-btn" id="btnLobbyShop" type="button">Atölye &amp; Yıldızlar (Altın: <span id="lobbyCoin">0</span>)</button>
   </div>
 </div>
 
@@ -192,13 +175,13 @@ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:#07091
 <div class="ov hide" id="shopOv">
   <div class="card">
     <div class="shop-head">
-      <strong style="font-size:19px;color:#fde68a">🛒 Kalıcı Atölye</strong>
-      <span class="hpill coin">🪙 <span id="shopCoin">0</span></span>
+      <strong style="font-size:19px;color:#fde68a">Kalıcı Atölye</strong>
+      <span class="hpill coin"><span id="shopCoin">0</span></span>
     </div>
     <div class="shop-tabs" id="shopTabs">
-      <button class="stab on" type="button" data-tab="up">⚙️ Başlangıç</button>
-      <button class="stab" type="button" data-tab="bomb">💣 Bombalar</button>
-      <button class="stab" type="button" data-tab="star">⭐ Yıldızlar (6)</button>
+      <button class="stab on" type="button" data-tab="up">Başlangıç</button>
+      <button class="stab" type="button" data-tab="bomb">Bombalar</button>
+      <button class="stab" type="button" data-tab="star">Yıldızlar (6)</button>
     </div>
     <div class="shop-pane on" id="pane-up"><div class="up-list" id="upList"></div></div>
     <div class="shop-pane" id="pane-bomb"><div class="item-grid" id="bombGrid"></div></div>
@@ -210,11 +193,11 @@ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:#07091
 <!-- ROUND END OVERLAY -->
 <div class="ov hide" id="endOv">
   <div class="card">
-    <h1 id="endTitle">🏆 ZAFER!</h1>
-    <p class="sub" id="endSub">+320 🪙 kazandın!</p>
-    <button class="primary-btn" id="btnNextRound" type="button">▶ Yeni Tur Başlat</button>
-    <button class="sec-btn" id="btnEndShop" type="button">🛒 Atölye (Bomba &amp; Yıldız Aç)</button>
-    <button class="sec-btn" id="btnEndLobby" type="button">🗺️ Harita Değiştir</button>
+    <h1 id="endTitle">Zafer!</h1>
+    <p class="sub" id="endSub">+320 kazandın!</p>
+    <button class="primary-btn" id="btnNextRound" type="button">Yeni Tur Başlat</button>
+    <button class="sec-btn" id="btnEndShop" type="button">Atölye (Bomba &amp; Yıldız Aç)</button>
+    <button class="sec-btn" id="btnEndLobby" type="button">Harita Değiştir</button>
   </div>
 </div>
 
@@ -1247,21 +1230,16 @@ document.querySelectorAll('#tycoonBar .tbtn').forEach(btn => {
   btn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); buyTycoon(btn.dataset.act); });
 });
 
-const joy = document.getElementById('joy'), knob = document.getElementById('knob');
-let joyId = null;
-function setJoy(cx, cy) {
-  const r = joy.getBoundingClientRect();
-  let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
-  const dist = Math.hypot(dx, dy), max = 38;
-  if (dist > max) { dx = dx / dist * max; dy = dy / dist * max; }
-  knob.style.transform = `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;
-  joyX = dx / max; joyZ = dy / max;
-}
-joy.addEventListener('pointerdown', e => { joyId = e.pointerId; joy.setPointerCapture(e.pointerId); setJoy(e.clientX, e.clientY); });
-joy.addEventListener('pointermove', e => { if (e.pointerId === joyId) setJoy(e.clientX, e.clientY); });
-joy.addEventListener('pointerup', () => { joyId = null; joyX = 0; joyZ = 0; knob.style.transform = 'translate(-50%,-50%)'; });
-document.getElementById('mBomb').addEventListener('pointerdown', e => { e.preventDefault(); placeBomb(players[0]); });
-document.getElementById('mDet').addEventListener('pointerdown', e => { e.preventDefault(); detonateOldest(); });
+// Telefon tuşları + bilgisayar kısayolları (ortak katman)
+const K = BVKontrol({
+  joy: (x, y) => { joyX = x; joyZ = -y; },
+  tuslar: [
+    { ad: 'Bomba', bas() { if (state === 'playing') placeBomb(players[0]); } },
+    { ad: 'Patlat', renk: 'iki', bas() { if (state === 'playing') detonateOldest(); } }
+  ],
+  kisayol: [['WASD', 'Hareket'], ['Boşluk', 'Bomba'], ['Q', 'Patlat'], ['1|2|3|4|5', 'Yükselt']]
+});
+K.goster(false);
 
 // === BUTTERY CORNER-ASSIST MOVEMENT + BOMB KICK + ARM TOSS ===
 function moveEntity(p, dx, dz, dt) {
@@ -1456,7 +1434,7 @@ function finishRound(win) {
   if (converted > 0) save.coins += converted;
   if (win) { save.wins++; save.round++; sfx('win'); } else sfx('lose');
   persist();
-  document.getElementById('endTitle').textContent = win ? '🏆 ZAFER!' : '💥 ELENDİN!';
+  document.getElementById('endTitle').textContent = win ? 'Zafer!' : 'Elendin';
   document.getElementById('endSub').textContent = win
     ? `5 yıldızı da eledin! +${reward} 🪙 (Nakit dönüşümü: +${converted})`
     : `Teselli ödülü: +${reward} 🪙 (Nakit dönüşümü: +${converted}) · Atölyede güçlen!`;
@@ -1507,6 +1485,7 @@ const curLook = new THREE.Vector3(0, 0.5, 0.5);
 let lastT = performance.now();
 function loop(now) {
   requestAnimationFrame(loop);
+  K.goster(state === 'playing');
   const dt = Math.min(0.04, (now - lastT) / 1000);
   lastT = now;
   const tSec = now * 0.001;

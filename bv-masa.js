@@ -5,7 +5,7 @@
   const LOK = ['#ffd43f','#6fd3c1','#ff9c6b','#bfe66e','#ffb3c4','#8ec9f5'];
   const ONLINE = window.BV_ONLINE || [];
   const byHref = new Map(ALL_GAMES.map(g => [g.href, g]));
-  const ilk = ['okey3d.html','dilucu.html','halisaha.html','vampir.html','penalti3d.html','imposter-yeni.html','sumo3d.html','ciz.html'];
+  const ilk = ['okey3d.html','kadro.html','dilucu.html','halisaha.html','vampir.html','penalti3d.html','imposter-yeni.html','sumo3d.html'];
   const ONE = ['okey3d.html','dilucu.html','kadro.html','turbofutbol3d.html','halisaha.html','penalti3d.html','sumo3d.html','kutuacma.html','kodadi.html'];
   const SPOR = /^(diskfutbol|turbofutbol3d|penalti3d|bilardo|bowling3d|dart3d|golf3d|araba3d|drift3d|kosu3d|pinpon3d|okculuk3d|boks3d|halisaha|futbol|kafatopu|sumo3d|kadro)\.html$/;
   const KART = /^(blackjack3d|okey3d|tavla3d|batak3d|pisti3d|poker3d|yalanci3d|renkpatlama3d|casino-yeni|satranc3d)\.html$/;

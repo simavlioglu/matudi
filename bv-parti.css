@@ -1,0 +1,51 @@
+/* Babavance parti oyunları: site görünümü (yumuşak, sade, açık/koyu mod). Oyunun kendi <style>'ından SONRA yüklenir. Renkler bv-tema.css'ten. */
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap');
+:root,:root body{
+  --bg:var(--m-bg)!important;--bg0:var(--m-bg)!important;--bg1:var(--m-bg)!important;--bg2:var(--m-bg)!important;--bg3:var(--m-bg)!important;
+  --panel:var(--m-box)!important;--panel2:var(--m-card)!important;--card:var(--m-box)!important;--card2:var(--m-card)!important;--glass:var(--m-box)!important;--glass-b:transparent!important;--glass-bd:transparent!important;
+  --line:var(--m-edge)!important;--border:var(--m-edge)!important;
+  --txt:var(--m-ink)!important;--text:var(--m-ink)!important;--ink:var(--m-ink)!important;--fg:var(--m-ink)!important;
+  --dim:var(--m-soft)!important;--muted:var(--m-soft)!important;--mut:var(--m-soft)!important;--sub:var(--m-soft)!important;
+  --accent:var(--m-pri)!important;--accent2:var(--m-sec)!important;--gold:var(--m-gold2)!important;--radius:28px!important;
+  --m-gold2:#8a5a00}
+html[data-tema="koyu"],html[data-tema="koyu"] body{--m-gold2:#ffd43f}
+html,body{background:var(--m-bg)!important;color:var(--m-ink)!important;font-family:var(--m-f)!important}
+body::before,body::after{display:none!important}
+h1,h2,h3,h4,.title,.logo h1{font-family:var(--m-fb)!important;font-weight:800!important;letter-spacing:-.01em!important;color:var(--m-ink)!important;background:none!important;-webkit-text-fill-color:currentColor!important;text-shadow:none!important;text-transform:none!important;filter:none!important}
+p,li,label,.hint,.muted,.sub{text-shadow:none!important}
+.hint,.muted,.sub,.dim{color:var(--m-soft)!important}
+:is(.card,.panel,.box):not(:has(> .card-word)){background:var(--m-box)!important;color:var(--m-ink)!important;border:0!important;border-radius:30px!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:is(.card,.panel,.box) :is(.card,.panel,.box):not(:has(> .card-word)){background:var(--m-card)!important;border-radius:22px!important}
+/* düğmeler: birincil, ikincil, sade */
+:is(.btn,.btn-primary,button.primary){background:var(--m-pri)!important;color:var(--m-prink)!important;border:0!important;border-radius:99px!important;min-height:50px;font-family:var(--m-f)!important;font-weight:800!important;letter-spacing:0!important;text-transform:none!important;text-shadow:none!important;box-shadow:0 5px 0 var(--m-prid)!important;transition:transform .1s,box-shadow .1s!important}
+:is(.btn,.btn-primary):active{transform:translateY(4px)!important;box-shadow:none!important}
+.btn:disabled{opacity:.5!important}
+.btn:is(.secondary,.sec,.btn-secondary,.btn-sec,.cyan,.blue,.btn-blue,.btn-cyan,.teal){background:var(--m-sec)!important;color:var(--m-secink)!important;box-shadow:0 5px 0 var(--m-secd)!important}
+.btn:is(.ghost,.btn-ghost,.small,.sm,.btn-sm,.alt){background:var(--m-field)!important;color:var(--m-ink)!important;box-shadow:0 3px 0 var(--m-edge)!important;min-height:44px}
+:is(.icon-btn,.ico-btn,.hbtn,.back,.backlink,.x-btn){background:var(--m-field)!important;color:var(--m-ink)!important;border:0!important;border-radius:99px!important;box-shadow:none!important;text-shadow:none!important}
+:is(.back,.backlink){display:inline-flex;align-items:center;min-height:44px;padding:0 16px!important;text-decoration:none!important;font-weight:800}
+/* alanlar */
+:is(input:not([type=range],[type=checkbox],[type=radio],[type=color]),select,textarea){background:var(--m-field)!important;color:var(--m-ink)!important;border:2px solid var(--m-edge)!important;border-radius:24px!important;min-height:48px;padding-left:16px!important;padding-right:16px!important;font-family:var(--m-f)!important;font-weight:700!important;box-shadow:none!important;outline:none}
+:is(input,select,textarea):focus{border-color:var(--m-pri)!important}
+input::placeholder,textarea::placeholder{color:currentColor!important;opacity:.6}
+/* sekme, seçenek */
+:is(.tab,.chip,.pill,.opt,.seg button,.tabs button,.catchip,.cat-btn){background:var(--m-field)!important;color:var(--m-ink)!important;border:0!important;border-radius:99px!important;box-shadow:none!important;text-shadow:none!important;font-family:var(--m-f)!important;font-weight:800!important}
+:is(.tab,.chip,.pill,.opt,.seg button,.tabs button,.catchip,.cat-btn):is(.active,.on,.sel,.selected){background:var(--m-tab)!important;color:var(--m-tink)!important}
+/* oyuncu satırı, oda kodu, pencere */
+:is(.plist .pchip,.prow,.player-row,.players > *,.pchip){background:var(--m-card)!important;color:var(--m-ink)!important;border:0!important;border-radius:99px!important;box-shadow:none!important}
+:is(.code,.code-box,.roomcode,.room-code,#roomCode){font-family:var(--m-fb)!important;color:var(--m-ink)!important;background:var(--m-card)!important;border:0!important;border-radius:22px!important;text-shadow:none!important}
+:is(.modal-bg,.modal-backdrop,.overlay){background:var(--m-back)!important;backdrop-filter:blur(6px)!important}
+:is(.modal,.modal-card){background:var(--m-box)!important;color:var(--m-ink)!important;border:0!important;border-radius:34px!important;box-shadow:0 18px 50px var(--m-shade)!important}
+/* anlam renkleri: --t-X yazı/kenar (mod başına okunur), --t-X-fill yumuşak dolgu, --t-X-on dolgu üstü yazı */
+:root,:root body{
+  --t-red:#a3262c;--t-orange:#8e400a;--t-gold:#765000;--t-green:#12603a;--t-cyan:#0b586d;--t-blue:#1f4c9e;--t-purple:#58399a;--t-pink:#952459;
+  --t-red-fill:#ffa29a;--t-orange-fill:#ffb187;--t-gold-fill:#ffd766;--t-green-fill:#93dcae;--t-cyan-fill:#93dbe4;--t-blue-fill:#a8c8ff;--t-purple-fill:#cabbf4;--t-pink-fill:#f9b4d2;
+  --t-red-on:#3d0d0f;--t-orange-on:#3d1a05;--t-gold-on:#3a2c00;--t-green-on:#07321c;--t-cyan-on:#05303a;--t-blue-on:#0d2556;--t-purple-on:#2a1757;--t-pink-on:#4d0b2c}
+html[data-tema="koyu"],html[data-tema="koyu"] body{
+  --t-red:#ffaca5;--t-orange:#ffb187;--t-gold:#ffd766;--t-green:#93dcae;--t-cyan:#93dbe4;--t-blue:#a8c8ff;--t-purple:#cfc0f8;--t-pink:#f9b4d2}
+/* yapışkan üst çubuklar */
+:is(.topbar,.top-bar,header.top,.hdr,.appbar){background:var(--m-bg)!important;color:var(--m-ink)!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+p{color:inherit}
+:is(.back,.backlink,.back-btn){white-space:nowrap}
+:is(.back-btn){background:var(--m-field)!important;color:var(--m-ink)!important;border:0!important;border-radius:99px!important}
+#spot{display:none!important}

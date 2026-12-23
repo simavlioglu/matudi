@@ -29,15 +29,6 @@
   .banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
   .taunt-sub{position:fixed;top:45%;left:50%;transform:translateX(-50%);font-size:14px;font-weight:800;color:#e2e8f0;background:rgba(9,11,20,.82);border:1px solid rgba(255,255,255,.18);padding:6px 14px;border-radius:999px;opacity:0;pointer-events:none;z-index:15;transition:opacity .25s ease;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
   .taunt-sub.show{opacity:1}
-  .controls{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(540px,96vw);display:grid;grid-template-columns:repeat(4,1fr);gap:8px;z-index:12;padding:0 6px}
-  .btn-act{border:none;border-radius:14px;padding:13px 6px;font-weight:900;font-size:12.5px;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 6px 18px rgba(0,0,0,.48);transition:transform .08s,filter .1s;border:1px solid rgba(255,255,255,.22)}
-  .btn-act:active{transform:scale(.93);filter:brightness(1.2)}
-  .btn-act span{font-size:20px}
-  .b-left{background:linear-gradient(180deg,#3b82f6,#1d4ed8)}
-  .b-right{background:linear-gradient(180deg,#ef4444,#b91c1c)}
-  .b-upper{background:linear-gradient(180deg,#f59e0b,#b45309)}
-  .b-guard{background:linear-gradient(180deg,#10b981,#047857)}
-  .b-guard.active{box-shadow:0 0 0 3px #6ee7b7,0 6px 18px rgba(16,185,129,.55)}
   .overlay{position:fixed;inset:0;background:rgba(6,8,16,.86);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:30;padding:18px}
   .overlay.hide{display:none}
   .card{background:linear-gradient(160deg,#141b30,#0c1020);border:1px solid rgba(251,191,36,.3);border-radius:22px;padding:22px;max-width:430px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.68)}
@@ -55,9 +46,11 @@
   .start-btn:active{transform:scale(.97)}
   .combo-tag{position:fixed;right:16px;top:140px;font-weight:900;font-size:18px;color:#fbbf24;text-shadow:0 2px 10px rgba(0,0,0,.7);opacity:0;transition:opacity .2s;z-index:11}
   .combo-tag.show{opacity:1}
-  .hint-keys{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);font-size:11px;color:rgba(255,255,255,.5);pointer-events:none;z-index:9;white-space:nowrap}
-  @media(max-width:520px){.hint-keys{display:none}}
+  .ladder-title{text-transform:none;letter-spacing:0}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -89,18 +82,9 @@
 <div class="combo-tag" id="comboTag">x3 KOMBO!</div>
 <div class="banner" id="banner">DİNG!</div>
 <div class="taunt-sub" id="tauntSub"></div>
-<div class="hint-keys">Klavye: [A] Sol Kroşe • [D] Sağ Kroşe • [W] Aparkat • [Space] Blok</div>
-
-<div class="controls">
-  <button class="btn-act b-left" id="btnLeft"><span>🥊</span>SOL KROŞE</button>
-  <button class="btn-act b-upper" id="btnUpper"><span>💥</span>APARKAT</button>
-  <button class="btn-act b-right" id="btnRight"><span>🔥</span>SAĞ KROŞE</button>
-  <button class="btn-act b-guard" id="btnGuard"><span>🛡️</span>BLOK</button>
-</div>
-
 <div class="overlay" id="overlay">
   <div class="card">
-    <h1 id="ovTitle">🥊 3D BOKS ARENASI</h1>
+    <h1 id="ovTitle">3D Boks Arenası</h1>
     <p id="ovDesc">Her turda yeni arenada 3 farklı boksöre karşı kemer mücadelesi! Rakibin parladığında blokla, ardından kontra aparkatla yık.</p>
     <div class="ladder-box">
       <div class="ladder-title">
@@ -110,10 +94,10 @@
       <div class="ladder-list" id="ladderList"></div>
     </div>
     <div class="tips">
-      <div class="tip"><b id="ovModTitle">⚡ Maç Modu</b><span id="ovModDesc">Özel ring avantajı aktif!</span></div>
-      <div class="tip"><b>🥊 Kontra Taktiği</b>Rakip saldırısını blokladıktan hemen sonra vurursan kritik kontra çıkar.</div>
+      <div class="tip"><b id="ovModTitle">Maç Modu</b><span id="ovModDesc">Özel ring avantajı aktif!</span></div>
+      <div class="tip"><b>Kontra Taktiği</b>Rakip saldırısını blokladıktan hemen sonra vurursan kritik kontra çıkar.</div>
     </div>
-    <button class="start-btn" id="startBtn">RİNGE ÇIK</button>
+    <button class="start-btn" id="startBtn">Ringe çık</button>
   </div>
 </div>
 
@@ -598,7 +582,6 @@ const banner = document.getElementById('banner');
 const tauntSub = document.getElementById('tauntSub');
 const comboTag = document.getElementById('comboTag');
 const overlay = document.getElementById('overlay');
-const btnGuard = document.getElementById('btnGuard');
 
 function activeMod(){ return MODIFIERS[modIdx]; }
 
@@ -682,11 +665,11 @@ function finishGame(won){
   buildFreshLadder();
   refreshOverlayPreview();
 
-  document.getElementById('ovTitle').textContent = won ? '🏆 RİNGİN ŞAMPİYONU!' : '💥 NAKAVT OLDUN!';
+  document.getElementById('ovTitle').textContent = won ? 'Ringin şampiyonu!' : 'Nakavt oldun';
   document.getElementById('ovDesc').textContent = won
     ? `3 şampiyonu da devirdin! Toplam skor: ${finalScore} puan. Yeni arena ve 3 yeni rakip seni bekliyor!`
     : `Raund ${roundIdx+1}'de yere düştün. Toplam skor: ${finalScore} puan. Yeni arenada rövanşa çık!`;
-  document.getElementById('startBtn').textContent = 'YENİ MAÇA ÇIK';
+  document.getElementById('startBtn').textContent = 'Yeni maça çık';
   overlay.classList.remove('hide');
 }
 
@@ -701,16 +684,19 @@ function throwPunch(type){
 
 function setGuard(on){
   guarding = on && state==='play';
-  btnGuard.classList.toggle('active', guarding);
 }
 
-document.getElementById('btnLeft').addEventListener('pointerdown', ()=>throwPunch('left'));
-document.getElementById('btnRight').addEventListener('pointerdown', ()=>throwPunch('right'));
-document.getElementById('btnUpper').addEventListener('pointerdown', ()=>throwPunch('upper'));
-let guardPtr=null;
-btnGuard.addEventListener('pointerdown', e=>{ guardPtr=e.pointerId; setGuard(true); });
-window.addEventListener('pointerup', e=>{ if(e.pointerId===guardPtr){ guardPtr=null; setGuard(false); } });
-window.addEventListener('pointercancel', e=>{ if(e.pointerId===guardPtr){ guardPtr=null; setGuard(false); } });
+// Telefon tuşları + bilgisayar kısayolları (ortak katman)
+const K = BVKontrol({
+  tuslar: [
+    { ad:'Sağ', bas(){ throwPunch('right'); } },
+    { ad:'Blok', renk:'iki', bas(){ setGuard(true); }, birak(){ setGuard(false); } },
+    { ad:'Sol', bas(){ throwPunch('left'); } },
+    { ad:'Aparkat', bas(){ throwPunch('upper'); } }
+  ],
+  kisayol: [['A','Sol kroşe'],['D','Sağ kroşe'],['W','Aparkat'],['Boşluk|S','Blok']]
+});
+K.goster(false);
 document.getElementById('startBtn').addEventListener('click', startGame);
 
 window.addEventListener('keydown', e=>{
@@ -743,6 +729,7 @@ const vTmpR = new THREE.Vector3();
 let last = performance.now();
 function loop(now){
   requestAnimationFrame(loop);
+  K.goster(state === 'play' || state === 'ko_anim');
   const dt = Math.min(0.05, (now - last)/1000);
   last = now;
 

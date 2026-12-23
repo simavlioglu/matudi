@@ -78,7 +78,11 @@ html,body{height:100%; background:var(--bg); color:#fff; font-family:'Segoe UI',
 @keyframes hpulse{0%,100%{transform:translateX(-50%) scale(1);}50%{transform:translateX(-50%) scale(1.05);}}
 
 #canvas3d{position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none;}
+@media (hover:hover) and (pointer:fine){ .tap-hint{bottom:100px} }
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 
@@ -569,8 +573,11 @@ stack.push({ x: 0, z: 0, w: BASE_SIZE, d: BASE_SIZE, mesh: basePreview });
 
 let lastT = performance.now();
 const camGoal = new THREE.Vector3();
+const K = BVKontrol({ kisayol: [['Boşluk|▼|Enter', 'Bloğu bırak']] });
+K.goster(false);
 function loop(now) {
   requestAnimationFrame(loop);
+  K.goster(playing);
   const dt = Math.min(0.04, (now - lastT) / 1000);
   lastT = now;
 

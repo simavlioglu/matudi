@@ -21,6 +21,9 @@
   .card p{font-size:14px;color:#cbd5e1;line-height:1.5;margin-bottom:18px}
   .start-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#f43f5e,#6366f1);color:#fff;font-size:16px;font-weight:900;cursor:pointer}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -38,9 +41,9 @@
 
 <div class="overlay" id="overlay">
   <div class="card">
-    <h1 id="ovTitle">🧱 3D NEON BLOK KIRICI</h1>
+    <h1 id="ovTitle">3D Neon Blok Kırıcı</h1>
     <p id="ovDesc">6 özel 3D bölüm, çoklu top (3x), geniş raket ve ateş topu güçlendirmeleri! Parmağını veya fareni sağa sola kaydırarak tüm neon blokları parçala.</p>
-    <button class="start-btn" id="startBtn">BAŞLA</button>
+    <button class="start-btn" id="startBtn">Başla</button>
   </div>
 </div>
 
@@ -211,9 +214,9 @@ if(typeof THREE==='undefined'){
     try{
       window.parent.postMessage({ type:'bv_finish', game:'blokkir', title:'3D Blok Kırıcı', score:finalScore, win:won }, '*');
     }catch(e){}
-    document.getElementById('ovTitle').textContent = won ? '🏆 TÜM BÖLÜMLER BİTTİ!' : '💥 OYUN BİTTİ!';
+    document.getElementById('ovTitle').textContent = won ? 'Tüm bölümler bitti!' : 'Oyun bitti';
     document.getElementById('ovDesc').textContent = `Bölüm ${level}/6 • Toplam skorun: ${finalScore} puan.`;
-    document.getElementById('startBtn').textContent = 'TEKRAR OYNA';
+    document.getElementById('startBtn').textContent = 'Tekrar oyna';
     overlay.classList.remove('hide');
   }
 
@@ -226,6 +229,8 @@ if(typeof THREE==='undefined'){
   window.addEventListener('pointerdown', e=>{ if(state==='play') setPadFromClientX(e.clientX); });
   window.addEventListener('keydown', e=>{ keys[e.key.toLowerCase()] = true; });
   window.addEventListener('keyup', e=>{ keys[e.key.toLowerCase()] = false; });
+  const K = BVKontrol({ kisayol: [['A|D','Raket'],['Fare','Sürükle']] });
+  K.goster(false);
   document.getElementById('startBtn').addEventListener('click', startGame);
 
   window.addEventListener('resize', ()=>{
@@ -236,6 +241,7 @@ if(typeof THREE==='undefined'){
 
   let last = performance.now();
   function loop(now){
+    K.goster(state === 'play');
     requestAnimationFrame(loop);
     const dt = Math.min(0.04, (now - last)/1000);
     last = now;

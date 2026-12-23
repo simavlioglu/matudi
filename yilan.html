@@ -12,12 +12,7 @@
   .back-btn{pointer-events:auto;background:rgba(15,23,42,.78);border:1px solid rgba(56,189,248,.35);color:#fff;padding:7px 12px;border-radius:10px;font-weight:700;font-size:13px;text-decoration:none;backdrop-filter:blur(8px)}
   .pills{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .pill{background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.15);padding:6px 12px;border-radius:10px;font-weight:800;font-size:13px;backdrop-filter:blur(6px)}
-  .dpad{position:fixed;bottom:16px;right:16px;display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);gap:6px;z-index:12}
-  .dbtn{border:1px solid rgba(56,189,248,.35);border-radius:14px;background:rgba(15,23,42,.72);color:#fff;font-size:20px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
-  .dbtn:active{background:rgba(56,189,248,.5);transform:scale(.92)}
   .d-up{grid-column:2;grid-row:1}.d-left{grid-column:1;grid-row:2}.d-right{grid-column:3;grid-row:2}.d-down{grid-column:2;grid-row:3}
-  .boost-btn{position:fixed;bottom:24px;left:18px;width:76px;height:76px;border-radius:50%;border:2px solid rgba(251,191,36,.6);background:radial-gradient(circle at 35% 35%,#f59e0b,#b45309);color:#fff;font-weight:900;font-size:13px;cursor:pointer;z-index:12;box-shadow:0 8px 24px rgba(245,158,11,.45)}
-  .boost-btn:active{transform:scale(.92)}
   .overlay{position:fixed;inset:0;background:rgba(5,8,20,.88);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:30;padding:18px}
   .overlay.hide{display:none}
   .card{background:linear-gradient(160deg,#111a33,#090d1c);border:1px solid rgba(56,189,248,.28);border-radius:22px;padding:24px;max-width:420px;width:100%;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.65)}
@@ -28,6 +23,9 @@
   .skin.active{border-color:#38bdf8;background:rgba(56,189,248,.25);box-shadow:0 0 12px rgba(56,189,248,.4)}
   .start-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#0ea5e9,#10b981);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(14,165,233,.4)}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -41,25 +39,17 @@
   </div>
 </div>
 
-<button class="boost-btn" id="boostBtn">⚡<br>TURBO</button>
-<div class="dpad">
-  <button class="dbtn d-up" data-d="0,-1">▲</button>
-  <button class="dbtn d-left" data-d="-1,0">◀</button>
-  <button class="dbtn d-right" data-d="1,0">▶</button>
-  <button class="dbtn d-down" data-d="0,1">▼</button>
-</div>
-
 <div class="overlay" id="overlay">
   <div class="card">
-    <h1 id="ovTitle">🐍 3D NEON YILAN ARENASI</h1>
-    <p id="ovDesc">Işıltılı 3D siber arenada enerji kürelerini ve altın elmasları topla! Kaydır, yön tuşlarını veya D-Pad'i kullan, duvarlara ve kendine çarpma.</p>
+    <h1 id="ovTitle">3D Neon Yılan Arenası</h1>
+    <p id="ovDesc">Işıltılı 3D siber arenada enerji kürelerini ve altın elmasları topla! Parmağını kaydır ya da joystick kullan, duvarlara ve kendine çarpma.</p>
     <div class="skins" id="skinBox">
-      <button class="skin active" data-s="cyber">💎 Siber Mavi</button>
-      <button class="skin" data-s="emerald">🐉 Zümrüt</button>
-      <button class="skin" data-s="magma">🔥 Magma</button>
-      <button class="skin" data-s="gold">👑 Altın</button>
+      <button class="skin active" data-s="cyber">Siber Mavi</button>
+      <button class="skin" data-s="emerald">Zümrüt</button>
+      <button class="skin" data-s="magma">Magma</button>
+      <button class="skin" data-s="gold">Altın</button>
     </div>
-    <button class="start-btn" id="startBtn">ARENAYA GİR</button>
+    <button class="start-btn" id="startBtn">Arenaya gir</button>
   </div>
 </div>
 
@@ -283,9 +273,9 @@ if(typeof THREE==='undefined'){
     try{
       window.parent.postMessage({ type:'bv_finish', game:'yilan', title:'3D Neon Yılan', score, win: score >= 120 }, '*');
     }catch(e){}
-    document.getElementById('ovTitle').textContent = '💥 ARENA SONA ERDİ!';
+    document.getElementById('ovTitle').textContent = 'Arena sona erdi';
     document.getElementById('ovDesc').textContent = `Yılan boyu: ${snake.length} • Toplam skor: ${score} puan (Rekor: ${best})`;
-    document.getElementById('startBtn').textContent = 'TEKRAR OYNA';
+    document.getElementById('startBtn').textContent = 'Tekrar oyna';
     overlay.classList.remove('hide');
   }
 
@@ -303,16 +293,16 @@ if(typeof THREE==='undefined'){
     });
   });
 
-  document.querySelectorAll('.dbtn').forEach(b=>{
-    b.addEventListener('pointerdown', ()=>{
-      const [x,z] = b.dataset.d.split(',').map(Number);
-      setDir(x, z);
-    });
+  // Telefon tuşları + bilgisayar kısayolları (ortak katman)
+  const K = BVKontrol({
+    joy: (x, y)=>{
+      if(Math.hypot(x, y) < 0.3) return;
+      if(Math.abs(x) > Math.abs(y)) setDir(Math.sign(x), 0); else setDir(0, -Math.sign(y));
+    },
+    tuslar: [{ ad:'Turbo', bas(){ boost = true; }, birak(){ boost = false; } }],
+    kisayol: [['WASD','Yön'],['Boşluk','Turbo']]
   });
-
-  const boostBtn = document.getElementById('boostBtn');
-  boostBtn.addEventListener('pointerdown', ()=>{ boost = true; });
-  window.addEventListener('pointerup', ()=>{ boost = false; });
+  K.goster(false);
 
   window.addEventListener('keydown', e=>{
     const k = e.key.toLowerCase();
@@ -326,10 +316,12 @@ if(typeof THREE==='undefined'){
 
   // Swipe support
   let tx=0, ty=0;
-  window.addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; ty=e.touches[0].clientY; }, {passive:true});
+  let sid = null;
+  window.addEventListener('touchstart', e=>{ const t = e.changedTouches[0]; if(t.target.closest && t.target.closest('.bvk')) return; sid = t.identifier; tx = t.clientX; ty = t.clientY; }, {passive:true});
   window.addEventListener('touchend', e=>{
-    const dx = e.changedTouches[0].clientX - tx;
-    const dy = e.changedTouches[0].clientY - ty;
+    const t = [...e.changedTouches].find(v => v.identifier === sid); if(!t) return; sid = null;
+    const dx = t.clientX - tx;
+    const dy = t.clientY - ty;
     if(Math.hypot(dx,dy) > 28){
       if(Math.abs(dx) > Math.abs(dy)) setDir(dx>0?1:-1, 0);
       else setDir(0, dy>0?1:-1);
@@ -345,6 +337,7 @@ if(typeof THREE==='undefined'){
 
   let last = performance.now();
   function loop(now){
+    K.goster(state === 'play');
     requestAnimationFrame(loop);
     const dt = Math.min(0.05, (now - last)/1000);
     last = now;

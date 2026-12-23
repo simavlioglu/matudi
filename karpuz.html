@@ -23,7 +23,11 @@
   .card p{font-size:14px;color:#cbd5e1;line-height:1.5;margin-bottom:18px}
   .theme-tag{display:inline-block;margin-bottom:10px;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:800;background:rgba(74,222,128,.16);border:1px solid rgba(74,222,128,.4);color:#bbf7d0}
   .start-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#22c55e,#e11d48);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(34,197,94,.4)}
+@media (hover:hover) and (pointer:fine){ .evo{bottom:100px} }
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -42,10 +46,10 @@
 
 <div class="overlay" id="overlay">
   <div class="card">
-    <h1 id="ovTitle">🍉 3D KARPUZ BİRLEŞTİR</h1>
-    <div class="theme-tag" id="themeTag">🎨 Stüdyo: Klasik Tropikal</div>
+    <h1 id="ovTitle">3D Karpuz Birleştir</h1>
+    <div class="theme-tag" id="themeTag">Stüdyo: Klasik Tropikal</div>
     <p id="ovDesc">Cam 3D tankın içine meyveleri sürükleyip bırak, aynı meyveleri çarpıştırıp büyüt ve DEV KARPUZ'a ulaş! Kırmızı taşma çizgisini geçme.</p>
-    <button class="start-btn" id="startBtn">MEYVELERİ BIRAK</button>
+    <button class="start-btn" id="startBtn">Meyveleri bırak</button>
   </div>
 </div>
 
@@ -359,7 +363,10 @@ if(typeof THREE==='undefined'){
   });
 
   let last = performance.now();
+  const K = BVKontrol({ kisayol: [['A|D','Nişan'],['Boşluk|▼','Bırak']] });
+  K.goster(false);
   function loop(now){
+    K.goster(state === 'play');
     requestAnimationFrame(loop);
     const dt = Math.min(0.035, (now - last)/1000);
     last = now;

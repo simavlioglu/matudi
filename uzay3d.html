@@ -62,6 +62,9 @@
     .dbox b{font-size:14px}
   }
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 <canvas id="c3d"></canvas>
@@ -91,17 +94,16 @@
   <span id="wbSub">Sektör Temizliği</span>
 </div>
 
-<div class="hint">Parmağını / Fareyi Sürükle veya WASD • Otomatik Plazma Ateşi</div>
 
 <div class="modal-bg" id="startModal">
   <div class="modal">
-    <div style="font-size:50px;margin-bottom:6px">🚀</div>
+    <div style="font-size:50px;margin-bottom:6px"></div>
     <h1>3D Uzay Savaşçısı</h1>
-    <p>3 farklı galaksi sektöründe uzaylı filoları ve dev Dreadnought Boss'larla savaş! <b>Enerji Kalkanı</b>, <b>Üçlü Plazma</b> ve <b>Hız Patlaması</b> kapsüllerini topla!</p>
+    <p>3 farklı galaksi sektöründe uzaylı filoları ve dev Dreadnought Boss'larla savaş! <b>Enerji Kalkanı</b>, <b>Üçlü Plazma</b> ve <b>Hız Patlaması</b> kapsüllerini topla! Parmağını sürükle, ateş otomatik.</p>
     <div class="sector-grid" id="sectorGrid">
-      <button class="sector-opt" data-sector="nebula"><span class="ico">🌌</span><span>Derin Nebula</span></button>
-      <button class="sector-opt" data-sector="solar"><span class="ico">☀️</span><span>Güneş Fırtınası</span></button>
-      <button class="sector-opt" data-sector="cyber"><span class="ico">⚡</span><span>Siber Kuşak</span></button>
+      <button class="sector-opt" data-sector="nebula"><span class="ico"></span><span>Derin Nebula</span></button>
+      <button class="sector-opt" data-sector="solar"><span class="ico"></span><span>Güneş Fırtınası</span></button>
+      <button class="sector-opt" data-sector="cyber"><span class="ico"></span><span>Siber Kuşak</span></button>
     </div>
     <button class="btn-main" id="btnStart">Fırlatmayı Başlat</button>
   </div>
@@ -109,7 +111,7 @@
 
 <div class="modal-bg hide" id="endModal">
   <div class="modal">
-    <div style="font-size:50px;margin-bottom:6px" id="endIco">💥</div>
+    <div style="font-size:50px;margin-bottom:6px" id="endIco"></div>
     <h1 id="endTitle">Görev Bitti!</h1>
     <p id="endDesc">Skorun hesaplandı.</p>
     <button class="btn-main" id="btnAgain">Yeniden Başlat</button>
@@ -605,6 +607,7 @@ function damageShip(hitPos){
 
 let lastT=performance.now();
 function animate(){
+  if(K) K.goster(running);
   requestAnimationFrame(animate);
   const now=performance.now();
   const dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
@@ -828,6 +831,9 @@ window.addEventListener('pointermove',e=>{ if(e.buttons>0 || e.pointerType==='to
 window.addEventListener('pointerdown',e=>{ setPointerX(e.clientX); });
 window.addEventListener('keydown',e=>{ keys[e.code]=true; });
 window.addEventListener('keyup',e=>{ keys[e.code]=false; });
+// Parmakla her yerden sürüklenir, ateş otomatik: telefonda tuş gerekmez
+const K = BVKontrol({ kisayol: [['A|D','Hareket'],['Fare','Sürükle']] });
+K.goster(false);
 document.getElementById('btnStart').onclick=()=>{ ensureAudio(); startGame(); };
 document.getElementById('btnAgain').onclick=()=>{ ensureAudio(); startGame(); };
 document.getElementById('btnSfx').onclick=()=>{ sfxOn=!sfxOn; document.getElementById('btnSfx').textContent=sfxOn?'🔊':'🔇'; };

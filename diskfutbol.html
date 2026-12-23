@@ -194,7 +194,6 @@
   .sb-sub {
     font-size: 9px;
     font-weight: 700;
-    text-transform: uppercase;
     letter-spacing: 0.6px;
     color: var(--muted);
     margin-top: 1px;
@@ -296,7 +295,6 @@
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.8px;
-    text-transform: uppercase;
     margin-bottom: 8px;
   }
 
@@ -322,7 +320,6 @@
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.8px;
-    text-transform: uppercase;
     color: var(--muted);
     margin: 0 0 8px 2px;
   }
@@ -500,19 +497,19 @@
   <!-- Start / Menu Modal -->
   <div class="modal-backdrop" id="start-modal">
     <div class="modal-card">
-      <div class="brand-badge">⚽ 60 FPS Disk Fiziği</div>
+      <div class="brand-badge">60 FPS Disk Fiziği</div>
       <h1 class="modal-title">Disk Futbol Arena</h1>
       <p class="modal-desc">Hızlı 2D üstten görünüm disk futbolu! İlk <strong>5 gole</strong> ulaşan veya <strong>2:00</strong> sonunda önde olan kazanır (beraberlikte Altın Gol).</p>
 
       <div class="section-label">Oyun Modu</div>
       <div class="option-grid-2" id="mode-options">
         <div class="opt-card selected" data-mode="1p">
-          <div class="opt-icon">🤖</div>
+          
           <div class="opt-title">Tek Kişilik</div>
           <div class="opt-sub">Akıllı AI'ya Karşı</div>
         </div>
         <div class="opt-card" data-mode="2p">
-          <div class="opt-icon">👥</div>
+          
           <div class="opt-title">2 Kişilik</div>
           <div class="opt-sub">Aynı Klavyede</div>
         </div>
@@ -521,17 +518,17 @@
       <div class="section-label">Stadyum Boyutu</div>
       <div class="option-grid-3" id="size-options">
         <div class="opt-card" data-size="small">
-          <div class="opt-icon">⚡</div>
+          
           <div class="opt-title">Küçük</div>
           <div class="opt-sub">1v1 Hızlı</div>
         </div>
         <div class="opt-card selected" data-size="classic">
-          <div class="opt-icon">🏟️</div>
+          
           <div class="opt-title">Klasik</div>
           <div class="opt-sub">2v2 Dengeli</div>
         </div>
         <div class="opt-card" data-size="large">
-          <div class="opt-icon">🏆</div>
+          
           <div class="opt-title">Büyük</div>
           <div class="opt-sub">3v3 Takım</div>
         </div>
@@ -541,15 +538,15 @@
         <strong>Kontroller:</strong> <span class="kbd">WASD</span> veya <span class="kbd">Ok Tuşları</span> ile hareket et, <span class="kbd">Space</span> / <span class="kbd">X</span> / <span class="kbd">Shift</span> / <span class="kbd">Sol Tık</span> ile beyaz şut halkasını yakıp topa vur!
       </div>
 
-      <button class="btn-primary" id="btn-start">MAÇA BAŞLA ⚽</button>
+      <button class="btn-primary" id="btn-start">Maça başla</button>
     </div>
   </div>
 
   <!-- Match Over Modal -->
   <div class="modal-backdrop hidden" id="end-modal">
     <div class="modal-card">
-      <div class="brand-badge" id="end-badge">MAÇ SONUCU</div>
-      <h2 class="modal-title" id="end-title">🔴 Kırmızı Kazandı!</h2>
+      <div class="brand-badge" id="end-badge">Maç sonucu</div>
+      <h2 class="modal-title" id="end-title">Kırmızı Kazandı!</h2>
       <div class="result-score-big">
         <span style="color:#f87171" id="end-red">0</span>
         <span style="color:#64748b;font-size:24px">-</span>
@@ -569,7 +566,7 @@
           <div class="stat-lbl">Arena Puanı</div>
         </div>
       </div>
-      <button class="btn-primary" id="btn-play-again">TEKRAR OYNA ⚽</button>
+      <button class="btn-primary" id="btn-play-again">Tekrar oyna </button>
       <button class="btn-secondary" id="btn-change-setup">Stadyum &amp; Mod Değiştir</button>
     </div>
   </div>
@@ -1221,10 +1218,10 @@
     var badgeEnd = document.getElementById('end-badge');
     if (redWon) {
       titleEl.textContent = '🔴 Kırmızı Takım Kazandı!';
-      badgeEnd.textContent = state.goldenGoal ? '⚡ ALTIN GOL ZAFERİ' : '🏆 MAÇ SONUCU';
+      badgeEnd.textContent = state.goldenGoal ? 'Altın gol zaferi' : 'Maç sonucu';
     } else {
       titleEl.textContent = '🔵 Mavi Takım Kazandı!';
-      badgeEnd.textContent = state.goldenGoal ? '⚡ ALTIN GOL ZAFERİ' : '🏆 MAÇ SONUCU';
+      badgeEnd.textContent = state.goldenGoal ? 'Altın gol zaferi' : 'Maç sonucu';
     }
 
     var score = Math.max(

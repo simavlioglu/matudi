@@ -21,6 +21,9 @@
   .card p{font-size:14px;color:#cbd5e1;line-height:1.5;margin-bottom:18px}
   .start-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;font-size:16px;font-weight:900;cursor:pointer}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -37,9 +40,9 @@
 
 <div class="overlay" id="overlay">
   <div class="card">
-    <h1 id="ovTitle">🌀 3D SPİRAL ZIPLAMA</h1>
-    <p id="ovDesc">Kuleyi sağa sola çevirerek zıplayan topu boşluklardan aşağı indir! Kırmızı tehlikeli dilimlere değme; 3 katı aralıksız geçersen ATEŞ TOPU açılır ve altındaki katı parçalar!</p>
-    <button class="start-btn" id="startBtn">KULEYE ATLA</button>
+    <h1 id="ovTitle">3D Spiral Zıplama</h1>
+    <p id="ovDesc">Kuleyi sağa sola çevirerek zıplayan topu boşluklardan aşağı indir! Kırmızı tehlikeli dilimlere değme; 3 katı aralıksız geçersen ateş topu açılır ve altındaki katı parçalar!</p>
+    <button class="start-btn" id="startBtn">Kuleye atla</button>
   </div>
 </div>
 
@@ -193,9 +196,9 @@ if(typeof THREE==='undefined'){
         window.parent.postMessage({ type:'bv_finish', game:'helix3d', title:'3D Spiral Zıplama', score, win: won || score >= 250 }, '*');
       }
     }catch(e){}
-    document.getElementById('ovTitle').textContent = won ? '🏆 KULE TAMAMLANDI!' : '💥 KIRMIZI DİLİME ÇARPTIN!';
+    document.getElementById('ovTitle').textContent = won ? 'Kule tamamlandı!' : 'Kırmızı dilime çarptın';
     document.getElementById('ovDesc').textContent = `Kule ${level} • Toplam skorun: ${score} puan.`;
-    document.getElementById('startBtn').textContent = 'TEKRAR OYNA';
+    document.getElementById('startBtn').textContent = 'Tekrar oyna';
     overlay.classList.remove('hide');
   }
 
@@ -214,6 +217,8 @@ if(typeof THREE==='undefined'){
   const keys = {};
   window.addEventListener('keydown', e=>{ keys[e.key.toLowerCase()] = true; });
   window.addEventListener('keyup', e=>{ keys[e.key.toLowerCase()] = false; });
+  const K = BVKontrol({ kisayol: [['A|D','Kuleyi çevir'],['Fare','Sürükle']] });
+  K.goster(false);
   document.getElementById('startBtn').addEventListener('click', startGame);
   window.addEventListener('resize', ()=>{
     camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
@@ -222,6 +227,7 @@ if(typeof THREE==='undefined'){
 
   let last = performance.now();
   function loop(now){
+    K.goster(state === 'play');
     requestAnimationFrame(loop);
     const dt = Math.min(0.035, (now - last)/1000);
     last = now;

@@ -24,12 +24,6 @@
   .mod-pill{background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.45);color:#fde68a;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;display:none;backdrop-filter:blur(4px)}
   .mod-pill.show{display:inline-flex}
 
-  .mobile-ctrls{position:fixed;bottom:max(16px,env(safe-area-inset-bottom));left:0;right:0;padding:0 18px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:12}
-  .joy{pointer-events:auto;width:118px;height:118px;border-radius:50%;background:rgba(15,23,42,.55);border:2px solid rgba(255,255,255,.24);position:relative;touch-action:none;backdrop-filter:blur(4px)}
-  .knob{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#38bdf8,#2563eb);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 4px 14px rgba(56,189,248,.5)}
-  .fire-btn{pointer-events:auto;width:86px;height:86px;border-radius:50%;border:2px solid rgba(255,255,255,.32);background:radial-gradient(circle at 35% 35%,#fb923c,#dc2626);color:#fff;font-size:28px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(220,38,38,.55);touch-action:none}
-  .fire-btn:active{transform:scale(.92)}
-
   .overlay{position:fixed;inset:0;background:rgba(6,10,18,.84);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:30;padding:18px}
   .overlay.hide{display:none}
   .card{background:linear-gradient(160deg,#151f36,#0c1222);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:24px;max-width:420px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)}
@@ -49,6 +43,9 @@
   .toast{position:fixed;bottom:118px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.9);border:1px solid rgba(255,255,255,.22);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:800;color:#fff;opacity:0;transition:opacity .22s,transform .22s;pointer-events:none;z-index:16;white-space:nowrap}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -78,23 +75,18 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<div class="mobile-ctrls">
-  <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
-  <button class="fire-btn" id="fireBtn" aria-label="Ateş">💥</button>
-</div>
-
 <div class="overlay" id="overlay">
   <div class="card">
-    <h1 id="ovTitle">🛡️ 3D TANK SAVAŞI</h1>
-    <div class="biome-tag" id="ovBiome">🏜️ Sıradaki Bölge: Çöl Fırtınası</div>
+    <h1 id="ovTitle">3D Tank Savaşı</h1>
+    <div class="biome-tag" id="ovBiome">Sıradaki Bölge: Çöl Fırtınası</div>
     <p id="ovDesc">Her maçta yeni 3D biyom ve prosedürel harita! Sandıkları parçalayarak güçlendirmeleri kap, düşman dalgalarını yok et. Masaüstünde WASD + Space/Tık, mobilde joystick + ateş butonu.</p>
     <div class="tips">
-      <div class="tip">❤️ Tamir Kiti (+30 Can)</div>
-      <div class="tip">⚡ Hızlı Atış (6 sn)</div>
-      <div class="tip">🔱 Üçlü Top (6 sn)</div>
-      <div class="tip">🛡️ Enerji Kalkanı</div>
+      <div class="tip">Tamir Kiti (+30 Can)</div>
+      <div class="tip">Hızlı Atış (6 sn)</div>
+      <div class="tip">Üçlü Top (6 sn)</div>
+      <div class="tip">Enerji Kalkanı</div>
     </div>
-    <button class="start-btn" id="startBtn">SAVAŞA BAŞLA</button>
+    <button class="start-btn" id="startBtn">Savaşa başla</button>
   </div>
 </div>
 
@@ -920,10 +912,10 @@ if(typeof THREE==='undefined'){
       window.parent.postMessage({ type:'bv_finish', game:'tank3d', title:'3D Tank Savaşı', score, win: wave >= 3 }, '*');
     }catch(e){}
     const nextBiome = BIOMES[(biomeIdx + 1) % BIOMES.length];
-    document.getElementById('ovTitle').textContent = '💥 TANK İMHA EDİLDİ!';
+    document.getElementById('ovTitle').textContent = 'Tank imha edildi';
     document.getElementById('ovBiome').textContent = 'Sıradaki Bölge: ' + nextBiome.name;
     document.getElementById('ovDesc').textContent = `Dalga ${wave}'e ulaştın ve ${score} puan topladın! Yeni maçta ${nextBiome.name} seni bekliyor.`;
-    document.getElementById('startBtn').textContent = 'TEKRAR OYNA';
+    document.getElementById('startBtn').textContent = 'Tekrar oyna';
     overlay.classList.remove('hide');
   }
 
@@ -1006,30 +998,17 @@ if(typeof THREE==='undefined'){
       playerFire();
     }
   });
-  window.addEventListener('pointerup', ()=>{ fireHeld = false; });
+  window.addEventListener('pointerup', e=>{ if(e.pointerType === 'mouse') fireHeld = false; }); // joystick bırakılınca ateş kesilmesin
 
-  const fireBtn = document.getElementById('fireBtn');
-  fireBtn.addEventListener('pointerdown', e=>{ e.stopPropagation(); fireHeld = true; playerFire(); });
-  fireBtn.addEventListener('pointerup', ()=>{ fireHeld = false; });
-  fireBtn.addEventListener('pointercancel', ()=>{ fireHeld = false; });
   document.getElementById('startBtn').addEventListener('click', startGame);
 
-  const joy = document.getElementById('joy'), knob = document.getElementById('knob');
-  let jActive = false;
-  joy.addEventListener('pointerdown', e=>{ e.stopPropagation(); jActive = true; joy.setPointerCapture(e.pointerId); moveJoy(e); });
-  joy.addEventListener('pointermove', e=>{ if(jActive) moveJoy(e); });
-  function endJoy(){ jActive = false; joyVec = {x:0, y:0}; knob.style.transform = 'translate(-50%,-50%)'; }
-  joy.addEventListener('pointerup', endJoy);
-  joy.addEventListener('pointercancel', endJoy);
-  function moveJoy(e){
-    const r = joy.getBoundingClientRect();
-    let dx = (e.clientX - (r.left + r.width/2)) / (r.width/2);
-    let dy = (e.clientY - (r.top + r.height/2)) / (r.height/2);
-    const len = Math.hypot(dx, dy);
-    if(len > 1){ dx /= len; dy /= len; }
-    joyVec = {x:dx, y:dy};
-    knob.style.transform = `translate(calc(-50% + ${dx*34}px), calc(-50% + ${dy*34}px))`;
-  }
+  // Telefon tuşları + bilgisayar kısayolları (ortak katman)
+  const K = BVKontrol({
+    joy: (x, y) => { joyVec = { x, y: -y }; },
+    tuslar: [{ ad:'Ateş', bas(){ fireHeld = true; playerFire(); }, birak(){ fireHeld = false; } }],
+    kisayol: [['WASD','Sür'],['Boşluk|Sol tık','Ateş']]
+  });
+  K.goster(false);
 
   window.addEventListener('resize', ()=>{
     camera.aspect = window.innerWidth/window.innerHeight;
@@ -1063,6 +1042,7 @@ if(typeof THREE==='undefined'){
 
   function loop(now){
     requestAnimationFrame(loop);
+    K.goster(state === 'play');
     const dt = Math.min(0.05, (now - last)/1000);
     last = now;
 
