@@ -432,6 +432,225 @@ if(typeof THREE==='undefined'){
 }
 </script>
 <script>
+/* ===================== BVRoom: arkadaşlarla online oda (PeerJS, host-authoritative) ===================== */
+window.BVRoom = window.BVRoom || function (opts) {
+  'use strict';
+  const PEER_SRC = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+  const MAX = opts.max, GAME = opts.game;
+  const clean = s => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 14);
+  const cleanCode = s => String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  const R = { role: 'off', slot: 0, code: '', players: [], started: false };
+  let peer = null, hostConn = null, conns = {}, busy = false, gen = 0;
+
+  const css = document.createElement('style');
+  css.textContent = '.bvr{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;background:rgba(4,8,18,.86);padding:14px;font-family:system-ui,sans-serif}' +
+    '.bvr.on{display:flex}.bvr-card{width:100%;max-width:360px;max-height:94vh;overflow:auto;background:#111a2e;border:1px solid #2c3a5c;border-radius:18px;padding:18px;color:#fff;text-align:center}' +
+    '.bvr input{width:100%;box-sizing:border-box;margin:5px 0;padding:11px;border-radius:10px;border:1px solid #3b4a70;background:#0a1020;color:#fff;font-size:16px;text-align:center}' +
+    '.bvr button,.bvr-open{margin:5px 0;padding:11px 14px;border-radius:10px;border:0;background:#2563eb;color:#fff;font-weight:800;font-size:14px;cursor:pointer}' +
+    '.bvr button{width:100%}.bvr button.alt{background:#334155}.bvr-code{font-size:30px;font-weight:900;letter-spacing:6px;color:#facc15;user-select:all}' +
+    '.bvr li{list-style:none;padding:5px;margin:4px 0;background:#1b2745;border-radius:8px}.bvr ul{padding:0}.bvr-msg{min-height:18px;font-size:13px;color:#fca5a5}' +
+    '.bvr-open{position:fixed;right:10px;bottom:10px;z-index:1999;box-shadow:0 6px 18px rgba(0,0,0,.5)}';
+  document.head.appendChild(css);
+  const el = (tag, props, parent) => { const e = Object.assign(document.createElement(tag), props || {}); if (parent) parent.appendChild(e); return e; };
+  const root = el('div', { className: 'bvr' }, document.body);
+  const card = el('div', { className: 'bvr-card' }, root);
+  el('h3', { textContent: '🌐 Arkadaşlarla Online' }, card);
+  const form = el('div', {}, card);
+  const nameIn = el('input', { placeholder: 'Adın', maxLength: 14 }, form);
+  const hostBtn = el('button', { textContent: 'Oda Kur' }, form);
+  const codeIn = el('input', { placeholder: 'Oda kodu', maxLength: 8 }, form);
+  const joinBtn = el('button', { textContent: 'Katıl' }, form);
+  const lobby = el('div', { hidden: true }, card);
+  const codeEl = el('div', { className: 'bvr-code' }, lobby);
+  const list = el('ul', {}, lobby);
+  const info = el('div', {}, lobby);
+  R.extra = el('div', {}, lobby);
+  const startBtn = el('button', { textContent: '▶ Maçı Başlat' }, lobby);
+  const msgEl = el('div', { className: 'bvr-msg' }, card);
+  const closeBtn = el('button', { className: 'alt', textContent: 'Kapat' }, card);
+  const openBtn = el('button', { className: 'bvr-open', type: 'button', textContent: '🌐 Online Oda' }, document.body);
+  try { nameIn.value = clean(localStorage.getItem('bv_online_name')); } catch (e) {}
+
+  ['keydown', 'keyup', 'pointerdown', 'touchstart'].forEach(t => root.addEventListener(t, e => e.stopPropagation()));
+
+  const msg = t => { msgEl.textContent = t || ''; };
+  R.show = () => { root.classList.add('on'); };
+  R.hide = () => { root.classList.remove('on'); };
+  R.button = v => { openBtn.style.display = v ? '' : 'none'; };
+  openBtn.onclick = R.show;
+
+  function render() {
+    const inRoom = R.role !== 'off';
+    form.hidden = inRoom; lobby.hidden = !inRoom;
+    closeBtn.textContent = inRoom ? (R.started ? 'Oyuna dön' : 'Odadan çık') : 'Kapat';
+    if (!inRoom) return;
+    codeEl.textContent = R.code;
+    list.textContent = '';
+    R.players.forEach(p => el('li', { textContent: (p.slot + 1) + '. ' + p.name + (p.slot === R.slot ? ' (sen)' : '') + (p.slot === 0 ? ' 👑' : '') }, list));
+    info.textContent = R.role === 'host' ? 'Boş yerler botla dolacak. Kodu arkadaşlarına gönder.' : (R.started ? '' : 'Kurucunun başlatması bekleniyor…');
+    startBtn.hidden = R.role !== 'host';
+  }
+  closeBtn.onclick = () => {
+    if (R.role !== 'off' && !R.started) { location.href = location.pathname; return; }
+    R.hide();
+  };
+  startBtn.onclick = () => { if (R.role !== 'host') return; R.started = true; R.hide(); render(); opts.onStart(); };
+
+  function loadPeer() {
+    if (window.Peer) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const s = el('script', { src: PEER_SRC }, document.head);
+      s.onload = () => res(); s.onerror = () => { s.remove(); rej(new Error('Bağlantı kütüphanesi yüklenemedi.')); };
+    });
+  }
+  function makePeer(id) {
+    return new Promise((res, rej) => {
+      const p = id ? new window.Peer(id, { debug: 0 }) : new window.Peer({ debug: 0 });
+      const t = setTimeout(() => { p.destroy(); rej(new Error('Sunucuya bağlanılamadı.')); }, 12000);
+      p.on('open', () => { clearTimeout(t); res(p); });
+      p.on('error', e => { clearTimeout(t); rej(e); });
+    });
+  }
+  const pid = c => 'bv-' + GAME + '-' + c;
+  const safeSend = (c, m) => { try { if (c && c.open) c.send(m); } catch (e) {} };
+
+  function roster() {
+    R.broadcast({ t: 'lobby', players: R.players, started: R.started }, true);
+    render(); if (opts.onRoster) opts.onRoster();
+  }
+  R.broadcast = (m, important) => {
+    Object.values(conns).forEach(c => {
+      /* yavaş bağlantıda durum paketleri birikmesin */
+      if (!important && c.dataChannel && c.dataChannel.bufferedAmount > 65536) return;
+      safeSend(c, m);
+    });
+  };
+  R.send = m => safeSend(hostConn, m);
+
+  function accept(conn) {
+    let slot = -1;
+    const drop = () => {
+      if (slot < 0 || conns[slot] !== conn) return;
+      delete conns[slot]; R.players = R.players.filter(p => p.slot !== slot);
+      if (opts.onLeave) opts.onLeave(slot);
+      slot = -1; roster();
+    };
+    conn.on('data', d => {
+      if (!d || typeof d !== 'object') return;
+      if (slot < 0) {
+        if (d.t !== 'hello') return;
+        let s = 1; while (s < MAX && conns[s]) s++;
+        if (s >= MAX) { safeSend(conn, { t: 'full' }); setTimeout(() => conn.close(), 400); return; }
+        slot = s; conns[s] = conn;
+        let name = clean(d.name) || 'Oyuncu';
+        if (R.players.some(p => p.name === name)) name = name.slice(0, 11) + ' ' + (s + 1);
+        R.players.push({ slot: s, name }); R.players.sort((a, b) => a.slot - b.slot);
+        safeSend(conn, { t: 'welcome', slot: s, players: R.players, started: R.started });
+        roster();
+        if (opts.onJoin) opts.onJoin(s);
+        return;
+      }
+      if (opts.onInput) opts.onInput(slot, d);
+    });
+    conn.on('close', drop);
+    conn.on('error', drop);
+  }
+
+  async function host(name, code) {
+    if (busy || R.role !== 'off') return; busy = true; msg('Oda kuruluyor…');
+    try {
+      await loadPeer();
+      const abc = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
+      let c = cleanCode(code), tries = 5;
+      for (;;) {
+        const k = c || Array.from({ length: 4 }, () => abc[Math.random() * abc.length | 0]).join('');
+        try { peer = await makePeer(pid(k)); c = k; break; }
+        catch (e) {
+          if (e && e.type === 'unavailable-id' && --tries > 0) { if (code) await new Promise(r => setTimeout(r, 1500)); continue; }
+          throw new Error(e && e.type === 'unavailable-id' ? 'Bu kodla zaten bir oda var.' : 'Oda kurulamadı, tekrar dene.');
+        }
+      }
+      R.role = 'host'; R.slot = 0; R.code = c; R.players = [{ slot: 0, name: clean(name) || 'Kurucu' }];
+      peer.on('connection', accept);
+      peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+      openBtn.textContent = '🌐 ' + c;
+      msg(''); render(); if (opts.onRoom) opts.onRoom();
+    } catch (e) { msg(e.message); }
+    busy = false;
+  }
+
+  function lost(text) {
+    R.role = 'off'; R.started = false; render(); msg(text); R.show(); R.button(true);
+    openBtn.textContent = '🌐 Online Oda';
+    try { if (peer) peer.destroy(); } catch (e) {}
+    peer = hostConn = null;
+    if (opts.onClosed) opts.onClosed();
+  }
+
+  function attempt(code, name) {
+    return new Promise((res, rej) => {
+      let done = false;
+      const c = peer.connect(pid(code), { reliable: true });
+      const fail = e => { if (done) return; done = true; clearTimeout(t); peer.off('error', onErr); try { c.close(); } catch (x) {} rej(e); };
+      const onErr = e => { if (e && e.type === 'peer-unavailable') fail(new Error('Bu kodla oda yok.')); };
+      const t = setTimeout(() => fail(new Error('Odaya bağlanılamadı.')), 5000);
+      peer.on('error', onErr);
+      c.on('open', () => c.send({ t: 'hello', name }));
+      c.on('data', d => {
+        if (!d || typeof d !== 'object') return;
+        if (d.t === 'full') { const e = new Error('Oda dolu.'); e.final = true; fail(e); return; }
+        if (d.t === 'welcome' || d.t === 'lobby') {
+          if (d.t === 'welcome') R.slot = Math.max(0, Math.min(MAX - 1, d.slot | 0));
+          R.players = (Array.isArray(d.players) ? d.players : []).slice(0, MAX).map(p => ({ slot: Math.max(0, Math.min(MAX - 1, p && p.slot | 0)), name: clean(p && p.name) || 'Oyuncu' }));
+          R.started = !!d.started;
+          if (!done) { done = true; clearTimeout(t); peer.off('error', onErr); hostConn = c; R.role = 'katil'; res(); }
+          render(); if (opts.onRoster) opts.onRoster();
+          return;
+        }
+        if (done && R.role === 'katil' && opts.onData) opts.onData(d);
+      });
+      c.on('close', () => { if (hostConn === c && R.role === 'katil') lost('Kurucu odadan ayrıldı.'); else fail(new Error('Bağlantı koptu.')); });
+    });
+  }
+
+  async function join(name, code) {
+    if (busy || R.role !== 'off') return;
+    const k = cleanCode(code);
+    if (k.length < 3) { msg('Oda kodunu yaz.'); return; }
+    busy = true; msg('Odaya bağlanılıyor…');
+    try {
+      await loadPeer();
+      peer = await makePeer();
+      R.code = k;
+      let last;
+      for (let i = 0; i < 8; i++) { /* kurucu henüz hazır değilse tekrar dene */
+        try { await attempt(k, clean(name) || 'Oyuncu'); last = null; break; }
+        catch (e) { last = e; if (e.final) break; msg('Kurucu bekleniyor… (' + (i + 1) + ')'); await new Promise(r => setTimeout(r, 1500)); }
+      }
+      if (last) throw last;
+      openBtn.textContent = '🌐 ' + k;
+      msg(''); render(); if (opts.onRoom) opts.onRoom();
+    } catch (e) { try { if (peer) peer.destroy(); } catch (x) {} peer = null; msg(e && e.message || 'Bağlanılamadı.'); }
+    busy = false;
+  }
+
+  const saveName = () => { try { localStorage.setItem('bv_online_name', clean(nameIn.value)); } catch (e) {} };
+  hostBtn.onclick = () => { saveName(); host(nameIn.value); };
+  joinBtn.onclick = () => { saveName(); join(nameIn.value, codeIn.value); };
+
+  render();
+  const q = new URLSearchParams(location.search);
+  const code = cleanCode(q.get('oda')), rol = q.get('rol');
+  if (code && (rol === 'host' || rol === 'katil')) {
+    const name = clean(q.get('ad')) || nameIn.value;
+    nameIn.value = name; codeIn.value = code; R.show();
+    setTimeout(() => (rol === 'host' ? host(name, code) : join(name, code)), 0);
+  }
+  window.addEventListener('pagehide', () => { try { if (peer) peer.destroy(); } catch (e) {} });
+  return R;
+};
+</script>
+<script>
 (function(){
 'use strict';
 
@@ -603,6 +822,8 @@ function playNoise(dur, vol=0.12, filterFreq=1200, filterType='bandpass', delay=
 }
 
 function sfxWhistle(long=false){
+  if(netRec) netEv.push(['sfxWhistle', ...arguments]);
+  
   if(!sfxOn) return;
   ensureAudio();
   if(!actx) return;
@@ -629,32 +850,46 @@ function sfxWhistle(long=false){
   osc.stop(now + dur + 0.02); lfo.stop(now + dur + 0.02);
 }
 function sfxPass(){
+  if(netRec) netEv.push(['sfxPass', ...arguments]);
+  
   playTone(170, 0.08, 'triangle', 0.14, 0, 72);
   playNoise(0.045, 0.07, 900, 'lowpass');
 }
 function sfxShoot(power=0.6){
+  if(netRec) netEv.push(['sfxShoot', ...arguments]);
+  
   const v = 0.14 + power * 0.14;
   playTone(145 + power*55, 0.14, 'triangle', v, 0, 46);
   playTone(92, 0.16, 'sine', v*0.9, 0, 34);
   playNoise(0.08 + power*0.05, 0.09 + power*0.08, 1600, 'bandpass');
 }
 function sfxCageBounce(){
+  if(netRec) netEv.push(['sfxCageBounce', ...arguments]);
+  
   playTone(320, 0.09, 'sawtooth', 0.06, 0, 140);
   playNoise(0.11, 0.09, 2600, 'bandpass');
 }
 function sfxPostClang(){
+  if(netRec) netEv.push(['sfxPostClang', ...arguments]);
+  
   playTone(620, 0.34, 'triangle', 0.16, 0, 580);
   playTone(1290, 0.28, 'sine', 0.09, 0, 1190);
 }
 function sfxSave(){
+  if(netRec) netEv.push(['sfxSave', ...arguments]);
+  
   playTone(210, 0.1, 'triangle', 0.13, 0, 90);
   playNoise(0.09, 0.11, 1400, 'bandpass');
 }
 function sfxDribbleTap(){
+  if(netRec) netEv.push(['sfxDribbleTap', ...arguments]);
+  
   playTone(118 + Math.random()*24, 0.045, 'triangle', 0.055, 0, 62);
   playNoise(0.028, 0.03, 750, 'lowpass');
 }
 function sfxFeint(){
+  if(netRec) netEv.push(['sfxFeint', ...arguments]);
+  
   playNoise(0.14, 0.09, 1500, 'bandpass');
   playTone(240, 0.12, 'sine', 0.075, 0, 420);
 }
@@ -1609,6 +1844,7 @@ function resetPositions(){
    ========================================================= */
 let tickerTimer = null;
 function showTicker(msg, gold=false){
+  if(netRec) netEv.push(['tick', msg, gold]);
   const el = document.getElementById('ticker');
   el.textContent = '🎙️ ' + msg;
   el.classList.toggle('gold', gold);
@@ -1618,6 +1854,7 @@ function showTicker(msg, gold=false){
 }
 
 function spawnParticles(pos, colorHex, count=14, speed=7){
+  if(netRec) netEv.push(['fx', pos.x, pos.y, pos.z, colorHex, count, speed]);
   for(let i=0;i<count;i++){
     const m = new THREE.Mesh(
       sharedGeo.spark,
@@ -1679,7 +1916,7 @@ function getAimDirection(player){
     const d = Math.hypot(ix, iz);
     return { x: ix/d, z: iz/d, dist: 8 };
   }
-  const gx = HALF_W - player.pos.x;
+  const gx = HALF_W * attackSign() - player.pos.x;
   const gz = 0 - player.pos.z;
   const gd = Math.hypot(gx, gz) || 1;
   return { x: gx/gd, z: gz/gd, dist: gd };
@@ -1692,6 +1929,11 @@ function getLateralInput(){
 
 function doFeint(dir){
   if(gameState !== 'playing' || !activePlayer || feintCD > 0) return;
+  if(online){
+    feintDir = dir; feintTimer = 0.24; feintCD = 0.56; sfxFeint();
+    netAct({ k:'feint', dir, yaw: (cameraMode === 'fp') ? fpYaw : activePlayer.facing });
+    return;
+  }
   if(activePlayer.stamina < 0.12) return;
   // dir: -1 = left, +1 = right
   feintDir = dir;
@@ -1732,6 +1974,13 @@ function releaseShot(){
 
   if(gameState !== 'playing' || !activePlayer) return;
   const distToBall = Math.hypot(ball.pos.x - activePlayer.pos.x, ball.pos.z - activePlayer.pos.z);
+
+  if(online){
+    kickAnim = 1.0; kickIsPass = pwr < 0.22; kickFootSide = 1;
+    const d = getAimDirection(activePlayer);
+    netAct({ k:'shoot', pw: pwr, dx: d.x, dz: d.z, pitch: cameraMode === 'fp' ? fpPitch : null, lat: getLateralInput() });
+    return;
+  }
 
   // Trigger visible cleat kick swing even on lunge
   kickAnim = 1.0;
@@ -1796,6 +2045,10 @@ function releaseShot(){
 
 function doPassOrSwitch(forceSwitchOnly=false){
   if(gameState !== 'playing' || !activePlayer) return;
+  if(online){
+    if(!forceSwitchOnly){ const d = getAimDirection(activePlayer); kickAnim = 0.85; kickIsPass = true; netAct({ k:'pass', dx: d.x, dz: d.z }); }
+    return;
+  }
   const distToBall = Math.hypot(ball.pos.x - activePlayer.pos.x, ball.pos.z - activePlayer.pos.z);
   const mates = players.filter(p => p.team === 'my' && p !== activePlayer && p.role !== 'gk');
 
@@ -1895,7 +2148,8 @@ function updatePhysics(dt){
   isDribbling = false;
 
   // 1) Active Player Controls
-  if(activePlayer){
+  if(online) netControls(dt);
+  else if(activePlayer){
     let rawX = touchInput.x;
     let rawZ = touchInput.z;
     if(!rawX && !rawZ){
@@ -1996,7 +2250,8 @@ function updatePhysics(dt){
     const bx = ball.pos.x - p.pos.x;
     const bz = ball.pos.z - p.pos.z;
     const bd = Math.hypot(bx, bz);
-    const reach = (p.role === 'gk') ? 1.18 : (p === activePlayer ? 1.55 : 0.96);
+    const human = online ? !!p.ctl : p === activePlayer;
+    const reach = (p.role === 'gk') ? 1.18 : (human ? 1.55 : 0.96);
 
     if(p.kickCD <= 0 && bd < reach && ball.pos.y < (p.role === 'gk' ? 2.15 : 1.25)){
       // Wall-pass detection!
@@ -2026,19 +2281,20 @@ function updatePhysics(dt){
         ball.lastTouchTeam = p.team;
         ball.lastTouchPlayer = p;
         p.kickCD = 0.45;
-      }else if(p === activePlayer){
+      }else if(human){
         // Buttery-smooth front-foot dribble pocket!
         isDribbling = true;
-        const lookYaw = (cameraMode === 'fp') ? fpYaw : p.facing;
+        const lookYaw = online ? p.facing : ((cameraMode === 'fp') ? fpYaw : p.facing);
+        const sprinting = online ? p.ctl.sprinting : isSprinting;
         const fx = Math.sin(lookYaw), fz = Math.cos(lookYaw);
         const pSpd = Math.hypot(p.vel.x, p.vel.z);
         // Sprinting pushes the ball slightly further ahead (authentic football feel)
-        const pocketDist = isSprinting ? 1.44 : 1.15;
+        const pocketDist = sprinting ? 1.44 : 1.15;
         const targetX = p.pos.x + fx * pocketDist;
         const targetZ = p.pos.z + fz * pocketDist;
 
         // Smooth responsive spring-damper tether into front-foot pocket
-        const pullK = isSprinting ? 24 : 28;
+        const pullK = sprinting ? 24 : 28;
         const dampK = 9.5;
         ball.vel.x += (targetX - ball.pos.x) * pullK * dt + (p.vel.x - ball.vel.x) * dampK * dt;
         ball.vel.z += (targetZ - ball.pos.z) * pullK * dt + (p.vel.z - ball.vel.z) * dampK * dt;
@@ -2061,7 +2317,7 @@ function updatePhysics(dt){
           dribbleTapCD = isSprinting ? 0.24 : 0.34;
         }
 
-        ball.lastTouchTeam = 'my';
+        ball.lastTouchTeam = p.team;
         ball.lastTouchPlayer = p;
       }else{
         // AI outfield touch
@@ -2069,40 +2325,14 @@ function updatePhysics(dt){
       }
     }
 
-    // Visual animation (running legs, arms, GK dive tilt)
-    const spd = Math.hypot(p.vel.x, p.vel.z);
-    if(spd > 0.35){
-      p.animPhase += dt * spd * 1.45;
-      const swing = Math.sin(p.animPhase) * 0.65;
-      p.visual.legL.rotation.x = swing;
-      p.visual.legR.rotation.x = -swing;
-      p.visual.armL.rotation.x = -swing * 0.7;
-      p.visual.armR.rotation.x = swing * 0.7;
-      p.visual.body.position.y = Math.abs(Math.sin(p.animPhase)) * 0.07;
-    }else{
-      p.visual.legL.rotation.x *= 0.82;
-      p.visual.legR.rotation.x *= 0.82;
-      p.visual.armL.rotation.x *= 0.82;
-      p.visual.armR.rotation.x *= 0.82;
-      p.visual.body.position.y *= 0.82;
-    }
-
-    if(p.diveTimer > 0){
-      p.visual.body.rotation.z = p.diveDir * 1.18 * Math.min(1, p.diveTimer * 2.5);
-      p.visual.body.position.y = 0.22;
-    }else{
-      p.visual.body.rotation.z *= 0.85;
-    }
-
-    p.visual.root.position.set(p.pos.x, 0, p.pos.z);
-    p.visual.root.rotation.y = p.facing;
+    animPlayer(p, dt);
   }
 
   // 4) Ball Physics (Gravity, Turf Friction, Cage Wall Bounces, Goalposts & Goals)
   updateBallPhysics(dt);
 
   // 5) Auto-switch helper if teammate gets ball (only when user isn't charging)
-  if(!chargingShot && activePlayer && (performance.now() - lastSwitchTime) > 1200){
+  if(!online && !chargingShot && activePlayer && (performance.now() - lastSwitchTime) > 1200){
     const myD = Math.hypot(activePlayer.pos.x - ball.pos.x, activePlayer.pos.z - ball.pos.z);
     if(myD > 7.5){
       const closerMate = players.find(p => p.team === 'my' && p.role !== 'gk' && p !== activePlayer && Math.hypot(p.pos.x - ball.pos.x, p.pos.z - ball.pos.z) < 2.2);
@@ -2117,12 +2347,12 @@ function updateAI(dt){
   players.forEach(p=>{
     if(p.team === 'ai' && p.role !== 'gk'){
       const d = Math.hypot(p.pos.x - ball.pos.x, p.pos.z - ball.pos.z);
-      if(d < aiBestD){ aiBestD = d; aiChaser = p; }
+      if(d < aiBestD && !(online && p.ctl)){ aiBestD = d; aiChaser = p; }
     }
   });
 
   players.forEach(p=>{
-    if(p === activePlayer) return;
+    if(online ? !!p.ctl : p === activePlayer) return;
 
     if(p.role === 'gk'){
       // Goalkeeper AI: tracks ball Z inside goal mouth, steps out slightly when ball is close
@@ -2225,7 +2455,7 @@ function handleAIBallTouch(p){
       p.kickCD = 0.45;
       sfxShoot(0.55);
       showTicker(`#${p.num} KALEYE VURDU!`);
-    }else if(activePlayer){
+    }else if(activePlayer && (!online || activePlayer.team === 'my')){
       const dx = activePlayer.pos.x + activePlayer.vel.x*0.25 - ball.pos.x;
       const dz = activePlayer.pos.z + activePlayer.vel.z*0.25 - ball.pos.z;
       const d = Math.hypot(dx, dz) || 1;
@@ -2406,6 +2636,10 @@ function updateBallPhysics(dt){
     }
   }
 
+  ballVisuals(dt);
+}
+
+function ballVisuals(dt){
   // Visual ball roll & shadow
   ballMesh.position.copy(ball.pos);
   ballMesh.rotation.z -= ball.vel.x * dt / BALL_R;
@@ -2432,6 +2666,36 @@ function updateBallPhysics(dt){
   trailMesh.visible = trailPoints.length > 2;
 }
 
+function animPlayer(p, dt){
+    // Visual animation (running legs, arms, GK dive tilt)
+    const spd = Math.hypot(p.vel.x, p.vel.z);
+    if(spd > 0.35){
+      p.animPhase += dt * spd * 1.45;
+      const swing = Math.sin(p.animPhase) * 0.65;
+      p.visual.legL.rotation.x = swing;
+      p.visual.legR.rotation.x = -swing;
+      p.visual.armL.rotation.x = -swing * 0.7;
+      p.visual.armR.rotation.x = swing * 0.7;
+      p.visual.body.position.y = Math.abs(Math.sin(p.animPhase)) * 0.07;
+    }else{
+      p.visual.legL.rotation.x *= 0.82;
+      p.visual.legR.rotation.x *= 0.82;
+      p.visual.armL.rotation.x *= 0.82;
+      p.visual.armR.rotation.x *= 0.82;
+      p.visual.body.position.y *= 0.82;
+    }
+
+    if(p.diveTimer > 0){
+      p.visual.body.rotation.z = p.diveDir * 1.18 * Math.min(1, p.diveTimer * 2.5);
+      p.visual.body.position.y = 0.22;
+    }else{
+      p.visual.body.rotation.z *= 0.85;
+    }
+
+    p.visual.root.position.set(p.pos.x, 0, p.pos.z);
+    p.visual.root.rotation.y = p.facing;
+}
+
 function onCageBounce(){
   const spd = ball.vel.length();
   if(spd > 3.5){
@@ -2446,6 +2710,11 @@ function onCageBounce(){
    GOAL & MATCH FLOW
    ========================================================= */
 function onGoalScored(scoringTeam){
+  const wasRec = netRec; netRec = false;
+  goalFx(scoringTeam);
+  netRec = wasRec;
+}
+function goalFx(scoringTeam){
   gameState = 'goal_pause';
   goalPauseTimer = 2.15;
   chargingShot = false;
@@ -2454,9 +2723,10 @@ function onGoalScored(scoringTeam){
   shakeAmount = 0.45;
 
   const isTopCorner = (ball.pos.y > 1.35 || Math.abs(ball.pos.z) > 1.85);
-  const isMyGoal = (scoringTeam === 'my');
+  const isMyGoal = (scoringTeam === myTeam());
 
-  if(isMyGoal) myGoals++; else aiGoals++;
+  if(!isClient()){ if(scoringTeam === 'my') myGoals++; else aiGoals++; }
+  lastGoalTeam = scoringTeam;
   updateScoreboard();
 
   sfxGoalCheer(isMyGoal);
@@ -2476,7 +2746,7 @@ function onGoalScored(scoringTeam){
   banner.classList.add('show');
   showTicker(isMyGoal ? (isTopCorner ? 'DOKSANA ÇAKTI GOOOOL!' : 'HARİKA BİTİRİŞ! GOOOOL!') : 'RAKİP SKORU DEĞİŞTİRDİ!', isMyGoal);
 
-  if(goldenGoal){
+  if(goldenGoal && !isClient()){
     setTimeout(()=>{
       banner.classList.remove('show');
       endMatch();
@@ -2500,6 +2770,8 @@ function updateScoreboard(){
 }
 
 function startMatch(){
+  if(!isClient()) online = !!(net && net.role === 'host' && net.started);
+  if(net) net.button(false);
   myGoals = 0; aiGoals = 0;
   myShots = 0; myWallPasses = 0; mySaves = 0;
   timeLeft = MATCH_DURATION;
@@ -2510,6 +2782,8 @@ function startMatch(){
   updatePowerUI(0, false);
 
   spawnTeams();
+  if(online) assignHumans();
+  onlineLabels();
   updateScoreboard();
   document.getElementById('startModal').classList.add('hide');
   document.getElementById('endModal').classList.add('hide');
@@ -2530,16 +2804,20 @@ function endMatch(){
   }
   updateFPHudState();
   sfxWhistle(true);
-  const win = myGoals > aiGoals;
-  const score = myGoals * 150 + myWallPasses * 35 + mySaves * 25 + myShots * 10 + (win ? 250 : 40);
+  const ours = myTeam() === 'my' ? myGoals : aiGoals, theirs = myTeam() === 'my' ? aiGoals : myGoals;
+  const win = ours > theirs;
+  const score = ours * 150 + myWallPasses * 35 + mySaves * 25 + myShots * 10 + (win ? 250 : 40);
 
   document.getElementById('endIco').textContent = win ? '🏆' : '⚽';
   document.getElementById('endTitle').textContent = win ? 'Halı Saha Kralı!' : 'Maç Sona Erdi';
-  document.getElementById('endDesc').textContent = `Maç Skoru: SEN ${myGoals} - ${aiGoals} RAKİP` + (goldenGoal ? ' (Altın Gol!)' : '');
-  document.getElementById('stGoals').textContent = String(myGoals);
+  document.getElementById('endDesc').textContent = `Maç Skoru: SEN ${ours} - ${theirs} RAKİP` + (goldenGoal ? ' (Altın Gol!)' : '');
+  document.getElementById('stGoals').textContent = String(ours);
   document.getElementById('stShots').textContent = String(myShots);
   document.getElementById('stPoints').textContent = String(score);
   document.getElementById('endModal').classList.remove('hide');
+  document.getElementById('btnMenu').style.display = online ? 'none' : '';
+  document.getElementById('btnAgain').style.display = isClient() ? 'none' : '';
+  if(net) net.button(true);
 
   try{
     window.parent.postMessage({
@@ -2547,7 +2825,7 @@ function endMatch(){
       game: 'halisaha',
       title: '3D Halı Saha',
       score: Number(score),
-      win: Boolean(myGoals > aiGoals)
+      win: Boolean(win)
     }, '*');
   }catch(e){}
 }
@@ -2790,7 +3068,10 @@ function animate(now){
   const dt = Math.min(0.05, (now - lastTime) / 1000);
   lastTime = now;
 
-  if(gameState === 'playing'){
+  netRec = online && !!net && net.role === 'host';
+  if(isClient()){
+    clientFrame(dt);
+  }else if(gameState === 'playing'){
     if(!goldenGoal){
       timeLeft -= dt;
       if(timeLeft <= 15 && !countdownWarned){
@@ -2816,6 +3097,7 @@ function animate(now){
     if(goalPauseTimer <= 0 && !goldenGoal){
       document.getElementById('goalBanner').classList.remove('show');
       resetPositions();
+      if(online) myPlayerReset();
       gameState = 'playing';
       sfxWhistle(false);
     }
@@ -2826,8 +3108,269 @@ function animate(now){
     camera.lookAt(0, 0.5, 0);
   }
 
+  netRec = false;
   updateVisuals(dt);
+  netTick(dt);
   renderer.render(scene, camera);
+}
+
+/* =========================================================
+   ONLINE (host fizik, katılanlar girdi gönderir)
+   ========================================================= */
+let net = null, online = false, netRec = false, netEv = [], netClock = 0, netSnap = null, netIdx = -1, lastGoalTeam = 'my';
+let netMode = 'vs';                 // 'vs': karşılıklı, 'coop': arkadaşlar aynı takımda
+const netIn = {};                   // slot -> son girdi
+const isClient = () => !!net && net.role === 'katil';
+function myPlayer(){ return online && net ? players.find(p => p.slot === net.slot) : null; }
+function myTeam(){ const p = myPlayer(); return p ? p.team : 'my'; }
+function attackSign(){ return myTeam() === 'ai' ? -1 : 1; }
+const num = (v, lo, hi) => { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; };
+const r2 = v => Math.round(v * 100) / 100;
+
+function assignHumans(){
+  if(!online || isClient()) return;
+  const per = players.length / 2;
+  const order = per === 4 ? [1,2,3,0] : [1,2,0];
+  players.forEach(p=>{ p.slot = -1; });
+  net.players.forEach(r=>{
+    let team, k;
+    if(netMode === 'vs'){ team = r.slot % 2; k = r.slot >> 1; }
+    else{ team = r.slot < per ? 0 : 1; k = r.slot % per; }
+    if(k < per) players[team * per + order[k]].slot = r.slot;
+  });
+  players.forEach(p=>{
+    if(p.slot < 0) p.ctl = null;
+    else if(!p.ctl) p.ctl = { sprinting:false, feint:0, feintCD:0, shots:0 };
+  });
+  myPlayerReset(true);
+}
+function myPlayerReset(keepLook){
+  const p = myPlayer() || players.find(q => q.role === 'fwd');
+  if(!p) return;
+  const changed = activePlayer !== p;
+  activePlayer = p;
+  if(changed || !keepLook){ fpYaw = Math.PI / 2 * attackSign(); fpPitch = -0.10; fpSwitchAlpha = 1; }
+  syncActivePlayerVisibility();
+}
+function onlineLabels(){
+  const a = document.getElementById('lblMy'), b = document.getElementById('lblAi');
+  const flip = online && myTeam() === 'ai';
+  a.textContent = flip ? 'RAKİP' : 'SEN'; b.textContent = flip ? 'SEN' : 'RAKİP';
+}
+/* yerel klavye/dokunmatik -> dünya koordinatlı girdi */
+function localInput(){
+  let rawX = touchInput.x, rawZ = touchInput.z;
+  if(!rawX && !rawZ){
+    if(keys['KeyW'] || keys['ArrowUp'])    rawZ -= 1;
+    if(keys['KeyS'] || keys['ArrowDown'])  rawZ += 1;
+    if(keys['KeyA'] || keys['ArrowLeft'])  rawX -= 1;
+    if(keys['KeyD'] || keys['ArrowRight']) rawX += 1;
+  }
+  const m = Math.hypot(rawX, rawZ);
+  if(m > 1){ rawX /= m; rawZ /= m; }
+  let x = rawX, z = rawZ, yaw = null;
+  if(cameraMode === 'fp'){
+    const fx = Math.sin(fpYaw), fz = Math.cos(fpYaw);
+    x = fx * -rawZ - fz * rawX; z = fz * -rawZ + fx * rawX; yaw = fpYaw;
+  }
+  return { x, z, yaw, sp: !!(keys['ShiftLeft'] || keys['ShiftRight'] || touchInput.sprint) };
+}
+function netAct(a){
+  if(isClient()){ net.send(Object.assign({ t:'a' }, a)); return; }
+  const was = netRec; netRec = true;
+  applyAction(myPlayer(), a);
+  netRec = was;
+}
+function netControls(dt){
+  const mine = myPlayer();
+  if(mine) netIn[net.slot] = localInput();
+  players.forEach(p=>{
+    if(!p.ctl) return;
+    const c = p.ctl, i = netIn[p.slot] || { x:0, z:0, yaw:null, sp:false };
+    if(c.feint > 0) c.feint -= dt;
+    if(c.feintCD > 0) c.feintCD -= dt;
+    const mag = Math.hypot(i.x, i.z);
+    c.sprinting = i.sp && mag > 0.1 && p.stamina > 0.06;
+    p.stamina = c.sprinting ? Math.max(0, p.stamina - dt * 0.34) : Math.min(1, p.stamina + dt * 0.25);
+    if(c.feint <= 0){
+      const spd = c.sprinting ? 12.2 : 8.6, k = Math.min(1, 36 * dt);
+      p.vel.x += (i.x * spd - p.vel.x) * k;
+      p.vel.z += (i.z * spd - p.vel.z) * k;
+    }
+    if(i.yaw !== null) p.facing = i.yaw;
+    else if(mag > 0.12) p.facing = Math.atan2(i.x, i.z);
+  });
+  if(mine){ isSprinting = mine.ctl.sprinting; document.getElementById('staminaFill').style.width = Math.round(mine.stamina * 100) + '%'; }
+}
+function applyAction(p, a){
+  if(!p || !p.ctl || gameState !== 'playing' || !a) return;
+  const c = p.ctl;
+  const dist = Math.hypot(ball.pos.x - p.pos.x, ball.pos.z - p.pos.z);
+  const touch = () => { ball.lastTouchTeam = p.team; ball.lastTouchPlayer = p; };
+  if(a.k === 'feint'){
+    if(c.feintCD > 0 || p.stamina < 0.12) return;
+    const dir = a.dir < 0 ? -1 : 1, yaw = num(a.yaw, -1e5, 1e5);
+    c.feint = 0.24; c.feintCD = 0.56; p.stamina = Math.max(0, p.stamina - 0.16);
+    const fx = Math.sin(yaw), fz = Math.cos(yaw), rx = -fz, rz = fx;
+    p.vel.x = rx * dir * 11.5 + fx * 5.2; p.vel.z = rz * dir * 11.5 + fz * 5.2;
+    if(dist < 1.95 && ball.pos.y < 1.25){
+      ball.vel.x = rx * dir * 9.8 + fx * 6.8; ball.vel.z = rz * dir * 9.8 + fz * 6.8;
+      ball.vel.y = Math.max(ball.vel.y, 0.45); touch(); sfxDribbleTap();
+    }
+    return;
+  }
+  let dx = num(a.dx, -1, 1), dz = num(a.dz, -1, 1);
+  const len = Math.hypot(dx, dz) || 1; dx /= len; dz /= len;
+  if(p.kickCD > 0.2) return;
+  if(a.k === 'shoot'){
+    const pwr = num(a.pw, 0, 1);
+    if(dist < 2.25 && ball.pos.y < 1.75){
+      const tap = pwr < 0.22, speed = tap ? 15.5 + pwr * 14 : 19 + pwr * 20;
+      let lift = tap ? 1.2 : 2.0 + pwr * 5.6;
+      if(a.pitch !== null && a.pitch !== undefined){
+        const b = Math.max(-0.25, Math.min(0.60, num(a.pitch, -1, 1) + 0.12));
+        lift = tap ? Math.max(0.8, 1.2 + b * 8.5) : Math.max(0.9, 1.6 + pwr * 3.8 + b * (9.5 + pwr * 8.5));
+      }
+      const lat = num(a.lat, -1, 1);
+      ball.vel.set(dx * speed, lift, dz * speed);
+      ball.spinY = (Math.abs(lat) > 0.1 && pwr >= 0.2) ? -lat * (5.2 + pwr * 6.8) : 0;
+      touch(); p.kickCD = 0.28; p.facing = Math.atan2(dx, dz); c.shots++;
+      if(net && p.slot === net.slot) myShots++;
+      if(tap) sfxPass(); else{ sfxShoot(pwr); if(pwr > 0.55) spawnParticles(ball.pos, 0xfde68a, 10, 5.5); }
+    }else{
+      const bx = ball.pos.x - p.pos.x, bz = ball.pos.z - p.pos.z;
+      if(dist < 4.5){ p.vel.x += bx / (dist || 1) * 5.2; p.vel.z += bz / (dist || 1) * 5.2; }
+    }
+  }else if(a.k === 'pass' && dist < 2.2 && ball.pos.y < 1.55){
+    let best = null, bestScore = -999;
+    players.forEach(m=>{
+      if(m === p || m.team !== p.team || m.role === 'gk') return;
+      const mx = m.pos.x - p.pos.x, mz = m.pos.z - p.pos.z, d = Math.hypot(mx, mz) || 1;
+      const sc = (mx / d * dx + mz / d * dz) * 3.4 - d * 0.035 + (m.ctl ? 0.4 : 0);
+      if(sc > bestScore){ bestScore = sc; best = m; }
+    });
+    if(!best) return;
+    const tx = best.pos.x + best.vel.x * 0.28 - ball.pos.x, tz = best.pos.z + best.vel.z * 0.28 - ball.pos.z;
+    const d = Math.hypot(tx, tz) || 1, spd = Math.max(14, Math.min(23, d * 1.5 + 6.5));
+    ball.vel.set(tx / d * spd, 0.85, tz / d * spd); ball.spinY = 0;
+    touch(); p.kickCD = 0.32; sfxPass();
+  }
+}
+
+function netTick(dt){
+  if(!online || !net) return;
+  netClock += dt;
+  if(netClock < 0.04) return;
+  netClock = 0;
+  if(net.role === 'katil'){ net.send(Object.assign({ t:'i' }, localInput())); return; }
+  if(net.role !== 'host' || gameState === 'menu') return;
+  net.broadcast({ t:'s', st:gameState, mid:matchId, fmt:players.length / 2, kit:selectedKitIdx, th:currentTheme,
+    g:[myGoals, aiGoals], gt:lastGoalTeam, tl:r2(timeLeft), gg:goldenGoal,
+    b:[ball.pos.x, ball.pos.y, ball.pos.z, ball.vel.x, ball.vel.y, ball.vel.z, ball.spinY].map(r2),
+    sc: ball.lastTouchPlayer ? players.indexOf(ball.lastTouchPlayer) : -1,
+    pl: players.map(p => [r2(p.pos.x), r2(p.pos.z), r2(p.vel.x), r2(p.vel.z), r2(p.facing), r2(Math.max(0, p.diveTimer)), p.diveDir, r2(p.stamina), p.slot, p.ctl ? p.ctl.shots : 0]),
+    ev: netEv.splice(0, 60) }, gameState !== 'playing' || netEv.length > 0);
+}
+const NET_SFX = { sfxWhistle, sfxPass, sfxShoot, sfxCageBounce, sfxPostClang, sfxSave, sfxDribbleTap };
+function playEvent(e){
+  if(!Array.isArray(e)) return;
+  if(e[0] === 'tick') showTicker(String(e[1]).slice(0, 90), !!e[2]);
+  else if(e[0] === 'fx') spawnParticles(new THREE.Vector3(num(e[1], -30, 30), num(e[2], 0, 10), num(e[3], -20, 20)), num(e[4], 0, 0xffffff), num(e[5], 0, 30), num(e[6], 0, 12));
+  else if(Object.prototype.hasOwnProperty.call(NET_SFX, e[0])) NET_SFX[e[0]](e[0] === 'sfxShoot' ? num(e[1], 0, 1) : !!e[1]);
+}
+let matchId = 0, seenMatch = -1;
+function clientData(d){
+  if(d.t !== 's' || !Array.isArray(d.pl) || !Array.isArray(d.b) || !Array.isArray(d.g)) return;
+  const st = ['playing','goal_pause','ended'].indexOf(d.st) >= 0 ? d.st : null;
+  const per = d.fmt === 4 ? 4 : 3;
+  if(!st || d.pl.length !== per * 2) return;
+  if(!online || d.mid !== seenMatch){
+    seenMatch = d.mid; online = true; net.started = true; net.hide();
+    selectedFmt = per; selectedKitIdx = num(d.kit, 0, KITS.length - 1) | 0;
+    if(Object.prototype.hasOwnProperty.call(THEMES, d.th)) applyTheme(d.th);
+    startMatch();
+  }
+  netSnap = d;
+  let changed = false;
+  players.forEach((p, i)=>{
+    const slot = d.pl[i] ? d.pl[i][8] | 0 : -1;
+    if(p.slot !== slot){ p.slot = slot; changed = true; }
+  });
+  if(changed || !activePlayer){ myPlayerReset(true); onlineLabels(); }
+  timeLeft = num(d.tl, 0, 999); goldenGoal = !!d.gg;
+  const g0 = num(d.g[0], 0, 999), g1 = num(d.g[1], 0, 999);
+  const scored = g0 + g1 > myGoals + aiGoals;
+  myGoals = g0; aiGoals = g1;
+  updateScoreboard();
+  if(Array.isArray(d.ev)) d.ev.slice(0, 60).forEach(playEvent);
+  ball.lastTouchPlayer = players[d.sc] || null;
+  const mine = myPlayer();
+  if(mine){ myShots = num(d.pl[players.indexOf(mine)][9], 0, 999); document.getElementById('staminaFill').style.width = Math.round(num(d.pl[players.indexOf(mine)][7], 0, 1) * 100) + '%'; }
+  if(scored && gameState !== 'ended'){
+    ball.pos.set(num(d.b[0], -30, 30), num(d.b[1], 0, 10), num(d.b[2], -20, 20));
+    const t = d.gt === 'ai' ? 'ai' : 'my';
+    if(t === 'my') goalBulgeR = 1.0; else goalBulgeL = 1.0;
+    goalFx(t);
+  }
+  if(st === 'ended'){ if(gameState !== 'ended'){ document.getElementById('goalBanner').classList.remove('show'); endMatch(); } return; }
+  if(st === 'playing' && gameState === 'goal_pause'){
+    document.getElementById('goalBanner').classList.remove('show');
+    resetPositions(); myPlayerReset(false);
+  }
+  gameState = st;
+}
+function clientFrame(dt){
+  if(!online || !netSnap || !netSnap.pl) return;
+  matchClock += dt;
+  if(feintTimer > 0) feintTimer = Math.max(0, feintTimer - dt);
+  if(feintCD > 0) feintCD = Math.max(0, feintCD - dt);
+  if(kickAnim > 0) kickAnim = Math.max(0, kickAnim - dt * 3.6);
+  if(chargingShot && gameState === 'playing'){ shotCharge = Math.min(1, shotCharge + dt / MAX_CHARGE_TIME); updatePowerUI(shotCharge, true); }
+  const k = Math.min(1, dt * 14);
+  players.forEach((p, i)=>{
+    const v = netSnap.pl[i]; if(!Array.isArray(v)) return;
+    p.pos.x += (num(v[0], -30, 30) - p.pos.x) * k;
+    p.pos.z += (num(v[1], -20, 20) - p.pos.z) * k;
+    p.vel.set(num(v[2], -40, 40), 0, num(v[3], -40, 40));
+    const f = (p === activePlayer && cameraMode === 'fp') ? fpYaw : num(v[4], -1e5, 1e5);
+    p.facing += Math.atan2(Math.sin(f - p.facing), Math.cos(f - p.facing)) * k;
+    p.diveTimer = num(v[5], 0, 1); p.diveDir = v[6] < 0 ? -1 : 1;
+    animPlayer(p, dt);
+  });
+  isSprinting = !!(keys['ShiftLeft'] || keys['ShiftRight'] || touchInput.sprint) && activePlayer && Math.hypot(activePlayer.vel.x, activePlayer.vel.z) > 9;
+  const b = netSnap.b.map(v => num(v, -60, 60));
+  ball.pos.x += (b[0] - ball.pos.x) * k; ball.pos.y += (b[1] - ball.pos.y) * k; ball.pos.z += (b[2] - ball.pos.z) * k;
+  ball.vel.set(b[3], b[4], b[5]); ball.spinY = b[6];
+  ballVisuals(dt);
+}
+
+function initOnline(){
+  net = window.BVRoom({ game:'halisaha', max:8,
+    onRoom(){
+      if(net.role !== 'host') return;
+      const btn = document.createElement('button');
+      btn.className = 'alt'; btn.type = 'button';
+      const label = () => { btn.textContent = netMode === 'vs' ? '⚔️ Takımlar: Karşılıklı (değiştir)' : '🤝 Takımlar: Hep birlikte, botlara karşı (değiştir)'; };
+      btn.onclick = () => { netMode = netMode === 'vs' ? 'coop' : 'vs'; label(); assignHumans(); onlineLabels(); };
+      label(); net.extra.appendChild(btn);
+    },
+    onStart(){
+      if(net.players.length > (netMode === 'vs' ? 6 : 3)) selectedFmt = 4;
+      ensureAudio(); matchId = (Date.now() % 1e9); startMatch();
+    },
+    onRoster(){ if(net.role === 'host' && online){ assignHumans(); onlineLabels(); } },
+    onLeave(slot){ delete netIn[slot]; },
+    onInput(slot, d){
+      if(d.t === 'i') netIn[slot] = { x:num(d.x, -1, 1), z:num(d.z, -1, 1), yaw: (d.yaw === null || d.yaw === undefined) ? null : num(d.yaw, -1e5, 1e5), sp: !!d.sp };
+      else if(d.t === 'a' && online){
+        const was = netRec; netRec = true;
+        applyAction(players.find(p => p.slot === slot), d);
+        netRec = was;
+      }
+    },
+    onData: clientData,
+    onClosed(){ if(online) setTimeout(() => { location.href = location.pathname; }, 2500); }
+  });
 }
 
 /* =========================================================
@@ -2885,7 +3428,7 @@ function setupUI(){
   };
 
   document.getElementById('btnStart').onclick = ()=>{ ensureAudio(); startMatch(); };
-  document.getElementById('btnAgain').onclick = ()=>{ ensureAudio(); startMatch(); };
+  document.getElementById('btnAgain').onclick = ()=>{ ensureAudio(); if(online) matchId++; startMatch(); };
   document.getElementById('btnMenu').onclick = ()=>{
     if(document.pointerLockElement){ try{ document.exitPointerLock(); }catch(e){} }
     document.getElementById('endModal').classList.add('hide');
@@ -3130,6 +3673,7 @@ function setupUI(){
 init3D();
 setupUI();
 spawnTeams();
+initOnline();
 requestAnimationFrame(animate);
 })();
 </script>

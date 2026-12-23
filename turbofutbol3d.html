@@ -794,6 +794,226 @@
 </script>
 
 <script>
+/* ===================== BVRoom: arkadaşlarla online oda (PeerJS, host-authoritative) ===================== */
+window.BVRoom = window.BVRoom || function (opts) {
+  'use strict';
+  const PEER_SRC = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+  const MAX = opts.max, GAME = opts.game;
+  const clean = s => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 14);
+  const cleanCode = s => String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  const R = { role: 'off', slot: 0, code: '', players: [], started: false };
+  let peer = null, hostConn = null, conns = {}, busy = false, gen = 0;
+
+  const css = document.createElement('style');
+  css.textContent = '.bvr{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;background:rgba(4,8,18,.86);padding:14px;font-family:system-ui,sans-serif}' +
+    '.bvr.on{display:flex}.bvr-card{width:100%;max-width:360px;max-height:94vh;overflow:auto;background:#111a2e;border:1px solid #2c3a5c;border-radius:18px;padding:18px;color:#fff;text-align:center}' +
+    '.bvr input{width:100%;box-sizing:border-box;margin:5px 0;padding:11px;border-radius:10px;border:1px solid #3b4a70;background:#0a1020;color:#fff;font-size:16px;text-align:center}' +
+    '.bvr button,.bvr-open{margin:5px 0;padding:11px 14px;border-radius:10px;border:0;background:#2563eb;color:#fff;font-weight:800;font-size:14px;cursor:pointer}' +
+    '.bvr button{width:100%}.bvr button.alt{background:#334155}.bvr-code{font-size:30px;font-weight:900;letter-spacing:6px;color:#facc15;user-select:all}' +
+    '.bvr li{list-style:none;padding:5px;margin:4px 0;background:#1b2745;border-radius:8px}.bvr ul{padding:0}.bvr-msg{min-height:18px;font-size:13px;color:#fca5a5}' +
+    '.bvr-open{position:fixed;right:10px;bottom:10px;z-index:1999;box-shadow:0 6px 18px rgba(0,0,0,.5)}';
+  document.head.appendChild(css);
+  const el = (tag, props, parent) => { const e = Object.assign(document.createElement(tag), props || {}); if (parent) parent.appendChild(e); return e; };
+  const root = el('div', { className: 'bvr' }, document.body);
+  const card = el('div', { className: 'bvr-card' }, root);
+  el('h3', { textContent: '🌐 Arkadaşlarla Online' }, card);
+  const form = el('div', {}, card);
+  const nameIn = el('input', { placeholder: 'Adın', maxLength: 14 }, form);
+  const hostBtn = el('button', { textContent: 'Oda Kur' }, form);
+  const codeIn = el('input', { placeholder: 'Oda kodu', maxLength: 8 }, form);
+  const joinBtn = el('button', { textContent: 'Katıl' }, form);
+  const lobby = el('div', { hidden: true }, card);
+  const codeEl = el('div', { className: 'bvr-code' }, lobby);
+  const list = el('ul', {}, lobby);
+  const info = el('div', {}, lobby);
+  R.extra = el('div', {}, lobby);
+  const startBtn = el('button', { textContent: '▶ Maçı Başlat' }, lobby);
+  const msgEl = el('div', { className: 'bvr-msg' }, card);
+  const closeBtn = el('button', { className: 'alt', textContent: 'Kapat' }, card);
+  const openBtn = el('button', { className: 'bvr-open', type: 'button', textContent: '🌐 Online Oda' }, document.body);
+  try { nameIn.value = clean(localStorage.getItem('bv_online_name')); } catch (e) {}
+
+  ['keydown', 'keyup', 'pointerdown', 'touchstart'].forEach(t => root.addEventListener(t, e => e.stopPropagation()));
+
+  const msg = t => { msgEl.textContent = t || ''; };
+  R.show = () => { root.classList.add('on'); };
+  R.hide = () => { root.classList.remove('on'); };
+  R.button = v => { openBtn.style.display = v ? '' : 'none'; };
+  openBtn.onclick = R.show;
+
+  function render() {
+    const inRoom = R.role !== 'off';
+    form.hidden = inRoom; lobby.hidden = !inRoom;
+    closeBtn.textContent = inRoom ? (R.started ? 'Oyuna dön' : 'Odadan çık') : 'Kapat';
+    if (!inRoom) return;
+    codeEl.textContent = R.code;
+    list.textContent = '';
+    R.players.forEach(p => el('li', { textContent: (p.slot + 1) + '. ' + p.name + (p.slot === R.slot ? ' (sen)' : '') + (p.slot === 0 ? ' 👑' : '') }, list));
+    info.textContent = R.role === 'host' ? 'Boş yerler botla dolacak. Kodu arkadaşlarına gönder.' : (R.started ? '' : 'Kurucunun başlatması bekleniyor…');
+    startBtn.hidden = R.role !== 'host';
+  }
+  closeBtn.onclick = () => {
+    if (R.role !== 'off' && !R.started) { location.href = location.pathname; return; }
+    R.hide();
+  };
+  startBtn.onclick = () => { if (R.role !== 'host') return; R.started = true; R.hide(); render(); opts.onStart(); };
+
+  function loadPeer() {
+    if (window.Peer) return Promise.resolve();
+    return new Promise((res, rej) => {
+      const s = el('script', { src: PEER_SRC }, document.head);
+      s.onload = () => res(); s.onerror = () => { s.remove(); rej(new Error('Bağlantı kütüphanesi yüklenemedi.')); };
+    });
+  }
+  function makePeer(id) {
+    return new Promise((res, rej) => {
+      const p = id ? new window.Peer(id, { debug: 0 }) : new window.Peer({ debug: 0 });
+      const t = setTimeout(() => { p.destroy(); rej(new Error('Sunucuya bağlanılamadı.')); }, 12000);
+      p.on('open', () => { clearTimeout(t); res(p); });
+      p.on('error', e => { clearTimeout(t); rej(e); });
+    });
+  }
+  const pid = c => 'bv-' + GAME + '-' + c;
+  const safeSend = (c, m) => { try { if (c && c.open) c.send(m); } catch (e) {} };
+
+  function roster() {
+    R.broadcast({ t: 'lobby', players: R.players, started: R.started }, true);
+    render(); if (opts.onRoster) opts.onRoster();
+  }
+  R.broadcast = (m, important) => {
+    Object.values(conns).forEach(c => {
+      /* yavaş bağlantıda durum paketleri birikmesin */
+      if (!important && c.dataChannel && c.dataChannel.bufferedAmount > 65536) return;
+      safeSend(c, m);
+    });
+  };
+  R.send = m => safeSend(hostConn, m);
+
+  function accept(conn) {
+    let slot = -1;
+    const drop = () => {
+      if (slot < 0 || conns[slot] !== conn) return;
+      delete conns[slot]; R.players = R.players.filter(p => p.slot !== slot);
+      if (opts.onLeave) opts.onLeave(slot);
+      slot = -1; roster();
+    };
+    conn.on('data', d => {
+      if (!d || typeof d !== 'object') return;
+      if (slot < 0) {
+        if (d.t !== 'hello') return;
+        let s = 1; while (s < MAX && conns[s]) s++;
+        if (s >= MAX) { safeSend(conn, { t: 'full' }); setTimeout(() => conn.close(), 400); return; }
+        slot = s; conns[s] = conn;
+        let name = clean(d.name) || 'Oyuncu';
+        if (R.players.some(p => p.name === name)) name = name.slice(0, 11) + ' ' + (s + 1);
+        R.players.push({ slot: s, name }); R.players.sort((a, b) => a.slot - b.slot);
+        safeSend(conn, { t: 'welcome', slot: s, players: R.players, started: R.started });
+        roster();
+        if (opts.onJoin) opts.onJoin(s);
+        return;
+      }
+      if (opts.onInput) opts.onInput(slot, d);
+    });
+    conn.on('close', drop);
+    conn.on('error', drop);
+  }
+
+  async function host(name, code) {
+    if (busy || R.role !== 'off') return; busy = true; msg('Oda kuruluyor…');
+    try {
+      await loadPeer();
+      const abc = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
+      let c = cleanCode(code), tries = 5;
+      for (;;) {
+        const k = c || Array.from({ length: 4 }, () => abc[Math.random() * abc.length | 0]).join('');
+        try { peer = await makePeer(pid(k)); c = k; break; }
+        catch (e) {
+          if (e && e.type === 'unavailable-id' && --tries > 0) { if (code) await new Promise(r => setTimeout(r, 1500)); continue; }
+          throw new Error(e && e.type === 'unavailable-id' ? 'Bu kodla zaten bir oda var.' : 'Oda kurulamadı, tekrar dene.');
+        }
+      }
+      R.role = 'host'; R.slot = 0; R.code = c; R.players = [{ slot: 0, name: clean(name) || 'Kurucu' }];
+      peer.on('connection', accept);
+      peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+      openBtn.textContent = '🌐 ' + c;
+      msg(''); render(); if (opts.onRoom) opts.onRoom();
+    } catch (e) { msg(e.message); }
+    busy = false;
+  }
+
+  function lost(text) {
+    R.role = 'off'; R.started = false; render(); msg(text); R.show(); R.button(true);
+    openBtn.textContent = '🌐 Online Oda';
+    try { if (peer) peer.destroy(); } catch (e) {}
+    peer = hostConn = null;
+    if (opts.onClosed) opts.onClosed();
+  }
+
+  function attempt(code, name) {
+    return new Promise((res, rej) => {
+      let done = false;
+      const c = peer.connect(pid(code), { reliable: true });
+      const fail = e => { if (done) return; done = true; clearTimeout(t); peer.off('error', onErr); try { c.close(); } catch (x) {} rej(e); };
+      const onErr = e => { if (e && e.type === 'peer-unavailable') fail(new Error('Bu kodla oda yok.')); };
+      const t = setTimeout(() => fail(new Error('Odaya bağlanılamadı.')), 5000);
+      peer.on('error', onErr);
+      c.on('open', () => c.send({ t: 'hello', name }));
+      c.on('data', d => {
+        if (!d || typeof d !== 'object') return;
+        if (d.t === 'full') { const e = new Error('Oda dolu.'); e.final = true; fail(e); return; }
+        if (d.t === 'welcome' || d.t === 'lobby') {
+          if (d.t === 'welcome') R.slot = Math.max(0, Math.min(MAX - 1, d.slot | 0));
+          R.players = (Array.isArray(d.players) ? d.players : []).slice(0, MAX).map(p => ({ slot: Math.max(0, Math.min(MAX - 1, p && p.slot | 0)), name: clean(p && p.name) || 'Oyuncu' }));
+          R.started = !!d.started;
+          if (!done) { done = true; clearTimeout(t); peer.off('error', onErr); hostConn = c; R.role = 'katil'; res(); }
+          render(); if (opts.onRoster) opts.onRoster();
+          return;
+        }
+        if (done && R.role === 'katil' && opts.onData) opts.onData(d);
+      });
+      c.on('close', () => { if (hostConn === c && R.role === 'katil') lost('Kurucu odadan ayrıldı.'); else fail(new Error('Bağlantı koptu.')); });
+    });
+  }
+
+  async function join(name, code) {
+    if (busy || R.role !== 'off') return;
+    const k = cleanCode(code);
+    if (k.length < 3) { msg('Oda kodunu yaz.'); return; }
+    busy = true; msg('Odaya bağlanılıyor…');
+    try {
+      await loadPeer();
+      peer = await makePeer();
+      R.code = k;
+      let last;
+      for (let i = 0; i < 8; i++) { /* kurucu henüz hazır değilse tekrar dene */
+        try { await attempt(k, clean(name) || 'Oyuncu'); last = null; break; }
+        catch (e) { last = e; if (e.final) break; msg('Kurucu bekleniyor… (' + (i + 1) + ')'); await new Promise(r => setTimeout(r, 1500)); }
+      }
+      if (last) throw last;
+      openBtn.textContent = '🌐 ' + k;
+      msg(''); render(); if (opts.onRoom) opts.onRoom();
+    } catch (e) { try { if (peer) peer.destroy(); } catch (x) {} peer = null; msg(e && e.message || 'Bağlanılamadı.'); }
+    busy = false;
+  }
+
+  const saveName = () => { try { localStorage.setItem('bv_online_name', clean(nameIn.value)); } catch (e) {} };
+  hostBtn.onclick = () => { saveName(); host(nameIn.value); };
+  joinBtn.onclick = () => { saveName(); join(nameIn.value, codeIn.value); };
+
+  render();
+  const q = new URLSearchParams(location.search);
+  const code = cleanCode(q.get('oda')), rol = q.get('rol');
+  if (code && (rol === 'host' || rol === 'katil')) {
+    const name = clean(q.get('ad')) || nameIn.value;
+    nameIn.value = name; codeIn.value = code; R.show();
+    setTimeout(() => (rol === 'host' ? host(name, code) : join(name, code)), 0);
+  }
+  window.addEventListener('pagehide', () => { try { if (peer) peer.destroy(); } catch (e) {} });
+  return R;
+};
+</script>
+
+<script>
 window.__initTurboFutbol = function () {
   'use strict';
 
@@ -1330,6 +1550,7 @@ window.__initTurboFutbol = function () {
   var sfxLastTime = {};
   var SFX_COOLDOWNS = { ballHit: 0.11, carBump: 0.18, supersonic: 1.1, jump: 0.12, flip: 0.12 };
   function playSfx(type, intensity) {
+    if (netRec && type !== 'jump' && type !== 'pad' && type !== 'miniPad' && type !== 'supersonic') netEv.push(['x', type, intensity]);
     if (isMuted || !audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume();
     var t = audioCtx.currentTime;
@@ -1499,6 +1720,7 @@ window.__initTurboFutbol = function () {
 
   // Synthesized Stadium Drum + Crowd Claps + Horn/Choir Swells (respects Mute)
   function playTribunChant(intensity) {
+    if (netRec) netEv.push(['c', intensity]);
     if (isMuted || !audioCtx) return;
     if (audioCtx.state === 'suspended') audioCtx.resume();
     var t = audioCtx.currentTime;
@@ -3987,6 +4209,7 @@ var camBank = 0;
   }
 
   function endGoalReplay() {
+    if (isClient()) return;
     if (replayOverlayEl) replayOverlayEl.classList.remove('show');
     resetReplayBuffer();
     if (gameState !== 'replay' && gameState !== 'goal') return;
@@ -4034,6 +4257,9 @@ var camBank = 0;
     return {
       team: team,
       isPlayer: isPlayer,
+      slot: -1,
+      model: carModelId || 'roket',
+      goals: 0,
       role: role, // 'striker' | 'support'
       visual: visual,
       x: 0, y: 0, z: 0,
@@ -4089,6 +4315,7 @@ var camBank = 0;
 
   function spawnMatchCars() {
     clearCars();
+    if (online && !isClient()) { spawnOnlineCars(); return; }
     var aiPool = CAR_ORDER.filter(function (id) { return id !== selectedCarModel; });
     var playerNick = 'Sen';
     try { playerNick = localStorage.getItem('bv_nick') || 'Sen'; } catch (_) {}
@@ -4875,7 +5102,7 @@ var camBank = 0;
 
     // Arena walls, Wall-Driving Entry & chamfered corners for car
     var inGoalX = Math.abs(car.x) < GOAL_HALF_W - CAR_R * 0.65 && car.y < GOAL_H - 1.2;
-    var canAttachWall = car.isPlayer && gameState === 'playing' && car.flipTimer <= 0 &&
+    var canAttachWall = (car.isPlayer || car.slot >= 0) && gameState === 'playing' && car.flipTimer <= 0 &&
       (car.grounded || car.y < 3.6) && Math.abs(car.z) < HALF_L - CORNER_CUT - 1.8;
     var wallEntrySpd = Math.hypot(car.vx, car.vz);
 
@@ -5513,6 +5740,11 @@ var camBank = 0;
       }
     }
 
+    ballVisuals(dt);
+  }
+
+  function ballVisuals(dt) {
+    var bR = activeBallR;
     // Visual Ball Position, Spin & Dynamic Concentric Ground Landing Indicator
     ballGroup.position.set(ball.x, ball.y, ball.z);
     var hSpd = Math.hypot(ball.vx, ball.vz);
@@ -5560,6 +5792,7 @@ var camBank = 0;
   var countdownEl = document.getElementById('countdown-text');
 
   function showBanner(text, variant, duration) {
+    if (netRec) netEv.push(['b', text.indexOf('İMHA') >= 0 ? '💥 İMHA!' : (text.indexOf('KURTARIŞ') >= 0 ? '⚡ ŞAHANE KURTARIŞ!' : text), variant, duration]);
     eventBannerEl.textContent = text;
     eventBannerEl.className = 'event-banner show' + (variant ? ' ' + variant : '');
     bannerTimer = duration || 2.2;
@@ -5590,6 +5823,7 @@ var camBank = 0;
     } else {
       orangeGoals++;
     }
+    if (ball.lastTouchCar && ball.lastTouchCar.team === scoringTeam) ball.lastTouchCar.goals++;
     updateScoreboardUI();
     playSfx('goal', 1.0);
     playTribunChant(1.0);
@@ -5633,6 +5867,9 @@ var camBank = 0;
   }
 
   function startNewMatch() {
+    if (!isClient()) online = !!(net && net.role === 'host' && net.started);
+    if (online) matchId++;
+    if (net) net.button(false);
     unlockAudio();
     resolveMapForMatch();
     applyGameRule(activeRuleKey);
@@ -5665,7 +5902,10 @@ var camBank = 0;
   function finishMatch() {
     gameState = 'gameover';
     playSfx('whistle', 1.0);
-    var win = blueGoals > orangeGoals;
+    var myTeam = online && playerCar ? playerCar.team : 'blue';
+    var win = myTeam === 'blue' ? blueGoals > orangeGoals : orangeGoals > blueGoals;
+    document.getElementById('btn-rematch').style.display = isClient() ? 'none' : '';
+    if (net) net.button(true);
     var score = Math.max(50, (win ? 500 : 120) + blueGoals * 150 + stats.goals * 100 + stats.saves * 90 + stats.demos * 80 + stats.touches * 10);
 
     document.getElementById('end-badge').textContent = win ? '🏆 ŞAMPİYON PERFORMANS' : '⚡ MAÇ TAMAMLANDI';
@@ -5682,7 +5922,7 @@ var camBank = 0;
     var endRankDelta = document.getElementById('end-rank-delta');
     var endRankBar = document.getElementById('end-rank-bar');
     var endRankPromo = document.getElementById('end-rank-promo');
-    if (gameMode !== 'freeplay') {
+    if (gameMode !== 'freeplay' && !online) {
       var oldInfo = getRankInfo(rankData.rp);
       var rpDelta = 0;
       if (win) {
@@ -5734,7 +5974,7 @@ var camBank = 0;
         game: 'turbofutbol3d',
         title: '3D Turbo Futbol',
         score: Number(score),
-        win: Boolean(blueGoals > orangeGoals)
+        win: Boolean(win)
       }, '*');
     } catch (_) {}
   }
@@ -6258,6 +6498,259 @@ var camBank = 0;
   syncCarPills();
   rebuildShowcaseCar(selectedCarModel);
 
+  // ==================== ONLINE (host fizik, katılanlar girdi gönderir) ====================
+  var net = null, online = false, netRec = false, netEv = [], netClock = 0, netSnap = null, matchId = 0, seenMatch = -1;
+  var netMode = 'vs', netSize = '1v1';
+  var netIn = {}, netCar = {};
+  function isClient() { return !!net && net.role === 'katil'; }
+  function num(v, lo, hi) { v = +v; return Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : 0; }
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+  function slotFor(teamIdx, k, per) {
+    if (netMode === 'vs') return k * 2 + teamIdx;
+    return teamIdx * per + k;
+  }
+  function assignSlots() {
+    var per = gameMode === '2v2' ? 2 : 1, idx = 0, tag = 0;
+    for (var t = 0; t < 2; t++) {
+      for (var k = 0; k < per; k++) {
+        var car = cars[idx++];
+        if (!car) return;
+        var slot = slotFor(t, k, per);
+        var pl = net.players.find(function (q) { return q.slot === slot; });
+        car.slot = pl ? slot : -1;
+        car.name = pl ? pl.name : AI_GAMER_TAGS[tag++];
+      }
+    }
+  }
+  function spawnOnlineCars() {
+    var per = gameMode === '2v2' ? 2 : 1;
+    for (var t = 0; t < 2; t++) {
+      for (var k = 0; k < per; k++) {
+        var slot = slotFor(t, k, per), mine = slot === net.slot;
+        var model = mine ? selectedCarModel : (netCar[slot] || CAR_ORDER[(t * per + k + 1) % CAR_ORDER.length]);
+        var car = createCarEntity(t === 0 ? 'blue' : 'orange', mine, k === 0 ? 'striker' : 'support', model);
+        cars.push(car);
+        if (mine) playerCar = car;
+      }
+    }
+    assignSlots();
+    if (!playerCar) playerCar = cars[0];
+  }
+  function remoteControls(slot) {
+    var i = netIn[slot] || {};
+    var c = { throttle: i.throttle || 0, steer: i.steer || 0, boost: !!i.boost, jump: !!i.jump, drift: !!i.drift, jumpQueued: false, instantFlip: false };
+    if (i.jq > 0) { c.jumpQueued = true; i.jq--; }
+    if (i.fl) { c.instantFlip = true; i.fl = false; }
+    return c;
+  }
+
+  function netTick(dt) {
+    if (!online || !net) return;
+    netClock += dt;
+    if (netClock < 0.04) return;
+    netClock = 0;
+    if (isClient()) { net.send(Object.assign({ t: 'i' }, getPlayerControls())); return; }
+    if (net.role !== 'host' || gameState === 'menu') return;
+    net.broadcast({
+      t: 's', mid: matchId, st: gameState, mode: gameMode, rule: activeRuleKey, th: currentThemeKey,
+      g: [blueGoals, orangeGoals], tm: r2(matchTimer), ot: isOvertime, cd: r2(countdownTimer), last: lastScoringTeam,
+      b: [ball.x, ball.y, ball.z, ball.vx, ball.vy, ball.vz].map(r2), bt: ball.lastTouchTeam,
+      pads: boostPads.map(function (q) { return r2(q.cooldown); }),
+      cars: cars.map(function (c) {
+        var v = c.visual;
+        return { team: c.team, m: c.model, n: c.name, s: c.slot, g: c.goals,
+          v: [c.x, c.y, c.z, c.vx, c.vy, c.vz, c.yaw, c.wallAngle, c.airPitch, c.suspY, c.flipTimer, c.steerAngle, c.boost, c.demoTimer,
+              v.root.rotation.x, v.root.rotation.y, v.bodyPivot.position.y, v.bodyPivot.rotation.x, v.bodyPivot.rotation.z].map(r2),
+          f: [c.onWall, c.boosting ? 1 : 0, c.grounded ? 1 : 0, c.supersonic ? 1 : 0, c.drifting ? 1 : 0] };
+      }),
+      ev: netEv.splice(0, 40)
+    }, gameState !== 'playing' || netEv.length > 0);
+  }
+
+  var NET_SFX_OK = /^[a-zA-Z]{1,20}$/;
+  function playEvent(e) {
+    if (!Array.isArray(e)) return;
+    if (e[0] === 'x' && NET_SFX_OK.test(String(e[1]))) playSfx(String(e[1]), num(e[2], 0, 2));
+    else if (e[0] === 'c') playTribunChant(num(e[1], 0, 2));
+    else if (e[0] === 'b') showBanner(String(e[1]).slice(0, 90), ['gold', 'orange', 'save'].indexOf(e[2]) >= 0 ? e[2] : '', num(e[3], 0.2, 5));
+  }
+
+  function clientData(d) {
+    if (d.t !== 's' || !Array.isArray(d.cars) || !Array.isArray(d.b) || !Array.isArray(d.g)) return;
+    if (['countdown', 'playing', 'goal', 'replay', 'gameover'].indexOf(d.st) < 0) return;
+    if (d.mode !== '1v1' && d.mode !== '2v2') return;
+    if (d.cars.length !== (d.mode === '2v2' ? 4 : 2) || !d.cars.every(function (c) { return c && Array.isArray(c.v) && Array.isArray(c.f); })) return;
+    var fresh = d.mid !== seenMatch;
+    if (fresh) {
+      seenMatch = d.mid; online = true; net.started = true; net.hide(); net.button(false);
+      gameMode = d.mode;
+      if (has(GAME_RULES, d.rule)) applyGameRule(d.rule);
+      if (has(ARENA_THEMES, d.th)) applyArenaTheme(d.th, true);
+      unlockAudio();
+      clearCars();
+      d.cars.forEach(function (c, i) {
+        var car = createCarEntity(c.team === 'orange' ? 'orange' : 'blue', (c.s | 0) === net.slot, i % 2 ? 'support' : 'striker', has(CAR_MODELS, c.m) ? c.m : 'roket');
+        scene.add(car.visual.root);
+        car.x = num(c.v[0], -100, 100); car.z = num(c.v[2], -150, 150); car.yaw = num(c.v[6], -10, 10);
+        cars.push(car);
+        if (car.isPlayer) playerCar = car;
+      });
+      if (!playerCar) playerCar = cars[0];
+      stats = { goals: 0, saves: 0, touches: 0, demos: 0, saveCooldown: 0 };
+      resetReplayBuffer();
+      blueGoals = orangeGoals = 0;
+      gameState = 'countdown';
+      lastCountdownNum = 4;
+      if (showcaseVisual) showcaseVisual.root.visible = false;
+      document.getElementById('start-modal').classList.add('hidden');
+      document.getElementById('end-modal').classList.add('hidden');
+      if (btnCallBallEl) btnCallBallEl.classList.remove('show');
+      updateHudMetaBadge();
+    }
+    netSnap = d;
+    var prev = gameState;
+    matchTimer = num(d.tm, 0, 9999); isOvertime = !!d.ot;
+    var g0 = num(d.g[0], 0, 999), g1 = num(d.g[1], 0, 999);
+    var scored = g0 + g1 > blueGoals + orangeGoals;
+    blueGoals = g0; orangeGoals = g1;
+    lastScoringTeam = d.last === 'orange' ? 'orange' : 'blue';
+    ball.lastTouchTeam = d.bt === 'orange' || d.bt === 'blue' ? d.bt : null;
+    cars.forEach(function (car, i) {
+      var c = d.cars[i];
+      car.slot = c.s | 0;
+      car.name = String(c.n || '').slice(0, 16);
+      car.goals = num(c.g, 0, 999);
+    });
+    if (playerCar) stats.goals = playerCar.goals;
+    if (Array.isArray(d.pads)) boostPads.forEach(function (q, i) {
+      var cd = num(d.pads[i], 0, 60);
+      if ((cd > 0) !== (q.cooldown > 0)) {
+        if (q.orb) q.orb.visible = !(cd > 0);
+        if (q.halo) q.halo.visible = !(cd > 0);
+        if (q.core) q.core.visible = !(cd > 0);
+        q.ring.material = cd > 0 ? padRingCoolMat : padRingReadyMat;
+        if (!(cd > 0)) q.ring.scale.setScalar(1);
+      }
+      q.cooldown = cd;
+    });
+    if (scored) {
+      crowdCheerTimer = 2.8;
+      triggerGoalExplosion(num(d.b[0], -100, 100), Math.max(2, num(d.b[1], 0, 60)), lastScoringTeam === 'blue' ? HALF_L : -HALF_L, lastScoringTeam);
+    }
+    if (Array.isArray(d.ev)) d.ev.slice(0, 40).forEach(playEvent);
+    var st = d.st;
+    if (st === 'replay') {
+      if (prev !== 'replay') startGoalReplay();
+      if (gameState !== 'replay') gameState = 'replay';
+    } else {
+      if (prev === 'replay') { if (replayOverlayEl) replayOverlayEl.classList.remove('show'); resetReplayBuffer(); }
+      if (st === 'countdown' && prev !== 'countdown') lastCountdownNum = 4;
+      if (st === 'playing' && prev === 'countdown') {
+        countdownEl.textContent = 'BAŞLA!';
+        playSfx('go', 0.9);
+        setTimeout(function () { countdownEl.classList.remove('show'); }, 550);
+      }
+      if (st === 'gameover' && prev !== 'gameover') { updateScoreboardUI(); finishMatch(); return; }
+      gameState = st;
+    }
+    updateScoreboardUI();
+  }
+
+  var netReplayAccum = 0, netGoalRec = 0;
+  function clientFrame(dt) {
+    if (!online || !netSnap) return;
+    var k = Math.min(1, dt * 14);
+    if (gameState === 'replay') {
+      if (replayCount >= 16) updateGoalReplay(dt);
+      updateEngineAudio(0, false, false);
+      return;
+    }
+    if (gameState === 'countdown') {
+      var n = Math.ceil(num(netSnap.cd, 0, 5));
+      if (n !== lastCountdownNum && n >= 1) { lastCountdownNum = n; countdownEl.textContent = String(n); countdownEl.classList.add('show'); playSfx('beep', 0.8); }
+    }
+    cars.forEach(function (car, i) {
+      var c = netSnap.cars[i];
+      var v = c.v.map(function (x) { return num(x, -1e4, 1e4); });
+      var far = Math.hypot(v[0] - car.x, v[2] - car.z) > 20;
+      var t = far ? 1 : k;
+      car.x += (v[0] - car.x) * t; car.y += (v[1] - car.y) * t; car.z += (v[2] - car.z) * t;
+      car.vx = v[3]; car.vy = v[4]; car.vz = v[5];
+      car.yaw = lerpAngle(car.yaw, v[6], t);
+      car.wallAngle = v[7]; car.airPitch = v[8]; car.suspY = v[9]; car.flipTimer = v[10]; car.steerAngle = v[11]; car.boost = v[12]; car.demoTimer = v[13];
+      car.onWall = Math.sign(num(c.f[0], -1, 1)); car.boosting = !!c.f[1]; car.grounded = !!c.f[2]; car.supersonic = !!c.f[3]; car.drifting = !!c.f[4];
+      var vis = car.visual;
+      vis.root.visible = car.demoTimer <= 0;
+      vis.root.position.set(car.x, car.y, car.z);
+      vis.root.rotation.set(lerpAngle(vis.root.rotation.x, v[14], t), lerpAngle(vis.root.rotation.y, v[15], t), 0);
+      vis.bodyPivot.position.y = v[16];
+      vis.bodyPivot.rotation.x = lerpAngle(vis.bodyPivot.rotation.x, v[17], t);
+      vis.bodyPivot.rotation.z = lerpAngle(vis.bodyPivot.rotation.z, v[18], t);
+      var spin = Math.hypot(car.vx, car.vz) * dt * 2.1;
+      vis.wheels.forEach(function (w) { w.mesh.rotation.x += spin; if (w.isFront) w.holder.rotation.y = car.steerAngle; });
+      vis.flames.forEach(function (fg) { fg.visible = car.boosting; });
+      if (car.boosting && car.demoTimer <= 0) {
+        car.trailAccum += dt;
+        if (car.trailAccum > 0.03) {
+          car.trailAccum = 0;
+          var fx = Math.sin(car.yaw), fz = Math.cos(car.yaw);
+          spawnParticle(car.x - fx * 2.4, car.y + 0.55, car.z - fz * 2.4, -fx * 6, 1.5, -fz * 6, vis.trailSparkColor, 0.32, 0.55, 0);
+        }
+      }
+    });
+    var b = netSnap.b.map(function (x) { return num(x, -1e4, 1e4); });
+    var bt = Math.hypot(b[0] - ball.x, b[2] - ball.z) > 20 ? 1 : k;
+    ball.x += (b[0] - ball.x) * bt; ball.y += (b[1] - ball.y) * bt; ball.z += (b[2] - ball.z) * bt;
+    ball.vx = b[3]; ball.vy = b[4]; ball.vz = b[5];
+    ballVisuals(dt);
+    if (gameState === 'playing') netGoalRec = 0.22;
+    else if (gameState === 'goal') netGoalRec -= dt;
+    if (gameState === 'playing' || (gameState === 'goal' && netGoalRec > 0)) {
+      netReplayAccum += dt;
+      while (netReplayAccum >= 1 / 60) { netReplayAccum -= 1 / 60; recordReplayFrame(); }
+    }
+    if (playerCar) updateEngineAudio(Math.min(1, Math.hypot(playerCar.vx, playerCar.vz) / 30), playerCar.boosting, gameState === 'playing');
+  }
+
+  function initOnline() {
+    net = window.BVRoom({
+      game: 'turbofutbol3d', max: 4,
+      onRoom: function () {
+        if (net.role === 'katil') { net.send({ t: 'car', car: selectedCarModel }); return; }
+        netSize = gameMode === '2v2' ? '2v2' : '1v1';
+        var b1 = document.createElement('button'), b2 = document.createElement('button');
+        b1.className = b2.className = 'alt'; b1.type = b2.type = 'button';
+        function label() {
+          b1.textContent = netMode === 'vs' ? '⚔️ Takımlar: Karşılıklı (değiştir)' : '🤝 Takımlar: Birlikte oyna (değiştir)';
+          b2.textContent = 'Format: ' + netSize + ' (değiştir)';
+        }
+        b1.onclick = function () { netMode = netMode === 'vs' ? 'coop' : 'vs'; label(); };
+        b2.onclick = function () { netSize = netSize === '1v1' ? '2v2' : '1v1'; label(); };
+        label(); net.extra.appendChild(b1); net.extra.appendChild(b2);
+      },
+      onStart: function () {
+        var n = net.players.length;
+        gameMode = (n > 2 || (netMode === 'coop' && n > 1)) ? '2v2' : netSize;
+        startNewMatch();
+      },
+      onRoster: function () { if (net.role === 'host' && online) assignSlots(); },
+      onLeave: function (slot) { delete netIn[slot]; delete netCar[slot]; },
+      onInput: function (slot, d) {
+        if (d.t === 'car') { if (has(CAR_MODELS, d.car)) netCar[slot] = d.car; return; }
+        if (d.t !== 'i') return;
+        var old = netIn[slot] || {};
+        netIn[slot] = {
+          throttle: num(d.throttle, -1, 1), steer: num(d.steer, -1, 1), boost: !!d.boost, jump: !!d.jump, drift: !!d.drift,
+          jq: Math.min(2, (old.jq || 0) + (d.jumpQueued ? 1 : 0)), fl: !!(old.fl || d.instantFlip)
+        };
+      },
+      onData: clientData,
+      onClosed: function () { if (online) setTimeout(function () { location.href = location.pathname; }, 2500); }
+    });
+  }
+
   // ==================== UI EVENT LISTENERS ====================
   document.querySelectorAll('#car-choices .pill-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
@@ -6324,7 +6817,9 @@ var camBank = 0;
   });
   document.getElementById('btn-reset').addEventListener('click', function () {
     this.blur();
+    if (online) { location.href = location.pathname; return; }
     gameState = 'menu';
+    if (net) net.button(true);
     if (replayOverlayEl) replayOverlayEl.classList.remove('show');
     if (btnCallBallEl) btnCallBallEl.classList.remove('show');
     rebuildShowcaseCar(selectedCarModel);
@@ -6514,7 +7009,10 @@ var camBank = 0;
     if (stats.saveCooldown > 0) stats.saveCooldown -= rawDt;
 
     // Game State Machine
-    if (gameState === 'countdown') {
+    netRec = online && !!net && net.role === 'host';
+    if (isClient()) {
+      clientFrame(rawDt);
+    } else if (gameState === 'countdown') {
       countdownTimer -= dt;
       var num = Math.ceil(countdownTimer);
       if (num !== lastCountdownNum && num >= 1) {
@@ -6588,7 +7086,7 @@ var camBank = 0;
           }
           continue;
         }
-        var ctrl = car.isPlayer ? getPlayerControls() : getAIControls(car, dt);
+        var ctrl = car.isPlayer ? getPlayerControls() : (online && car.slot >= 0 ? remoteControls(car.slot) : getAIControls(car, dt));
         updateCarPhysics(car, ctrl, dt);
       }
       resolveCarToCarCollisions();
@@ -6647,12 +7145,15 @@ var camBank = 0;
       speedLinesEl.classList.toggle('active', !!(playerCar && playerCar.supersonic && gameState === 'playing'));
     }
 
+    netRec = false;
+    netTick(rawDt);
     updateBoostUI();
     updateCamera(rawDt);
     renderer.render(scene, camera);
   }
 
   updateScoreboardUI();
+  initOnline();
   requestAnimationFrame(animate);
 };
 </script>
