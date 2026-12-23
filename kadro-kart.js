@@ -1,23 +1,47 @@
 /* Transfer Gecesi kartları: açık artırma kartı (maç başında) ve maç kartı (maça geçerken).
    Ana betiğin genel değişkenlerini (H, P, ADET ...) kullanır. */
+/* [ikon, ad, açıklama, nadirlik 0-2, bedel (500 M€'luk modda)] */
 const KARTLAR = {
-  sigorta: ['🛡️', 'Sigorta', 'Altyapıya kalırsan kötü topçu yerine iyi iş gören biri gelir. Kendiliğinden çalışır.'],
-  tuzak:   ['🪤', 'Tuzak', 'Rakip seç. Sıradaki futbolcuyu o alırsa %20 fazla öder, fark senin. Almazsa kart yanar.'],
-  indirim: ['🏷️', 'İndirim', 'Bir futbolcuda aç: sen alırsan %30 ucuza. Alamazsan kart sende kalır.'],
-  hemseri: ['🤝', 'Hemşeri', 'Kadronda en yabancı kalan topçu herkesle kimya kurar.'],
-  kiralik: ['🔁', 'Kiralık', 'Bir rakibin topçusuyla seninkini yalnız maç günü için değiştirirsin.'],
-  krampon: ['👟', 'Altın Krampon', 'Seçtiğin topçuna maçlarda +6 güç.'],
-  var:     ['📺', 'VAR İncelemesi', 'Rakibin attığı ilk gol iptal edilir.'],
-  son:     ['⏱️', '90+5', 'Maç sonunda önde değilsen bir atak daha. Gol garanti değil.'],
-  takas:   ['🔀', 'Takas', 'Rakip seç. O bir topçusunu kilitler, sen birini kendi topçunla kalıcı değiştirirsin. Kilitliyi istersen kart yanar.']
+  sigorta: ['🛡️', 'Sigorta', 'Altyapıya kalırsan kötü topçu yerine iyi iş gören biri gelir.', 0, 10],
+  tuzak:   ['🪤', 'Tuzak', 'Rakip seç. Sıradaki futbolcuyu o alırsa %20 fazla öder, fark senin.', 1, 15],
+  indirim: ['🏷️', 'İndirim', 'Bir futbolcuda aç: sen alırsan %30 ucuza.', 1, 20],
+  pisman:  ['↩️', 'Pişmanlık', 'Aldığın bir topçuyu yarı parasına geri ver. Tekrar pazara çıkar.', 2, 15],
+  deger:   ['🔎', 'Değer Avcısı', 'Teklif vermeden gerçek değeri gör. 3 kez.', 0, 10],
+  klav:    ['🧤', 'Kaleci Avcısı', 'Alacağın kaleci %15 ucuz.', 0, 10],
+  fvav:    ['🎯', 'Forvet Avcısı', 'Alacağın her forvet %15 ucuz.', 1, 15],
+  kumbara: ['🐷', 'Kumbara', 'Artan paran sona kadro puanı olarak eklenir (en çok 5).', 1, 10],
+  ahoca:   ['🧒', 'Altyapı Hocası', 'Altyapıdan gelen çocuğun daha iyi olur (+8).', 0],
+  pazar:   ['🤏', 'Küçük Pazarlık', 'Her alımında 2 M€ geri gelir.', 0],
+  imza:    ['✍️', 'İmza Bonusu', 'En pahalı alımına +1 reyting.', 1],
+  mahalle: ['🏘️', 'Mahalle Kimyası', 'Aynı takımdan iki topçun daha güçlü bağ kurar.', 1],
+  tecrube: ['🧓', 'Tecrübe', '30 yaş ve üstü topçularına +1 reyting.', 0],
+  dayan:   ['🔋', 'Dayanıklılık', 'Takımının enerjisi maçta daha yavaş biter.', 1],
+  milli:   ['🏳️', 'Milli Bağ', 'Aynı ülkeden iki topçun daha güçlü bağ kurar.', 0],
+  krampon: ['👟', 'Altın Krampon', 'Seçtiğin topçuna maçlarda +6 güç.', 1],
+  kiralik: ['🔁', 'Kiralık', 'Bir rakibin topçusuyla seninkini yalnız maç günü için değiştirirsin.', 2],
+  takas:   ['🔀', 'Takas', 'Rakip seç. O bir topçusunu kilitler, sen birini kalıcı değiştirirsin.', 2],
+  son:     ['⏱️', '90+5', 'Maç sonunda önde değilsen bir atak daha. Gol garanti değil.', 1],
+  markaj:  ['🔒', 'Markaj', 'Rakibin en iyi topçusu maçta biraz zayıflar.', 0],
+  hemseri: ['🤝', 'Hemşeri', 'En yabancı kalan topçun herkesle kimya kurar.', 1],
+  moral:   ['🗣️', 'Moral Konuşması', 'Maçın ortasında enerji biraz dolar.', 0],
+  isinma:  ['🤸', 'Isınma', 'İlk dakikalarda takımın daha çevik.', 0],
+  eldiven: ['🧤', 'Eldiven', 'Kalecin daha iyi uçar.', 1],
+  kafaci:  ['🗿', 'Kafa Ustası', 'Kornerlerde kafa toplarında daha iyisiniz.', 0]
 };
-/* her kartın kendi rengi ve türü: [açık, koyu, etiket] */
-const KART_RENK = { sigorta: ['#4fc3f7', '#10467a', 'Koruma'], tuzak: ['#ff7a6b', '#6e1430', 'Sabotaj'], indirim: ['#5fe0a8', '#0b5c49', 'Pazar'], hemseri: ['#ffb45e', '#8a3b12', 'Kimya'], kiralik: ['#a58bff', '#34207a', 'Kadro'], krampon: ['#ffd84a', '#8a5a00', 'Güç'], var: ['#6fe3e8', '#0d4f66', 'Maç'], son: ['#ff8fc0', '#731a52', 'Maç'], takas: ['#b6e35a', '#2f5d17', 'Kadro'] };
-const ART_K = ['sigorta', 'tuzak', 'indirim'], MAC_K = ['hemseri', 'kiralik', 'krampon', 'var', 'son', 'takas'];
+const NADIR = ['Sıradan', 'Nadir', 'Efsane'];
+const KART_RENK = { sigorta: ['#4fc3f7', '#10467a'], tuzak: ['#ff7a6b', '#6e1430'], indirim: ['#5fe0a8', '#0b5c49'], pisman: ['#ffcf5c', '#6b3f00'], deger: ['#8ec9f5', '#1c3f6e'], klav: ['#b6e35a', '#2f5d17'], fvav: ['#ff9c6b', '#7a2a0c'], kumbara: ['#ffb3c4', '#7a2348'], ahoca: ['#9ad0c2', '#134a45'], pazar: ['#c9d86a', '#4d560f'], imza: ['#a58bff', '#34207a'], mahalle: ['#ffb45e', '#8a3b12'], tecrube: ['#c9b59a', '#4f3a20'], dayan: ['#6fe3e8', '#0d4f66'], milli: ['#ff8f8f', '#7a1c1c'], krampon: ['#ffd84a', '#8a5a00'], kiralik: ['#a58bff', '#34207a'], takas: ['#b6e35a', '#2f5d17'], son: ['#ff8fc0', '#731a52'], markaj: ['#9fb4c8', '#26394d'], hemseri: ['#ffb45e', '#8a3b12'], moral: ['#ff9c6b', '#6e1430'], isinma: ['#5fe0a8', '#0b5c49'], eldiven: ['#6fe3e8', '#0d4f66'], kafaci: ['#c9b59a', '#4f3a20'] };
+const ART_G = ['sigorta', 'tuzak', 'indirim', 'pisman', 'deger', 'klav', 'fvav', 'kumbara'], ART_H = ['ahoca', 'pazar', 'imza', 'mahalle', 'tecrube', 'dayan', 'milli'];
+const MAC_G = ['krampon', 'kiralik', 'takas', 'son', 'markaj'], MAC_H = ['hemseri', 'moral', 'isinma', 'eldiven', 'kafaci'];
 const kAd = k => KARTLAR[k] ? KARTLAR[k][0] + ' ' + KARTLAR[k][1] : '';
-const guct = k => P(k.p)[6] + (k.ek || 0);
+const kBedel = k => KARTLAR[k][4] ? Math.max(5, Math.round(KARTLAR[k][4] * KASA / 2500) * 5) : 0;
+/* her oyunda farklı üç kart: sıradan sık, efsane seyrek */
+function cek3(L) { const h = [...L], c = []; while (c.length < 3 && h.length) { const a = h.map(k => [6, 3, 1.3][KARTLAR[k][3]]); let z = Math.random() * a.reduce((x, y) => x + y, 0), i = 0; while ((z -= a[i]) > 0) i++; c.push(h.splice(i, 1)[0]); } return c; }
+const guct = k => P(k.p)[6] + (k.ek || 0) + (k.art || 0);
+const mv_ = k => k.m || P(k.p)[3];   // oynadığı mevki (joker başka yere geçebilir)
 const oyuncu = id => H.acik.oy.find(o => o.id === id);
-const adlar = k => P(k.p)[0] + ' · ' + MKISA[P(k.p)[3]] + ' · ' + P(k.p)[6];
+const adlar = k => P(k.p)[0] + ' · ' + MKISA[mv_(k)] + ' · ' + (P(k.p)[6] + (k.art || 0));
+/* kadroya giren topçuya hafif kartın izi işlenir */
+function ekle(o, k) { const p = P(k.p); if (o.h1 === 'tecrube' && p[4] >= 30) k.art = 1; if (o.h1 === 'ahoca' && alty(p)) k.art = 8; if (o.h1 === 'mahalle') k.mah = 1; if (o.h1 === 'milli') k.mil = 1; o.kad.push(k); return k; }
 
 /* --- oyun kuran: sırayla soru sorma --- */
 function sor(iste, sn, bitince) {
@@ -41,43 +65,51 @@ function cevapla(id, v) {
 const kartSec = (baslik, liste) => ({ tip: 'kart', baslik, sec: liste.map(k => ({ v: k })) });
 
 function kartDagit(sonra) {
-  const iste = {}; H.tuzak = []; H.ind = {};
-  H.acik.oy.forEach(o => { iste[o.id] = kartSec('Kartını seç', kar([...ART_K])); });
-  sor(iste, 20, c => { H.acik.oy.forEach(o => { o.k1 = c[o.id]; o.k1d = ''; }); sonra(); });
+  H.tuzak = []; H.ind = {};
+  const tur = (L, baslik, f, son) => { const iste = {}; H.acik.oy.forEach(o => { iste[o.id] = kartSec(baslik, cek3(L)); }); sor(iste, 22, c => { H.acik.oy.forEach(o => f(o, c[o.id])); son(); }); };
+  tur(ART_G, 'Güçlü kartını seç (bütçenden ödenir)', (o, k) => { o.k1 = k; o.k1d = ''; o.k1n = k === 'deger' ? 3 : 1; o.para -= kBedel(k); }, () => tur(ART_H, 'Hafif kartını seç (bedava)', (o, k) => { o.h1 = k; }, sonra));
 }
 function kartIslem(o, a) {
   const A = H.acik, L = A.lot;
   if (a.t === 'sec') return cevapla(o.id, a.v);
-  if (A.faz !== 'lot' || o.k1d) return;
+  if (A.faz !== 'lot' || !L || o.k1d) return;
   if (o.k1 === 'tuzak') {
-    const h = oyuncu(String(a.id)); if (!h || h === o || !L.kim.includes(h.id)) return;
+    const h = oyuncu(String(a.id)); if (L.zarf || !h || h === o || !L.kim.includes(h.id)) return;
     H.tuzak.push({ by: o.id, at: h.id, no: A.no }); o.k1d = 'kuruldu'; o.k1no = A.no;
-  } else if (o.k1 === 'indirim') { H.ind[o.id] = true; o.k1d = 'kuruldu'; o.k1no = A.no; }
-  else return;
+  } else if (o.k1 === 'indirim') { if (L.zarf) return; H.ind[o.id] = true; o.k1d = 'kuruldu'; o.k1no = A.no; }
+  else if (o.k1 === 'deger') {
+    if (L.zarf || !OYUNCULAR[H.p] || o.k1no === A.no) return; o.k1no = A.no; if (--o.k1n <= 0) o.k1d = 'bitti';
+    const y = { p: A.no, s: 'Gerçek değeri ' + M(ortFiyat(P(H.p), H.piyasa)) }; if (o.id === benId) fisilti(y); else Net.whisper(o.id, y);
+  } else if (o.k1 === 'pisman') {
+    const i = o.kad.findIndex(k => k.p === Number(a.p)), k = o.kad[i]; if (L.zarf || !k || !k.f) return;
+    o.kad.splice(i, 1); o.para += Math.floor(k.f / 2); o.k1d = 'bitti'; H.sira.unshift(k.p); A.top++; kontSay(); anons('↩️', o.ad + ' pişman oldu', P(k.p)[0] + ' yeniden pazara çıkıyor');
+  } else return;
   yayin();
 }
-/* satış anı: indirim ve tuzak burada işler. Alıcının ödediği (vergisiz) fiyatı döndürür */
+/* satış anı: indirim, avcı ve tuzak burada işler. Alıcının ödediği (vergisiz) fiyatı döndürür */
 function kartSatis(kim, v) {
   const A = H.acik, o = kim && oyuncu(kim); A.tuzak = null;
   let f = v;
   if (o && o.k1 === 'indirim' && H.ind[o.id]) { f = Math.round(v * .7); o.k1d = 'bitti'; delete H.ind[o.id]; A.haber = o.ad + ' indirim kartını kullandı'; }
+  if (o && !A.lot.zarf && (o.k1 === 'klav' && P(H.p)[3] === 'KL' || o.k1 === 'fvav' && P(H.p)[3] === 'FV')) { f = Math.round(f * .85); A.haber = o.ad + ' ' + KARTLAR[o.k1][1] + ' indirimi aldı'; }
   A.oy.forEach(x => { if (x.k1 === 'indirim' && H.ind[x.id]) { delete H.ind[x.id]; x.k1d = ''; } });
   H.tuzak.filter(t => t.no === A.no).forEach(t => {
     const by = oyuncu(t.by); by.k1d = 'bitti'; if (!o || t.at !== kim) return;
-    const x = Math.max(0, Math.min(Math.round(f * .2), o.para - bedel(f) - KILIT * (bosta(o) - 1)));
+    const x = Math.max(0, Math.min(Math.round(f * .2), o.para - bedel(f) - KILIT * Math.max(0, bosta(o) - 1)));
     o.para -= x; by.para += x; A.tuzak = { no: A.no, at: kim, by: t.by, x }; A.haber = o.ad + ' tuzağa düştü, ' + M(x) + ' ' + by.ad + ' kasasına';
   });
   H.tuzak = [];
   return f;
 }
 function sigortaAl(o, m) {
-  if (o.k1 !== 'sigorta' || o.k1d) return null;
+  if (o.k1 !== 'sigorta' || o.k1d) return null; 
   const al = new Set(H.acik.oy.flatMap(q => q.kad.map(k => k.p)).concat(H.sira));
   const s = OYUNCULAR.map((p, i) => i).filter(i => { const p = P(i); return p[3] === m && !al.has(i) && !alty(p) && !kult(p) && p[6] >= 75 && p[6] <= 82; });
   if (!s.length) return null; o.k1d = 'bitti'; return s[rnd(s.length)];
 }
 function botKart() {
   const A = H.acik, L = A.lot;
+  if (L.zarf) return;
   A.oy.filter(o => o.bot && !o.k1d && L.kim.includes(o.id)).forEach(o => {
     const h = L.kim.filter(i => i !== o.id);
     if (o.k1 === 'tuzak' && h.length && Math.random() < .18) kartIslem(o, { t: 'oyna', id: h[rnd(h.length)] });
@@ -103,9 +135,9 @@ function hocaSec(sonra) {
   sor(iste, 25, c => { A.oy.forEach(o => { const q = iste[o.id].sec[c[o.id]]; o.hoca = q ? q.h : null; if (o.hoca) { o.tk = o.hoca.tarz; o.dz = o.hoca.dz; } }); sonra(); });
 }
 function macKartlari(sonra) {
-  const A = H.acik, iste = {};
-  A.oy.forEach(o => { iste[o.id] = kartSec('Maç kartını seç', kar([...MAC_K]).slice(0, 3)); });
-  sor(iste, 20, c => { A.oy.forEach(o => { o.k2 = c[o.id]; }); takasRakip(() => kartHedef(() => hocaSec(sonra))); });
+  const A = H.acik;
+  const tur = (L, baslik, f, son) => { const iste = {}; A.oy.forEach(o => { iste[o.id] = kartSec(baslik, cek3(L)); }); sor(iste, 22, c => { A.oy.forEach(o => f(o, c[o.id])); son(); }); };
+  tur(MAC_G, 'Güçlü maç kartını seç', (o, k) => { o.k2 = k; }, () => tur(MAC_H, 'Hafif maç kartını seç', (o, k) => { o.h2 = k; }, () => takasRakip(() => kartHedef(() => hocaSec(sonra)))));
 }
 function takasRakip(sonra) {
   const A = H.acik, T = A.oy.filter(o => o.k2 === 'takas' && !o.gitti), iste = {};
@@ -118,11 +150,11 @@ function takasRakip(sonra) {
         const ver = {}; T.forEach(o => {
           const h = oyuncu(c[o.id]), x = h.kad.find(q => q.p === ist[o.id]); if (!x) return;
           if (kil[h.id] === x.p) { A.duyuru.push('🔒 ' + o.ad + ' kilitli topçuyu istedi, Takas yandı'); return; }
-          ver[o.id] = { baslik: P(x.p)[0] + ' geliyor. Karşılığında kimi veriyorsun?', sec: o.kad.filter(q => P(q.p)[3] === P(x.p)[3]).map(q => ({ v: q.p, t: adlar(q) })) };
+          ver[o.id] = { baslik: P(x.p)[0] + ' geliyor. Karşılığında kimi veriyorsun?', sec: o.kad.filter(q => mv_(q) === mv_(x)).map(q => ({ v: q.p, t: adlar(q) })) };
         });
         sor(ver, 18, gid => {
           T.forEach(o => { if (!(o.id in gid)) return; const h = oyuncu(c[o.id]), i = h.kad.findIndex(q => q.p === ist[o.id]), j = o.kad.findIndex(q => q.p === gid[o.id]); if (i < 0 || j < 0) return;
-            const t = h.kad[i]; h.kad[i] = o.kad[j]; o.kad[j] = t; A.duyuru.push('🔀 ' + o.ad + ' ' + P(t.p)[0] + ' aldı, ' + h.ad + ' ' + P(h.kad[i].p)[0] + ' aldı'); });
+            const t = h.kad[i], u = o.kad[j]; h.kad[i] = u; o.kad[j] = t; [t.art, u.art] = [t.art, u.art]; A.duyuru.push('🔀 ' + o.ad + ' ' + P(t.p)[0] + ' aldı, ' + h.ad + ' ' + P(h.kad[i].p)[0] + ' aldı'); });
           sonra();
         });
       });
@@ -132,7 +164,7 @@ function takasRakip(sonra) {
 function kartHedef(sonra) {
   const A = H.acik, iste = {};
   A.oy.forEach(o => {
-    if (o.k2 === 'krampon') iste[o.id] = { baslik: 'Altın Krampon kime?', sec: o.kad.map(q => ({ v: q.p, t: adlar(q) })), oto: o.bot ? [...o.kad].sort((a, b) => ((P(b.p)[3] === 'FV') - (P(a.p)[3] === 'FV')) || guct(b) - guct(a))[0].p : null };
+    if (o.k2 === 'krampon') iste[o.id] = { baslik: 'Altın Krampon kime?', sec: o.kad.map(q => ({ v: q.p, t: adlar(q) })), oto: o.bot ? [...o.kad].sort((a, b) => ((mv_(b) === 'FV') - (mv_(a) === 'FV')) || guct(b) - guct(a))[0].p : null };
     if (o.k2 === 'kiralik') iste[o.id] = { baslik: 'Kiralık: rakibin hangi topçusu? Aynı mevkideki topçunla yer değiştirir.', sec: A.oy.filter(x => x !== o).flatMap(x => x.kad.map(q => ({ v: q.p, t: x.ad + ': ' + adlar(q) }))) };
   });
   sor(iste, 20, c => {
@@ -140,17 +172,17 @@ function kartHedef(sonra) {
     A.oy.forEach(o => {
       if (o.k2 === 'krampon') { const q = o.kad.find(k => k.p === c[o.id]); if (q) q.ek = 6; }
       if (o.k2 === 'kiralik') A.kira.push({ by: o.id, p: c[o.id] });
-      if (o.k2 === 'hemseri') { let iyi = null; o.kad.forEach(q => { q.hem = true; const t = dizilis(o.kad).t; delete q.hem; if (!iyi || t > iyi.t) iyi = { q, t }; }); if (iyi) iyi.q.hem = true; }
+      if (o.h2 === 'hemseri') { let iyi = null; o.kad.forEach(q => { q.hem = true; const t = dizilis(o.kad).t; delete q.hem; if (!iyi || t > iyi.t) iyi = { q, t }; }); if (iyi) iyi.q.hem = true; }
     });
     sonra();
   });
 }
 /* maç günü için kadro kopyaları (kiralık yalnız burada işler) */
 function macKadrolari() {
-  const A = H.acik, M_ = {}; A.oy.forEach(o => { M_[o.id] = { id: o.id, k2: o.k2, kad: o.kad.slice() }; });
+  const A = H.acik, M_ = {}; A.oy.forEach(o => { M_[o.id] = { id: o.id, k2: o.k2, h2: o.h2, h1: o.h1, kad: o.kad.slice() }; });
   (A.kira || []).forEach(x => {
     const ben_ = M_[x.by], h = Object.values(M_).find(o => o !== ben_ && o.kad.some(q => q.p === x.p)); if (!h) return;
-    const i = h.kad.findIndex(q => q.p === x.p), m = P(x.p)[3], j = ben_.kad.map((q, n) => [q, n]).filter(q => P(q[0].p)[3] === m).sort((a, b) => guct(a[0]) - guct(b[0]))[0]; if (!j) return;
+    const i = h.kad.findIndex(q => q.p === x.p), m = mv_(h.kad[i]), j = ben_.kad.map((q, n) => [q, n]).filter(q => mv_(q[0]) === m).sort((a, b) => guct(a[0]) - guct(b[0]))[0]; if (!j) return;
     const t = h.kad[i]; h.kad[i] = j[0]; ben_.kad[j[1]] = t; A.duyuru.push('🔁 ' + oyAd(x.by) + ' maç günü için ' + P(x.p)[0] + ' kiraladı');
   });
   return M_;
@@ -174,11 +206,12 @@ function sorCiz(s, C) {
       q.sec.forEach((x, n) => {
         const b = el('button', kartli ? 'skart' : 'b'); b.type = 'button';
         if (q.tip === 'hoca') hocaYuz(b, x.h, n);
-        else if (q.tip === 'kart') { const k = KARTLAR[x.v]; b.style.animationDelay = n * .25 + 's'; const ic = el('span', 'kic'), on = el('span', 'on'), r = KART_RENK[x.v], am = el('span', 'kam'), ar = el('span', 'ar'); b.style.setProperty('--a', r[0]); b.style.setProperty('--k', r[1]); ic.style.animationDelay = .7 + n * .3 + 's'; am.append(el('i', '', k[0])); on.append(el('em', '', r[2]), am, el('b', '', k[1]), el('small', '', k[2]), el('span', 'kpar')); ar.append(el('i', '', '★'), el('b', '', 'TRANSFER GECESİ')); ic.append(ar, on); b.append(ic); b.onpointermove = e => { if (b.disabled || e.pointerType === 'touch') return; const q = b.getBoundingClientRect(); b.style.setProperty('--ry', ((e.clientX - q.left) / q.width - .5) * 16 + 'deg'); b.style.setProperty('--rx', (.5 - (e.clientY - q.top) / q.height) * 12 + 'deg'); }; b.onpointerleave = () => { b.style.removeProperty('--rx'); b.style.removeProperty('--ry'); }; }
+        else if (q.tip === 'kart') { const k = KARTLAR[x.v]; b.style.animationDelay = .75 + n * .22 + 's'; const ic = el('span', 'kic'), on = el('span', 'on'), r = KART_RENK[x.v], am = el('span', 'kam'), ar = el('span', 'ar'); b.style.setProperty('--a', r[0]); b.style.setProperty('--k', r[1]); ic.style.animationDelay = 1.45 + n * .3 + 's'; am.append(el('i', '', k[0])); on.append(el('em', '', NADIR[k[3]] + (kBedel(x.v) ? ' · ' + M(kBedel(x.v)) : '')), am, el('b', '', k[1]), el('small', '', k[2]), el('span', 'kpar')); b.classList.add('nad' + k[3]); if (k[3] === 2) setTimeout(() => S_.iyi(), 1300 + n * 300); ar.append(el('i', '', '★'), el('b', '', 'TRANSFER GECESİ')); ic.append(ar, on); b.append(ic); b.onpointermove = e => { if (b.disabled || e.pointerType === 'touch') return; const q = b.getBoundingClientRect(); b.style.setProperty('--ry', ((e.clientX - q.left) / q.width - .5) * 16 + 'deg'); b.style.setProperty('--rx', (.5 - (e.clientY - q.top) / q.height) * 12 + 'deg'); }; b.onpointerleave = () => { b.style.removeProperty('--rx'); b.style.removeProperty('--ry'); }; }
         else b.textContent = x.t;
         b.onclick = () => { if (kartli) { b.classList.add('sec3'); S_.kart(); } else S_.teklif(); g.querySelectorAll('button').forEach(z => { z.disabled = true; }); yolla({ t: 'sec', v: x.v }); };
         g.append(b);
       });
+      if (q.tip === 'kart') { const pk = el('div', 'paket'); pk.append(el('i', '', '★'), el('b', '', 'KART PAKETİ')); d.append(pk); setTimeout(() => pk.remove(), 1100); }
       d.append(g); if (kartli) S_.kart();
     } else if (q) d.append(el('p', 'bilgi', 'Seçimin alındı.'));
   }
@@ -192,13 +225,16 @@ let kartIz = '', tuzakIz = 0;
 function kartDugme(s, b) {
   let K = $('gKartim'); if (!K) { K = el('div'); K.id = 'gKartim'; $('gAlt').after(K); kartIz = ''; }
   if (!b || !b.k1 || !s.lot) { K.textContent = ''; kartIz = ''; return; }
-  const L = s.lot, k = KARTLAR[b.k1], iz = [b.k1, b.k1d, s.no, s.faz, L.kim.join()].join(); if (iz === kartIz) return; kartIz = iz; K.textContent = '';
+  const L = s.lot, k = KARTLAR[b.k1], iz = [b.k1, b.k1d, b.k1n, b.k1no, s.no, s.faz, L.kim.join(), b.kad.length].join(); if (iz === kartIz) return; kartIz = iz; K.textContent = '';
   const kur = b.k1d === 'kuruldu', d = el('button', 'kmini' + (kur ? ' acik' : '') + (b.k1d === 'bitti' ? ' bitti' : '')); d.type = 'button';
-  d.append(el('i', '', k[0]), el('b', '', b.k1d === 'bitti' ? k[1] + ' kullanıldı' : kur ? k[1] + (b.k1 === 'tuzak' ? ' kuruldu' : ' açık') : b.k1 === 'tuzak' ? 'Tuzak kur' : b.k1 === 'indirim' ? 'İndirimi aç' : 'Sigortan hazır'), el('small', '', k[2]));
-  d.disabled = !!b.k1d || s.faz !== 'lot' || b.k1 === 'sigorta' || !L.kim.includes(benId);
+  const yazi_ = { tuzak: 'Tuzak kur', indirim: 'İndirimi aç', deger: 'Gerçek değeri gör (' + b.k1n + ')', pisman: 'Birini geri sat' }[b.k1], hk = KARTLAR[b.h1];
+  d.append(el('i', '', k[0]), el('b', '', b.k1d === 'bitti' ? k[1] + ' kullanıldı' : kur ? k[1] + (b.k1 === 'tuzak' ? ' kuruldu' : ' açık') : yazi_ || k[1] + ' sende'), el('small', '', k[2] + (hk ? ' · Hafif: ' + hk[0] + ' ' + hk[1] : '')));
+  d.disabled = !!b.k1d || s.faz !== 'lot' || !yazi_ || L.zarf || (b.k1 === 'deger' && (b.k1no === s.no || s.mod === 'kor')) || (b.k1 === 'pisman' ? !b.kad.some(q => q.f) : b.k1 !== 'deger' && !L.kim.includes(benId));
   d.onclick = () => {
-    if (b.k1 === 'indirim') return yolla({ t: 'oyna' });
-    const g = el('div', 'kak'); s.oy.filter(o => o.id !== benId && L.kim.includes(o.id)).forEach(o => { const x = el('button', 'b', '🪤 ' + o.ad); x.type = 'button'; x.onclick = () => yolla({ t: 'oyna', id: o.id }); g.append(x); });
+    if (b.k1 === 'indirim' || b.k1 === 'deger') return yolla({ t: 'oyna' });
+    const g = el('div', 'kak');
+    if (b.k1 === 'pisman') b.kad.filter(q => q.f).forEach(q => { const x = el('button', 'b', kitle(P(q.p)[0]) + ' (+' + M(Math.floor(q.f / 2)) + ')'); x.type = 'button'; x.onclick = () => yolla({ t: 'oyna', p: q.p }); g.append(x); });
+    else s.oy.filter(o => o.id !== benId && L.kim.includes(o.id)).forEach(o => { const x = el('button', 'b', '🪤 ' + o.ad); x.type = 'button'; x.onclick = () => yolla({ t: 'oyna', id: o.id }); g.append(x); });
     if (!g.childElementCount) g.append(el('p', 'bilgi', 'Bu futbolcuya teklif verebilecek rakip yok')); d.replaceWith(g);
   };
   K.append(d);
@@ -207,7 +243,7 @@ function tuzakGoster(s) {
   const t = s.tuzak; if (!t || t.no !== s.no || tuzakIz === s.no) return; tuzakIz = s.no;
   const d = el('div', 'tzk' + (t.at === benId ? ' ben' : ''));
   d.append(el('i', '', '🪤'), el('b', '', t.at === benId ? 'TUZAĞA DÜŞTÜN' : oyAd(t.at) + ' tuzağa düştü'), el('span', '', t.at === benId ? M(t.x) + ' fazladan ödedin, ' + oyAd(t.by) + ' kasasına gitti' : M(t.x) + ' ' + oyAd(t.by) + ' kasasına'));
-  document.body.append(d); S_.kotu(); if (navigator.vibrate && t.at === benId) navigator.vibrate([80, 50, 120]); setTimeout(() => d.remove(), 2800);
+  document.body.append(d); S_.kotu(); setTimeout(() => d.remove(), 2800);
 }
 (function () {
   const c = document.createElement('style'); c.textContent = `
@@ -244,6 +280,15 @@ function tuzakGoster(s) {
 .tzk i{font-style:normal;font-size:84px}.tzk b{font-size:clamp(2rem,9vw,3.6rem);line-height:1.05;color:#ffd43f}
 .tzk.ben{background:rgba(150,24,24,.9);animation:titre .5s ease 3}
 @keyframes kbuyu2{from{opacity:0}}@keyframes titre{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
-@media (prefers-reduced-motion:reduce){.skart,.skart .kic,.tzk.ben,.skart .on::before,.skart .kpar{animation:none}}`;
+/* paket ve nadirlik */
+.paket{position:absolute;left:50%;top:50%;width:min(190px,48vw);aspect-ratio:.7;margin:calc(min(190px,48vw)*-.7) 0 0 calc(min(190px,48vw)*-.5);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#ffd43f;background:linear-gradient(150deg,#1d6c96,#0d3350);border:4px solid #ffd43f;box-shadow:0 0 50px rgba(255,212,63,.6);z-index:3;animation:paket 1.1s ease forwards}
+.paket i{font-style:normal;font-size:64px;line-height:1}.paket b{letter-spacing:.16em;font-size:.8rem}
+@keyframes paket{0%{transform:scale(.4);opacity:0}20%{transform:scale(1) rotate(0);opacity:1}30%{transform:rotate(-7deg)}40%{transform:rotate(7deg)}50%{transform:rotate(-9deg)}60%{transform:rotate(9deg)}70%{transform:rotate(-5deg) scale(1.06)}85%{transform:scale(1.18);opacity:1}100%{transform:scale(1.7);opacity:0}}
+.sorp{position:relative}
+.skart.nad1 .on{box-shadow:0 0 0 3px #4fb8ff,0 0 38px #4fb8ff}
+.skart.nad2 .on{box-shadow:0 0 0 4px #ffd43f,0 0 54px 6px #ffb300;background:linear-gradient(165deg,#ffe58a 0%,#c98f1e 38%,var(--k) 80%)}
+.skart.nad2{animation:kgel .5s cubic-bezier(.2,1.3,.4,1) backwards,efs 1.6s ease-in-out 2.2s infinite alternate}
+@keyframes efs{to{filter:brightness(1.18)}}
+@media (prefers-reduced-motion:reduce){.paket{display:none}.skart,.skart .kic,.tzk.ben,.skart .on::before,.skart .kpar{animation:none}}`;
   document.head.append(c);
 })();

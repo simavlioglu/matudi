@@ -56,13 +56,14 @@ function onDokum(m) {
   const T = [m.a, m.b].map((id, t) => {
     const o = oyuncu(id) || {}, h = o.hoca, k2 = H.T[id].k2, N = [], L = m.mk[t].map((k, sl) => { const p = P(k[0]); return [k[0], p[6], p[6] + k[1] + (H.form[k[0]] || 0) * 2 + hocaGuc(h, p, sl)]; }), ad = l => l.map(q => kitle(P(q)[0])).join(', ');
     if (h) h.e.forEach(x => { const q = x.m, kim = q.g ? 'tüm takım' : q.kl ? ad([m.mk[t][0][0]]) : q.df ? ad(m.mk[t].slice(1, 3).map(k => k[0])) : q.fv ? ad(m.mk[t].slice(5).map(k => k[0])) : q.uyum ? ad(m.mk[t].filter(k => P(k[0])[5] === h.ulke).map(k => k[0])) || 'kadroda o ülkeden kimse yok' : 'tüm takım'; N.push([x.iyi ? 1 : 0, h.em + ' ' + x.t, kim]); });
-    if (k2 === 'krampon') { const q = m.mk[t].find(k => k[1] >= 6); if (q) N.push([1, '👟 Altın Krampon +6', ad([q[0]])]); }
+    if (k2 === 'krampon') { const e = H.T[id].kad.find(k => k.ek), q = e && m.mk[t].find(k => k[0] === e.p); if (q) N.push([1, '👟 Altın Krampon +6', ad([q[0]])]); }
     if (k2 === 'kiralik') N.push([1, '🔁 Kiralık', 'rakipten bir topçu maç günü sende']);
-    if (k2 === 'hemseri') N.push([1, '🤝 Hemşeri', 'kimya güçlendi']);
-    if (k2 === 'var' && !H.kul[id]) N.push([1, '📺 VAR İncelemesi', 'rakibin ilk golü iptal']);
+    if (H.T[id].h2 === 'hemseri') N.push([1, '🤝 Hemşeri', 'kimya güçlendi']);
+    if (k2 === 'markaj') N.push([1, '🔒 Markaj', 'rakibin en iyisi zayıfladı']);
+    { const h2 = H.T[id].h2; if (h2 && h2 !== 'hemseri') N.push([1, kAd(h2), KARTLAR[h2][2]]); if (H.T[id].h1 === 'dayan') N.push([1, '🔋 Dayanıklılık', 'enerji yavaş biter']); }
     if (k2 === 'son' && !H.kul[id]) N.push([1, '⏱️ 90+5', 'geride ya da beraberken bir atak daha']);
     if (k2 === 'takas') N.push([1, '🔀 Takas', 'kadro kalıcı değişti']);
-    const u = Math.round(kimya(H.T[id].kad) * .05 * 10) / 10, hm = hocaMotor(h), ort = L.reduce((z, q) => z + q[2], 0) / L.length, guc = ort + u + ((k2 === 'var' || k2 === 'son') && !H.kul[id] ? 1.5 : 0) + (hm.kond < 1 ? 1 : hm.kond > 1 ? -1.5 : 0);
+    const u = Math.round(kimya(H.T[id].kad) * .05 * 10) / 10, hm = hocaMotor(h), ort = L.reduce((z, q) => z + q[2], 0) / L.length, guc = ort + u + (k2 === 'son' && !H.kul[id] ? 1.5 : 0) + (k2 === 'markaj' ? 1.2 : 0) + (H.T[id].h2 ? .7 : 0) + (hm.kond < 1 ? 1 : hm.kond > 1 ? -1.5 : 0);
     return { L, N, u, hoca: h ? h.em + ' ' + h.ad + ' · ' + h.tarzAd : '', guc, ort: Math.round(ort) };
   });
   const y = Math.min(93, Math.max(7, Math.round(100 / (1 + Math.pow(10, (T[1].guc - T[0].guc) / 28))))); T[0].y = y; T[1].y = 100 - y; m.on = T;
@@ -121,13 +122,48 @@ function macAc() {
     m.vh = (m.hakem + 1 + rnd(HAKEMLER.length - 1)) % HAKEMLER.length; m.sakat = []; m.st = {};
     m.bag = [m.mk[0], m.mk[1]].map(mk => { const L = []; CIFT.forEach(q => { const x = P(mk[q[0]][0]), y = P(mk[q[1]][0]), v = bag(x, y); if (v >= 2) L.push([q[0], q[1], v]); }); return L; });
   });
-  H.ms = A.macs.map((m, i) => { const oyn = t => oyuncu(t ? m.b : m.a) || {}; const insan = [m.a, m.b].map(id => { const o = oyuncu(id); return !o.bot && !o.gitti; }), kart = (id, k) => H.T[id].k2 === k && !H.kul[id]; return { i, insan, mot: new MOTOR.Mac({ sure: HIZLAR[A.format].sure, insan, taktik: t => oyn(t).tk || 'dengeli', dizilis: t => oyn(t).dz || 'denge', hakem: HAKEMLER[m.hakem].m, hava: HAVA[m.hava].m, komik: !!A.komik, tk: [m.a, m.b].map((id, t) => ({ tz: m.mk[t].map(k => tarzi(P(k[0]))), hirs: rovans(id, t ? m.a : m.b), bag: m.bag[t].map(q => q[0] + '-' + q[1]), g: m.mk[t].map((k, sl) => P(k[0])[6] + k[1] + (H.form[k[0]] || 0) * 2 + hocaGuc(oyuncu(id).hoca, P(k[0]), sl)), ...hocaMotor(oyuncu(id).hoca), u: kimya(H.T[id].kad) * .05, var: kart(id, 'var') ? 1 : 0, son: kart(id, 'son') ? 1 : 0 })) }), son: 0, z: null, sec: {} }; });
+  H.ms = A.macs.map((m, i) => { const oyn = t => oyuncu(t ? m.b : m.a) || {}; const insan = [m.a, m.b].map(id => { const o = oyuncu(id); return !o.bot && !o.gitti; }), kart = (id, k) => H.T[id].k2 === k && !H.kul[id]; return { i, insan, mot: new MOTOR.Mac({ sure: HIZLAR[A.format].sure, insan, taktik: t => oyn(t).tk || 'dengeli', dizilis: t => oyn(t).dz || 'denge', hakem: HAKEMLER[m.hakem].m, hava: HAVA[m.hava].m, komik: !!A.komik, tk: [m.a, m.b].map((id, t) => ({ tz: m.mk[t].map(k => tarzi(P(k[0]))), hirs: rovans(id, t ? m.a : m.b), bag: m.bag[t].map(q => q[0] + '-' + q[1]), g: macGucu(m, t, id), ...hocaMotor(oyuncu(id).hoca), u: kimya(H.T[id].kad) * .05, var: 0, son: kart(id, 'son') ? 1 : 0, moral: H.T[id].h2 === 'moral', isinma: H.T[id].h2 === 'isinma', eldiven: H.T[id].h2 === 'eldiven', kafaci: H.T[id].h2 === 'kafaci', dayan: H.T[id].h1 === 'dayan' })) }), son: 0, z: null, sec: {} }; });
   A.macs.forEach(onDokum);
   H.ms.forEach(s => { const c = s.mot.ilerle(0); bantYaz(s, A.macs[s.i], c); });   // dizilmiş takımlar
   /* maç, sahadaki gerçek oyuncular "Maçı başlat"a basınca başlar (yalnız botlar oynuyorsa oyunu kuran basar); kimse basmazsa 60 sn sonra kendiliğinden */
   const sahada = A.oy.filter(o => !o.bot && !o.gitti && A.macs.some(m => m.a === o.id || m.b === o.id)).map(o => o.id);
   A.bekle = sahada.length ? sahada : [benId]; A.bastu = [];
   const no = A.sira; clearTimeout(zaman); H.bitis = Date.now() + 60000; macYay(); zaman = setTimeout(() => { if (H && H.acik.sira === no) macOyna(); }, 60000);
+}
+/* motora giden güçler; rakip Markaj oynadıysa en iyin biraz zayıflar */
+function macGucu(m, t, id) {
+  const g = m.mk[t].map((k, sl) => P(k[0])[6] + k[1] + (H.form[k[0]] || 0) * 2 + hocaGuc(oyuncu(id).hoca, P(k[0]), sl));
+  if (H.T[t ? m.a : m.b].k2 === 'markaj') { const i = g.indexOf(Math.max(...g)); g[i] -= 6; }
+  return g;
+}
+/* oyuncu değişikliği: maç başına bir kez */
+function degisIslem(o, sl) {
+  const A = H.acik; if (A.ft === 'bas' || !(sl >= 0 && sl < 7)) return;
+  A.macs.forEach((m, i) => {
+    const t = m.a === o.id ? 0 : m.b === o.id ? 1 : -1; if (t < 0 || m.bitti || m.pen || (m.dg || [])[t]) return; const s = H.ms[i], eski = m.mk[t][sl]; if (!eski || !s) return;
+    const mevki = YUVA[sl], y = o.yedek, joker = y && y.yer.includes(mevki) && !m.mk[t].some(k => k[0] === y.p);
+    const p = joker ? y.p : altyapidan(mevki); if (p == null) return;
+    const g = joker ? P(p)[6] : Math.max(55, P(eski[0])[6] - 6);
+    if (!s.mot.degistir(t, sl, g, tarzi(P(p)))) return;
+    m.mk[t][sl] = [p, joker ? 0 : g - P(p)[6], joker ? 0 : 1]; (m.dg = m.dg || [])[t] = [eski[0], p]; yayin();
+  });
+}
+function botDegis(i) {
+  const A = H.acik, s = H.ms[i], m = A.macs[i]; if (!s || s.mot.oyn < s.mot.sure * .55) return;
+  [m.a, m.b].forEach((id, t) => { const o = oyuncu(id); if (!o || !(o.bot || o.gitti) || (m.dg || [])[t]) return; const L = s.mot.P.filter(p => p.t === t && p.s && !p.out && p.kon < YORGUN).sort((a, b) => a.kon - b.kon); if (L.length) degisIslem(o, L[0].s); });
+}
+const YORGUN = 45;
+/* ekrandaki düğme: en yorgun oyuncun kızardıysa */
+function degisCiz(s) {
+  let D = mv.q('.mgdeg'); if (!D) { D = el('div', 'mgdeg'); mv.q('.mgalt').prepend(D); }
+  const m = s.macs[mv.sec], B = mv.b[mv.sec], t = m.a === benId ? 0 : m.b === benId ? 1 : -1; let iz = '', en = null;
+  if (t >= 0 && s.ft !== 'bas' && !m.bitti && !m.pen) {
+    const d = (m.dg || [])[t]; if (d) iz = 'd' + d.join();
+    else { const c = B.L.length && B.L[B.L.length - 1]; if (c && c.kon) for (let i = 1; i < 7; i++) { const v = c.kon[t * 7 + i]; if (v < YORGUN && (!en || v < en[1])) en = [i, v]; } if (en) iz = 'y' + en[0]; }
+  }
+  if (D.dataset.iz === iz) return; D.dataset.iz = iz; D.textContent = ''; if (!iz) return;
+  const d = (m.dg || [])[t]; if (d) { D.append(el('p', 'bilgi', '🔁 ' + kitle(P(d[0])[0]) + ' çıktı, ' + kitle(P(d[1])[0]) + ' girdi')); return; }
+  const o = ben(), eski = m.mk[t][en[0]], y = o.yedek, joker = y && y.yer.includes(YUVA[en[0]]) && !m.mk[t].some(k => k[0] === y.p), b = el('button', 'b degb', '🔋 ' + kitle(P(eski[0])[0]) + ' yoruldu. Değiştir: ' + (joker ? kitle(P(y.p)[0]) : 'altyapıdan taze oyuncu')); b.type = 'button'; b.onclick = () => { b.disabled = true; S_.teklif(); yolla({ t: 'degis', s: en[0] }); }; D.append(b);
 }
 function basIslem(o) {
   const A = H.acik; if (A.ft !== 'bas' || !A.bekle.includes(o.id) || A.bastu.includes(o.id)) return; A.bastu.push(o.id);
@@ -146,7 +182,7 @@ function kadroCik(id) {
 function uret(s) {
   if (!H || !H.ms.includes(s)) return; const A = H.acik, m = A.macs[s.i], M_ = s.mot, c = M_.ilerle(PARCA); s.son = Math.max(Date.now(), s.son) + (c.s - c.t + (c.ek || 0)) * 1000 / (A.hiz || 1); bantYaz(s, m, c);
   const sonra = (ms, f) => { clearTimeout(s.z); s.z = setTimeout(() => { if (H && H.ms.includes(s)) f(); }, Math.max(0, ms)); }, V = HIZLAR[A.format];
-  s.say = (s.say || 0) + 1; if (!(s.say % 5)) botTaktik(s.i);
+  s.say = (s.say || 0) + 1; if (!(s.say % 5)) { botTaktik(s.i); botDegis(s.i); }
   if (c.dur === 'gol') { const g_ = c.ol.find(e => e.tip === 'gol') || {}; M_.golSonrasi(); s.son += (g_.inc ? 5.5 : g_.iptal ? 2 : V.gol + (g_.kk === 1 ? 0 : 3.5)) * 1000 + 150;   // sevinç, sonra ağır çekim tekrar
     macYay(); return sonra(s.son - Date.now() - 900, () => uret(s)); }
   if (c.dur === 'karar') { const k = M_.karar; if (!s.insan[0] && !s.insan[1]) { M_.kararVer(M_.rastV(), M_.rastK()); macYay(); return sonra(s.son - Date.now() - 1000, () => uret(s)); } kararAc(s, m, k, () => { M_.kararVer(s.sec.v, s.sec.k); s.son = Date.now(); uret(s); }); return macYay(); }
@@ -204,7 +240,7 @@ function turSonu() {
 /* Şampiyonu maçlar belirler. Kadro puanı ve para yalnız tabloda görünür. */
 function bitir() {
   const A = H.acik; macDur(); A.faz = 'son'; A.macs = []; A.tablo = A.sirala.map(id => { const q = A.puan[id], o = A.oy.find(x => x.id === id); const S_m = { g: 0, b: 0 }; A.gecmis.forEach(x => { if (x[1] !== id && x[2] !== id) return; const t = x[1] === id ? 0 : 1, at = x[3 + t], ye = x[4 - t]; if (at === ye && x[5]) { const p = String(x[5]).split('-').map(Number); if (p[t] > p[1 - t]) S_m.g++; } else if (at > ye) S_m.g++; else if (at === ye) S_m.b++; });
-    const kim = Math.round(kimya(o.kad) / 2); return { id, gal: S_m.g, ber: S_m.b, mp: Math.max(0, S_m.g * 30 + S_m.b * 10 + q.a * 5 - q.y * 2), kim, mac: q.p, a: q.a, y: q.y, kp: kPuan(o.kad), para: o.para }; });
+    const kim = Math.round(kimya(o.kad) / 2); return { id, gal: S_m.g, ber: S_m.b, mp: Math.max(0, S_m.g * 30 + S_m.b * 10 + q.a * 5 - q.y * 2), kim, mac: q.p, a: q.a, y: q.y, kp: kPuan(o.kad) + (o.kum || 0), para: o.para }; });
   clearTimeout(zaman); H.bitis = 0; yayin();
 }
 
@@ -227,7 +263,7 @@ function macCiz(s) {
   }
   if (mv.sira !== s.sira) { mv.sira = s.sira; mv.b = s.macs.map(() => ({ L: [], p: null, e: 0, bn: 0, g: [0, 0], pg: null })); mv.sec = Math.max(0, s.macs.findIndex(m => m.a === benId || m.b === benId)); mv.cz = -1; mv.bitti = -1; }
   s.macs.forEach((m, i) => { const b = mv.b[i]; if (!m.bant || m.bn === b.bn) return; b.bn = m.bn; b.L.push(m.bant); if (b.L.length > 10) b.L.shift(); if (i === mv.sec && mv.cz === i && mv.sahne) mv.sahne.parca(m.bant); });
-  if (mv.cz !== mv.sec) macSec(s); mv.b.forEach(b => { b.hiz = s.hiz || 1; }); mv.q('.mghiz').textContent = (s.hiz || 1) + 'x'; mv.q('.mghiz').hidden = !(s.macs.some(m => m.a === benId || m.b === benId) || host()); macBas(s); macKarar(s); macUst(s);
+  { const q = s.macs[mv.sec], k = JSON.stringify(q.mk); if (mv.cz !== mv.sec) macSec(s); else if (mv.mkiz !== k && mv.sahne) { kadroDiz(q); mv.sahne.bant(mv.b[mv.sec], HIZLAR[s.format].gol); } mv.mkiz = k; } mv.b.forEach(b => { b.hiz = s.hiz || 1; }); mv.q('.mghiz').textContent = (s.hiz || 1) + 'x'; mv.q('.mghiz').hidden = !(s.macs.some(m => m.a === benId || m.b === benId) || host()); macBas(s); macKarar(s); macUst(s); degisCiz(s);
 }
 function macBas(s) {
   const D = mv.q('.mgbas'); if (s.ft !== 'bas') { if (!D.hidden) { D.hidden = true; D.dataset.iz = ''; yazi(''); S_.duduk(); } return; }
@@ -240,8 +276,11 @@ function macBas(s) {
   const G = el('div', 'onik'); on.forEach((q, t) => { const c = el('div', 'onk'); c.style.setProperty('--r', takimRenk(ids[t])); c.append(el('h4', '', oyAd(ids[t])), el('em', '', (q.hoca ? q.hoca + ' · ' : '') + 'güç ' + q.ort + ' · kimya +' + q.u)); q.L.forEach((x, i) => { const r = el('p'), d = x[2] - x[1]; r.style.animationDelay = i * .06 + t * .03 + 's'; r.append(el('span', '', kitle(P(x[0])[0])), el('b', '', String(x[2]))); if (d) r.append(el('i', d > 0 ? 'art' : 'eks', (d > 0 ? '+' : '') + d)); c.append(r); }); G.append(c); }); D.append(G);
   on.forEach((q, t) => { if (!q.N.length) return; const c = el('div', 'onnot'); c.style.setProperty('--r', takimRenk(ids[t])); c.append(el('h4', '', oyAd(ids[t]) + ': kart ve hoca etkisi')); q.N.forEach(n => { const r = el('p', n[0] ? 'iyi' : 'kotu'); r.append(el('b', '', (n[0] ? '▲ ' : '▼ ') + n[1]), el('span', '', n[2])); c.append(r); }); D.append(c); });
 }
+function kadroDiz(m) {
+  mv.sahne.takimlar([0, 1].map(t => ({ r: m.fm[t].r, f: m.fm[t].k ? FORMALAR[m.fm[t].k].slice(1) : null, k: kadroSaha(m.mk[t]) })), m.b === benId ? 1 : 0); mv.sahne.hava(m.hava); mv.sahne.kimya(m.bag.flatMap((L, t) => L.map(q => [t * 7 + q[0], t * 7 + q[1], q[2]])));
+}
 function macSec(s) {   // izlenen maçı değiştir
-  const m = s.macs[mv.sec], b = mv.b[mv.sec]; mv.cz = mv.sec; mv.kno = 0; yazi(''); mv.q('.mgson').textContent = ''; b.g = m.g.slice(); const kisa = m.bn > 1; if (mv.sahne) { mv.sahne.karar(null); mv.sahne.takimlar([0, 1].map(t => ({ r: m.fm[t].r, f: m.fm[t].k ? FORMALAR[m.fm[t].k].slice(1) : null, k: kadroSaha(m.mk[t]) })), m.b === benId ? 1 : 0); mv.sahne.hava(m.hava); mv.sahne.kimya(m.bag.flatMap((L, t) => L.map(q => [t * 7 + q[0], t * 7 + q[1], q[2]]))); b.hiz = s.hiz; mv.sahne.bant(b, HIZLAR[s.format].gol); }
+  const m = s.macs[mv.sec], b = mv.b[mv.sec]; mv.cz = mv.sec; mv.kno = 0; yazi(''); mv.q('.mgson').textContent = ''; b.g = m.g.slice(); const kisa = m.bn > 1; if (mv.sahne) { mv.sahne.karar(null); kadroDiz(m); b.hiz = s.hiz; mv.sahne.bant(b, HIZLAR[s.format].gol); }
   if (s.ft === 'bas') { const fd = m.mk.flat().filter(k => (s.formda || []).includes(k[0])).map(k => kitle(P(k[0])[0])); yazi([m.ad || s.turAd, oyAd(m.a) + ' - ' + oyAd(m.b), HAVA[m.hava].ad, 'Hakem ' + HAKEMLER[m.hakem].ad + ': ' + HAKEMLER[m.hakem].huy, ...(s.oy.filter(o => (o.id === m.a || o.id === m.b) && o.hoca).length ? ['📋 ' + [m.a, m.b].map(id => ((s.oy.find(o => o.id === id) || {}).hoca || {}).ad || '-').join(' - ')] : []), ...(fd.length ? ['🔥 Formda: ' + fd.join(', ')] : []), ...m.not], 'tur mb'); S_.tribun(); }
 }
 const anlik = () => { const b = mv.b[mv.sec]; return b && b.p != null ? b.p : -1; };
@@ -374,6 +413,7 @@ addEventListener('load', () => { if (new URLSearchParams(location.search).get('m
 .onnot{text-align:left;border-left:4px solid var(--r);background:rgba(255,255,255,.06);border-radius:10px;padding:6px 10px}.onnot p{margin:3px 0;font-size:12.5px}.onnot p b{display:block}.onnot .iyi b{color:#6fe3a5}.onnot .kotu b{color:#ff9c9c}.onnot p span{opacity:.8;font-size:11.5px}
 .mgbasb{font-size:20px;min-height:58px;padding:0 34px;width:auto;box-shadow:0 10px 26px rgba(0,0,0,.4)}.mgbas small{background:rgba(6,22,24,.82);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;text-align:center}
 .mgsahne.yok{height:150px;background:repeating-linear-gradient(90deg,#1b7045 0 40px,#17633c 40px 80px)}
+.mgdeg:empty{display:none}.mgdeg{width:100%;margin-bottom:6px}.degb{width:100%;background:#d63a2f;color:#fff;animation:degb .9s ease-in-out infinite alternate;font-size:15px;line-height:1.2;padding:8px 14px}@keyframes degb{to{filter:brightness(1.2)}}
 .mgson{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:92%;background:rgba(6,22,24,.8);color:#fff;border-radius:99px;padding:6px 16px;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mgson:empty{display:none}
 .mgsahne:has(.mgyazi div) .mgtkp{opacity:0}.mgyazi{position:absolute;inset:0;display:flex;justify-content:center;pointer-events:none;z-index:2}
 .mgyazi div{align-self:flex-start;margin-top:14px;text-align:center;border-radius:22px;padding:10px 24px;background:rgba(6,22,24,.84);color:#fff;animation:hkm .45s cubic-bezier(.2,1.7,.4,1) backwards;max-width:92%}
