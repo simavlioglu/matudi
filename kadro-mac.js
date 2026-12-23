@@ -41,6 +41,22 @@ function macFormalari(ids, oy) {
 /* hocanın futbolcuya ve takıma etkisi */
 function hocaGuc(h, p, sl) { if (!h) return 0; return h.e.reduce((t, x) => t + (x.m.g || 0) + (sl === 0 ? x.m.kl || 0 : sl < 3 ? x.m.df || 0 : sl > 4 ? x.m.fv || 0 : 0) + (x.m.uyum && p[5] === h.ulke ? x.m.uyum : 0), 0); }
 function hocaMotor(h) { const r = { tarz: h ? h.tarz : '' }; (h ? h.e : []).forEach(x => { if (x.m.kond) r.kond = x.m.kond; if (x.m.sert) r.sert = x.m.sert; }); return r; }
+/* maç öncesi döküm: kimin gücü neden değişti, kazanma ihtimali */
+function onDokum(m) {
+  const T = [m.a, m.b].map((id, t) => {
+    const o = oyuncu(id) || {}, h = o.hoca, k2 = H.T[id].k2, N = [], L = m.mk[t].map((k, sl) => { const p = P(k[0]); return [k[0], p[6], p[6] + k[1] + (H.form[k[0]] || 0) * 2 + hocaGuc(h, p, sl)]; }), ad = l => l.map(q => kitle(P(q)[0])).join(', ');
+    if (h) h.e.forEach(x => { const q = x.m, kim = q.g ? 'tüm takım' : q.kl ? ad([m.mk[t][0][0]]) : q.df ? ad(m.mk[t].slice(1, 3).map(k => k[0])) : q.fv ? ad(m.mk[t].slice(5).map(k => k[0])) : q.uyum ? ad(m.mk[t].filter(k => P(k[0])[5] === h.ulke).map(k => k[0])) || 'kadroda o ülkeden kimse yok' : 'tüm takım'; N.push([x.iyi ? 1 : 0, h.em + ' ' + x.t, kim]); });
+    if (k2 === 'krampon') { const q = m.mk[t].find(k => k[1] >= 6); if (q) N.push([1, '👟 Altın Krampon +6', ad([q[0]])]); }
+    if (k2 === 'kiralik') N.push([1, '🔁 Kiralık', 'rakipten bir topçu maç günü sende']);
+    if (k2 === 'hemseri') N.push([1, '🤝 Hemşeri', 'kimya güçlendi']);
+    if (k2 === 'var' && !H.kul[id]) N.push([1, '📺 VAR İncelemesi', 'rakibin ilk golü iptal']);
+    if (k2 === 'son' && !H.kul[id]) N.push([1, '⏱️ 90+5', 'geride ya da beraberken bir atak daha']);
+    if (k2 === 'takas') N.push([1, '🔀 Takas', 'kadro kalıcı değişti']);
+    const u = Math.round(kimya(H.T[id].kad) * .05 * 10) / 10, hm = hocaMotor(h), ort = L.reduce((z, q) => z + q[2], 0) / L.length, guc = ort + u + ((k2 === 'var' || k2 === 'son') && !H.kul[id] ? 1.5 : 0) + (hm.kond < 1 ? 1 : hm.kond > 1 ? -1.5 : 0);
+    return { L, N, u, hoca: h ? h.em + ' ' + h.ad + ' · ' + h.tarzAd : '', guc, ort: Math.round(ort) };
+  });
+  const y = Math.min(93, Math.max(7, Math.round(100 / (1 + Math.pow(10, (T[1].guc - T[0].guc) / 28))))); T[0].y = y; T[1].y = 100 - y; m.on = T;
+}
 /* oyuncunun maç ayarları: forma ve diziliş; oyunu kuran ayrıca komik anları açar */
 function ayarIslem(o, a) {
   const A = H.acik, v = String(a.v); if (A.faz !== 'kadro' && A.faz !== 'mac') return;
@@ -94,6 +110,7 @@ function macAc() {
     m.bag = [m.mk[0], m.mk[1]].map(mk => { const L = []; CIFT.forEach(q => { const x = P(mk[q[0]][0]), y = P(mk[q[1]][0]), v = bag(x, y); if (v >= 2) L.push([q[0], q[1], v]); }); return L; });
   });
   H.ms = A.macs.map((m, i) => { const oyn = t => oyuncu(t ? m.b : m.a) || {}; const insan = [m.a, m.b].map(id => { const o = oyuncu(id); return !o.bot && !o.gitti; }), kart = (id, k) => H.T[id].k2 === k && !H.kul[id]; return { i, insan, mot: new MOTOR.Mac({ sure: HIZLAR[A.format].sure, insan, taktik: t => oyn(t).tk || 'dengeli', dizilis: t => oyn(t).dz || 'denge', hakem: HAKEMLER[m.hakem].m, hava: HAVA[m.hava].m, komik: !!A.komik, tk: [m.a, m.b].map((id, t) => ({ bag: m.bag[t].map(q => q[0] + '-' + q[1]), g: m.mk[t].map((k, sl) => P(k[0])[6] + k[1] + (H.form[k[0]] || 0) * 2 + hocaGuc(oyuncu(id).hoca, P(k[0]), sl)), ...hocaMotor(oyuncu(id).hoca), u: kimya(H.T[id].kad) * .05, var: kart(id, 'var') ? 1 : 0, son: kart(id, 'son') ? 1 : 0 })) }), son: 0, z: null, sec: {} }; });
+  A.macs.forEach(onDokum);
   H.ms.forEach(s => { const c = s.mot.ilerle(0); bantYaz(s, A.macs[s.i], c); });   // dizilmiş takımlar
   /* maç, sahadaki gerçek oyuncular "Maçı başlat"a basınca başlar (yalnız botlar oynuyorsa oyunu kuran basar); kimse basmazsa 60 sn sonra kendiliğinden */
   const sahada = A.oy.filter(o => !o.bot && !o.gitti && A.macs.some(m => m.a === o.id || m.b === o.id)).map(o => o.id);
@@ -201,10 +218,14 @@ function macCiz(s) {
 }
 function macBas(s) {
   const D = mv.q('.mgbas'); if (s.ft !== 'bas') { if (!D.hidden) { D.hidden = true; D.dataset.iz = ''; yazi(''); S_.duduk(); } return; }
-  const ben_ = s.bekle.includes(benId), bastim = s.bastu.includes(benId), iz = s.sira + '|' + s.bastu.length + bastim; if (D.dataset.iz === iz) return; D.dataset.iz = iz; D.hidden = false; D.textContent = '';
-  const kalan = s.bekle.filter(id => !s.bastu.includes(id)).map(oyAd).join(', ');
+  const m = s.macs[mv.sec], ben_ = s.bekle.includes(benId), bastim = s.bastu.includes(benId), iz = s.sira + '|' + mv.sec + '|' + s.bastu.length + bastim; if (D.dataset.iz === iz) return; const ilk = D.dataset.mac !== s.sira + '|' + mv.sec; D.dataset.iz = iz; D.dataset.mac = s.sira + '|' + mv.sec; D.hidden = false; D.textContent = ''; D.classList.toggle('ilk', ilk); if (ilk) D.scrollTop = 0;
+  const kalan = s.bekle.filter(id => !s.bastu.includes(id)).map(oyAd).join(', '), on = m.on;
   if (ben_ && !bastim) { const b = el('button', 'b pri mgbasb', '▶ Maçı başlat'); b.type = 'button'; b.onclick = () => { b.disabled = true; S_.teklif(); yolla({ t: 'basla' }); }; D.append(b); if (s.bekle.length > 1) D.append(el('small', '', 'Bekleniyor: ' + kalan)); }
   else D.append(el('small', '', kalan + ' maçı başlatacak'));
+  if (!on) return; const ids = [m.a, m.b];
+  const bar = el('div', 'onbar'); on.forEach((q, t) => { const x = el('div'); x.style.setProperty('--r', takimRenk(ids[t])); x.style.flexGrow = q.y; x.append(el('b', '', '%' + q.y), el('small', '', oyAd(ids[t]))); bar.append(x); }); D.append(el('p', 'onbas', 'Kazanma ihtimali (tahmini)'), bar);
+  const G = el('div', 'onik'); on.forEach((q, t) => { const c = el('div', 'onk'); c.style.setProperty('--r', takimRenk(ids[t])); c.append(el('h4', '', oyAd(ids[t])), el('em', '', (q.hoca ? q.hoca + ' · ' : '') + 'güç ' + q.ort + ' · kimya +' + q.u)); q.L.forEach((x, i) => { const r = el('p'), d = x[2] - x[1]; r.style.animationDelay = i * .06 + t * .03 + 's'; r.append(el('span', '', kitle(P(x[0])[0])), el('b', '', String(x[2]))); if (d) r.append(el('i', d > 0 ? 'art' : 'eks', (d > 0 ? '+' : '') + d)); c.append(r); }); G.append(c); }); D.append(G);
+  on.forEach((q, t) => { if (!q.N.length) return; const c = el('div', 'onnot'); c.style.setProperty('--r', takimRenk(ids[t])); c.append(el('h4', '', oyAd(ids[t]) + ': kart ve hoca etkisi')); q.N.forEach(n => { const r = el('p', n[0] ? 'iyi' : 'kotu'); r.append(el('b', '', (n[0] ? '▲ ' : '▼ ') + n[1]), el('span', '', n[2])); c.append(r); }); D.append(c); });
 }
 function macSec(s) {   // izlenen maçı değiştir
   const m = s.macs[mv.sec], b = mv.b[mv.sec]; mv.cz = mv.sec; mv.kno = 0; yazi(''); mv.q('.mgson').textContent = ''; b.g = m.g.slice(); const kisa = m.bn > 1; if (mv.sahne) { mv.sahne.karar(null); mv.sahne.takimlar([0, 1].map(t => ({ r: m.fm[t].r, f: m.fm[t].k ? FORMALAR[m.fm[t].k].slice(1) : null, k: kadroSaha(m.mk[t]) })), m.b === benId ? 1 : 0); mv.sahne.hava(m.hava); mv.sahne.kimya(m.bag.flatMap((L, t) => L.map(q => [t * 7 + q[0], t * 7 + q[1], q[2]]))); b.hiz = s.hiz; mv.sahne.bant(b, HIZLAR[s.format].gol); }
@@ -327,7 +348,11 @@ addEventListener('load', () => { if (new URLSearchParams(location.search).get('m
 .mgsk span{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;white-space:nowrap;font-size:16px}.mgsk span::before{content:"";width:16px;height:16px;border-radius:6px;background:var(--r);flex:none}.mgsk .tb{flex-direction:row-reverse}
 .mgsk b{font-family:var(--m-fb);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}.mgsk small{grid-column:1/-1;text-align:center;color:var(--sari);font-size:14px;min-height:18px}
 .mgsahne{position:relative;height:clamp(250px,54dvh,620px);border-radius:24px;overflow:hidden;background:#0d3b2a}.mgsahne canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.mgbas{position:absolute;inset:auto 0 46px;z-index:5;display:grid;justify-items:center;gap:8px;padding:0 16px}.mgbas[hidden]{display:none}.mgbasb{font-size:20px;min-height:58px;padding:0 34px;width:auto;box-shadow:0 10px 26px rgba(0,0,0,.4)}.mgbas small{background:rgba(6,22,24,.82);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;text-align:center}
+.mgbas{position:fixed;inset:52px 0 0;z-index:30;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 10px 40px;background:#0b1d21;color:#fff}.mgbas[hidden]{display:none}.mgbas>*{width:100%;max-width:520px;flex:none;text-align:center}.mgbas .mgbasb{width:auto}
+.onbas{margin:4px 0 0;font-weight:800;font-size:13px;opacity:.8}.onbar{display:flex;gap:3px}.onbar div{background:var(--r);color:#10242a;border-radius:10px;padding:5px 4px;min-width:64px;flex-basis:0}.onbar b{display:block;font-size:24px;line-height:1.1}.onbar small{display:block;font-weight:800;font-size:11px;white-space:nowrap;overflow:hidden}
+.onik{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}.onk{border-top:4px solid var(--r);background:rgba(255,255,255,.06);border-radius:12px;padding:6px 8px;min-width:0}.onk h4,.onnot h4{margin:0;font-size:14px}.onk em{display:block;font-style:normal;font-size:11px;opacity:.75;margin-bottom:4px}.onk p{display:flex;align-items:center;gap:4px;margin:2px 0;font-size:13px}.ilk .onk p{animation:ongel .35s backwards}.onk p span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.onk p i{font-style:normal;font-weight:800;font-size:11px;border-radius:99px;padding:0 5px;color:#10242a}.onk i.art{background:#6fe3a5}.onk i.eks{background:#ff8b8b}@keyframes ongel{from{opacity:0;transform:translateX(-14px)}}
+.onnot{text-align:left;border-left:4px solid var(--r);background:rgba(255,255,255,.06);border-radius:10px;padding:6px 10px}.onnot p{margin:3px 0;font-size:12.5px}.onnot p b{display:block}.onnot .iyi b{color:#6fe3a5}.onnot .kotu b{color:#ff9c9c}.onnot p span{opacity:.8;font-size:11.5px}
+.mgbasb{font-size:20px;min-height:58px;padding:0 34px;width:auto;box-shadow:0 10px 26px rgba(0,0,0,.4)}.mgbas small{background:rgba(6,22,24,.82);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;text-align:center}
 .mgsahne.yok{height:150px;background:repeating-linear-gradient(90deg,#1b7045 0 40px,#17633c 40px 80px)}
 .mgson{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:92%;background:rgba(6,22,24,.8);color:#fff;border-radius:99px;padding:6px 16px;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mgson:empty{display:none}
 .mgyazi{position:absolute;inset:0;display:flex;justify-content:center;pointer-events:none;z-index:2}
