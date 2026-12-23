@@ -125,8 +125,62 @@ input[type=text]{width:100%; padding:14px; border-radius:12px; border:1px solid 
 .board-wrap.mode3d .chk.p1{background:radial-gradient(circle at 32% 28%, #fffdf7, #e7d7b8 65%, #bfa982);}
 .board-wrap.mode3d .chk.p2{background:radial-gradient(circle at 32% 28%, #5e4a3d, #231a14 68%, #0e0a07);}
 .board-wrap.mode3d .pt.sel .chk:last-child, .board-wrap.mode3d .pt:hover .chk:last-child{transform:translateY(-4px) scale(1.06);}
-.dice3d-overlay{position:absolute; inset:0; pointer-events:none; z-index:40; border-radius:14px; overflow:hidden;}
+.dice3d-overlay{position:absolute; pointer-events:none; z-index:40; border-radius:14px; overflow:hidden;}
 .dice3d-overlay canvas{width:100% !important; height:100% !important; display:block;}
+
+/* ---- QA/cila: duyarlı pullar, vurgu durumları, kısayol rozetleri ---- */
+.pt{min-width:0; height:clamp(112px, 34vw, 148px);}
+.checkers{width:100%; gap:1px;}
+.chk{width:min(26px, 94%); height:auto; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; position:relative;}
+.chk .cnt{font-size:10px; font-weight:900; color:#222; line-height:1;}
+.chk.p2 .cnt{color:#eee;}
+.bararea{width:clamp(16px, 5vw, 24px); transition:box-shadow .15s;}
+.bararea .chk{width:90%; max-width:18px;}
+.bararea.can{box-shadow:0 0 0 2px var(--accent), 0 0 12px rgba(255,176,32,.6); animation:pulseGlow 1.2s ease-in-out infinite;}
+.bararea.sel{box-shadow:0 0 0 2px #fff, 0 0 14px rgba(255,255,255,.6);}
+.barcnt{font-size:10px; font-weight:900; color:#fde68a;}
+.pt.can .chk:last-child{box-shadow:0 0 0 2px var(--accent), 0 0 10px rgba(255,176,32,.75) !important;}
+.pt.sel .chk:last-child{box-shadow:0 0 0 2px #fff, 0 0 14px rgba(255,255,255,.85) !important; transform:translateY(-3px) scale(1.06);}
+.pt.dest .tri{filter:brightness(1.12) saturate(1.2);}
+.pt.dest::after, .pt.dest2::after{content:""; position:absolute; left:50%; width:62%; max-width:22px; aspect-ratio:1/1; transform:translateX(-50%); border-radius:50%; z-index:3; pointer-events:none; animation:pulseGlow 1s ease-in-out infinite;}
+.pt.dest::after{background:rgba(53,216,138,.55); border:2px solid var(--ok);}
+.pt.dest2::after{background:rgba(53,216,138,.2); border:2px dashed var(--ok);}
+.pt.top.dest::after, .pt.top.dest2::after{bottom:6px;}
+.pt.bottom.dest::after, .pt.bottom.dest2::after{top:6px;}
+.pt.dest .tri, .pt.dest2 .tri{box-shadow:none;}
+.pt.last::before{content:""; position:absolute; left:50%; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:#ffb020; box-shadow:0 0 6px #ffb020; z-index:4;}
+.pt.top.last::before{bottom:-5px;}
+.pt.bottom.last::before{top:-5px;}
+@keyframes pulseGlow{0%,100%{opacity:.75;} 50%{opacity:1;}}
+.offrow{margin-top:8px; gap:8px;}
+.offcard{flex:1; background:rgba(0,0,0,.28); border:1px solid var(--glass-bd); border-radius:12px; padding:8px; text-align:center; transition:box-shadow .15s, transform .15s;}
+.offcard.dest{box-shadow:0 0 0 2px var(--ok), 0 0 16px rgba(53,216,138,.5); cursor:pointer; animation:pulseGlow 1s ease-in-out infinite;}
+.offcard.dest:active{transform:scale(.97);}
+.offcount{font-size:20px; font-weight:900;}
+.offprog{height:4px; border-radius:99px; background:rgba(255,255,255,.1); margin-top:4px; overflow:hidden;}
+.offprog i{display:block; height:100%; background:linear-gradient(90deg,#ffd27a,#35d88a); transition:width .4s;}
+.turninfo.mine{color:#ffd27a; font-weight:800;}
+.kbd{display:inline-block; font-size:10.5px; font-weight:800; padding:1px 6px; border-radius:6px; border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.08); color:inherit; vertical-align:middle;}
+.btn .kbd{border-color:rgba(0,0,0,.25); background:rgba(0,0,0,.08);}
+.keyhint{font-size:11.5px;}
+@media (hover:none){ .keyhint, .btn .kbd{display:none;} }
+.die.small{width:40px; height:40px;}
+.rollbtn{animation:rollPulse 1.6s ease-in-out infinite;}
+@keyframes rollPulse{0%,100%{box-shadow:0 6px 18px rgba(255,176,32,.35);} 50%{box-shadow:0 6px 28px rgba(255,176,32,.75);}}
+.modal-bg.center-modal{align-items:center;}
+.modal-bg.center-modal .modal{border-radius:20px; max-width:420px; animation:popIn .35s cubic-bezier(.2,1.4,.4,1);}
+@keyframes popIn{from{transform:scale(.8); opacity:0;} to{transform:scale(1); opacity:1;}}
+.confetti{position:fixed; inset:0; pointer-events:none; z-index:90; overflow:hidden;}
+.confetti i{position:absolute; top:-12px; width:8px; height:13px; border-radius:2px; animation:confFall 2.4s linear forwards;}
+@keyframes confFall{to{top:105vh; transform:rotate(720deg) translateX(40px);}}
+@media (max-width:420px){
+  #app{padding:10px 6px 40px;}
+  .board-wrap{padding:6px;}
+  .board-wrap.mode3d{padding:8px 6px 18px;}
+  .board{padding:5px; gap:4px;}
+  .row12{gap:2px;}
+  .logo{font-size:22px;}
+}
 
 </style>
 </head>
@@ -283,11 +337,18 @@ function initialBoard() {
   points[18] = { owner: 2, count: 5 };
   return points;
 }
-function newTavlaGame() {
-  return {
+function newTavlaGame(noOpening) {
+  const g = {
     points: initialBoard(), bar: { 1: 0, 2: 0 }, off: { 1: 0, 2: 0 },
     turn: 1, dice: [], rolled: [], phase: "roll", winner: null, winType: null,
+    gameId: Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36),
+    rollSeq: 0, lastMove: null, msg: ""
   };
+  if (!noOpening && typeof topeningRoll === "function") {
+    const o = topeningRoll();
+    g.turn = o.starter; g.opening = [o.a, o.b];
+  }
+  return g;
 }
 function tdir(player) { return player === 1 ? -1 : 1; }
 function topp(player) { return player === 1 ? 2 : 1; }
@@ -392,25 +453,115 @@ function tlegalSourcesFor(state, player, die) {
   }
   return res;
 }
-function tbotChooseMove(state, player) {
-  const dice = Array.from(new Set(state.dice));
-  let best = null, bestScore = -1;
-  for (const die of dice) {
-    const sources = tlegalSourcesFor(state, player, die);
-    for (const from of sources) {
-      const mv = tlegalMove(state, player, from, die);
-      let score = 1;
-      if (mv.to === "off") score = 5;
-      else if (state.points[mv.to].owner === topp(player)) score = 4;
-      else if (from === "bar") score = 3;
-      if (score > bestScore) { bestScore = score; best = { from, die }; }
+/* --- Zorunlu hamle kuralı: mümkün olan en fazla zarı oynamak zorunlu; tek zar oynanabiliyorsa büyük olan --- */
+function tcloneG(g) {
+  return {
+    points: g.points.map(p => ({ owner: p.owner, count: p.count })),
+    bar: { 1: g.bar[1], 2: g.bar[2] }, off: { 1: g.off[1], 2: g.off[2] },
+    dice: g.dice.slice(), turn: g.turn, phase: g.phase, winner: null, winType: null
+  };
+}
+function trawMoves(g, player) {
+  const res = [];
+  for (const die of Array.from(new Set(g.dice))) {
+    for (const from of tlegalSourcesFor(g, player, die)) {
+      const mv = tlegalMove(g, player, from, die);
+      if (mv) res.push({ from, die, to: mv.to });
     }
+  }
+  return res;
+}
+function tmaxUsable(g, player, memo) {
+  if (!g.dice.length) return 0;
+  const key = g.dice.join("") + "|" + g.bar[player] + "|" + g.off[player] + "|" + g.points.map(p => (p.owner || 0) + ":" + p.count).join(",");
+  if (memo.has(key)) return memo.get(key);
+  let best = 0;
+  for (const m of trawMoves(g, player)) {
+    const c = tcloneG(g);
+    tapplyMove(c, player, m.from, m.die);
+    const v = c.phase === "over" ? g.dice.length : 1 + tmaxUsable(c, player, memo);
+    if (v > best) best = v;
+    if (best === g.dice.length) break;
+  }
+  memo.set(key, best);
+  return best;
+}
+// Kurallara göre şu an GERÇEKTEN oynanabilecek tek-zar hamleleri
+function tallowedMoves(g, player) {
+  if (!g || !g.dice || !g.dice.length) return [];
+  const raw = trawMoves(g, player);
+  if (!raw.length) return [];
+  const memo = new Map();
+  const scored = raw.map(m => {
+    const c = tcloneG(g);
+    tapplyMove(c, player, m.from, m.die);
+    return { m, v: c.phase === "over" ? g.dice.length : 1 + tmaxUsable(c, player, memo) };
+  });
+  const max = Math.max(...scored.map(s => s.v));
+  let allowed = scored.filter(s => s.v === max).map(s => s.m);
+  if (max === 1 && g.dice.length === 2 && g.dice[0] !== g.dice[1]) {
+    const hi = Math.max(...allowed.map(m => m.die));
+    allowed = allowed.filter(m => m.die === hi);
+  }
+  return allowed;
+}
+function tisAllowed(g, player, from, die) {
+  return tallowedMoves(g, player).some(m => m.from === from && m.die === die);
+}
+// Basit ama makul bot: hamleyi sonucuna göre puanlar (kırma, kapı yapma, açık pul bırakmama, toplama)
+function tevalPosition(g, me) {
+  const op = topp(me);
+  let s = g.off[me] * 12 - g.off[op] * 12 + g.bar[op] * 9 - g.bar[me] * 9;
+  let pipMe = g.bar[me] * 25, pipOp = g.bar[op] * 25;
+  for (let i = 0; i < 24; i++) {
+    const p = g.points[i];
+    if (!p.owner || !p.count) continue;
+    const distMe = me === 1 ? i + 1 : 24 - i;
+    if (p.owner === me) {
+      pipMe += distMe * p.count;
+      if (p.count >= 2) s += 2.2 + (((me === 1 && i <= 5) || (me === 2 && i >= 18)) ? 1.6 : 0);
+      if (p.count === 1) {
+        // Açık pul: rakibe ne kadar yakınsa o kadar tehlikeli
+        let danger = 0;
+        for (let j = 0; j < 24; j++) {
+          const q = g.points[j];
+          if (q.owner !== op || !q.count) continue;
+          const d = op === 1 ? j - i : i - j;
+          if (d > 0 && d <= 12) danger += d <= 6 ? 1 : 0.4;
+        }
+        if (g.bar[op]) danger += 1;
+        s -= Math.min(4, danger) * 1.5;
+      }
+    } else {
+      pipOp += (op === 1 ? i + 1 : 24 - i) * p.count;
+    }
+  }
+  return s + (pipOp - pipMe) * 0.08;
+}
+function tbotChooseMove(state, player) {
+  const moves = tallowedMoves(state, player);
+  if (!moves.length) return null;
+  let best = null, bestScore = -Infinity;
+  for (const m of moves) {
+    const c = tcloneG(state);
+    const r = tapplyMove(c, player, m.from, m.die);
+    let sc = c.phase === "over" ? 1e6 : tevalPosition(c, player);
+    if (r.hit) sc += 3;
+    sc += Math.random() * 0.3;
+    if (sc > bestScore) { bestScore = sc; best = { from: m.from, die: m.die }; }
   }
   return best;
 }
+// Açılış: herkes birer zar atar, büyük atan başlar (eşitse tekrar)
+function topeningRoll() {
+  let a, b;
+  do { a = 1 + Math.floor(Math.random() * 6); b = 1 + Math.floor(Math.random() * 6); } while (a === b);
+  return { a, b, starter: a > b ? 1 : 2 };
+}
 if (typeof module !== "undefined") module.exports = {
   initialBoard, newTavlaGame, tdir, topp, thomeRange, tentryTarget, treqDie, tpointBlockedFor,
-  tallInHome, tlegalMove, tapplyMove, trollDice, thasAnyLegalMove, tlegalSourcesFor, tbotChooseMove
+  tallInHome, tlegalMove, tapplyMove, trollDice, thasAnyLegalMove, tlegalSourcesFor, tbotChooseMove,
+  tallowedMoves, tisAllowed, tcloneG, topeningRoll
 };
 
 /* ===================== Ses (Web Audio) ===================== */
@@ -516,18 +667,36 @@ function playerNumberFor(peerId){
   const idx = s.order.indexOf(peerId);
   return idx===0?1:(idx===1?2:null);
 }
+/* --- Ortak tur yardımcıları (solo + online aynı kuralları kullanır) --- */
+function tendTurn(g){ g.turn = topp(g.turn); g.phase = "roll"; g.dice = []; g.rolled = []; }
+function tdoRoll(g){
+  g.dice = trollDice(); g.rolled = g.dice.slice(); g.phase = "move";
+  g.rollSeq = (g.rollSeq || 0) + 1; g.trail = []; g.note = null; g.opening = null;
+  if (!tallowedMoves(g, g.turn).length) {
+    g.note = { type: "pass", p: g.turn, dice: g.rolled.slice() };
+    tendTurn(g);
+    return false;
+  }
+  return true;
+}
+function tdoMove(g, player, from, die){
+  if (g.phase !== "move" || g.turn !== player) return { ok: false };
+  if (!tisAllowed(g, player, from, die)) return { ok: false };
+  const r = tapplyMove(g, player, from, die);
+  if (!r.ok) return r;
+  g.trail = (g.trail || []).concat([{ from, to: r.to }]);
+  g.note = r.hit ? { type: "hit", p: player } : null;
+  if (g.phase === "over") return r;
+  if (!g.dice.length || !tallowedMoves(g, player).length) tendTurn(g);
+  return r;
+}
+
 function hostRoll(peerId){
   const s = Net.state(); if (!s || s.phase!=="game") return;
   const g = s.game; if (g.phase!=="roll") return;
   const pn = playerNumberFor(peerId);
   if (pn !== g.turn) return;
-  g.dice = trollDice(); g.rolled = g.dice.slice(); g.phase = "move";
-  if (!thasAnyLegalMove(g, g.turn)) {
-    g.phase = "roll"; g.turn = topp(g.turn); g.dice = []; g.rolled = [];
-    hostPublishMerge({ game: g });
-    scheduleBotTurn();
-    return;
-  }
+  tdoRoll(g);
   hostPublishMerge({ game: g });
   scheduleBotTurn();
 }
@@ -536,19 +705,24 @@ function hostMove(peerId, from, die){
   const g = s.game; if (g.phase!=="move") return;
   const pn = playerNumberFor(peerId);
   if (pn !== g.turn) return;
-  const r = tapplyMove(g, g.turn, from, die);
+  const r = tdoMove(g, pn, from, die);
   if (!r.ok) return;
-  if (g.phase === "over") { hostPublishMerge({ game: g }); return; }
-  if (g.dice.length === 0 || !thasAnyLegalMove(g, g.turn)) {
-    g.turn = topp(g.turn); g.phase = "roll"; g.dice = []; g.rolled = [];
-  }
   hostPublishMerge({ game: g });
-  scheduleBotTurn();
+  if (g.phase !== "over") scheduleBotTurn();
 }
 function hostPlayAgain(){
-  const s = Net.state();
   hostPublishMerge({ game: newTavlaGame() });
   scheduleBotTurn();
+}
+// Oyun ortasında ayrılan oyuncunun yerine bot geçer (oyun kilitlenmesin)
+function hostHandleLeave(peerId){
+  const s = Net.state(); if (!s) return;
+  if (s.phase === "game" && (s.order || []).includes(peerId) && !(s.bots || []).some(b => b.id === peerId)) {
+    const nm = ((s.names || {})[peerId] || "Oyuncu") + " (Bot)";
+    const names = Object.assign({}, s.names, { [peerId]: nm });
+    hostPublishMerge({ bots: (s.bots || []).concat([{ id: peerId, name: nm }]), names });
+    scheduleBotTurn();
+  }
 }
 function hostBackToLobby(){ hostPublishMerge({ phase:"lobby", game:null }); }
 
@@ -579,7 +753,8 @@ function scheduleBotTurn(){
 Net.onUpdate(render);
 Net.onAction((peer, act) => {
   if (!Net.isHost()) return;
-  if (act.t === "_join" || act.t === "_leave") { render(); return; }
+  if (act.t === "_leave") { hostHandleLeave(peer); render(); return; }
+  if (act.t === "_join") { render(); return; }
   if (act.t === "add_bot") hostAddBot();
   else if (act.t === "remove_bot") hostRemoveBot(act.id);
   else if (act.t === "start_game") hostStartGame();
@@ -631,12 +806,16 @@ function renderRulesModal(){
   bg.onclick = (e)=>{ if (e.target===bg){ rulesOpen=false; render(); } };
   const m = document.createElement("div"); m.className="modal";
   m.innerHTML = `<h2>Nasıl Oynanır?</h2>
-  <p>Her oyuncunun 15 pulu vardır. Zar atıp pullarını kendi yönünde (üstte ok ile gösterilir) ilerletirsin.</p>
+  <p>Her oyuncunun 15 pulu vardır. <b>Beyaz</b> sağ üstten başlayıp saat yönünün tersine sağ alttaki evine, <b>Siyah</b> sağ alttan başlayıp sağ üstteki evine ilerler.</p>
+  <p>Oyun başında herkes birer zar atar; büyük atan başlar.</p>
   <p>Çift zar atarsan (ör. 3-3) aynı zarı 4 kez oynarsın.</p>
-  <p>Bir haneye rakibinin 2 ya da daha fazla pulu varsa oraya gidemezsin (blok). Rakibin tek pulu olan haneye gidersen onu vurursun, pulu bar'a gider.</p>
-  <p>Bar'da pulun varsa önce onu oyuna sokmadan başka hamle yapamazsın.</p>
-  <p>Tüm pulların kendi evine (6 hane) girince pul çıkarmaya (bear-off) başlayabilirsin.</p>
-  <p>Önce 15 pulunu çıkaran kazanır. Rakip hiç pul çıkaramadıysa "mars" (gammon) ile kazanırsın.</p>`;
+  <p>Oynayabildiğin kadar zarı oynamak <b>zorunludur</b>. İki zardan sadece biri oynanabiliyorsa büyük olanı oynamalısın — oynanamayan hamleler zaten parlamaz.</p>
+  <p>Bir haneye rakibinin 2 ya da daha fazla pulu varsa oraya gidemezsin (kapı). Rakibin tek pulu olan haneye gidersen onu kırarsın, pulu bar'a gider.</p>
+  <p>Bar'da pulun varsa önce onu rakibin evinden oyuna sokmadan başka hamle yapamazsın.</p>
+  <p>Tüm pulların kendi evine (6 hane) girince pul toplamaya başlarsın.</p>
+  <p>Önce 15 pulunu toplayan kazanır. Rakip hiç pul toplayamadıysa <b>mars</b>; üstelik barda ya da senin evinde pulu varsa <b>üç kat mars</b>.</p>
+  <p><b>Oynanış:</b> Parlayan pula dokun → yeşil haneye dokun. Kesikli yeşil hedefler iki zarı art arda kullanan hamlelerdir. Son yapılan hamleler sarı nokta ile gösterilir.</p>
+  <p><b>Kısayollar:</b> Boşluk/Enter = zar at · Esc = seçimi iptal · R = tekrar oyna · T = 3D/2D · M = ses · ? = bu pencere</p>`;
   const close = document.createElement("button"); close.className="btn secondary"; close.style.marginTop="10px"; close.textContent="Kapat";
   close.onclick = ()=>{ rulesOpen=false; render(); };
   m.appendChild(close);
@@ -675,7 +854,7 @@ function renderLobby(){
   card.appendChild(row);
 
   const soloBtn = document.createElement("button"); soloBtn.className="btn secondary"; soloBtn.textContent="🤖 Tek başına botla oyna";
-  soloBtn.onclick = () => { soloGame = newTavlaGame(); soloMyPlayer = 1; selFrom=null; selDie=null; screen="solo"; render(); };
+  soloBtn.onclick = () => startSoloGame();
   card.appendChild(soloBtn);
 
   app.appendChild(card);
@@ -781,36 +960,50 @@ function soloAfterChange(){
   soloBusy = true;
   render();
   setTimeout(()=>{
+    // Bu arada yeni oyun başlatıldıysa / lobiye dönüldüyse eski oyunda oynama
+    if (g !== soloGame || screen !== "solo" || g.phase === "over" || g.turn !== 2) { soloBusy = false; return; }
     if (g.phase === "roll") {
-      g.dice = trollDice(); g.rolled = g.dice.slice(); g.phase="move";
       Snd.dice();
-      if (!thasAnyLegalMove(g, 2)) { g.turn=1; g.phase="roll"; g.dice=[]; g.rolled=[]; soloBusy=false; render(); return; }
-      soloBusy=false; render(); setTimeout(soloAfterChange, 500);
+      tdoRoll(g);
+      soloBusy=false; render();
+      if (g.turn === 2) setTimeout(soloAfterChange, 1100); // 3D zar animasyonu bitsin
       return;
     }
     if (g.phase === "move") {
       const choice = tbotChooseMove(g, 2);
       if (choice) {
-        const r = tapplyMove(g, 2, choice.from, choice.die);
+        const r = tdoMove(g, 2, choice.from, choice.die);
         if (r.hit) Snd.hit(); else Snd.move();
-        if (choice.die && r.to === "off") Snd.off();
-      } else { g.turn=1; g.phase="roll"; g.dice=[]; g.rolled=[]; }
-      if (g.phase !== "over" && (g.dice.length===0 || !thasAnyLegalMove(g, g.turn))) {
-        if (g.phase !== "over") { g.turn = topp(g.turn); g.phase="roll"; g.dice=[]; g.rolled=[]; }
-      }
+        if (r.to === "off") Snd.off();
+      } else { tendTurn(g); }
       soloBusy = false;
       render();
-      if (g.phase !== "over" && g.turn === 2) setTimeout(soloAfterChange, 600);
+      if (g.phase !== "over" && g.turn === 2) setTimeout(soloAfterChange, 650);
     }
   }, 700);
 }
 
 /* ----- Ortak oyun ekranı (online + solo) ----- */
 let is3DMode = true;
-let last3DRollKey = "";
-let activeDice3DRAF = 0;
+try { is3DMode = localStorage.getItem("tavla_3d") !== "0"; } catch(e){}
+let lastDiceShownKey = "";
+let winFxKey = "";
+let finishPostedKey = "";
 
-function tavlaSpikerText(g) {
+function tnameOf(s, pn){
+  const names = s.names || {};
+  return names[s.order ? s.order[pn-1] : pn] || (pn===1 ? "Oyuncu 1" : "Oyuncu 2");
+}
+function tavlaSpikerText(g, s) {
+  if (g.phase === "over") return "🏁 Oyun bitti! Çaylar kazanandan.";
+  if (g.note && g.note.type === "pass") {
+    const d = g.note.dice || [];
+    return `🚫 ${tnameOf(s, g.note.p)} ${d[0]}-${d[1]} attı ama oynayacak hamle yok — sıra geçti.`;
+  }
+  if (g.note && g.note.type === "hit") return `💥 ${tnameOf(s, g.note.p)} pul kırdı! Kırılan pul bara gitti.`;
+  if (g.opening && !g.rollSeq) {
+    return `🎲 Açılış zarı: ${tnameOf(s,1)} ${g.opening[0]} – ${tnameOf(s,2)} ${g.opening[1]} → ${tnameOf(s, g.turn)} başlıyor!`;
+  }
   if (!g.rolled || g.rolled.length < 2) return "☕ Çaylar taze, zar atmayı bekliyoruz...";
   const [a, b] = g.rolled;
   if (a === 6 && b === 6) return "🔥 DÜŞEŞ! Kahvehane ayağa kalktı, 4 hamle birden!";
@@ -822,339 +1015,342 @@ function tavlaSpikerText(g) {
   return `🎲 ${a} - ${b} geldi! Hamleni seç.`;
 }
 
+/* ---- 3D zar: TEK bir WebGL renderer yeniden kullanılır (her atışta yeni context açmak sızıntı yapıyordu) ---- */
 function makeDieFaceTexture(val) {
   const c = document.createElement("canvas"); c.width = 128; c.height = 128;
   const ctx = c.getContext("2d");
-  ctx.fillStyle = "#faf3e3"; ctx.fillRect(0, 0, 128, 128);
-  ctx.strokeStyle = "#cbb58d"; ctx.lineWidth = 8; ctx.strokeRect(4, 4, 120, 120);
+  const gr = ctx.createRadialGradient(50, 40, 10, 64, 64, 90);
+  gr.addColorStop(0, "#fffdf6"); gr.addColorStop(1, "#ece1c6");
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, 128, 128);
+  ctx.strokeStyle = "#cbb58d"; ctx.lineWidth = 6; ctx.strokeRect(3, 3, 122, 122);
   const pips = {
-    1: [[64,64]],
-    2: [[34,34],[94,94]],
-    3: [[34,34],[64,64],[94,94]],
-    4: [[34,34],[94,34],[34,94],[94,94]],
-    5: [[34,34],[94,34],[64,64],[34,94],[94,94]],
+    1: [[64,64]], 2: [[34,34],[94,94]], 3: [[34,34],[64,64],[94,94]],
+    4: [[34,34],[94,34],[34,94],[94,94]], 5: [[34,34],[94,34],[64,64],[34,94],[94,94]],
     6: [[34,30],[94,30],[34,64],[94,64],[34,98],[94,98]]
   }[val] || [[64,64]];
   ctx.fillStyle = val === 1 ? "#b91c1c" : "#1c1917";
   pips.forEach(([x,y]) => { ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fill(); });
   return new THREE.CanvasTexture(c);
 }
-
 function targetRotForVal(val) {
-  // BoxGeometry face order: +x(0):3, -x(1):4, +y(2):1, -y(3):6, +z(4):2, -z(5):5
-  // Camera looks from +y/+z; we want target face pointing toward +y (up)
-  const map = {
-    1: [0, 0],
-    6: [Math.PI, 0],
-    2: [-Math.PI/2, 0],
-    5: [Math.PI/2, 0],
-    3: [0, Math.PI/2],
-    4: [0, -Math.PI/2]
-  };
+  // BoxGeometry yüz sırası: +x:3, -x:4, +y:1, -y:6, +z:2, -z:5 → istenen yüzü +y'ye (yukarı) çevir
+  const map = { 1:[0,0], 6:[Math.PI,0], 2:[-Math.PI/2,0], 5:[Math.PI/2,0], 3:[0,Math.PI/2], 4:[0,-Math.PI/2] };
   return map[val] || [0, 0];
 }
+const Dice3D = (() => {
+  let renderer = null, scene, camera, dieA, dieB, shadowA, shadowB, raf = 0, ov = null, hideT = 0;
+  function ensure(){
+    if (renderer) return true;
+    if (typeof THREE === "undefined") return false;
+    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { renderer = null; return false; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(42, 1, 0.1, 50);
+    camera.position.set(0, 10.5, 7.2); camera.lookAt(0, 0, 0);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const dl = new THREE.DirectionalLight(0xfffbeb, 0.95); dl.position.set(4, 10, 5); scene.add(dl);
+    const mats = [3,4,1,6,2,5].map(v => new THREE.MeshStandardMaterial({ map: makeDieFaceTexture(v), roughness: 0.35 }));
+    const geo = new THREE.BoxGeometry(1.05, 1.05, 1.05);
+    dieA = new THREE.Mesh(geo, mats); dieB = new THREE.Mesh(geo, mats);
+    const shGeo = new THREE.CircleGeometry(0.75, 24);
+    const shMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false });
+    shadowA = new THREE.Mesh(shGeo, shMat); shadowB = new THREE.Mesh(shGeo, shMat);
+    shadowA.rotation.x = shadowB.rotation.x = -Math.PI / 2;
+    scene.add(dieA, dieB, shadowA, shadowB);
+    ov = document.createElement("div"); ov.className = "dice3d-overlay";
+    ov.appendChild(renderer.domElement);
+    return true;
+  }
+  function play(anchorEl, d1, d2){
+    if (!is3DMode || !anchorEl || !ensure()) return;
+    const r = anchorEl.getBoundingClientRect();
+    const W = Math.max(240, Math.round(r.width)), H = Math.max(220, Math.round(r.height));
+    Object.assign(ov.style, { left: (r.left + window.scrollX) + "px", top: (r.top + window.scrollY) + "px", width: W + "px", height: H + "px", opacity: "1", transition: "none" });
+    if (!ov.parentNode) document.body.appendChild(ov);
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H; camera.updateProjectionMatrix();
+    clearTimeout(hideT); if (raf) cancelAnimationFrame(raf);
+    const rA = targetRotForVal(d1), rB = targetRotForVal(d2);
+    const start = performance.now(), dur = 820;
+    const tick = (now) => {
+      const el = now - start, t = Math.min(1, el / dur), e = 1 - Math.pow(1 - t, 3);
+      const bounce = Math.abs(Math.sin(t * Math.PI * 2.5)) * (1 - t) * 2.4;
+      dieA.position.set(-3.2 + 2.3 * e, 0.55 + bounce, 1.6 - 1.4 * e);
+      dieB.position.set(3.2 - 2.3 * e, 0.55 + bounce * 0.9, -1.4 + 1.5 * e);
+      shadowA.position.set(dieA.position.x, 0.01, dieA.position.z); shadowA.scale.setScalar(1 - Math.min(0.5, bounce * 0.2));
+      shadowB.position.set(dieB.position.x, 0.01, dieB.position.z); shadowB.scale.setScalar(1 - Math.min(0.5, bounce * 0.2));
+      dieA.rotation.set(rA[0] + (1 - e) * Math.PI * 4, (1 - e) * Math.PI * 3, rA[1] + (1 - e) * Math.PI * 2);
+      dieB.rotation.set(rB[0] + (1 - e) * Math.PI * 4, -(1 - e) * Math.PI * 3, rB[1] + (1 - e) * Math.PI * 2);
+      renderer.render(scene, camera);
+      if (el < 1250) raf = requestAnimationFrame(tick);
+      else {
+        raf = 0;
+        ov.style.transition = "opacity .25s"; ov.style.opacity = "0";
+        hideT = setTimeout(() => { if (ov.parentNode) ov.remove(); }, 270);
+      }
+    };
+    raf = requestAnimationFrame(tick);
+  }
+  function hide(){ clearTimeout(hideT); if (raf) cancelAnimationFrame(raf); raf = 0; if (ov && ov.parentNode) ov.remove(); }
+  return { play, hide };
+})();
 
-function play3DDiceRoll(boardWrap, d1, d2) {
-  if (!is3DMode || typeof THREE === "undefined" || !boardWrap) return;
-  let renderer;
-  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return; }
-  const ov = document.createElement("div"); ov.className = "dice3d-overlay";
-  const W = Math.max(280, boardWrap.clientWidth || 480), H = Math.max(260, boardWrap.clientHeight || 340);
-  renderer.setSize(W, H, false);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  ov.appendChild(renderer.domElement);
-  boardWrap.appendChild(ov);
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 50);
-  camera.position.set(0, 7.2, 5.2);
-  camera.lookAt(0, 0, 0);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.85));
-  const dl = new THREE.DirectionalLight(0xfffbeb, 0.9); dl.position.set(4, 10, 5); scene.add(dl);
-
-  const mats = [3,4,1,6,2,5].map(v => new THREE.MeshStandardMaterial({ map: makeDieFaceTexture(v), roughness: 0.35 }));
-  const geo = new THREE.BoxGeometry(1.05, 1.05, 1.05);
-  const dieA = new THREE.Mesh(geo, mats);
-  const dieB = new THREE.Mesh(geo, mats);
-  scene.add(dieA, dieB);
-
-  const rA = targetRotForVal(d1), rB = targetRotForVal(d2);
-  const start = performance.now();
-  const dur = 820;
-  if (activeDice3DRAF) cancelAnimationFrame(activeDice3DRAF);
-
-  function tick3d(now) {
-    if (!document.body.contains(ov)) { renderer.dispose(); return; }
-    const el = now - start;
-    const t = Math.min(1, el / dur);
-    const e = 1 - Math.pow(1 - t, 3);
-    const bounce = Math.abs(Math.sin(t * Math.PI * 2.5)) * (1 - t) * 2.4;
-
-    dieA.position.set(-3.2 + 2.3 * e, 0.55 + bounce, 1.6 - 1.4 * e);
-    dieB.position.set(3.2 - 2.3 * e, 0.55 + bounce * 0.9, -1.4 + 1.5 * e);
-
-    dieA.rotation.x = rA[0] + (1 - e) * Math.PI * 4;
-    dieA.rotation.z = rA[1] + (1 - e) * Math.PI * 2;
-    dieA.rotation.y = (1 - e) * Math.PI * 3;
-
-    dieB.rotation.x = rB[0] + (1 - e) * Math.PI * 4;
-    dieB.rotation.z = rB[1] + (1 - e) * Math.PI * 2;
-    dieB.rotation.y = -(1 - e) * Math.PI * 3;
-
-    renderer.render(scene, camera);
-    if (el < 1250) {
-      activeDice3DRAF = requestAnimationFrame(tick3d);
-    } else {
-      ov.style.transition = "opacity .25s";
-      ov.style.opacity = "0";
-      setTimeout(() => { ov.remove(); renderer.dispose(); }, 260);
+// Seçili kaynaktan ulaşılabilecek tüm hedefler (tek zar ve art arda zar zincirleri, kurallara uygun)
+function computeDestPaths(g, player, from){
+  const res = new Map();
+  if (from === null || from === undefined) return res;
+  const queue = [{ st: g, pos: from, path: [] }];
+  while (queue.length) {
+    const { st, pos, path } = queue.shift();
+    const moves = tallowedMoves(st, player).filter(m => m.from === pos).sort((a, b) => a.die - b.die);
+    for (const m of moves) {
+      const np = path.concat([{ from: m.from, die: m.die }]);
+      if (!res.has(m.to)) res.set(m.to, np);
+      if (m.to === "off") continue;
+      const c = tcloneG(st);
+      tapplyMove(c, player, m.from, m.die);
+      if (c.phase !== "over" && c.dice.length) queue.push({ st: c, pos: m.to, path: np });
     }
   }
-  activeDice3DRAF = requestAnimationFrame(tick3d);
+  return res;
 }
 
 function renderGameScreen(s, moveSender, isSolo){
   const g = s.game;
-  const names = s.names;
   const myPlayer = isSolo ? 1 : playerNumberForMe(s);
+  const canAct = !!myPlayer && g.phase === "move" && g.turn === myPlayer;
 
   const scorebar = document.createElement("div"); scorebar.className="scorebar";
   [1,2].forEach(pn=>{
     const b = document.createElement("div"); b.className="pbadge"+(g.turn===pn && g.phase!=="over"?" turn":"");
-    const chip = document.createElement("div"); chip.className="chip"; chip.style.background = pn===1 ? "linear-gradient(135deg,#fff,#c9c0a8)" : "linear-gradient(135deg,#4a3a30,#1b1510)";
-    const info = document.createElement("div");
-    const nm = document.createElement("div"); nm.className="pname2"; nm.textContent = names[s.order ? s.order[pn-1] : pn] || (pn===1?"Oyuncu 1":"Oyuncu 2");
+    const chip = document.createElement("div"); chip.className="chip"; chip.style.background = pn===1 ? "radial-gradient(circle at 35% 30%,#fffdf7,#c9c0a8)" : "radial-gradient(circle at 35% 30%,#5e4a3d,#1b1510)";
+    const info = document.createElement("div"); info.style.minWidth = "0";
+    const nm = document.createElement("div"); nm.className="pname2"; nm.textContent = tnameOf(s, pn) + (pn === myPlayer && !isSolo ? " (sen)" : "");
     const off = document.createElement("div"); off.className="poff"; off.textContent = "Çıkan: " + g.off[pn] + "/15" + (g.bar[pn]>0 ? " · Bar: "+g.bar[pn] : "");
-    info.append(nm, off);
+    const prog = document.createElement("div"); prog.className = "offprog"; const pf = document.createElement("i"); pf.style.width = (g.off[pn] / 15 * 100) + "%"; prog.appendChild(pf);
+    info.append(nm, off, prog);
     b.append(chip, info);
     scorebar.appendChild(b);
   });
   app.appendChild(scorebar);
 
   const turninfo = document.createElement("div"); turninfo.className="turninfo";
-  if (g.phase === "over") {
-    turninfo.textContent = "";
-  } else {
-    const whoName = names[s.order ? s.order[g.turn-1] : g.turn] || ("Oyuncu "+g.turn);
-    turninfo.textContent = g.phase === "roll" ? (whoName + " zar atacak") : (whoName + " hamle yapacak");
-  }
+  if (g.phase === "over") turninfo.textContent = "";
+  else if (!myPlayer) turninfo.textContent = "👀 İzleyicisin · Sıra: " + tnameOf(s, g.turn);
+  else if (g.turn === myPlayer) turninfo.textContent = g.phase === "roll" ? "🎯 Sıra sende — zar at!" : "🎯 Sıra sende — hamleni yap";
+  else turninfo.textContent = "⏳ " + tnameOf(s, g.turn) + (g.phase === "roll" ? " zar atacak" : " hamle yapıyor");
+  if (g.phase !== "over" && g.turn === myPlayer) turninfo.classList.add("mine");
   app.appendChild(turninfo);
+
   const bar3d = document.createElement("div"); bar3d.className = "mode3d-bar";
-  const spiker = document.createElement("div"); spiker.className = "kahve-spiker"; spiker.textContent = tavlaSpikerText(g);
-  const btn3d = document.createElement("button"); btn3d.className = "mode3d-pill";
-  btn3d.textContent = is3DMode ? "🎲 3D Masa: AÇIK" : "📐 2D Masa";
-  btn3d.onclick = () => { is3DMode = !is3DMode; render(); };
+  const spiker = document.createElement("div"); spiker.className = "kahve-spiker"; spiker.textContent = tavlaSpikerText(g, s);
+  const btn3d = document.createElement("button"); btn3d.className = "mode3d-pill"; btn3d.type = "button";
+  btn3d.textContent = is3DMode ? "🎲 3D: AÇIK" : "📐 2D";
+  btn3d.title = "3D/2D masa (T)";
+  btn3d.onclick = () => { is3DMode = !is3DMode; try { localStorage.setItem("tavla_3d", is3DMode ? "1" : "0"); } catch(e){} if (!is3DMode) Dice3D.hide(); render(); };
   bar3d.append(spiker, btn3d);
   app.appendChild(bar3d);
 
-  renderBoard(g, myPlayer, (from, die) => {
+  // Kurallara uygun hamleler, seçim ve hedefler
+  const allowed = canAct ? tallowedMoves(g, myPlayer) : [];
+  const sources = new Set(allowed.map(m => m.from));
+  if (canAct && g.bar[myPlayer] > 0 && sources.has("bar")) selFrom = "bar"; // bardaki pul otomatik seçilir
+  if (selFrom !== null && !sources.has(selFrom)) selFrom = null;
+  const dests = canAct ? computeDestPaths(g, myPlayer, selFrom) : new Map();
+
+  function doPath(path){
+    selFrom = null; selDie = null;
     if (isSolo) {
-      if (g.turn !== 1) return;
-      const r = tapplyMove(g, 1, from, die);
-      if (r.ok) {
-        if (r.hit) Snd.hit(); else Snd.move();
-        if (r.to === "off") Snd.off();
-        selFrom = null; selDie = null;
-        if (g.phase !== "over" && (g.dice.length===0 || !thasAnyLegalMove(g, g.turn))) {
-          g.turn = topp(g.turn); g.phase="roll"; g.dice=[]; g.rolled=[];
-        }
-        render();
-        if (g.phase !== "over" && g.turn === 2) setTimeout(soloAfterChange, 500);
+      let lastR = null;
+      for (const st of path) {
+        const r = tdoMove(g, 1, st.from, st.die);
+        if (!r.ok) break;
+        lastR = r;
+        if (r.hit) Snd.hit();
       }
+      if (lastR) { if (lastR.to === "off") Snd.off(); else if (!lastR.hit) Snd.move(); }
+      render();
+      if (g.phase !== "over" && g.turn === 2) setTimeout(soloAfterChange, 500);
     } else {
-      Net.act({t:"move", from, die});
-      selFrom = null; selDie = null;
+      path.forEach(st => Net.act({ t: "move", from: st.from, die: st.die }));
+      Snd.move();
     }
-  });
+  }
+  const ctx = { canAct, sources, dests, doPath, myPlayer };
+  window.__tavlaCtx = ctx;
+
+  renderBoard(g, ctx);
 
   const dicepanel = document.createElement("div"); dicepanel.className="dicepanel";
   if (g.phase === "roll" && g.turn === myPlayer) {
-    const btn = document.createElement("button"); btn.className="btn"; btn.style.maxWidth="220px"; btn.textContent="🎲 Zar At";
+    const btn = document.createElement("button"); btn.className="btn rollbtn"; btn.id = "btnRoll"; btn.style.maxWidth="240px"; btn.type = "button";
+    btn.innerHTML = "🎲 Zar At <span class='kbd'>Boşluk</span>";
     btn.onclick = () => {
       Snd.dice();
       if (isSolo) {
-        g.dice = trollDice(); g.rolled = g.dice.slice(); g.phase = "move";
-        if (!thasAnyLegalMove(g, g.turn)) { g.turn = topp(g.turn); g.phase="roll"; g.dice=[]; g.rolled=[]; }
+        if (g.turn !== 1 || g.phase !== "roll") return;
+        tdoRoll(g);
         render();
+        if (g.turn === 2) setTimeout(soloAfterChange, 900);
       } else {
+        btn.disabled = true;
         Net.act({t:"roll"});
       }
     };
     dicepanel.appendChild(btn);
-  } else if (g.dice && g.dice.length || (g.rolled && g.rolled.length)) {
-    const shown = g.phase === "move" ? g.rolled : g.rolled;
-    (shown||[]).forEach(v=>{
-      const used = (g.dice||[]).indexOf(v) === -1 && g.phase === "move";
-      const d = document.createElement("div"); d.className="die"+(used?" used":"");
+  } else if (g.phase === "move" && g.rolled && g.rolled.length) {
+    // Kullanılan zarları çoklu küme mantığıyla işaretle (çift zarda 4 zar)
+    const remain = (g.dice || []).slice();
+    const shown = g.rolled.length === 4 ? g.rolled : g.rolled.slice(0, 2);
+    const flags = shown.map(v => { const i = remain.indexOf(v); if (i >= 0) { remain.splice(i, 1); return false; } return true; });
+    shown.forEach((v, i) => {
+      const d = document.createElement("div"); d.className = "die" + (flags[i] ? " used" : "") + (g.rolled.length === 4 ? " small" : "");
       d.innerHTML = dieSvg(v);
       dicepanel.appendChild(d);
     });
+  } else if (g.phase !== "over") {
+    const w = document.createElement("div"); w.className = "muted"; w.textContent = "⏳ " + tnameOf(s, g.turn) + " zar atacak…";
+    dicepanel.appendChild(w);
   }
   app.appendChild(dicepanel);
 
-  if (g.phase === "move" && g.turn === myPlayer) {
+  if (canAct) {
     const hint = document.createElement("p"); hint.className="muted center";
-    hint.textContent = "Bir hane seç, sonra hedef haneyi seç. Kalan zarlar: " + (g.dice||[]).join(", ");
+    hint.textContent = selFrom === null
+      ? "Parlayan bir pula dokun, sonra yeşil hedefe dokun."
+      : (selFrom === "bar" ? "Bardaki pulu oyuna sok: yeşil haneye dokun." : "Yeşil hedeflerden birine dokun (Esc: iptal).");
     app.appendChild(hint);
   }
+  const keys = document.createElement("p"); keys.className = "muted center keyhint";
+  keys.innerHTML = "<span class='kbd'>Boşluk</span> zar · <span class='kbd'>Esc</span> iptal · <span class='kbd'>T</span> 3D · <span class='kbd'>M</span> ses · <span class='kbd'>?</span> kurallar";
+  app.appendChild(keys);
 
-  if (g.phase === "over") {
-    renderWinModal(g, names, s, isSolo);
+  // Yeni zar atıldıysa 3D zar animasyonunu bir kez oynat
+  const dk = (g.gameId || "") + ":" + (g.rollSeq || 0);
+  if (g.rollSeq && g.rolled && g.rolled.length >= 2 && g.phase === "move" && dk !== lastDiceShownKey) {
+    lastDiceShownKey = dk;
+    const wrapEl = app.querySelector(".board-wrap");
+    const a = g.rolled[0], b = g.rolled[1];
+    setTimeout(() => Dice3D.play(wrapEl && document.body.contains(wrapEl) ? wrapEl : app.querySelector(".board-wrap"), a, b), 20);
+  } else if (g.rollSeq && g.note && g.note.type === "pass" && dk !== lastDiceShownKey) {
+    lastDiceShownKey = dk;
+    const d = g.note.dice || [];
+    if (d.length >= 2) setTimeout(() => Dice3D.play(app.querySelector(".board-wrap"), d[0], d[1]), 20);
   }
+
+  if (g.phase === "over") renderWinModal(g, s, isSolo, myPlayer);
 }
 function playerNumberForMe(s){
   const myId = Net.me();
   const idx = (s.order||[]).indexOf(myId);
-  return idx===0?1:(idx===1?2:1);
+  return idx===0?1:(idx===1?2:null); // listede yoksa izleyici
 }
 
-function renderBoard(g, myPlayer, onMove){
-  const wrap = document.createElement("div"); wrap.className="board-wrap";
+function renderBoard(g, ctx){
+  const { canAct, sources, dests, doPath, myPlayer } = ctx;
+  const trail = g.trail || [];
+  const trailSet = new Set(); trail.forEach(t => { trailSet.add(t.from); trailSet.add(t.to); });
+  const wrap = document.createElement("div"); wrap.className = "board-wrap" + (is3DMode ? " mode3d" : "");
   const board = document.createElement("div"); board.className="board";
 
   function makePoint(idx, rowType){
     const pt = document.createElement("div"); pt.className="pt "+rowType;
-    const triClass = (idx % 2 === 0) ? "dark" : "light";
-    const tri = document.createElement("div"); tri.className="tri "+triClass;
+    const tri = document.createElement("div"); tri.className="tri " + ((idx % 2 === 0) ? "dark" : "light");
     pt.appendChild(tri);
     const p = g.points[idx];
-    const isSel = selFrom === idx;
-    const isDest = canMoveSelection(g, myPlayer, idx);
-    if (isSel) pt.classList.add("sel");
-    if (isDest) pt.classList.add("dest");
+    if (selFrom === idx) pt.classList.add("sel");
+    if (dests.has(idx)) pt.classList.add(dests.get(idx).length > 1 ? "dest2" : "dest");
+    if (canAct && selFrom === null && sources.has(idx)) pt.classList.add("can");
+    if (trailSet.has(idx)) pt.classList.add("last");
     const chk = document.createElement("div"); chk.className="checkers";
     if (p.owner && p.count > 0) {
       const showCount = Math.min(p.count, 5);
       for (let i=0;i<showCount;i++){
         const c = document.createElement("div"); c.className="chk p"+p.owner;
-        if (i === showCount-1 && p.count > 5) c.innerHTML = '<div class="cnt">'+p.count+'</div>';
+        if (i === showCount-1 && p.count > 5) { const n = document.createElement("span"); n.className = "cnt"; n.textContent = p.count; c.appendChild(n); }
         chk.appendChild(c);
       }
     }
     pt.appendChild(chk);
-    pt.onclick = () => handlePointClick(g, myPlayer, idx, onMove);
+    pt.onclick = () => clickPoint(idx);
     return pt;
+  }
+  function clickPoint(idx){
+    if (!canAct) return;
+    if (selFrom !== null && dests.has(idx)) { doPath(dests.get(idx)); return; }
+    if (sources.has(idx)) { selFrom = (selFrom === idx) ? null : idx; render(); return; }
+    if (selFrom !== null && selFrom !== "bar") { selFrom = null; render(); }
   }
 
   const topRow = document.createElement("div"); topRow.className="row12";
   for (let i=12;i<=17;i++) topRow.appendChild(makePoint(i,"top"));
-  const topBar = document.createElement("div"); topBar.className="bararea";
-  topBar.appendChild(barCheckers(g, 2));
-  topRow.appendChild(topBar);
+  topRow.appendChild(barArea(g, 2, ctx));
   for (let i=18;i<=23;i++) topRow.appendChild(makePoint(i,"top"));
   board.appendChild(topRow);
 
   const bottomRow = document.createElement("div"); bottomRow.className="row12";
   for (let i=11;i>=6;i--) bottomRow.appendChild(makePoint(i,"bottom"));
-  const botBar = document.createElement("div"); botBar.className="bararea";
-  botBar.appendChild(barCheckers(g, 1));
-  bottomRow.appendChild(botBar);
+  bottomRow.appendChild(barArea(g, 1, ctx));
   for (let i=5;i>=0;i--) bottomRow.appendChild(makePoint(i,"bottom"));
   board.appendChild(bottomRow);
-
   wrap.appendChild(board);
 
-  // off tray'leri (sağ üst: oyuncu2 çıkış, sağ alt: oyuncu1 çıkış) - ayrı kart
-  const offRow = document.createElement("div"); offRow.className="row"; offRow.style.marginTop="8px";
-  const off1 = offBox(g, 1, myPlayer, onMove);
-  const off2 = offBox(g, 2, myPlayer, onMove);
-  offRow.append(off1, off2);
+  const offRow = document.createElement("div"); offRow.className="row offrow";
+  offRow.append(offBox(g, 1, ctx), offBox(g, 2, ctx));
   wrap.appendChild(offRow);
-
   app.appendChild(wrap);
-  if (g.rolled && g.rolled.length === 2) {
-    const rk = g.turn + "-" + g.rolled.join(",") + "-" + g.off[1] + "-" + g.off[2] + "-" + g.bar[1] + "-" + g.bar[2];
-    if (rk !== last3DRollKey && g.phase === "move") {
-      last3DRollKey = rk;
-      setTimeout(() => play3DDiceRoll(wrap, g.rolled[0], g.rolled[1]), 30);
-    }
-  }
-
-  function handlePointClick(g, myPlayer, idx, onMove){
-    if (!onMove || g.phase !== "move" || g.turn !== myPlayer) return;
-    if (selFrom === null) {
-      if (g.bar[myPlayer] > 0) return; // önce bar'dan girmeli, hane seçtirme
-      const p = g.points[idx];
-      if (p.owner === myPlayer && p.count > 0) { selFrom = idx; render(); }
-      return;
-    }
-    if (selFrom === idx) { selFrom = null; render(); return; }
-    tryMoveTo(g, myPlayer, idx, onMove);
-  }
 }
-function barCheckers(g, player){
+function barArea(g, player, ctx){
+  const area = document.createElement("div"); area.className = "bararea";
   const wrap = document.createElement("div"); wrap.className="barchk";
   const n = g.bar[player];
-  const isSel = selFrom === "bar" && player === (selFrom==="bar"?player:null);
-  for (let i=0;i<Math.min(n,6);i++){
-    const c = document.createElement("div"); c.className="chk p"+player; c.style.width="18px"; c.style.height="18px";
-    wrap.appendChild(c);
+  for (let i=0;i<Math.min(n,4);i++){
+    const c = document.createElement("div"); c.className="chk p"+player; wrap.appendChild(c);
   }
-  if (n > 0) {
-    wrap.style.cursor = "pointer";
-    wrap.onclick = () => {
-      // sadece kendi sıran ve bar'da pulun varsa seçilebilir; seçim mantığı render sırasında ayarlanıyor
-      window.__tavlaBarClick && window.__tavlaBarClick(player);
-    };
+  if (n > 4) { const t = document.createElement("div"); t.className = "barcnt"; t.textContent = "×" + n; wrap.appendChild(t); }
+  if (n > 0 && ctx.canAct && player === ctx.myPlayer && ctx.sources.has("bar")) {
+    area.classList.add(selFrom === "bar" ? "sel" : "can");
+    area.style.cursor = "pointer";
+    area.onclick = () => { selFrom = "bar"; render(); };
   }
-  return wrap;
+  area.appendChild(wrap);
+  return area;
 }
-function offBox(g, player, myPlayer, onMove){
-  const box = document.createElement("div"); box.className="card center"; box.style.flex="1"; box.style.padding="10px";
-  const label = document.createElement("div"); label.className="muted"; label.textContent = (player===1?"1. Oyuncu":"2. Oyuncu") + " çıkışı";
-  const count = document.createElement("div"); count.style.fontSize="22px"; count.style.fontWeight="900"; count.textContent = g.off[player] + " / 15";
+function offBox(g, player, ctx){
+  const box = document.createElement("div"); box.className="offcard";
+  const label = document.createElement("div"); label.className="muted"; label.textContent = (player===1?"⚪ Beyaz":"⚫ Siyah") + " çıkışı";
+  const count = document.createElement("div"); count.className = "offcount"; count.textContent = g.off[player] + " / 15";
   box.append(label, count);
-  if (selFrom !== null && player === myPlayer) {
-    box.classList.add(canBearOffSelection(g, myPlayer)?"dest":"");
+  if (player === ctx.myPlayer && ctx.dests.has("off")) {
+    box.classList.add("dest");
+    box.onclick = () => ctx.doPath(ctx.dests.get("off"));
   }
-  box.onclick = () => {
-    if (!onMove || g.phase !== "move" || g.turn !== myPlayer || player !== myPlayer || selFrom === null) return;
-    tryMoveTo(g, myPlayer, "off", onMove);
-  };
   return box;
 }
-function canMoveSelection(g, myPlayer, destIdx){
-  if (selFrom === null || g.phase !== "move" || g.turn !== myPlayer) return false;
-  const dice = Array.from(new Set(g.dice));
-  for (const die of dice) {
-    const mv = tlegalMove(g, myPlayer, selFrom, die);
-    if (mv && mv.to === destIdx) return true;
-  }
-  return false;
-}
-function canBearOffSelection(g, myPlayer){
-  if (selFrom === null) return false;
-  const dice = Array.from(new Set(g.dice));
-  for (const die of dice) { const mv = tlegalMove(g, myPlayer, selFrom, die); if (mv && mv.to === "off") return true; }
-  return false;
-}
-function tryMoveTo(g, myPlayer, destIdx, onMove){
-  const dice = Array.from(new Set(g.dice));
-  for (const die of dice) {
-    const mv = tlegalMove(g, myPlayer, selFrom, die);
-    if (mv && mv.to === destIdx) { onMove(selFrom, die); return; }
-  }
-  selFrom = null; render();
-}
-window.__tavlaBarClick = function(player){
-  const s = (screen === "solo") ? { game: soloGame } : Net.state();
-  if (!s) return;
-  const g = s.game;
-  const myPlayer = (screen === "solo") ? 1 : playerNumberForMe(s);
-  if (player !== myPlayer || g.phase !== "move" || g.turn !== myPlayer || g.bar[myPlayer] <= 0) return;
-  selFrom = "bar"; render();
-};
 
-function renderWinModal(g, names, s, isSolo){
-  const bg = document.createElement("div"); bg.className="modal-bg";
+function renderWinModal(g, s, isSolo, myPlayer){
+  const bg = document.createElement("div"); bg.className="modal-bg center-modal";
   const m = document.createElement("div"); m.className="modal winmodal center";
-  const winnerName = esc(names[s.order ? s.order[g.winner-1] : g.winner] || ("Oyuncu "+g.winner));
-  const typeTxt = g.winType === "backgammon" ? "Mars (Backgammon) ile!" : (g.winType === "gammon" ? "Mars (Gammon) ile!" : "");
-  m.innerHTML = `<h1>🏆 ${winnerName} kazandı!</h1><p>${typeTxt}</p>`;
-  if (!window.__tavlaWinSoundPlayed) { Snd.win(); window.__tavlaWinSoundPlayed = true; setTimeout(()=>window.__tavlaWinSoundPlayed=false, 2000); }
-  const again = document.createElement("button"); again.className="btn"; again.style.marginTop="12px"; again.textContent="Tekrar Oyna 🔄";
+  const winnerName = tnameOf(s, g.winner);
+  const typeTxt = g.winType === "backgammon" ? "Üç kat mars (backgammon)! 🔥" : (g.winType === "gammon" ? "MARS! Rakip tek pul çıkaramadı 🔥" : "Normal galibiyet");
+  const h = document.createElement("h1"); h.textContent = "🏆 " + winnerName + " kazandı!";
+  const p = document.createElement("p"); p.textContent = typeTxt;
+  m.append(h, p);
+  const key = g.gameId || "x";
+  if (winFxKey !== key) {
+    winFxKey = key;
+    Snd.win();
+    confettiBurst();
+  }
+  if (finishPostedKey !== key && myPlayer) {
+    finishPostedKey = key;
+    const win = g.winner === myPlayer;
+    try { if (window.parent !== window) window.parent.postMessage({ type:"bv_finish", game:"3D Tavla", win, score: win ? (g.winType === "normal" ? 300 : 420) : 120 }, "*"); } catch(_){}
+  }
+  const again = document.createElement("button"); again.className="btn"; again.style.marginTop="12px"; again.id = "btnAgain";
+  again.innerHTML = "Tekrar Oyna 🔄 <span class='kbd'>R</span>";
   again.onclick = () => {
-    if (isSolo) { soloGame = newTavlaGame(); selFrom=null; selDie=null; render(); }
+    if (isSolo) startSoloGame();
     else Net.act({t:"play_again"});
   };
   const lobby = document.createElement("button"); lobby.className="btn secondary"; lobby.style.marginTop="8px"; lobby.textContent="Lobiye dön";
@@ -1165,6 +1361,48 @@ function renderWinModal(g, names, s, isSolo){
   m.append(again, lobby);
   bg.appendChild(m); app.appendChild(bg);
 }
+function confettiBurst(){
+  const cols = ["#ffd27a","#ff8fae","#35d88a","#7dd3fc","#ffffff","#ffb020"];
+  const layer = document.createElement("div"); layer.className = "confetti";
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement("i");
+    c.style.left = (Math.random() * 100) + "vw";
+    c.style.background = cols[i % cols.length];
+    c.style.animationDelay = (Math.random() * 0.6) + "s";
+    c.style.animationDuration = (1.8 + Math.random() * 1.4) + "s";
+    c.style.transform = "rotate(" + Math.floor(Math.random() * 360) + "deg)";
+    layer.appendChild(c);
+  }
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 3800);
+}
+function startSoloGame(){
+  soloGame = newTavlaGame(); soloMyPlayer = 1; selFrom = null; selDie = null; soloBusy = false;
+  screen = "solo"; render();
+  if (soloGame.turn === 2) setTimeout(soloAfterChange, 1300);
+}
+
+/* ---- Klavye kısayolları ---- */
+document.addEventListener("keydown", e => {
+  const tag = (e.target && e.target.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  const k = e.key;
+  if (k === " " || k === "Enter") {
+    const rb = document.getElementById("btnRoll");
+    if (rb && !rb.disabled) { e.preventDefault(); rb.click(); }
+  } else if (k === "Escape") {
+    if (rulesOpen) { rulesOpen = false; render(); }
+    else if (selFrom !== null && selFrom !== "bar") { selFrom = null; render(); }
+  } else if (k === "r" || k === "R") {
+    const ab = document.getElementById("btnAgain"); if (ab) ab.click();
+  } else if (k === "?" || k === "h" || k === "H") {
+    rulesOpen = !rulesOpen; render();
+  } else if (k === "m" || k === "M") {
+    Snd.toggleMute(); render();
+  } else if (k === "t" || k === "T") {
+    if (screen === "solo" || screen === "room") { is3DMode = !is3DMode; try { localStorage.setItem("tavla_3d", is3DMode ? "1" : "0"); } catch(_){} if (!is3DMode) Dice3D.hide(); render(); }
+  }
+});
 
 /* Wake lock */
 let wakeLockObj = null;

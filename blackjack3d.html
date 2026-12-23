@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>3D 21 Masası — Babavance</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>/* Yedek CDN: senkron yüklenir (eski onerror+appendChild yöntemi async yüklendiği için oyun kodu THREE tanımsızken çalışıp çöküyordu) */
+window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');</script>
 <style>
 :root{
   --bg:#06110d; --panel:rgba(7,20,15,.82); --line:rgba(255,255,255,.14);
@@ -26,14 +28,28 @@ canvas{display:block;width:100%;height:100%}
 .streak-pill{background:rgba(34,197,94,.18);border:1px solid rgba(34,197,94,.45);color:#86efac;padding:6px 10px;border-radius:999px;font-weight:900;font-size:11.5px;display:none}
 
 /* Live Score Badges Floating Over 3D Table */
-.score-badge{position:fixed;left:50%;transform:translateX(-50%);z-index:15;background:rgba(5,14,11,.86);border:1.5px solid rgba(251,191,36,.45);color:#fff;padding:5px 14px;border-radius:999px;font-weight:900;font-size:13px;letter-spacing:.3px;backdrop-filter:blur(6px);pointer-events:none;transition:opacity .2s,transform .2s;opacity:0;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.score-badge{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;z-index:15;background:rgba(5,14,11,.86);border:1.5px solid rgba(251,191,36,.45);color:#fff;padding:5px 14px;border-radius:999px;font-weight:900;font-size:13px;letter-spacing:.3px;backdrop-filter:blur(6px);pointer-events:none;transition:opacity .2s,transform .2s;opacity:0;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 .score-badge.show{opacity:1}
-#dealerScore{top:58px;border-color:rgba(248,113,113,.55);color:#fecaca}
-#playerScore{bottom:178px;border-color:rgba(56,189,248,.6);color:#e0f2fe}
-#playerScore.bj{border-color:#fbbf24;background:linear-gradient(135deg,#b45309,#78350f);color:#fef08a}
-#playerScore.bust{border-color:#ef4444;background:rgba(127,29,29,.92);color:#fecaca}
-#botScores{position:fixed;top:102px;left:12px;right:12px;z-index:14;display:none;justify-content:space-between;pointer-events:none}
-.bot-tag{background:rgba(5,14,11,.8);border:1px solid var(--line);padding:4px 10px;border-radius:10px;font-size:11.5px;font-weight:800;color:#cbd5e1}
+#dealerScore{border-color:rgba(248,113,113,.55);color:#fecaca}
+.pscore{border-color:rgba(56,189,248,.6);color:#e0f2fe}
+.pscore.active{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.35),0 6px 20px rgba(0,0,0,.45);color:#fff}
+.pscore.bj{border-color:#fbbf24;background:linear-gradient(135deg,#b45309,#78350f);color:#fef08a}
+.pscore.bust{border-color:#ef4444;background:rgba(127,29,29,.92);color:#fecaca}
+#botScores{display:none;pointer-events:none}
+.bot-tag{position:fixed;z-index:14;transform:translate(-50%,-50%);white-space:nowrap;background:rgba(5,14,11,.8);border:1px solid var(--line);padding:4px 10px;border-radius:10px;font-size:11.5px;font-weight:800;color:#cbd5e1}
+/* Konfeti */
+.cf{position:fixed;top:38vh;width:9px;height:14px;border-radius:2px;z-index:35;pointer-events:none;animation:cf 1.6s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes cf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),70vh) rotate(var(--rot));opacity:0}}
+/* Klavye ipuçları (sadece fareli cihazlarda) */
+kbd{font:800 10px ui-monospace,monospace;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.3);border-radius:5px;padding:1px 4px;margin-left:4px;display:none}
+@media (hover:hover) and (pointer:fine){ kbd{display:inline-block} }
+.help-list{text-align:left;font-size:12.5px;line-height:1.55;color:#cbd5e1;margin:0 0 12px;padding-left:18px}
+.help-list b{color:#fde68a}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;text-align:left;font-size:12px;color:#cbd5e1;margin-bottom:14px}
+.keys kbd{display:inline-block;margin:0;justify-self:start}
+.abtn{white-space:nowrap}
+@media (max-width:480px){ .lbl{display:none} }
+@media (max-width:400px){ .abtn{font-size:12.5px;padding:12px 6px;min-width:0} .chip{width:50px;height:50px} .pill-btn{padding:7px 9px} .act-row{gap:6px} }
 
 /* Center Result Toast */
 .result-banner{position:fixed;top:44%;left:50%;transform:translate(-50%,-50%) scale(.85);z-index:30;background:rgba(6,16,12,.92);border:2px solid var(--gold);border-radius:22px;padding:14px 26px;text-align:center;backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,.65);opacity:0;pointer-events:none;transition:all .24s cubic-bezier(.2,.9,.3,1)}
@@ -86,14 +102,15 @@ canvas{display:block;width:100%;height:100%}
 
 <div class="hud-top">
   <div class="hud-l">
-    <a class="pill-btn" href="index.html">← Babavance</a>
-    <button class="pill-btn" id="btnCam" type="button">🎥 Kamera</button>
+    <a class="pill-btn" href="index.html">←<span class="lbl"> Babavance</span></a>
+    <button class="pill-btn" id="btnCam" type="button" title="Kamera (V)">🎥<span class="lbl"> Kamera</span></button>
   </div>
   <div class="hud-r">
     <span class="streak-pill" id="streakPill">🔥 2 Seri</span>
     <span class="bank-pill">🪙 <span id="bankVal">2.500</span></span>
     <button class="pill-btn" id="btnSfx" type="button" title="Ses">🔊</button>
-    <button class="pill-btn" id="btnMenu" type="button" title="Mod">⚙️</button>
+    <button class="pill-btn" id="btnHelp" type="button" title="Nasıl Oynanır (?)">❓</button>
+    <button class="pill-btn" id="btnMenu" type="button" title="Menü (Esc)">⚙️</button>
   </div>
 </div>
 
@@ -102,7 +119,8 @@ canvas{display:block;width:100%;height:100%}
   <div class="bot-tag" id="botLTag">🤖 Kaan: —</div>
   <div class="bot-tag" id="botRTag">🤖 Merve: —</div>
 </div>
-<div class="score-badge" id="playerScore">Sen: 0</div>
+<div class="score-badge pscore" id="playerScore">Sen: 0</div>
+<div class="score-badge pscore" id="playerScore2">El 2: 0</div>
 
 <div class="result-banner" id="resBanner">
   <h2 id="resTitle">21! SÜPER EL!</h2>
@@ -123,24 +141,24 @@ canvas{display:block;width:100%;height:100%}
       <span id="shoeInfo" style="color:#94a3b8">6 Deste</span>
     </div>
     <div class="chips-row">
-      <button class="chip c25" data-v="25" type="button">25</button>
-      <button class="chip c100" data-v="100" type="button">100</button>
-      <button class="chip c250" data-v="250" type="button">250</button>
-      <button class="chip c500" data-v="500" type="button">500</button>
+      <button class="chip c25" data-v="25" type="button" title="Kısayol: 1">25</button>
+      <button class="chip c100" data-v="100" type="button" title="Kısayol: 2">100</button>
+      <button class="chip c250" data-v="250" type="button" title="Kısayol: 3">250</button>
+      <button class="chip c500" data-v="500" type="button" title="Kısayol: 4">500</button>
     </div>
     <div class="act-row">
-      <button class="abtn ghost" id="btnClearBet" type="button">↺ Temizle</button>
-      <button class="abtn ghost" id="btnRebet" type="button">🔁 Aynı</button>
-      <button class="abtn deal" id="btnDeal" type="button" disabled>🃏 DAĞIT</button>
+      <button class="abtn ghost" id="btnClearBet" type="button">↺ Temizle<kbd>C</kbd></button>
+      <button class="abtn ghost" id="btnRebet" type="button">🔁 Aynı<kbd>R</kbd></button>
+      <button class="abtn deal" id="btnDeal" type="button" disabled>🃏 DAĞIT<kbd>␣</kbd></button>
     </div>
   </div>
 
   <div id="playControls" style="width:100%;display:none;flex-direction:column;align-items:center;gap:8px">
     <div class="act-row">
-      <button class="abtn hit" id="btnHit" type="button">➕ Kart Çek</button>
-      <button class="abtn stand" id="btnStand" type="button">✋ Dur</button>
-      <button class="abtn dbl" id="btnDouble" type="button">⚡ 2x Katla</button>
-      <button class="abtn spl" id="btnSplit" type="button" style="display:none">✂️ Böl</button>
+      <button class="abtn hit" id="btnHit" type="button">➕ Kart Çek<kbd>H</kbd></button>
+      <button class="abtn stand" id="btnStand" type="button">✋ Dur<kbd>S</kbd></button>
+      <button class="abtn dbl" id="btnDouble" type="button">⚡ 2x Katla<kbd>D</kbd></button>
+      <button class="abtn spl" id="btnSplit" type="button" style="display:none">✂️ Böl<kbd>P</kbd></button>
     </div>
   </div>
 </div>
@@ -155,7 +173,34 @@ canvas{display:block;width:100%;height:100%}
       <button class="mcard" data-mode="bots" type="button"><b>🤖</b><span>Botlarla Masa</span><small>Kaan & Merve de masada</small></button>
     </div>
     <button class="abtn deal" id="btnStartGame" type="button" style="width:100%;padding:14px">🎰 Masaya Otur</button>
+    <button class="abtn ghost" id="btnHelpFromMenu" type="button" style="width:100%;margin-top:8px;justify-content:center">❓ Nasıl Oynanır & Kısayollar</button>
     <div class="note-virtual">⚖️ Yasal Uyarı: Tamamen sanal eğlence puanlarıyla oynanır. Gerçek para, kumar veya nakdi ödül yoktur.</div>
+  </div>
+</div>
+
+<div class="ov hide" id="helpOv">
+  <div class="ov-card">
+    <h1>NASIL OYNANIR</h1>
+    <ul class="help-list">
+      <li>Çip seç, <b>DAĞIT</b>. Amaç 21'i geçmeden krupiyeden yükseğe ulaşmak.</li>
+      <li>İlk iki kartla 21 = <b>Süper El</b>, 3:2 öder. Krupiye 17'de durur.</li>
+      <li><b>2x Katla</b>: bahsi ikiye katla, tek kart al, dur.</li>
+      <li><b>Böl</b>: aynı değerli iki kartı iki ayrı ele ayır (ek bahis).</li>
+      <li><b>Sigorta</b>: krupiye As açınca yarım bahisle 2:1 koruma. Krupiye As/10 açtıysa kapalı kartına bakar; 21 ise el hemen biter.</li>
+    </ul>
+    <div class="keys">
+      <kbd>1-4</kbd><span>25 / 100 / 250 / 500 çip koy</span>
+      <kbd>Boşluk</kbd><span>Dağıt (bahis) · Kart Çek (oyun)</span>
+      <kbd>H</kbd><span>Kart Çek</span>
+      <kbd>S / Enter</kbd><span>Dur</span>
+      <kbd>D</kbd><span>2x Katla</span>
+      <kbd>P</kbd><span>Böl</span>
+      <kbd>E / H</kbd><span>Sigorta: Evet / Hayır</span>
+      <kbd>C · R</kbd><span>Bahsi temizle · Aynı bahis</span>
+      <kbd>V · M</kbd><span>Kamera · Ses</span>
+      <kbd>Esc</kbd><span>Menü</span>
+    </div>
+    <button class="abtn deal" id="btnHelpClose" type="button" style="width:100%">Anladım</button>
   </div>
 </div>
 
@@ -198,6 +243,23 @@ const anims = [];
 const cardTexCache = {};
 let backTex = null;
 
+// --- Masa yerleşim sabitleri (dünya koordinatı). Kartlar, jetonlar ve kadife üzerindeki
+// çizimler HEP bu değerlerden hesaplanır; sabit sayı tekrarı yok.
+const FELT_R = 5.6, FELT_Z = 0.2;
+const BET_Z = 2.55;            // oyuncu bahis jetonlarının z'si
+const INS_Z = 0.32;            // sigorta jetonu hattı
+const BOT_CHIP_X = 2.45, BOT_CHIP_Z = 1.75;
+const PLAYER_Z = 1.35, DEALER_Z = -1.35;
+function handBaseX(idx, nHands){ return nHands === 1 ? 0 : (idx === 0 ? -1.15 : 1.15); }
+function playerCardSlot(idx, nHands, i){
+  const bx = handBaseX(idx, nHands);
+  return {x: bx - 0.32 + i*0.36, y: 0.03 + i*0.03, z: PLAYER_Z - i*0.08, ry: i*0.03};
+}
+function dealerCardSlot(i, n){ return {x: (i - (n-1)/2) * 0.62, y: 0.03 + i*0.02, z: DEALER_Z}; }
+// CylinderGeometry kapak UV'si 90° dönük gelir; felt mesh'i y'de +90° çevrildiğinde
+// dünya (x,z) -> kanvas (px,py) eşlemesi:
+function feltPx(wx, wz){ return [(wx / FELT_R + 1) / 2 * 1024, ((wz - FELT_Z) / FELT_R + 1) / 2 * 1024]; }
+
 function makeFeltTexture(){
   const c = document.createElement('canvas');
   c.width = 1024; c.height = 1024;
@@ -210,31 +272,54 @@ function makeFeltTexture(){
   x.fillStyle = 'rgba(255,255,255,0.02)';
   for(let i=0;i<6000;i++) x.fillRect(Math.random()*1024, Math.random()*1024, 2, 2);
 
-  // Golden table arcs & text
+  // Masa çizimleri DÜNYA koordinatlarından hesaplanır (feltPx) — böylece bahis halkası,
+  // 3D jetonların gerçekten düştüğü yerle birebir örtüşür.
+  const P = feltPx;
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+
+  // Golden table arcs (player side)
+  const [acx, acy] = P(0, -2.6);
   x.strokeStyle = 'rgba(251,191,36,0.42)';
   x.lineWidth = 5;
-  x.beginPath(); x.arc(512, 220, 460, 0.22*Math.PI, 0.78*Math.PI); x.stroke();
+  x.beginPath(); x.arc(acx, acy, 470, 0.2*Math.PI, 0.8*Math.PI); x.stroke();
   x.lineWidth = 2.5;
-  x.beginPath(); x.arc(512, 220, 400, 0.24*Math.PI, 0.76*Math.PI); x.stroke();
+  x.beginPath(); x.arc(acx, acy, 415, 0.22*Math.PI, 0.78*Math.PI); x.stroke();
 
-  x.fillStyle = 'rgba(253,224,71,0.52)';
-  x.font = 'bold 30px system-ui, sans-serif';
-  x.textAlign = 'center';
-  x.fillText("21'E 1.5X PUAN  ·  KRUPİYE 17'DE DURUR", 512, 575);
+  // Rule line between dealer and player hands
+  let [tx, ty] = P(0, -0.5);
+  x.fillStyle = 'rgba(253,224,71,0.55)';
   x.font = 'bold 22px system-ui, sans-serif';
-  x.fillStyle = 'rgba(253,224,71,0.34)';
-  x.fillText('BABAVANCE 3D 21 MASASI', 512, 520);
+  x.fillText("SÜPER EL (21) 3:2 ÖDER", tx, ty);
+  [tx, ty] = P(0, -0.2);
+  x.font = 'bold 17px system-ui, sans-serif';
+  x.fillText("KRUPİYE 17'DE DURUR", tx, ty);
+  [tx, ty] = P(0, INS_Z + 0.02);
+  x.font = 'bold 19px system-ui, sans-serif';
+  x.fillStyle = 'rgba(253,224,71,0.38)';
+  x.fillText('SİGORTA 2:1 ÖDER', tx, ty);
+  [tx, ty] = P(0, -2.25);
+  x.font = '900 24px system-ui, sans-serif';
+  x.fillStyle = 'rgba(253,224,71,0.3)';
+  x.fillText('BABAVANCE 3D 21 MASASI', tx, ty);
 
-  // Betting circle (center) & side bot circles
-  [[512, 765, 56], [235, 690, 42], [789, 690, 42]].forEach(([cx,cy,r], idx) => {
-    x.strokeStyle = idx === 0 ? 'rgba(251,191,36,0.75)' : 'rgba(251,191,36,0.32)';
-    x.lineWidth = idx === 0 ? 5 : 3;
-    x.beginPath(); x.arc(cx, cy, r, 0, Math.PI*2); x.stroke();
-    if(idx === 0){
+  // Betting circles: player (center) + bot seats — same coordinates the chips use
+  const circleR = 0.34 / 5.6 * 512;
+  [[0, BET_Z, true], [-BOT_CHIP_X, BOT_CHIP_Z, false], [BOT_CHIP_X, BOT_CHIP_Z, false]].forEach(([wx, wz, main]) => {
+    const [cx, cy] = P(wx, wz);
+    x.strokeStyle = main ? 'rgba(251,191,36,0.8)' : 'rgba(251,191,36,0.34)';
+    x.lineWidth = main ? 5 : 3;
+    x.beginPath(); x.arc(cx, cy, main ? circleR : circleR*0.85, 0, Math.PI*2); x.stroke();
+    if(main){
       x.fillStyle = 'rgba(251,191,36,0.12)'; x.fill();
-      x.fillStyle = 'rgba(253,224,71,0.55)';
-      x.font = 'bold 18px system-ui'; x.fillText('PUAN', cx, cy+6);
+      x.fillStyle = 'rgba(253,224,71,0.5)';
+      x.font = 'bold 15px system-ui'; x.fillText('PUAN', cx, cy + circleR + 16);
     }
+  });
+  // Split seats (faint)
+  [-1.15, 1.15].forEach(wx => {
+    const [cx, cy] = P(wx, BET_Z);
+    x.setLineDash([8, 8]); x.strokeStyle = 'rgba(251,191,36,0.2)'; x.lineWidth = 2;
+    x.beginPath(); x.arc(cx, cy, circleR*0.85, 0, Math.PI*2); x.stroke(); x.setLineDash([]);
   });
   const tex = new THREE.CanvasTexture(c);
   tex.anisotropy = 4;
@@ -324,7 +409,10 @@ function init3D(){
   const feltGeo = new THREE.CylinderGeometry(5.6, 5.6, 0.25, 48);
   const feltMat = new THREE.MeshStandardMaterial({map:makeFeltTexture(), roughness:0.86, metalness:0.05});
   const felt = new THREE.Mesh(feltGeo, feltMat);
-  felt.position.set(0, -0.13, 0.2);
+  felt.position.set(0, -0.13, FELT_Z);
+  // HATA DÜZELTME: silindir kapağının UV'si 90° dönük; döndürmeden önce "PUAN" halkası
+  // masanın soluna, yazılar yan yatık düşüyordu (jetonlar halkanın dışında kalıyordu).
+  felt.rotation.y = Math.PI / 2;
   felt.receiveShadow = true;
   scene.add(felt);
 
@@ -339,7 +427,7 @@ function init3D(){
 
   // 3D Card Shoe (Top Right)
   const shoeGrp = new THREE.Group();
-  const shoeMat = new THREE.MeshStandardMaterial({color:0x1e293b, roughness:0.3, metalness:0.5});
+  const shoeMat = new THREE.MeshStandardMaterial({color:0x475569, roughness:0.25, metalness:0.55, transparent:true, opacity:0.92});
   const shoeBox = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.72, 1.8), shoeMat);
   shoeBox.position.y = 0.36; shoeBox.castShadow = true;
   shoeGrp.add(shoeBox);
@@ -361,11 +449,20 @@ function init3D(){
     }
   });
 
+  // Aktif el halkası (bölünmüş ellerde hangi elin oynandığını gösterir)
+  activeRing = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.7, 40),
+    new THREE.MeshBasicMaterial({color:0xfbbf24, transparent:true, opacity:0.75, side:THREE.DoubleSide}));
+  activeRing.rotation.x = -Math.PI/2; activeRing.position.set(0, 0.006, PLAYER_Z); activeRing.visible = false;
+  scene.add(activeRing);
+
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    applyCamPreset();
   });
+  applyCamPreset();
+  camera.position.copy(camTargetPos); curLook.copy(camTargetLook);
 
   let lastT = performance.now();
   function loop(now){
@@ -376,6 +473,8 @@ function init3D(){
     camera.position.lerp(camTargetPos, dt * 4.5);
     curLook.lerp(camTargetLook, dt * 4.5);
     camera.lookAt(curLook);
+    if(activeRing.visible){ activeRing.material.opacity = 0.45 + Math.sin(now/220)*0.3; }
+    positionBadges();
 
     for(let i=anims.length-1; i>=0; i--){
       const a = anims[i];
@@ -389,28 +488,90 @@ function init3D(){
         a.mesh.rotation.y = a.ry0 + (a.ry1 - a.ry0) * e;
         a.mesh.rotation.z = a.rz0 + (a.rz1 - a.rz0) * e;
       }
-      if(p >= 1) anims.splice(i, 1);
+      if(p >= 1){ anims.splice(i, 1); if(a.onDone) a.onDone(); }
     }
     renderer.render(scene, camera);
   }
   requestAnimationFrame(loop);
 }
 
+// Dar/dikey ekranlarda masanın yanları (bölünmüş eller, botlar) kadraj dışına taşmasın:
+// kamerayı bakış doğrultusunda geri çekerek gereken yatay genişliği sığdır.
+function applyCamPreset(){
+  const pr = CAM_PRESETS[camMode];
+  const look = new THREE.Vector3(...pr.look), pos = new THREE.Vector3(...pr.pos);
+  const needHalfW = (mode === 'bots' ? 3.35 : 2.25);
+  const dist = pos.distanceTo(look);
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  const halfH = Math.tan(THREE.MathUtils.degToRad(camera ? camera.fov/2 : 23));
+  const visHalfW = dist * halfH * aspect;
+  const k = Math.min(2.3, Math.max(1, needHalfW / visHalfW));
+  camTargetLook.copy(look);
+  camTargetPos.copy(look).add(pos.sub(look).multiplyScalar(k));
+}
+
+// Skor rozetleri sabit CSS konumunda değil, ilgili 3D kart yığınının ekrandaki yerinde durur
+// (kamera açısı değişince de kartlarla hizalı kalır).
+const _bv = new THREE.Vector3();
+function screenOf(x, y, z){
+  _bv.set(x, y, z).project(camera);
+  return [(_bv.x * 0.5 + 0.5) * window.innerWidth, (-_bv.y * 0.5 + 0.5) * window.innerHeight];
+}
+function positionBadges(){
+  const H = window.innerHeight;
+  const dockTop = document.querySelector('.dock').getBoundingClientRect().top;
+  const dEl = document.getElementById('dealerScore');
+  if(dEl.classList.contains('show')){
+    let [sx, sy] = screenOf(0, 0.1, DEALER_Z - 0.75);
+    sy = Math.max(60, Math.min(H*0.5, sy - 30));
+    dEl.style.left = sx + 'px'; dEl.style.top = sy + 'px';
+  }
+  pBadges.forEach((el, idx) => {
+    if(!el.classList.contains('show')) return;
+    const n = playerHands.length;
+    const cnt = (playerHands[idx] || []).length || 1;
+    const last = playerCardSlot(idx, n, cnt - 1);
+    let [sx, sy] = screenOf((handBaseX(idx, n) - 0.32 + last.x) / 2, 0.1, PLAYER_Z + 0.75);
+    sy = Math.min(dockTop - 34, Math.max(90, sy + 4));
+    const hw = el.offsetWidth / 2 + 6;
+    el.style.left = Math.max(hw, Math.min(window.innerWidth - hw, sx)) + 'px'; el.style.top = sy + 'px';
+  });
+  [['botLTag', -2.3], ['botRTag', 2.3]].forEach(([id, bx]) => {
+    const el = document.getElementById(id);
+    let [sx, sy] = screenOf(bx, 0.1, -0.25);
+    const hw = el.offsetWidth / 2 + 6;
+    el.style.left = Math.max(hw, Math.min(window.innerWidth - hw, sx)) + 'px'; el.style.top = Math.max(96, sy) + 'px';
+  });
+}
+
+// --- Paylaşılan geometri/malzemeler: her kart/jeton için yeni geometry+material üretip
+// scene.remove ile bırakmak GPU belleğini sızdırıyordu. Artık hepsi tek sefer üretilir.
+const CARD_GEO = new THREE.BoxGeometry(0.95, 0.024, 1.34);
+const CARD_EDGE_MAT = new THREE.MeshStandardMaterial({color:0xf1f5f9, roughness:0.5});
+let CARD_BACK_MAT = null;
+const cardFaceMatCache = {};
+function cardFaceMat(card){
+  const k = card.r + card.s;
+  if(!cardFaceMatCache[k]) cardFaceMatCache[k] = new THREE.MeshStandardMaterial({map:makeCardFaceTex(card.r, card.s), roughness:0.35});
+  return cardFaceMatCache[k];
+}
 function createCardMesh(card, faceDown=false){
-  const edgeMat = new THREE.MeshStandardMaterial({color:0xf1f5f9, roughness:0.5});
-  const topMat = new THREE.MeshStandardMaterial({map:makeCardFaceTex(card.r, card.s), roughness:0.35});
-  const botMat = new THREE.MeshStandardMaterial({map:makeCardBackTex(), roughness:0.45});
-  const geo = new THREE.BoxGeometry(0.95, 0.024, 1.34);
-  const mesh = new THREE.Mesh(geo, [edgeMat, edgeMat, topMat, botMat, edgeMat, edgeMat]);
+  if(!CARD_BACK_MAT) CARD_BACK_MAT = new THREE.MeshStandardMaterial({map:makeCardBackTex(), roughness:0.45});
+  const mesh = new THREE.Mesh(CARD_GEO, [CARD_EDGE_MAT, CARD_EDGE_MAT, cardFaceMat(card), CARD_BACK_MAT, CARD_EDGE_MAT, CARD_EDGE_MAT]);
   mesh.castShadow = true; mesh.receiveShadow = true;
   mesh.position.set(3.1, 0.55, -2.4);
   mesh.rotation.set(0, -0.45, faceDown ? Math.PI : 0);
+  mesh.userData.faceDown = faceDown;
   scene.add(mesh);
   cardMeshes.push(mesh);
   return mesh;
 }
 
 function animateCardTo(mesh, toVec, rotY=0, faceDown=false, dur=0.42){
+  // Aynı mesh için yarım kalmış animasyon varsa iptal et (iki animasyon çakışıp kartı
+  // ara bir konumda bırakmasın).
+  for(let i=anims.length-1;i>=0;i--) if(anims[i].mesh === mesh) anims.splice(i,1);
+  mesh.userData.faceDown = faceDown;
   anims.push({
     kind:'move', mesh, from:mesh.position.clone(), to:toVec.clone(), arc:0.55,
     rx0:mesh.rotation.x, rx1:0, ry0:mesh.rotation.y, ry1:rotY,
@@ -418,25 +579,67 @@ function animateCardTo(mesh, toVec, rotY=0, faceDown=false, dur=0.42){
   });
 }
 
-function add3DChip(val, seatX=0, seatZ=2.65){
-  const colMap = {25:0xdc2626, 100:0x2563eb, 250:0x9333ea, 500:0xeab308};
-  const col = colMap[val] || 0xf59e0b;
-  const mesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.26, 0.26, 0.07, 24),
-    new THREE.MeshStandardMaterial({color:col, roughness:0.3, metalness:0.25})
-  );
-  mesh.castShadow = true;
-  const stackH = chipMeshes.filter(c => Math.abs(c.userData.sx - seatX) < 0.3).length;
-  mesh.userData.sx = seatX;
-  mesh.position.set(seatX, 1.6, seatZ + 1.2);
-  scene.add(mesh);
-  chipMeshes.push(mesh);
-  anims.push({
-    kind:'move', mesh, from:mesh.position.clone(),
-    to:new THREE.Vector3(seatX + (Math.random()-.5)*0.05, 0.04 + stackH*0.072, seatZ + (Math.random()-.5)*0.05),
-    arc:0.35, rx0:0, rx1:0, ry0:0, ry1:Math.random()*3, rz0:0, rz1:0, t:0, dur:0.28
+// --- 3D jetonlar: kenar çizgili, üstünde değer yazan gerçekçi çipler
+const CHIP_GEO = new THREE.CylinderGeometry(0.26, 0.26, 0.07, 28);
+const CHIP_COL = {25:'#dc2626', 100:'#2563eb', 250:'#9333ea', 500:'#eab308'};
+const chipMatCache = {};
+function chipMats(val){
+  if(chipMatCache[val]) return chipMatCache[val];
+  const col = CHIP_COL[val] || '#f59e0b';
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d');
+  x.fillStyle = col; x.beginPath(); x.arc(64,64,64,0,Math.PI*2); x.fill();
+  x.fillStyle = '#fff';
+  for(let i=0;i<8;i++){ x.save(); x.translate(64,64); x.rotate(i*Math.PI/4); x.fillRect(-7,-64,14,20); x.restore(); }
+  x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 3; x.setLineDash([6,5]);
+  x.beginPath(); x.arc(64,64,36,0,Math.PI*2); x.stroke(); x.setLineDash([]);
+  x.fillStyle = val === 500 ? '#111827' : '#fff'; x.font = '900 30px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(String(val), 64, 66);
+  const top = new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c), roughness:0.35, metalness:0.1});
+  const side = new THREE.MeshStandardMaterial({color:new THREE.Color(col), roughness:0.35, metalness:0.2});
+  return (chipMatCache[val] = [side, top, top]);
+}
+function chipDenoms(amount){
+  const out = [];
+  for(const d of [500, 250, 100, 25]){ while(amount >= d && out.length < 14){ out.push(d); amount -= d; } }
+  if(amount > 0 && out.length < 14) out.push(25); // küsurat (ör. 3:2 ödemeden kalan) görsel olarak tek çip
+  return out;
+}
+function seatChips(seat){ return chipMeshes.filter(c => c.userData.seat === seat); }
+function chipStackTarget(x, z, h){ return new THREE.Vector3(x + (Math.random()-.5)*0.04, 0.04 + h*0.072, z + (Math.random()-.5)*0.04); }
+// Bir tutarı, verilen koltuğun (seat) yığınına ekler. x/z HER ZAMAN o koltuğun kartlarıyla
+// aynı hesaplamadan (handBaseX / BET_Z) gelir.
+function addChipStack(amount, seat, x, z, from){
+  chipDenoms(amount).forEach((val, k) => {
+    const mesh = new THREE.Mesh(CHIP_GEO, chipMats(val));
+    mesh.castShadow = true;
+    mesh.userData = {seat, x, z};
+    const h = seatChips(seat).length;
+    mesh.position.copy(from || new THREE.Vector3(x, 1.6, z + 1.2));
+    mesh.rotation.y = Math.random()*3;
+    scene.add(mesh); chipMeshes.push(mesh);
+    anims.push({kind:'move', mesh, from:mesh.position.clone(), to:chipStackTarget(x, z, h),
+      arc:0.35, rx0:0, rx1:0, ry0:mesh.rotation.y, ry1:mesh.rotation.y + 1.5, rz0:0, rz1:0, t:-k*0.18, dur:0.3});
   });
 }
+// Bölmede (split) mevcut bahis yığınını yeni el konumuna taşır.
+function moveSeatChips(seat, x, z){
+  seatChips(seat).forEach((m, h) => {
+    m.userData.x = x; m.userData.z = z;
+    anims.push({kind:'move', mesh:m, from:m.position.clone(), to:chipStackTarget(x, z, h), arc:0.25,
+      rx0:0, rx1:0, ry0:m.rotation.y, ry1:m.rotation.y, rz0:0, rz1:0, t:0, dur:0.32});
+  });
+}
+// Kazanç/kayıp anında yığını hedefe uçurup sahneden kaldırır.
+function flyChips(seat, to, delay=0){
+  seatChips(seat).forEach((m, k) => {
+    anims.push({kind:'move', mesh:m, from:m.position.clone(), to:to.clone().add(new THREE.Vector3(0, k*0.02, 0)), arc:0.6,
+      rx0:0, rx1:0, ry0:m.rotation.y, ry1:m.rotation.y + 2, rz0:0, rz1:0, t:-(delay + k*0.04), dur:0.5,
+      onDone(){ scene.remove(m); const i = chipMeshes.indexOf(m); if(i >= 0) chipMeshes.splice(i, 1); }});
+  });
+}
+const TRAY_POS = new THREE.Vector3(0, 0.3, -3.2);
+const PLAYER_GAIN_POS = new THREE.Vector3(0, 1.4, 5.2);
 
 function clearTable3D(){
   cardMeshes.forEach(m => scene.remove(m)); cardMeshes.length = 0;
@@ -447,20 +650,27 @@ function clearTable3D(){
 // === Blackjack Core Logic ===
 const SUITS = ['♠','♥','♦','♣'];
 const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
-let shoe = [], bank = 2500, curBet = 0, lastBet = 100, mode = 'solo';
+let shoe = [], bank = 2500, curBet = 0, lastBet = 100, mode = 'solo', selMode = 'solo';
 let phase = 'bet'; // bet | play | dealer | over
 let dealerHand = [], dealerMeshes = [], holeHidden = true;
 let playerHands = [[]], playerHandMeshes = [[]], handBets = [0], activeHandIdx = 0;
 let botLHand = [], botRHand = [], streak = 0, handsPlayed = 0, insBet = 0;
+let busy = false;        // animasyon/sıra işlenirken çift tıklamayla ikinci hamleyi engeller
+let insPending = false;
+let activeRing = null;
+const pBadges = [];
 
 try{
   const saved = parseInt(localStorage.getItem('bv_bj3d_bank') || '2500', 10);
-  if(!isNaN(saved) && saved >= 100) bank = saved;
+  if(!isNaN(saved) && saved >= 25) bank = saved;
 }catch(_){}
 
 function saveBank(){
-  if(bank < 25 && curBet === 0){ bank = 1000; showBanner('🎁 Ücretsiz Takviye!', '+1.000 Sanal Çip Eklendi', 1700); }
-  try{ localStorage.setItem('bv_bj3d_bank', String(bank)); }catch(_){}
+  // Takviye sadece bahis aşamasında verilir (eskiden el sonu bannerının üstüne yazıyordu).
+  if(phase === 'bet' && bank < 25 && curBet === 0){ bank = 1000; showBanner('🎁 Ücretsiz Takviye!', '+1.000 Sanal Çip Eklendi', 1700); }
+  // Bahis aşamasında masaya konan ama henüz oynanmayan çipler iade edilebilir sayılır:
+  // sayfa yenilenirse kaybolmasınlar.
+  try{ localStorage.setItem('bv_bj3d_bank', String(bank + (phase === 'bet' ? curBet : 0))); }catch(_){}
   document.getElementById('bankVal').textContent = bank.toLocaleString('tr-TR');
   document.getElementById('betVal').textContent = curBet.toLocaleString('tr-TR');
   document.getElementById('btnDeal').disabled = curBet <= 0;
@@ -494,51 +704,93 @@ function handEval(hand){
   return {sum, soft, bj: hand.length === 2 && sum === 21};
 }
 
+let bannerTimer = 0;
 function showBanner(title, sub, ms=2000){
   const b = document.getElementById('resBanner');
   document.getElementById('resTitle').textContent = title;
   document.getElementById('resSub').textContent = sub;
   b.classList.add('show');
-  setTimeout(() => b.classList.remove('show'), ms);
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => b.classList.remove('show'), ms);
 }
 
+function confetti(n=40){
+  const cols = ['#fbbf24','#22c55e','#38bdf8','#f472b6','#a855f7','#fff'];
+  for(let i=0;i<n;i++){
+    const d = document.createElement('i');
+    d.className = 'cf';
+    d.style.left = (40 + Math.random()*20) + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.setProperty('--dx', ((Math.random()-.5)*90) + 'vw');
+    d.style.setProperty('--rot', (Math.random()*900 - 450) + 'deg');
+    d.style.animationDelay = (Math.random()*0.15) + 's';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 1700);
+  }
+}
+
+function handLabel(h){
+  const ev = handEval(h);
+  return `${ev.soft && ev.sum < 21 ? (ev.sum-10)+' / '+ev.sum : ev.sum}${ev.bj && playerHands.length === 1 ? ' 👑 21!' : (ev.sum>21 ? ' 💥' : '')}`;
+}
 function updateScoreBadges(){
   const dEl = document.getElementById('dealerScore');
-  const pEl = document.getElementById('playerScore');
   if(phase === 'bet'){
-    dEl.classList.remove('show'); pEl.classList.remove('show');
+    dEl.classList.remove('show'); pBadges.forEach(b => b.classList.remove('show'));
     document.getElementById('botScores').style.display = 'none';
+    activeRing.visible = false;
     return;
   }
-  dEl.classList.add('show'); pEl.classList.add('show');
+  dEl.classList.add('show');
   if(holeHidden && dealerHand.length >= 1){
     dEl.textContent = `Krupiye: ${cardVal(dealerHand[0].r)} + ?`;
   } else {
     const ev = handEval(dealerHand);
-    dEl.textContent = `Krupiye: ${ev.sum}${ev.bj ? ' 🔥 BJ!' : (ev.sum>21 ? ' 💥' : '')}`;
+    dEl.textContent = `Krupiye: ${ev.bj ? '21 🔥 Süper El' : ev.sum + (ev.sum>21 ? ' 💥' : '')}`;
   }
-
-  const h = playerHands[activeHandIdx] || [];
-  const ev = handEval(h);
-  const splitTag = playerHands.length > 1 ? ` (El ${activeHandIdx+1}/${playerHands.length})` : '';
-  pEl.className = 'score-badge show' + (ev.bj ? ' bj' : '') + (ev.sum > 21 ? ' bust' : '');
-  pEl.textContent = `Sen${splitTag}: ${ev.soft && ev.sum < 21 ? (ev.sum-10)+' / '+ev.sum : ev.sum}${ev.bj ? ' 👑 21! SÜPER EL!' : (ev.sum>21 ? ' 💥 YANDIN' : '')}`;
-
+  pBadges.forEach((el, idx) => {
+    const h = playerHands[idx];
+    if(!h || !h.length){ el.classList.remove('show'); return; }
+    const ev = handEval(h);
+    const tag = playerHands.length > 1 ? `El ${idx+1}` : 'Sen';
+    el.className = 'score-badge pscore show' + (ev.bj && playerHands.length === 1 ? ' bj' : '') + (ev.sum > 21 ? ' bust' : '')
+      + (playerHands.length > 1 && idx === activeHandIdx && phase === 'play' ? ' active' : '');
+    el.textContent = `${tag}: ${handLabel(h)}`;
+  });
+  const split = playerHands.length > 1 && phase === 'play';
+  activeRing.visible = split;
+  if(split){
+    const n = playerHand_n();
+    activeRing.position.x = handBaseX(activeHandIdx, n) - 0.32 + (playerHands[activeHandIdx].length - 1) * 0.18;
+  }
   if(mode === 'bots'){
-    document.getElementById('botScores').style.display = 'flex';
-    document.getElementById('botLTag').textContent = `🤖 Kaan: ${handEval(botLHand).sum}`;
-    document.getElementById('botRTag').textContent = `🤖 Merve: ${handEval(botRHand).sum}`;
-  }
+    document.getElementById('botScores').style.display = 'block';
+    if(phase !== 'over'){
+      document.getElementById('botLTag').textContent = `🤖 Kaan: ${handEval(botLHand).sum || '—'}`;
+      document.getElementById('botRTag').textContent = `🤖 Merve: ${handEval(botRHand).sum || '—'}`;
+    }
+  } else document.getElementById('botScores').style.display = 'none';
 }
+function playerHand_n(){ return playerHands.length; }
 
 function updateActionBtns(){
   const h = playerHands[activeHandIdx] || [];
   const bet = handBets[activeHandIdx] || 0;
   document.getElementById('btnDouble').disabled = !(h.length === 2 && bank >= bet);
-  const canSplit = playerHands.length === 1 && h.length === 2 && cardVal(h[0].r) === cardVal(h[1].r) && bank >= bet;
   const sp = document.getElementById('btnSplit');
-  sp.style.display = canSplit ? 'flex' : 'none';
-  sp.disabled = !canSplit;
+  const ok = canSplitNow();
+  sp.style.display = ok ? 'flex' : 'none';
+  sp.disabled = !ok;
+}
+function canSplitNow(){
+  const h = playerHands[0] || [];
+  return playerHands.length === 1 && h.length === 2 && cardVal(h[0].r) === cardVal(h[1].r) && bank >= handBets[0];
+}
+function setPlayControls(on){
+  document.getElementById('playControls').style.display = on ? 'flex' : 'none';
+}
+function canAct(){
+  return phase === 'play' && !busy && !insPending && document.getElementById('playControls').style.display !== 'none';
 }
 
 function dealCardTo(targetArr, meshArr, x, z, yOff, rotY=0, faceDown=false){
@@ -550,97 +802,152 @@ function dealCardTo(targetArr, meshArr, x, z, yOff, rotY=0, faceDown=false){
   animateCardTo(m, new THREE.Vector3(x, 0.03 + yOff, z), rotY, faceDown, 0.42);
   return c;
 }
+function dealToPlayer(hIdx){
+  const h = playerHands[hIdx];
+  const s = playerCardSlot(hIdx, playerHands.length, h.length);
+  return dealCardTo(h, playerHandMeshes[hIdx], s.x, s.z, s.y - 0.03, s.ry, false);
+}
+function layoutDealer(skipLast=false){
+  const n = dealerMeshes.length;
+  dealerMeshes.forEach((m, i) => {
+    if(skipLast && i === n-1) return;
+    const s = dealerCardSlot(i, n);
+    animateCardTo(m, new THREE.Vector3(s.x, s.y, s.z), 0, !!m.userData.faceDown, 0.3);
+  });
+}
+function dealToDealer(faceDown){
+  const n = dealerHand.length + 1;
+  const s = dealerCardSlot(n - 1, n);
+  dealCardTo(dealerHand, dealerMeshes, s.x, s.z, s.y - 0.03, 0, faceDown);
+  layoutDealer(true);
+}
+function botSlot(side, i){ return {x: side*(2.55 - i*0.35), z: 0.65 - i*0.125, y: 0.01 + i*0.03, ry: -side*(0.35 + i*0.02)}; }
+function dealToBot(side){
+  const h = side < 0 ? botLHand : botRHand;
+  const s = botSlot(side, h.length);
+  dealCardTo(h, [], s.x, s.z, s.y, s.ry, false);
+}
 
 function startDeal(){
   if(curBet <= 0 || phase !== 'bet') return;
+  if(mode !== selMode){ mode = selMode; applyCamPreset(); }
   lastBet = curBet;
-  phase = 'play'; holeHidden = true; insBet = 0;
+  phase = 'play'; holeHidden = true; insBet = 0; busy = true; insPending = false;
   dealerHand = []; dealerMeshes = [];
   playerHands = [[]]; playerHandMeshes = [[]]; handBets = [curBet]; activeHandIdx = 0;
   botLHand = []; botRHand = [];
-  // Clear old cards only, keep bet chips!
+  // Eski kartları temizle, bahis jetonları masada kalsın
   cardMeshes.forEach(m => scene.remove(m)); cardMeshes.length = 0;
+  for(let i=anims.length-1;i>=0;i--) if(!chipMeshes.includes(anims[i].mesh)) anims.splice(i,1);
+  saveBank();
 
   document.getElementById('betControls').style.display = 'none';
-  document.getElementById('playControls').style.display = 'none';
+  setPlayControls(false);
+  if(mode === 'bots'){
+    addChipStack(100, 'bL', -BOT_CHIP_X, BOT_CHIP_Z);
+    addChipStack(100, 'bR', BOT_CHIP_X, BOT_CHIP_Z);
+  }
 
   const seq = [
-    () => dealCardTo(playerHands[0], playerHandMeshes[0], -0.28, 1.35, 0.01, 0, false),
-    () => dealCardTo(dealerHand, dealerMeshes, -0.35, -1.35, 0.01, 0, false),
-    () => dealCardTo(playerHands[0], playerHandMeshes[0], 0.12, 1.25, 0.04, 0.05, false),
-    () => dealCardTo(dealerHand, dealerMeshes, 0.38, -1.35, 0.04, 0, true),
+    () => dealToPlayer(0),
+    () => dealToDealer(false),
+    () => dealToPlayer(0),
+    () => dealToDealer(true),
   ];
   if(mode === 'bots'){
-    seq.push(() => { dealCardTo(botLHand, [], -2.55, 0.65, 0.01, 0.35, false); dealCardTo(botLHand, [], -2.2, 0.52, 0.04, 0.38, false); });
-    seq.push(() => { dealCardTo(botRHand, [], 2.2, 0.52, 0.01, -0.38, false); dealCardTo(botRHand, [], 2.55, 0.65, 0.04, -0.35, false); });
+    seq.push(() => { dealToBot(-1); dealToBot(-1); });
+    seq.push(() => { dealToBot(1); dealToBot(1); });
   }
 
   seq.forEach((fn, i) => setTimeout(() => { fn(); updateScoreBadges(); }, i * 240));
 
   setTimeout(() => {
+    busy = false;
     const pEv = handEval(playerHands[0]);
-    if(dealerHand[0].r === 'A' && !pEv.bj && bank >= Math.floor(curBet/2)){
+    const half = Math.floor(handBets[0] / 2);
+    if(dealerHand[0].r === 'A' && !pEv.bj && half > 0 && bank >= half){
+      insPending = true;
       document.getElementById('insBar').classList.add('show');
-    } else if(pEv.bj){
-      runDealerTurn();
     } else {
-      document.getElementById('playControls').style.display = 'flex';
-      updateActionBtns();
+      afterInsurance();
     }
   }, seq.length * 240 + 180);
 }
 
+// Krupiye As veya 10'luk açtıysa kapalı kartına "bakar" (peek): 21 ise el hemen biter.
+// HATA DÜZELTME: eskiden krupiye 21 olsa bile oyuncu 2x katlayıp/bölüp daha çok kaybedebiliyordu.
+function afterInsurance(){
+  insPending = false;
+  document.getElementById('insBar').classList.remove('show');
+  const pEv = handEval(playerHands[0]);
+  const dEv = handEval(dealerHand);
+  if(cardVal(dealerHand[0].r) >= 10 && dEv.bj){
+    showBanner('🔍 Krupiye baktı…', 'Kapalı kartla 21!', 1100);
+    setTimeout(runDealerTurn, 700);
+    return;
+  }
+  if(insBet > 0){
+    // Sigorta kaybedildi: krupiye 21 değil → sigorta jetonları hemen masadan alınır
+    showBanner('🛡️ Sigorta kaybetti', 'Krupiyede 21 yok, el sürüyor', 1200);
+  }
+  if(pEv.bj){ runDealerTurn(); return; }
+  setPlayControls(true);
+  updateActionBtns(); updateScoreBadges();
+}
+
 function layoutPlayerHand(hIdx){
   const meshes = playerHandMeshes[hIdx];
-  const baseX = playerHands.length === 1 ? 0 : (hIdx === 0 ? -1.15 : 1.15);
   meshes.forEach((m, i) => {
-    animateCardTo(m, new THREE.Vector3(baseX - 0.32 + i*0.36, 0.03 + i*0.03, 1.35 - i*0.08), i*0.03, false, 0.3);
+    const s = playerCardSlot(hIdx, playerHands.length, i);
+    animateCardTo(m, new THREE.Vector3(s.x, s.y, s.z), s.ry, false, 0.3);
   });
 }
 
 function playerHit(){
-  if(phase !== 'play') return;
+  if(!canAct()) return;
   const h = playerHands[activeHandIdx];
-  const mArr = playerHandMeshes[activeHandIdx];
-  const baseX = playerHands.length === 1 ? 0 : (activeHandIdx === 0 ? -1.15 : 1.15);
-  const i = h.length;
-  dealCardTo(h, mArr, baseX - 0.32 + i*0.36, 1.35 - i*0.08, i*0.03, i*0.03, false);
+  dealToPlayer(activeHandIdx);
   updateScoreBadges();
   updateActionBtns();
   const ev = handEval(h);
   if(ev.sum >= 21){
-    setTimeout(() => nextHandOrDealer(), 420);
+    // HATA DÜZELTME: 21/yanma sonrası 420ms boyunca düğmeler açık kalıyordu; hızlı çift
+    // dokunuş yanmış ele fazladan kart çekip sırayı iki kez ilerletebiliyordu.
+    busy = true;
+    setTimeout(() => { busy = false; nextHandOrDealer(); }, 420);
   }
 }
 
 function playerStand(){
-  if(phase !== 'play') return;
+  if(!canAct()) return;
   nextHandOrDealer();
 }
 
 function playerDouble(){
-  if(phase !== 'play') return;
+  if(!canAct()) return;
+  const h = playerHands[activeHandIdx];
   const bet = handBets[activeHandIdx];
-  if(bank < bet) return;
+  if(h.length !== 2 || bank < bet) return;
+  busy = true;
   bank -= bet; handBets[activeHandIdx] += bet; curBet += bet;
-  const baseX = playerHands.length === 1 ? 0 : (activeHandIdx === 0 ? -1.15 : 1.15);
+  const baseX = handBaseX(activeHandIdx, playerHands.length);
   // Jeton, o elin kart yığınıyla aynı X konumuna (baseX) yerleşmeli — eskiden sabit
   // 0.32/1.3 değerleri kullanılıyordu ve kartlarla uyuşmuyordu (jeton yanlış yerde duruyordu).
-  sfxChip(); add3DChip(100, baseX, 2.65);
+  // Ek olarak artık sabit "100" çip değil, katlanan GERÇEK tutar kadar çip konuyor.
+  sfxChip(); addChipStack(bet, 'p' + activeHandIdx, baseX, BET_Z);
   saveBank();
-  const h = playerHands[activeHandIdx];
-  const mArr = playerHandMeshes[activeHandIdx];
-  dealCardTo(h, mArr, baseX + 0.48, 1.12, 0.08, 0.22, false);
+  // Katlanan kart, elin bir sonraki kart yuvasına yan yatırılmış olarak gelir
+  const s = playerCardSlot(activeHandIdx, playerHands.length, h.length);
+  dealCardTo(h, playerHandMeshes[activeHandIdx], s.x + 0.1, s.z, s.y + 0.02, Math.PI/2, false);
   updateScoreBadges();
-  setTimeout(() => nextHandOrDealer(), 520);
+  setTimeout(() => { busy = false; nextHandOrDealer(); }, 560);
 }
 
 function playerSplit(){
-  if(phase !== 'play' || playerHands.length > 1) return;
+  if(!canAct() || !canSplitNow()) return;
   const bet = handBets[0];
-  if(bank < bet) return;
+  busy = true;
   bank -= bet; curBet += bet;
-  sfxChip(); add3DChip(100, 1.15, 2.65);
   saveBank();
 
   const c2 = playerHands[0].pop();
@@ -648,18 +955,26 @@ function playerSplit(){
   playerHands.push([c2]);
   playerHandMeshes.push([m2]);
   handBets.push(bet);
+  // HATA DÜZELTME: ilk bahis jetonları x=0'da kalıyor, El 1'in kartları ise -1.15'e
+  // kayıyordu (jeton-kart uyuşmazlığı). Artık yığın da kartlarla birlikte taşınır.
+  moveSeatChips('p0', handBaseX(0, 2), BET_Z);
+  sfxChip(); addChipStack(bet, 'p1', handBaseX(1, 2), BET_Z);
 
   layoutPlayerHand(0); layoutPlayerHand(1);
+  setPlayControls(false);
   setTimeout(() => {
-    dealCardTo(playerHands[0], playerHandMeshes[0], -1.15 + 0.08, 1.25, 0.04, 0.03, false);
+    dealToPlayer(0);
     setTimeout(() => {
-      dealCardTo(playerHands[1], playerHandMeshes[1], 1.15 + 0.08, 1.25, 0.04, 0.03, false);
+      dealToPlayer(1);
+      busy = false;
+      setPlayControls(true);
       updateScoreBadges(); updateActionBtns();
     }, 260);
-  }, 240);
+  }, 300);
 }
 
 function nextHandOrDealer(){
+  if(phase !== 'play') return;
   if(activeHandIdx + 1 < playerHands.length){
     activeHandIdx++;
     updateScoreBadges(); updateActionBtns();
@@ -669,67 +984,101 @@ function nextHandOrDealer(){
 }
 
 function runDealerTurn(){
+  if(phase !== 'play') return;
   phase = 'dealer';
-  document.getElementById('playControls').style.display = 'none';
+  setPlayControls(false);
   holeHidden = false;
-  // Flip dealer hole card in 3D!
   if(dealerMeshes[1]){
     sfxCard();
-    animateCardTo(dealerMeshes[1], new THREE.Vector3(0.38, 0.05, -1.35), 0, false, 0.45);
+    const s = dealerCardSlot(1, dealerMeshes.length);
+    animateCardTo(dealerMeshes[1], new THREE.Vector3(s.x, s.y + 0.02, s.z), 0, false, 0.45);
   }
   updateScoreBadges();
 
-  // Bots take quick hits if < 17
-  if(mode === 'bots'){
-    if(handEval(botLHand).sum < 17) dealCardTo(botLHand, [], -1.85, 0.4, 0.07, 0.4, false);
-    if(handEval(botRHand).sum < 17) dealCardTo(botRHand, [], 1.85, 0.4, 0.07, -0.4, false);
+  const playerDone = playerHands.every(h => handEval(h).sum > 21) || (playerHands.length === 1 && handEval(playerHands[0]).bj);
+  const dealerBJ = handEval(dealerHand).bj;
+  const botQueue = [];
+  if(mode === 'bots' && !dealerBJ){
+    // Botlar 17'ye kadar sırayla kart çeker (eskiden en fazla 1 kart çekiyorlardı ve
+    // sağ botun 3. kartı ilk kartının soluna, yanlış yere düşüyordu)
+    botQueue.push(-1, 1);
   }
-
-  const allBusted = playerHands.every(h => handEval(h).sum > 21);
+  function botStep(){
+    while(botQueue.length){
+      const side = botQueue[0];
+      const h = side < 0 ? botLHand : botRHand;
+      if(handEval(h).sum < 17 && h.length < 6){ dealToBot(side); updateScoreBadges(); setTimeout(botStep, 380); return; }
+      botQueue.shift();
+    }
+    setTimeout(dealerStep, 300);
+  }
+  const botsAlive = mode === 'bots' && (handEval(botLHand).sum <= 21 || handEval(botRHand).sum <= 21);
   function dealerStep(){
     const dEv = handEval(dealerHand);
-    if(!allBusted && dEv.sum < 17){
-      const i = dealerHand.length;
-      dealCardTo(dealerHand, dealerMeshes, -0.35 + i*0.58, -1.35, 0.04 + i*0.02, 0, false);
+    if((!playerDone || botsAlive) && dEv.sum < 17){
+      dealToDealer(false);
       updateScoreBadges();
       setTimeout(dealerStep, 520);
     } else {
       settleHands();
     }
   }
-  setTimeout(dealerStep, 580);
+  setTimeout(botStep, 580);
 }
 
 function settleHands(){
   phase = 'over';
   const dEv = handEval(dealerHand);
-  let totalReturn = 0, totalBet = 0, anyWin = false, anyBJ = false;
+  let totalReturn = 0, anyWin = false, anyBJ = false;
+  // HATA DÜZELTME: sigorta bedeli toplam bahse dahil edilmiyordu → banner'daki net sonuç yanlıştı.
+  let totalBet = insBet;
+  const notes = [];
 
-  if(insBet > 0 && dEv.bj){ totalReturn += insBet * 3; }
+  if(insBet > 0){
+    if(dEv.bj){ totalReturn += insBet * 3; addChipStack(insBet * 2, 'ins', 0.55, INS_Z, TRAY_POS.clone()); flyChips('ins', PLAYER_GAIN_POS, 0.9); }
+    else flyChips('ins', TRAY_POS, 0.1);
+  }
 
   playerHands.forEach((h, idx) => {
     const bet = handBets[idx];
     totalBet += bet;
     const pEv = handEval(h);
-    if(pEv.sum > 21){
-      // bust
-    } else if(pEv.bj && !dEv.bj && playerHands.length === 1){
-      totalReturn += Math.round(bet * 2.5); anyWin = true; anyBJ = true;
-    } else if(dEv.sum > 21 || pEv.sum > dEv.sum){
-      totalReturn += bet * 2; anyWin = true;
-    } else if(pEv.sum === dEv.sum){
-      totalReturn += bet;
-    }
+    const seat = 'p' + idx, bx = handBaseX(idx, playerHands.length);
+    let res;
+    if(pEv.sum > 21){ res = -1; }
+    else if(pEv.bj && !dEv.bj && playerHands.length === 1){
+      totalReturn += Math.round(bet * 2.5); anyWin = true; anyBJ = true; res = 2;
+      addChipStack(Math.round(bet * 1.5), seat, bx, BET_Z, TRAY_POS.clone());
+    } else if(dEv.bj && !(pEv.bj && playerHands.length === 1)){ res = -1; }
+    else if(dEv.sum > 21 || pEv.sum > dEv.sum){
+      totalReturn += bet * 2; anyWin = true; res = 1;
+      addChipStack(bet, seat, bx, BET_Z, TRAY_POS.clone());
+    } else if(pEv.sum === dEv.sum){ totalReturn += bet; res = 0; }
+    else res = -1;
+    if(res < 0) flyChips(seat, TRAY_POS, 0.35);
+    else flyChips(seat, PLAYER_GAIN_POS, 1.0);
+    if(playerHands.length > 1) notes.push(`El ${idx+1}: ${res > 0 ? 'Kazandı' : res === 0 ? 'Berabere' : 'Kaybetti'}`);
   });
+
+  if(mode === 'bots'){
+    [['bL', botLHand, 'botLTag', 'Kaan'], ['bR', botRHand, 'botRTag', 'Merve']].forEach(([seat, h, id, nm]) => {
+      const s = handEval(h).sum;
+      const win = s <= 21 && (dEv.sum > 21 || s > dEv.sum) && !dEv.bj;
+      const push = s <= 21 && s === dEv.sum;
+      flyChips(seat, win || push ? new THREE.Vector3(Math.sign(seatChips(seat)[0]?.position.x || 1)*4.5, 1, 2) : TRAY_POS, 0.4);
+      document.getElementById(id).textContent = `🤖 ${nm}: ${s} ${win ? '✅' : push ? '🤝' : '❌'}`;
+    });
+  }
 
   bank += totalReturn;
   const net = totalReturn - totalBet;
   handsPlayed++;
+  const sub = notes.length ? ' · ' + notes.join(' · ') : '';
 
-  if(anyBJ){ streak++; sfxBJ(); showBanner('👑 21! SÜPER EL!', `+${net.toLocaleString('tr-TR')} Sanal Çip (3:2)`, 2300); }
-  else if(net > 0){ streak++; sfxWin(); showBanner('🏆 KAZANDIN!', `+${net.toLocaleString('tr-TR')} Sanal Çip`, 2000); }
-  else if(net === 0){ showBanner('🤝 BERABERE', 'Puanın iade edildi', 1700); }
-  else { streak = 0; sfxLose(); showBanner('💥 KRUPİYE KAZANDI', `${net.toLocaleString('tr-TR')} Sanal Çip`, 1800); }
+  if(anyBJ){ streak++; sfxBJ(); confetti(60); showBanner('👑 21! SÜPER EL!', `+${net.toLocaleString('tr-TR')} Sanal Çip (3:2)`, 2300); }
+  else if(net > 0){ streak++; sfxWin(); confetti(28); showBanner('🏆 KAZANDIN!', `+${net.toLocaleString('tr-TR')} Sanal Çip${sub}`, 2000); }
+  else if(net === 0){ showBanner(insBet > 0 && dEv.bj ? '🛡️ SİGORTA KURTARDI' : anyWin ? '🤝 ÖDEŞTİN' : '🤝 BERABERE', insBet > 0 && dEv.bj ? 'Krupiye 21 yaptı, sigorta 2:1 ödedi' : `Puanın iade edildi${sub}`, 1900); }
+  else { streak = 0; sfxLose(); showBanner(dEv.bj ? '🔥 KRUPİYE 21!' : '💥 KRUPİYE KAZANDI', `${net.toLocaleString('tr-TR')} Sanal Çip${sub}`, 1800); }
 
   // Notify Babavance hub for BB Coin & Leaderboard every 3 hands or on Blackjack!
   if(anyBJ || handsPlayed % 3 === 0){
@@ -740,79 +1089,140 @@ function settleHands(){
     }catch(_){}
   }
 
-  curBet = 0;
+  curBet = 0; insBet = 0;
   saveBank();
+  updateScoreBadges();
   setTimeout(() => {
     phase = 'bet';
-    chipMeshes.forEach(m => scene.remove(m)); chipMeshes.length = 0;
+    clearTable3D();
+    playerHands = [[]]; playerHandMeshes = [[]]; handBets = [0]; activeHandIdx = 0;
+    dealerHand = []; dealerMeshes = [];
     document.getElementById('betControls').style.display = 'flex';
     updateScoreBadges();
-  }, 1900);
+    saveBank();
+  }, 2300);
 }
 
 // === UI Bindings ===
+function placeChip(v){
+  if(phase !== 'bet') return;
+  if(bank < v){ showBanner('Yetersiz Çip', 'Daha küçük çip seç', 1200); return; }
+  bank -= v; curBet += v;
+  sfxChip(); addChipStack(v, 'p0', 0, BET_Z);
+  saveBank();
+}
 document.querySelectorAll('.chip').forEach(btn => {
-  btn.onclick = () => {
-    if(phase !== 'bet') return;
-    const v = parseInt(btn.dataset.v, 10);
-    if(bank < v){ showBanner('Yetersiz Çip', 'Daha küçük çip seç', 1200); return; }
-    bank -= v; curBet += v;
-    sfxChip(); add3DChip(v, 0, 2.65);
-    saveBank();
-  };
+  btn.onclick = () => placeChip(parseInt(btn.dataset.v, 10));
 });
-document.getElementById('btnClearBet').onclick = () => {
+function clearBet(){
   if(phase !== 'bet' || curBet <= 0) return;
   bank += curBet; curBet = 0;
-  chipMeshes.forEach(m => scene.remove(m)); chipMeshes.length = 0;
+  flyChips('p0', PLAYER_GAIN_POS, 0);
   saveBank();
-};
-document.getElementById('btnRebet').onclick = () => {
+}
+function rebet(){
   if(phase !== 'bet' || lastBet <= 0) return;
   const add = Math.min(bank, lastBet);
   if(add <= 0) return;
   bank -= add; curBet += add;
-  sfxChip(); add3DChip(add >= 500 ? 500 : (add >= 250 ? 250 : (add >= 100 ? 100 : 25)), 0, 2.65);
+  // Önceki bahis tutarı, gerçek çip dağılımıyla (500/250/100/25) masaya konur
+  sfxChip(); addChipStack(add, 'p0', 0, BET_Z);
   saveBank();
-};
+}
+document.getElementById('btnClearBet').onclick = clearBet;
+document.getElementById('btnRebet').onclick = rebet;
 document.getElementById('btnDeal').onclick = startDeal;
 document.getElementById('btnHit').onclick = playerHit;
 document.getElementById('btnStand').onclick = playerStand;
 document.getElementById('btnDouble').onclick = playerDouble;
 document.getElementById('btnSplit').onclick = playerSplit;
 
-document.getElementById('btnInsYes').onclick = () => {
-  const half = Math.floor(curBet / 2);
-  if(bank >= half){ bank -= half; insBet = half; sfxChip(); saveBank(); }
+function insYes(){
+  if(!insPending) return;
+  const half = Math.floor(handBets[0] / 2);
+  if(bank >= half && half > 0){
+    bank -= half; insBet = half; sfxChip();
+    addChipStack(half, 'ins', 0, INS_Z);
+    saveBank();
+  }
+  setTimeout(afterInsurance, 350);
   document.getElementById('insBar').classList.remove('show');
-  document.getElementById('playControls').style.display = 'flex';
-  updateActionBtns();
-};
-document.getElementById('btnInsNo').onclick = () => {
-  document.getElementById('insBar').classList.remove('show');
-  document.getElementById('playControls').style.display = 'flex';
-  updateActionBtns();
-};
+}
+function insNo(){ if(insPending) afterInsurance(); }
+document.getElementById('btnInsYes').onclick = insYes;
+document.getElementById('btnInsNo').onclick = insNo;
 
-document.getElementById('btnCam').onclick = () => {
+function cycleCam(){
   camMode = (camMode + 1) % CAM_PRESETS.length;
-  camTargetPos.set(...CAM_PRESETS[camMode].pos);
-  camTargetLook.set(...CAM_PRESETS[camMode].look);
-};
-document.getElementById('btnSfx').onclick = function(){
-  sfxOn = !sfxOn; this.textContent = sfxOn ? '🔊' : '🔇';
-};
-document.getElementById('btnMenu').onclick = () => document.getElementById('startOv').classList.remove('hide');
+  applyCamPreset();
+  showBanner('🎥 ' + ['Klasik Masa','Oyuncu Gözü','Kuş Bakışı'][camMode], 'Kamera açısı', 800);
+}
+function toggleSfx(){
+  sfxOn = !sfxOn; document.getElementById('btnSfx').textContent = sfxOn ? '🔊' : '🔇';
+}
+document.getElementById('btnCam').onclick = cycleCam;
+document.getElementById('btnSfx').onclick = toggleSfx;
+function openMenu(){ document.getElementById('startOv').classList.remove('hide'); }
+function closeMenu(){
+  document.getElementById('startOv').classList.add('hide');
+  if(phase === 'bet' && mode !== selMode){ mode = selMode; applyCamPreset(); }
+  if(phase === 'bet') saveBank();
+}
+document.getElementById('btnMenu').onclick = openMenu;
+document.getElementById('btnHelp').onclick = () => document.getElementById('helpOv').classList.remove('hide');
+document.getElementById('btnHelpClose').onclick = () => document.getElementById('helpOv').classList.add('hide');
+document.getElementById('btnHelpFromMenu').onclick = () => document.getElementById('helpOv').classList.remove('hide');
 document.querySelectorAll('.mcard').forEach(b => {
   b.onclick = () => {
-    mode = b.dataset.mode;
+    // Mod değişikliği el ortasında uygulanmaz (eskiden botsuz eli bot moduna çevirip
+    // boş bot elleriyle krupiye sırasını bozuyordu); bir sonraki dağıtımda geçerli olur.
+    selMode = b.dataset.mode;
     document.querySelectorAll('.mcard').forEach(x => x.classList.toggle('on', x === b));
   };
 });
-document.getElementById('btnStartGame').onclick = () => {
-  document.getElementById('startOv').classList.add('hide');
-  if(phase === 'bet') saveBank();
-};
+document.getElementById('btnStartGame').onclick = closeMenu;
+
+// === Klavye kısayolları ===
+document.addEventListener('keydown', e => {
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  const helpOpen = !document.getElementById('helpOv').classList.contains('hide');
+  const menuOpen = !document.getElementById('startOv').classList.contains('hide');
+  if(k === 'escape'){
+    e.preventDefault();
+    if(helpOpen) document.getElementById('helpOv').classList.add('hide');
+    else if(menuOpen) closeMenu(); else openMenu();
+    return;
+  }
+  if(helpOpen){ return; }
+  if(menuOpen){ if(k === 'enter' || k === ' '){ e.preventDefault(); closeMenu(); } return; }
+  if(e.repeat) return;
+  if(k === '?' || k === 'f1'){ e.preventDefault(); document.getElementById('helpOv').classList.remove('hide'); return; }
+  if(k === 'v'){ cycleCam(); return; }
+  if(k === 'm'){ toggleSfx(); return; }
+  if(insPending){
+    if(k === 'e' || k === 'y'){ insYes(); }
+    else if(k === 'h' || k === 'n'){ insNo(); }
+    return;
+  }
+  if(phase === 'bet'){
+    const vals = {'1':25, '2':100, '3':250, '4':500};
+    if(vals[k]){ placeChip(vals[k]); return; }
+    if(k === 'c' || k === 'backspace'){ e.preventDefault(); clearBet(); return; }
+    if(k === 'r'){ rebet(); return; }
+    if(k === 'enter' || k === ' '){ e.preventDefault(); if(curBet > 0) startDeal(); else rebet(); return; }
+    return;
+  }
+  if(phase === 'play'){
+    if(k === 'h' || k === ' '){ e.preventDefault(); playerHit(); }
+    else if(k === 's' || k === 'enter'){ e.preventDefault(); playerStand(); }
+    else if(k === 'd'){ if(!document.getElementById('btnDouble').disabled) playerDouble(); }
+    else if(k === 'p'){ playerSplit(); }
+  }
+});
+
+// Oyuncu skor rozetleri (bölmede iki el)
+pBadges.push(document.getElementById('playerScore'), document.getElementById('playerScore2'));
 
 buildShoe();
 init3D();

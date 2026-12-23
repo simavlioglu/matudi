@@ -152,6 +152,267 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <script>
+/* ===================== OKEY KURAL MOTORU (saf fonksiyonlar, node ile test edildi) ===================== */
+var OkeyLogic = (function(){
+  var COLORS = ['red','blue','black','yellow'];
+
+  function makeDeck(){
+    var deck = [], uid = 1;
+    for (var copy = 0; copy < 2; copy++)
+      for (var ci = 0; ci < 4; ci++)
+        for (var n = 1; n <= 13; n++) deck.push({ id: uid++, color: COLORS[ci], num: n, fake: false });
+    deck.push({ id: uid++, color: 'fake', num: 0, fake: true });
+    deck.push({ id: uid++, color: 'fake', num: 0, fake: true });
+    return deck; // 4 renk x 13 x 2 + 2 sahte = 106
+  }
+  function shuffle(a, rnd){
+    rnd = rnd || Math.random;
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  // Gösterge taşının bir üstü okeydir (13'ün üstü 1)
+  function okeyFrom(ind){ return { color: ind.color, num: ind.num === 13 ? 1 : ind.num + 1 }; }
+  function isJoker(t, okey){ return !!t && !t.fake && !!okey && t.color === okey.color && t.num === okey.num; }
+  // Sahte okey, okey taşının yerine geçer (okeyin renk/sayısını alır)
+  function norm(t, okey){ return t.fake ? { c: okey.color, n: okey.num } : { c: t.color, n: t.num }; }
+
+  /* El çözücü: taşları geçerli perlere (aynı renk ardışık seri / aynı sayı farklı renk grup) ayırıp
+     kapsanan taş sayısını en çoklar. Okey (joker) her taşın yerine geçebilir. 12-13-1 geçerli, 13-1-2 değil. */
+  function solve(tiles, okey, prefer){
+    var jokers = [], R = [];
+    tiles.forEach(function(t){ if (isJoker(t, okey)) jokers.push(t); else { var q = norm(t, okey); R.push({ t: t, c: q.c, n: q.n }); } });
+    R.sort(function(a, b){ return a.c === b.c ? a.n - b.n : COLORS.indexOf(a.c) - COLORS.indexOf(b.c); });
+    var N = R.length, J0 = jokers.length;
+    var memo = new Map();
+    function find(mask, c, n){
+      for (var i = 0; i < N; i++) if (((mask >> i) & 1) && R[i].c === c && R[i].n === n) return i;
+      return -1;
+    }
+    function rec(mask, j){
+      if (!mask) return { cover: 0, melds: [], jl: j };
+      var key = mask * 3 + j;
+      var hit = memo.get(key);
+      if (hit) return hit;
+      var i0 = 0; while (!((mask >> i0) & 1)) i0++;
+      var t = R[i0];
+      var rest0 = mask & ~(1 << i0);
+      var skip = rec(rest0, j); // t açıkta kalır
+      var best = { cover: skip.cover, jl: skip.jl, cd: null, sub: skip };
+      // --- Gruplar (aynı sayı, farklı renk, 3-4 taş)
+      var setC = [];
+      var others = COLORS.filter(function(c){ return c !== t.c; });
+      var avail = others.map(function(c){ return find(rest0, c, t.n); });
+      for (var sub = 0; sub < 8; sub++) {
+        var idx = [], ok = true;
+        for (var b = 0; b < 3; b++) if ((sub >> b) & 1) { if (avail[b] < 0) { ok = false; break; } idx.push(avail[b]); }
+        if (!ok) continue;
+        for (var jk = 0; jk <= j; jk++) {
+          var k = 1 + idx.length + jk;
+          if (k < 3 || k > 4) continue;
+          var m = rest0; idx.forEach(function(x){ m &= ~(1 << x); });
+          setC.push({ mask: m, used: jk, seq: [i0].concat(idx).concat(new Array(jk).fill(-1)), kind: 'set' });
+        }
+      }
+      // --- Seriler (aynı renk ardışık; pozisyon 14 = 1)
+      var runC = [];
+      var starts = [t.n]; if (t.n === 1) starts.push(14);
+      starts.forEach(function(p0){
+        var leftMissing = 0, leftIdx = [], m0 = rest0;
+        for (var s = p0; s >= 1 && p0 - s <= 12; s--) {
+          if (s < p0) {
+            var fi = find(m0, t.c, s);
+            if (fi >= 0) { leftIdx.unshift(fi); m0 &= ~(1 << fi); }
+            else { leftMissing++; leftIdx.unshift(-1); }
+            if (leftMissing > j) break;
+          }
+          var miss = leftMissing, m1 = m0, rightIdx = [];
+          for (var e = p0; e <= 14 && e - s <= 12; e++) {
+            if (e > p0) {
+              if (e === 14 && s === 1) break;
+              var val = e === 14 ? 1 : e;
+              var fj = find(m1, t.c, val);
+              if (fj >= 0) { rightIdx.push(fj); m1 &= ~(1 << fj); }
+              else { miss++; rightIdx.push(-1); }
+              if (miss > j) break;
+            }
+            if (e - s + 1 >= 3) runC.push({ mask: m1, used: miss, seq: leftIdx.concat([i0]).concat(rightIdx), kind: 'run' });
+          }
+        }
+      });
+      var cands = prefer === 'set' ? setC.concat(runC) : runC.concat(setC);
+      for (var ci = 0; ci < cands.length; ci++) {
+        var cd = cands[ci];
+        var sub2 = rec(cd.mask, j - cd.used);
+        var cov = sub2.cover + cd.seq.length;
+        if (cov > best.cover || (cov === best.cover && sub2.jl > best.jl)) best = { cover: cov, jl: sub2.jl, cd: cd, sub: sub2 };
+      }
+      var out = best.cd
+        ? { cover: best.cover, jl: best.jl, melds: [{ kind: best.cd.kind, seq: best.cd.seq }].concat(best.sub.melds) }
+        : { cover: best.cover, jl: best.jl, melds: skip.melds };
+      memo.set(key, out);
+      return out;
+    }
+    var res = rec(N >= 31 ? 0 : (1 << N) - 1, J0);
+    // Kalan okeyleri mevcut perlere ekle (seri uzatma / 4'lü grup tamamlama)
+    var jl = res.jl, cover = res.cover;
+    var melds = res.melds.map(function(m){ return { kind: m.kind, seq: m.seq.slice() }; });
+    for (var mi = 0; mi < melds.length && jl > 0; mi++) {
+      var md = melds[mi];
+      while (jl > 0 && ((md.kind === 'set' && md.seq.length < 4) || (md.kind === 'run' && md.seq.length < 13))) { md.seq.push(-1); jl--; cover++; }
+    }
+    var jq = jokers.slice(), used = new Set();
+    var outMelds = melds.map(function(md){
+      return md.seq.map(function(i){ if (i === -1) return jq.shift(); used.add(i); return R[i].t; });
+    });
+    var rest = R.filter(function(_, i){ return !used.has(i); }).map(function(x){ return x.t; }).concat(jq);
+    return { cover: cover, melds: outMelds, rest: rest };
+  }
+
+  // 7 çift ile bitiş: aynı taşlardan çiftler; okey her taşla çift olur
+  function pairsInfo(tiles, okey){
+    var cnt = {}, jok = 0;
+    tiles.forEach(function(t){
+      if (isJoker(t, okey)) { jok++; return; }
+      var k = t.fake ? 'F' : t.color + '_' + t.num;
+      cnt[k] = (cnt[k] || 0) + 1;
+    });
+    var pairs = 0, singles = 0;
+    Object.keys(cnt).forEach(function(k){ pairs += Math.floor(cnt[k] / 2); singles += cnt[k] % 2; });
+    var useJ = Math.min(jok, singles);
+    pairs += useJ; singles -= useJ;
+    pairs += Math.floor((jok - useJ) / 2);
+    return { pairs: pairs, singles: singles };
+  }
+  function isPairsWin(tiles, okey){ return tiles.length === 14 && pairsInfo(tiles, okey).pairs === 7; }
+  function isNormalWin(tiles, okey){ return tiles.length === 14 && solve(tiles, okey).cover === 14; }
+  function winType(tiles, okey){
+    if (tiles.length !== 14) return null;
+    if (isNormalWin(tiles, okey)) return 'normal';
+    if (isPairsWin(tiles, okey)) return 'pairs';
+    return null;
+  }
+  // 15 taştan hangisi atılınca el biter? (tercih: seçili taş; yoksa okey atarak bitirme)
+  function findFinish(hand15, okey, preferTile){
+    if (preferTile) {
+      var w0 = winType(hand15.filter(function(x){ return x !== preferTile; }), okey);
+      if (w0) return { discard: preferTile, type: w0, withOkey: isJoker(preferTile, okey) };
+    }
+    var res = null, tried = {};
+    for (var i = 0; i < hand15.length; i++) {
+      var d = hand15[i];
+      var key = isJoker(d, okey) ? 'J' : (d.fake ? 'F' : d.color + d.num);
+      if (tried[key]) continue; tried[key] = 1;
+      var w = winType(hand15.filter(function(x){ return x !== d; }), okey);
+      if (w) {
+        var r = { discard: d, type: w, withOkey: isJoker(d, okey) };
+        if (!res || (r.withOkey && !res.withOkey)) res = r;
+      }
+    }
+    return res;
+  }
+
+  // --- Bot değerlendirmesi: perlerdeki taşlar + per olmaya yakın ikililer
+  function potential(rest, okey){
+    var p = 0;
+    for (var i = 0; i < rest.length; i++) for (var k = i + 1; k < rest.length; k++) {
+      var a = rest[i], b = rest[k];
+      if (isJoker(a, okey) || isJoker(b, okey)) { p += 2; continue; }
+      var x = norm(a, okey), y = norm(b, okey);
+      if (x.c === y.c) {
+        var d = Math.abs(x.n - y.n);
+        if (d === 1 || (x.n === 1 && y.n === 13) || (x.n === 13 && y.n === 1)) p += 3;
+        else if (d === 2) p += 1.6;
+      } else if (x.n === y.n) p += 2.6;
+    }
+    return p;
+  }
+  function evalHand(tiles, okey){
+    var s = solve(tiles, okey);
+    var base = s.cover * 10 + potential(s.rest, okey);
+    var pi = pairsInfo(tiles, okey);
+    var pairScore = pi.pairs >= 5 ? pi.pairs * 13 + (pi.pairs >= 6 ? 10 : 0) : 0;
+    return Math.max(base, pairScore);
+  }
+  // 15 taşlık elden atılacak en iyi taş (okey atılmaz)
+  function chooseDiscard(hand15, okey, level){
+    var opts = [], seen = {};
+    hand15.forEach(function(d){
+      if (isJoker(d, okey)) return;
+      var key = d.fake ? 'F' : d.color + d.num;
+      if (seen[key] === undefined) seen[key] = evalHand(hand15.filter(function(x){ return x !== d; }), okey);
+      opts.push({ d: d, v: seen[key] });
+    });
+    if (!opts.length) return hand15[0];
+    opts.sort(function(a, b){ return b.v - a.v; });
+    var noise = level === 0 ? 0.45 : level === 1 ? 0.15 : 0;
+    if (opts.length > 1 && Math.random() < noise) return opts[1 + Math.floor(Math.random() * Math.min(3, opts.length - 1))].d;
+    return opts[0].d;
+  }
+  // Soldaki taş işe yarar mı?
+  function wantsDiscardTile(hand14, tile, okey, level){
+    if (!tile) return false;
+    if (isJoker(tile, okey)) return true;
+    var withT = hand14.concat([tile]);
+    if (findFinish(withT, okey)) return true;
+    var d = chooseDiscard(withT, okey, 2);
+    if (d === tile) return false;
+    var bestWith = evalHand(withT.filter(function(x){ return x !== d; }), okey);
+    return bestWith >= evalHand(hand14, okey) + (level === 0 ? 9 : 5);
+  }
+  // Istakaya yerleşim: perler arasında boşluk, iki sıra x 13 göz
+  function sortKey(t, mode){
+    if (t.fake) return 9999;
+    return mode === 'set' ? t.num * 10 + COLORS.indexOf(t.color) : COLORS.indexOf(t.color) * 20 + t.num;
+  }
+  function arrange(tiles, okey, mode){
+    var groups;
+    if (mode === 'pairs') {
+      var used = new Set(), gs = [];
+      var jk = tiles.filter(function(t){ return isJoker(t, okey); });
+      var regs = tiles.filter(function(t){ return !isJoker(t, okey); }).sort(function(a, b){ return sortKey(a, 'run') - sortKey(b, 'run'); });
+      for (var i = 0; i < regs.length; i++) {
+        if (used.has(i)) continue;
+        for (var k = i + 1; k < regs.length; k++) {
+          if (used.has(k)) continue;
+          var same = regs[i].fake ? regs[k].fake : (!regs[k].fake && regs[k].color === regs[i].color && regs[k].num === regs[i].num);
+          if (same) { gs.push([regs[i], regs[k]]); used.add(i); used.add(k); break; }
+        }
+      }
+      var singles = regs.filter(function(_, i){ return !used.has(i); });
+      while (singles.length && jk.length) gs.push([singles.shift(), jk.shift()]);
+      while (jk.length >= 2) gs.push([jk.shift(), jk.shift()]);
+      var left = singles.concat(jk);
+      groups = gs.concat(left.length ? [left] : []);
+    } else {
+      var s = solve(tiles, okey, mode === 'set' ? 'set' : 'run');
+      var rest = s.rest.slice().sort(function(a, b){ return sortKey(a, mode) - sortKey(b, mode); });
+      groups = s.melds.concat(rest.length ? [rest] : []);
+    }
+    function place(withGaps){
+      var slots = new Array(26).fill(null), row = 0, col = 0;
+      for (var gi = 0; gi < groups.length; gi++) {
+        var g = groups[gi];
+        if (withGaps && col > 0 && col + Math.min(g.length, 13) > 13) { row++; col = 0; }
+        for (var ti = 0; ti < g.length; ti++) {
+          if (col >= 13) { row++; col = 0; }
+          if (row > 1) return null;
+          slots[row * 13 + col] = g[ti]; col++;
+        }
+        if (withGaps) col++;
+      }
+      return slots;
+    }
+    return place(true) || place(false) || (function(){ var s2 = new Array(26).fill(null); tiles.forEach(function(t, i){ s2[i] = t; }); return s2; })();
+  }
+
+  var api = { COLORS: COLORS, makeDeck: makeDeck, shuffle: shuffle, okeyFrom: okeyFrom, isJoker: isJoker, norm: norm,
+    solve: solve, pairsInfo: pairsInfo, isPairsWin: isPairsWin, isNormalWin: isNormalWin, winType: winType,
+    findFinish: findFinish, evalHand: evalHand, chooseDiscard: chooseDiscard, wantsDiscardTile: wantsDiscardTile, arrange: arrange };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  return api;
+})();
+</script>
+<script>
 (function(){
   'use strict';
 
@@ -293,11 +554,12 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
   let rackSlotMeshes = [];   // 26 clickable slot hitboxes
   let rackTileMeshes = [];   // 26 3D tile meshes on player's wooden ıstaka
   let centerStackMesh, indicatorMesh, discardMeshes = [];
-  const raycaster = new THREE.Raycaster();
+  let raycaster = null; // THREE yüklendikten sonra init3D içinde oluşturulur (CDN yedeği gecikirse çökmesin)
 
   const TILE_W = 0.72, TILE_H = 1.02, TILE_D = 0.24;
 
   function init3D(){
+    raycaster = new THREE.Raycaster();
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b1610);
 
@@ -491,16 +753,37 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const portrait = h > w;
-    if(camAngle === 0){
-      // Close-up on 3D Wooden Istaka + Full Table visibility
-      camera.position.set(0, portrait ? 10.8 : 7.8, portrait ? 13.8 : 10.6);
-      camera.lookAt(0, 0.8, 0.8);
-    } else {
-      // Wide Overhead Kahvehane View
-      camera.position.set(0, portrait ? 16.5 : 13.5, portrait ? 9.5 : 7.5);
-      camera.lookAt(0, 0, -1.0);
-    }
-    camera.updateProjectionMatrix();
+    // ESKİ HATA: sabit kamera konumu dikey telefonda ıstakanın iki ucunu ve atma alanlarını ekran dışında bırakıyordu.
+    // Artık kamera, önemli noktaların (ıstaka köşeleri, atma alanları, orta deste) tamamı görünene kadar otomatik uzaklaşır.
+    camera.fov = portrait ? 50 : 40;
+    const target = camAngle === 0 ? new THREE.Vector3(0, 0.6, 0.6) : new THREE.Vector3(0, 0, -1.2);
+    const dir = camAngle === 0 ? new THREE.Vector3(0, 0.80, 0.60).normalize() : new THREE.Vector3(0, 0.93, 0.36).normalize();
+    const pts = [[-5.5,0.1,4.6],[5.5,0.1,4.6],[-5.5,2.45,3.7],[5.5,2.45,3.7],[-4.6,0.1,1.2],[4.6,0.1,1.2],[0,0.2,-2.6]];
+    if (camAngle === 1) pts.push([-7.6,0.5,-2],[7.6,0.5,-2],[0,0.9,-8.2],[-4.6,0.1,-4.6],[4.6,0.1,-4.6]);
+    const v = new THREE.Vector3();
+    const fits = d => {
+      camera.position.copy(target).addScaledVector(dir, d);
+      camera.lookAt(target); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+      return pts.every(p => { v.set(p[0], p[1], p[2]).project(camera); return Math.abs(v.x) <= 0.95 && Math.abs(v.y) <= 0.92 && v.z < 1; });
+    };
+    let lo = 4, hi = 80;
+    for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (fits(mid)) hi = mid; else lo = mid; }
+    fits(hi);
+    positionTags();
+  }
+  // Rakip isim etiketleri artık sabit CSS konumunda değil, rakibin 3D ıstakasının ekrandaki gerçek konumunda
+  const TAG_POS = { opp1: [7.2, 1.3, -2.0], opp2: [0, 1.3, -7.8], opp3: [-7.2, 1.3, -2.0] };
+  function positionTags(){
+    if (!camera) return;
+    const w = stage.clientWidth, h = stage.clientHeight, v = new THREE.Vector3();
+    Object.keys(TAG_POS).forEach(id => {
+      const el = document.getElementById(id); const p = TAG_POS[id];
+      v.set(p[0], p[1], p[2]).project(camera);
+      let x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h;
+      const ew = el.offsetWidth || 90;
+      x = Math.max(ew / 2 + 6, Math.min(w - ew / 2 - 6, x)); y = Math.max(16, Math.min(h * 0.55, y));
+      el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = 'auto'; el.style.transform = 'translate(-50%,-50%)';
+    });
   }
 
   // --- Okey Deck & Deal ---
