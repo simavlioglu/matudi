@@ -67,6 +67,7 @@
       <div class="kutu" id="kutu"></div>
       <p class="yok" id="yok" role="status"></p>
     </section>
+    <details class="diger" id="diger"><summary>Diğerleri</summary><div id="digerKutu"></div></details>
     <footer class="yasal"><b>Tamamen eğlence amaçlıdır.</b> Coin, çip ve puanlar oyun içidir; gerçek para, bahis veya ödül yoktur, paraya çevrilemez. <button id="btnOpenLegal" type="button">Yasal bilgilendirme</button></footer>
   </div>
 </main>
@@ -555,6 +556,10 @@ const ALL_GAMES = [
   ...GAMES.parti.map(g => ({ ...g, cat: "parti" })),
   ...GAMES.bilgi.map(g => ({ ...g, cat: "bilgi" }))
 ];
+// Ana ekranda duran oyunlar; kalanlar silinmez, en alttaki "Diğerleri"nde durur
+const ANA = new Set('dilucu kadro turbofutbol3d bomba3d blackjack3d tavla3d karaoke-yeni halisaha kodadi drift3d sumo3d bilardo penalti3d yalan3 tank3d kafatopu kelimeavi araba3d yasak-yeni turnuva imposter-yeni kule3d okey3d korsiralama poker3d refleks fiyat kutuacma zamani'.split(' ').map(x => x + '.html'));
+const ANA_OYUN = ALL_GAMES.filter(g => ANA.has(g.href));
+window.ANA_OYUN = ANA_OYUN;
 
 const lsGet = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch(e) { return fb; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} };
@@ -899,6 +904,8 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
 
     function openInSite(href, title){
       if(!gameStage || !gsFrame) return;
+      const o = window.BVOda;   // odadayken arkadaşlı oyun herkese birden açılır
+      if(o && o.rol() === 'host' && o.online(href) && o.uyeler().length > 1){ o.baslat(href); return; }
       curStageHref = href;
       gsTitle.textContent = title || 'Babavance Oyunu';
       gsExt.href = href;
@@ -944,6 +951,15 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
     gsYan.addEventListener('click', () => yanDegis(!yanAcik));
     window.addEventListener('resize', () => { if(yanAcik) yanUygula(); });
     window.addEventListener('message', e => { if(e.source === gsFrame.contentWindow && e.data && e.data.type === 'bv_yatay') yanDegis(!yanAcik); });
+    window.addEventListener('message', e => {   // oyundaki "Arkadaşlarla oyna": tek oda ana sitede
+      if(e.source !== gsFrame.contentWindow || !e.data || e.data.type !== 'bv_oda') return;
+      const o = window.BVOda, h = curStageHref.split('?')[0];
+      if(o && o.rol() === 'host') return o.baslat(h);
+      if(o && o.rol() === 'katil'){ o.oyVer(h); closeInSite(); return window.BVMasa.uyar('Oyunu oda kuran başlatır, oyun verildi'); }
+      closeInSite(); document.getElementById('squadModal').classList.add('open');
+      window.BVMasa.uyar('Önce odayı kur, sonra ▶ ile oyunu başlat');
+    });
+    if(location.hash === '#arkadas') window.addEventListener('load', () => document.getElementById('squadModal').classList.add('open'));
     if(gsBack) gsBack.addEventListener('click', closeInSite);
     if(gsReload) gsReload.addEventListener('click', () => { if(curStageHref) gsFrame.src = curStageHref; });
     if(gsFull) gsFull.addEventListener('click', () => {
@@ -977,11 +993,11 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
       if(!pnList || typeof ALL_GAMES === 'undefined') return;
       const pick = arr => arr[Math.floor(Math.random() * arr.length)];
       const slots = [
-        {step:'1. Isınma & Hızlı Başlangıç', pool: ALL_GAMES.filter(g => g.cat === 'parti')},
-        {step:'2. 3D Rekabet Kapışması',     pool: ALL_GAMES.filter(g => g.is3d)},
-        {step:'3. Grup Kaosu & Kahkaha',     pool: ALL_GAMES.filter(g => g.cat === 'kart')},
-        {step:'4. Bilgi & Kelime Turu',      pool: ALL_GAMES.filter(g => g.cat === 'bilgi')},
-        {step:'5. Büyük Final Şampiyonası',  pool: ALL_GAMES.filter(g => /uwufufu|acikarttirma|omubumu|karaoke/i.test(g.href))}
+        {step:'1. Isınma & Hızlı Başlangıç', pool: ANA_OYUN.filter(g => g.cat === 'parti')},
+        {step:'2. 3D Rekabet Kapışması',     pool: ANA_OYUN.filter(g => g.is3d)},
+        {step:'3. Grup Kaosu & Kahkaha',     pool: ANA_OYUN.filter(g => g.cat === 'kart')},
+        {step:'4. Bilgi & Kelime Turu',      pool: ANA_OYUN.filter(g => g.cat === 'bilgi')},
+        {step:'5. Büyük Final Şampiyonası',  pool: ANA_OYUN.filter(g => /uwufufu|acikarttirma|omubumu|karaoke/i.test(g.href))}
       ];
       const used = new Set();
       pnList.innerHTML = '';
@@ -1810,7 +1826,7 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
     const sqMembersEl = $sq('sqMembers');
     const sqChatEl = $sq('sqChat');
     const sqListEl = $sq('sqGameList');
-    const sqGames = new Map((typeof ALL_GAMES !== 'undefined' ? ALL_GAMES : []).map(g => [g.href, g.title]));
+    const sqGames = new Map((typeof ANA_OYUN !== 'undefined' ? ANA_OYUN : []).map(g => [g.href, g.title]));
     SQ_ONLINE.forEach(h => { if(!sqGames.has(h)) sqGames.set(h, h.replace('.html','')); });
 
     const sqText = (v, max) => (typeof v === 'string' ? v : '').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0, max);
@@ -2100,6 +2116,7 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
       oyVerenler: () => { const k = {}; Object.entries(sqVotes).forEach(([id, h]) => { if(sqMembersMap[id]) (k[h] = k[h] || []).push(sqMembersMap[id].nick); }); return k; },
       davet: () => $sq('btnSqLink').click(),
       baslat: sqStartGame,
+      online: h => SQ_ONLINE.includes(h),
       acIste: h => { sqSend({ t:'ac', href:h }); window.BVMasa.uyar('Oyun herkese açılıyor'); },
       donIste: () => sqSend({ t:'don' }),
       donYolla: r => { sqDonSon = 0; sqDondur(r); },
@@ -2406,7 +2423,8 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
     ];
     function todayStr(){ const d=new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
     const dayIdx = Math.floor(Date.now() / 86400000) % POOL.length;
-    const ch = POOL[dayIdx];
+    const AP = POOL.filter(c => ANA.has(c.href || c.game || c.url));
+    const ch = AP.length ? AP[dayIdx % AP.length] : POOL[dayIdx];
     const tEl = document.getElementById('dcTitle');
     const sEl = document.getElementById('dcSub');
     const bEl = document.getElementById('dcPlayBtn');
@@ -2519,7 +2537,7 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
     function renderMood(){
       const box = document.getElementById('moodRecs');
       if(!box || typeof ALL_GAMES === 'undefined') return;
-      let pool = ALL_GAMES.filter(g => {
+      let pool = ANA_OYUN.filter(g => {
         const p = String(g.players || '1');
         if(mCount === 'solo' && !p.startsWith('1')) return false;
         if(mCount === 'duo' && p === '1') return false;

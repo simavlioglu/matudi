@@ -5,7 +5,7 @@
   const LOK = ['#ffd43f','#6fd3c1','#ff9c6b','#bfe66e','#ffb3c4','#8ec9f5'];
   const ONLINE = window.BV_ONLINE || [];
   const byHref = new Map(ALL_GAMES.map(g => [g.href, g]));
-  const ilk = ['okey3d.html','kadro.html','dilucu.html','halisaha.html','vampir.html','penalti3d.html','imposter-yeni.html','sumo3d.html'];
+  const ilk = ['okey3d.html','kadro.html','dilucu.html','halisaha.html','turnuva.html','penalti3d.html','imposter-yeni.html','sumo3d.html'];
   const ONE = ['okey3d.html','dilucu.html','kadro.html','turbofutbol3d.html','halisaha.html','penalti3d.html','sumo3d.html','kutuacma.html','kodadi.html'];
   const SPOR = /^(diskfutbol|turbofutbol3d|penalti3d|bilardo|bowling3d|dart3d|golf3d|araba3d|drift3d|kosu3d|pinpon3d|okculuk3d|boks3d|halisaha|futbol|kafatopu|sumo3d|kadro)\.html$/;
   const KART = /^(blackjack3d|okey3d|tavla3d|batak3d|pisti3d|poker3d|yalanci3d|renkpatlama3d|casino-yeni|satranc3d)\.html$/;
@@ -46,7 +46,7 @@
 
   /* --- durum --- */
   const temiz = l => [...new Set(Array.isArray(l) ? l : [])].filter(h => byHref.has(h)).slice(0, EKMAX);
-  let masa = temiz(lsGet('bv_masa', null) || ilk.slice(0, 8));
+  let masa = temiz(lsGet('bv_masa', null) || ilk.slice(0, 8)).filter(h => ANA.has(h));
   if (masa.length < EKMIN) masa = ilk.slice(0, 6);
   const kk = lsGet('bv_kisiler', []);
   let kisiler = (Array.isArray(kk) ? kk : []).filter(x => typeof x === 'string').map(x => x.slice(0, 12)).slice(0, 11);
@@ -110,8 +110,8 @@
     const t = $('tepsi'), k = $('kenar'); t.innerHTML = ''; k.innerHTML = '';
     L.forEach((h, i) => t.append(simge(h, renk(i, n))));
     // kenarda bekleyenler: önce odayla oynananlar
-    ALL_GAMES.filter(g => !L.includes(g.href)).sort((x, y) => (ONLINE.indexOf(x.href) + 1 || 99) - (ONLINE.indexOf(y.href) + 1 || 99)).slice(0, 14).forEach(g => k.append(simge(g.href)));
-    const hep = el('button', 'hepsi', '+' + (ALL_GAMES.length - L.length - k.childElementCount) + ' oyun'); hep.type = 'button'; hep.setAttribute('aria-label', 'Bütün oyunları göster');
+    ANA_OYUN.filter(g => !L.includes(g.href)).sort((x, y) => (ONLINE.indexOf(x.href) + 1 || 99) - (ONLINE.indexOf(y.href) + 1 || 99)).slice(0, 14).forEach(g => k.append(simge(g.href)));
+    const hep = el('button', 'hepsi', '+' + (ANA_OYUN.length - L.filter(h => ANA.has(h)).length - k.childElementCount) + ' oyun'); hep.type = 'button'; hep.setAttribute('aria-label', 'Bütün oyunları göster');
     hep.onclick = () => $('kutuBas').scrollIntoView({ behavior: 'smooth' }); k.append(hep);
     $('btnEkle').hidden = !!(oda() && oda().rol() !== 'host');
   }
@@ -206,7 +206,7 @@
   function ekle(){
     const q = norm($('ekleAra').value.trim()), L = liste(), K = $('ekleListe'); K.innerHTML = '';
     $('ekleSay').textContent = L.length + ' / ' + EKMAX;
-    ALL_GAMES.filter(g => !q || norm(g.title + ' ' + g.sub).includes(q)).sort((a, b) => ONLINE.includes(b.href) - ONLINE.includes(a.href)).forEach(g => {
+    ANA_OYUN.filter(g => !q || norm(g.title + ' ' + g.sub).includes(q)).sort((a, b) => ONLINE.includes(b.href) - ONLINE.includes(a.href)).forEach(g => {
       const b = el('button'); b.type = 'button'; b.innerHTML = BVIkon(g.href, 40); b.append(el('span', '', ad(g)));
       b.setAttribute('aria-pressed', L.includes(g.href)); b.dataset.h = g.href; b.onclick = () => { const y = K.scrollTop; masaDegis(g.href); ekle(); K.scrollTop = y; const e = K.querySelector('[data-h="' + g.href + '"]'); if (e) e.focus({ preventScroll: true }); };
       K.append(b);
@@ -230,7 +230,7 @@
     return a;
   }
   function kutu(){
-    const q = norm(ara.trim()), f = CIP.find(c => c[0] === sec), L = ALL_GAMES.filter(g => q ? norm(g.title + ' ' + g.sub).includes(q) : f[2](g));
+    const q = norm(ara.trim()), f = CIP.find(c => c[0] === sec), L = (q ? ALL_GAMES : ANA_OYUN).filter(g => q ? norm(g.title + ' ' + g.sub).includes(q) : f[2](g));
     const K = $('kutu'), O = $('one'); K.innerHTML = ''; O.innerHTML = '';
     ONE.map(h => byHref.get(h)).filter(Boolean).slice(0, 6).forEach((g, i) => O.append(kart(g, i, true)));
     // komşu kutular aynı renk olmasın diye sıra kaydırılır
@@ -242,6 +242,7 @@
   CIP.forEach(([f, t]) => { const b = el('button', '', t); b.type = 'button'; b.dataset.f = f; b.onclick = () => { sec = f; ara = ''; $('searchInp').value = ''; kutu(); }; $('cip').append(b); });
   $('searchInp').oninput = e => { ara = e.target.value; kutu(); };
   window.render = kutu;
+  ALL_GAMES.filter(g => !ANA.has(g.href)).forEach(g => { const a = el('a', '', ad(g)); a.href = g.href; a.dataset.gameTitle = g.title; $('digerKutu').append(a); });
 
   /* --- oylama ekranı --- */
   let oyAra = '';
@@ -256,7 +257,7 @@
     if (!B.classList.contains('open')) return;
     $('oyOdasiz').hidden = !!o; $('oyIc').hidden = !o; $('oyAlt').hidden = !o; if (!o) return;
     const benim = o.oyum(), kim = o.oyVerenler(), L = liste(), q = norm(oyAra.trim()), K = $('oyListe'), yer = K.scrollTop;
-    const sira = ALL_GAMES.filter(g => !q || norm(g.title + ' ' + g.sub).includes(q)).map(g => g.href)
+    const sira = ANA_OYUN.filter(g => !q || norm(g.title + ' ' + g.sub).includes(q)).map(g => g.href)
       .sort((a, b) => (L.includes(b) - L.includes(a)) || ((ONLINE.indexOf(a) + 1 || 99) - (ONLINE.indexOf(b) + 1 || 99)));
     const odak = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.h : '';
     K.innerHTML = '';
