@@ -99,6 +99,20 @@ input::placeholder,textarea::placeholder{color:#7fa39e}
 .bub:after{content:"";position:absolute;left:50%;bottom:-20px;width:38px;height:22px;margin-left:-26px;background:inherit;clip-path:polygon(0 0,100% 0,64% 100%)}
 @keyframes bub{from{transform:scale(.94) translateY(12px);opacity:0}}
 .bub.g{background:var(--ok)}.bub.n{background:#ffc4b5}
+.pf{position:relative;margin-top:12px;border-radius:30px;overflow:hidden;background:var(--bg2);border:5px solid var(--line);height:clamp(230px,46vh,520px);isolation:isolate}
+.pf.ta1{border-color:var(--a)}.pf.tb1{border-color:var(--b)}.pf.ok{border-color:var(--ok)}.pf.no{border-color:var(--bad)}
+.pf .ph,.pf .bg,.pf .fg{position:absolute;inset:0;width:100%;height:100%}
+.pf .bg{object-fit:cover;filter:blur(26px) brightness(.62) saturate(1.2);transform:scale(1.15)}
+.pf .fg{object-fit:contain;-webkit-user-drag:none}
+.pf.in{animation:pin .42s cubic-bezier(.2,1.3,.45,1)}.pf.in .fg{animation:pfg .5s ease-out}
+@keyframes pin{from{transform:translateY(26px) rotate(-2.5deg) scale(.9);opacity:0}}@keyframes pfg{from{filter:blur(9px);transform:scale(1.1)}}
+.pf .tag{position:absolute;left:12px;top:12px;background:rgba(10,28,31,.86);color:var(--tx);border-radius:99px;padding:6px 14px;font-weight:700;font-size:15px;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf .rv{position:absolute;left:0;right:0;bottom:0;padding:16px 20px 34px;background:var(--ok);color:#17302f;animation:rv .28s cubic-bezier(.2,1.3,.45,1)}
+.pf.no .rv{background:#ffc4b5}.pf .rv span{display:block;font-size:15px;font-weight:700}
+.pf .rv b{display:block;text-transform:capitalize;font-size:clamp(30px,8vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.05;overflow-wrap:anywhere}
+.pf .cr{position:absolute;right:18px;bottom:9px;font-size:13px;color:#17302f}
+@keyframes rv{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){.pf,.pf *{animation:none!important}}
 .cat{font-size:14px;font-weight:700;color:#4d6b67;margin-bottom:8px}
 .g .cat,.n .cat{color:#17302f}
 .clue{font-size:clamp(22px,5.7vw,34px);line-height:1.18;font-weight:700;letter-spacing:-.015em;text-wrap:balance;overflow-wrap:anywhere}
@@ -194,7 +208,7 @@ tr.me td:nth-child(2){color:var(--a)}
       <svg viewBox="0 0 150 150" aria-hidden="true"><path d="M28 14h94a20 20 0 0 1 20 20v58a20 20 0 0 1-20 20H78l-26 26v-26H28A20 20 0 0 1 8 92V34a20 20 0 0 1 20-20z" fill="#fdf3e3"/><circle cx="50" cy="44" r="7" fill="#0d2427"/><circle cx="100" cy="44" r="7" fill="#0d2427"/><path d="M40 64h70a35 30 0 0 1-70 0z" fill="#0d2427"/><g class="tng"><path d="M58 78h34v24a17 17 0 0 1-34 0z" fill="#ff6b4a"/><path d="M75 82v18" stroke="#d94a2b" stroke-width="4" stroke-linecap="round"/></g></svg>
       <h1>Dilucu</h1>
     </div>
-    <p class="lead">İpucunu oku, dilinin ucundakini söyle. Mikrofon duyar, ilk bilen puanı alır.</p>
+    <p class="lead">Fotoğrafa bak, dilinin ucundakini söyle. Mikrofon duyar, saatin biterse kaybedersin.</p>
     <div class="hg">
       <div class="pan">
         <h3><label for="iName">Adın</label></h3><input type="text" id="iName" maxlength="14" autocomplete="off" placeholder="Arkadaşların seni nasıl görsün?">
@@ -422,6 +436,707 @@ const Net = (() => {
 
 </script>
 <script>
+/* Fotoğraflı sorular: İngilizce Wikipedia maddesi = kabul edilen cevaplar. Fotoğraflar oyun sırasında Wikipedia'dan (yalnız özgür lisanslı) gelir. */
+const PHOTO_TXT = `#Tarihi yapılar
+Eiffel Tower=Eyfel Kulesi/Eyfel
+Colosseum=Kolezyum/Kolezyum Roma
+Hagia Sophia=Ayasofya/Ayasofya Camii
+Blue Mosque, Istanbul=Sultanahmet Camii/Sultanahmet/Mavi Cami
+Galata Tower=Galata Kulesi/Galata
+Maiden's Tower=Kız Kulesi
+Dolmabahçe Palace=Dolmabahçe Sarayı/Dolmabahçe
+Topkapı Palace=Topkapı Sarayı/Topkapı
+Anıtkabir=Anıtkabir
+Selimiye Mosque, Edirne=Selimiye Camii/Selimiye
+Sümela Monastery=Sümela Manastırı/Sümela
+Library of Celsus=Celsus Kütüphanesi/Efes/Efes Kütüphanesi
+Göbekli Tepe=Göbeklitepe
+Mount Nemrut=Nemrut Dağı/Nemrut
+Ishak Pasha Palace=İshak Paşa Sarayı/İshak Paşa
+Rumelihisarı=Rumeli Hisarı
+Basilica Cistern=Yerebatan Sarnıcı/Yerebatan
+Bosphorus Bridge=Boğaziçi Köprüsü/Boğaz Köprüsü/15 Temmuz Şehitler Köprüsü/Birinci Köprü
+Taj Mahal=Tac Mahal
+Great Wall of China=Çin Seddi
+Great Sphinx of Giza=Sfenks/Büyük Sfenks
+Great Pyramid of Giza=Keops Piramidi/Piramit/Piramitler/Mısır Piramitleri
+Statue of Liberty=Özgürlük Heykeli/Özgürlük Anıtı
+Leaning Tower of Pisa=Pisa Kulesi/Pisa
+Big Ben=Big Ben/Saat Kulesi
+Tower Bridge=Tower Bridge/Kule Köprüsü/Londra Köprüsü
+Stonehenge=Stonehenge
+Machu Picchu=Machu Picchu/Maçu Piçu
+Petra=Petra
+Acropolis of Athens=Akropolis
+Parthenon=Partenon
+Sagrada Família=Sagrada Familia/La Sagrada Familia
+Christ the Redeemer (statue)=Kurtarıcı İsa Heykeli/Kurtarıcı İsa/İsa Heykeli
+Saint Basil's Cathedral=Aziz Vasil Katedrali/Vasil Katedrali/Vasili Katedrali
+Sydney Opera House=Sidney Opera Binası/Sidney Operası/Opera Binası
+Burj Khalifa=Burç Halife/Burj Khalifa
+Burj Al Arab=Burç El Arap/Burj Al Arab
+Golden Gate Bridge=Golden Gate Köprüsü/Golden Gate
+Arc de Triomphe=Zafer Takı/Zafer Anıtı
+Notre-Dame de Paris=Notre Dame/Notre Dame Katedrali
+Moai=Moai/Moai Heykelleri/Paskalya Adası
+Mount Rushmore=Rushmore Dağı/Rushmore
+Brandenburg Gate=Brandenburg Kapısı
+Angkor Wat=Angkor Vat
+Trevi Fountain=Trevi Çeşmesi/Aşk Çeşmesi
+Alhambra=Elhamra Sarayı/Elhamra
+Neuschwanstein Castle=Neuschwanstein Şatosu/Neuschwanstein/Şato
+Empire State Building=Empire State/Empire State Binası
+White House=Beyaz Saray
+Buckingham Palace=Buckingham Sarayı/Buckingham
+Louvre Pyramid=Louvre/Luvr/Louvre Müzesi/Luvr Müzesi
+Atomium=Atomium
+Space Needle=Space Needle
+CN Tower=CN Kulesi
+Chichen Itza=Chichen Itza/Maya Piramidi
+#Yemekler
+Baklava=baklava
+Künefe=künefe
+Lahmacun=lahmacun
+Döner kebab=döner
+İskender kebap=iskender
+Adana kebabı=adana kebap/adana/kebap
+Mantı (food)=mantı
+Simit=simit
+Börek=börek
+Menemen (food)=menemen
+Dolma=dolma/sarma
+Sarma (food)=sarma/dolma
+Çiğ köfte=çiğ köfte
+Pide=pide
+Kokoreç=kokoreç
+Kumpir=kumpir
+İmam bayıldı=imam bayıldı/karnıyarık
+Pilaf=pilav
+Lentil soup=mercimek çorbası/mercimek/çorba
+Turkish delight=lokum
+Halva=helva
+Sütlaç=sütlaç
+Rice pudding=sütlaç
+Aşure=aşure
+Tulumba=tulumba/tulumba tatlısı
+Lokma=lokma
+Pizza=pizza
+Hamburger=hamburger
+Hot dog=sosisli/hot dog/sosisli sandviç
+French fries=patates kızartması/patates/kızartma
+Spaghetti=spagetti/makarna
+Lasagna=lazanya
+Sushi=suşi
+Ramen=ramen/noodle
+Dumpling=mantı/dumpling
+Taco=tako
+Burrito=burrito/dürüm
+Falafel=falafel
+Hummus=humus
+Croissant=kruvasan
+Pretzel=pretzel/simit/tuzlu kraker
+Doughnut=donut/çörek
+Pancake=pankek/krep
+Waffle=waffle
+Crêpe=krep
+Fried egg=sahanda yumurta/yumurta
+Omelette=omlet
+Popcorn=patlamış mısır/mısır
+Ice cream=dondurma
+Chocolate=çikolata
+Cheesecake=cheesecake/çizkek
+Tiramisu=tiramisu
+Macaron=makaron
+Cookie=kurabiye
+Gingerbread house=zencefilli ev/zencefilli kurabiye ev/kurabiye ev
+Cotton candy=pamuk şeker/pamuk helva
+Lollipop=lolipop
+Pickled cucumber=turşu/salatalık turşusu
+Olive=zeytin
+Cheese=peynir
+Honey=bal
+Bread=ekmek
+Baguette=baget/baget ekmek/ekmek
+Toast (food)=tost/kızarmış ekmek
+Steak=biftek/et
+Meatball=köfte
+Fried chicken=kızarmış tavuk/tavuk
+Caesar salad=sezar salata/salata
+Paella=paella/pilav
+#İçecekler
+Turkish coffee=türk kahvesi/kahve
+Turkish tea=çay
+Ayran=ayran
+Orange juice=portakal suyu
+Lemonade=limonata
+Milk=süt
+Espresso=espresso/kahve
+Cappuccino=kapuçino/kahve
+Hot chocolate=sıcak çikolata
+Milkshake=milkşeyk
+Bubble tea=bubble tea/baloncuklu çay
+Boza=boza
+Salep=salep
+Smoothie=smoothie/meyve suyu
+#Meyveler
+Apple=elma
+Banana=muz
+Orange (fruit)=portakal
+Mandarin orange=mandalina
+Lemon=limon
+Lime (fruit)=misket limonu/yeşil limon/limon
+Grapefruit=greyfurt
+Strawberry=çilek
+Cherry=kiraz
+Sour cherry=vişne
+Watermelon=karpuz
+Cantaloupe=kavun
+Honeydew (melon)=kavun
+Grape=üzüm
+Peach=şeftali
+Apricot=kayısı
+Plum=erik
+Pear=armut
+Quince=ayva
+Fig=incir
+Pomegranate=nar
+Kiwifruit=kivi
+Pineapple=ananas
+Mango=mango
+Papaya=papaya
+Avocado=avokado
+Coconut=hindistan cevizi
+Pitaya=ejder meyvesi/pitaya
+Passion fruit=çarkıfelek/çarkıfelek meyvesi/pasiflora
+Blueberry=yaban mersini
+Blackberry=böğürtlen
+Raspberry=ahududu
+Morus (plant)=dut
+Date palm=hurma
+Persimmon=trabzon hurması/cennet hurması/hurma
+Loquat=yenidünya/malta eriği
+Opuntia=dikenli incir/hint inciri/kaynana dili/kaktüs
+Medlar=muşmula/döngel
+Carambola=yıldız meyvesi/karambola
+Lychee=liçi
+#Sebzeler
+Tomato=domates
+Cucumber=salatalık/hıyar
+Eggplant=patlıcan
+Potato=patates
+Onion=soğan
+Garlic=sarımsak
+Carrot=havuç
+Cabbage=lahana
+Red cabbage=kırmızı lahana/mor lahana/lahana
+Cauliflower=karnabahar
+Broccoli=brokoli
+Brussels sprout=brüksel lahanası
+Spinach=ıspanak
+Lettuce=marul
+Leek=pırasa
+Zucchini=kabak
+Pumpkin=bal kabağı/kabak
+Bell pepper=biber/dolmalık biber
+Chili pepper=acı biber/biber
+Celeriac=kereviz
+Celery=kereviz sapı/kereviz
+Artichoke=enginar
+Asparagus=kuşkonmaz
+Okra=bamya
+Pea=bezelye
+Green bean=taze fasulye/fasulye
+Maize=mısır
+Beetroot=pancar
+Radish=turp
+Turnip=şalgam/turp
+Parsley=maydanoz
+Dill=dereotu
+Mentha=nane
+Basil=fesleğen/reyhan
+Ginger=zencefil
+Sweet potato=tatlı patates
+Edible mushroom=mantar
+Chickpea=nohut
+Lentil=mercimek
+Peanut=yer fıstığı/fıstık
+Hazelnut=fındık
+Walnut=ceviz
+Pistachio=antep fıstığı/fıstık
+Almond=badem
+Chestnut=kestane
+#Hayvanlar
+Lion=aslan
+Tiger=kaplan
+Leopard=leopar
+Cheetah=çita
+Jaguar=jaguar
+Elephant=fil
+Giraffe=zürafa
+Zebra=zebra
+Rhinoceros=gergedan
+Hippopotamus=su aygırı/hipopotam
+Kangaroo=kanguru
+Koala=koala
+Giant panda=panda
+Red panda=kızıl panda/kırmızı panda
+Polar bear=kutup ayısı
+Brown bear=ayı/boz ayı/bozayı
+Wolf=kurt
+Red fox=tilki
+Raccoon=rakun
+Skunk=kokarca
+Hedgehog=kirpi
+Porcupine=oklu kirpi/kirpi
+Squirrel=sincap
+Beaver=kunduz
+Otter=su samuru
+European badger=porsuk
+Sloth=tembel hayvan
+Anteater=karıncayiyen
+Armadillo=armadillo
+Platypus=ornitorenk
+Bat=yarasa
+Camel=deve
+Llama=lama
+Horse=at
+Donkey=eşek
+Cattle=inek/sığır/boğa
+Water buffalo=manda
+Sheep=koyun
+Goat=keçi
+Pig=domuz
+Wild boar=yaban domuzu
+Red deer=geyik
+Moose=mus/geyik
+Rabbit=tavşan
+Hamster=hamster
+Guinea pig=ginepig/kobay/gine domuzu
+Cat=kedi
+Dog=köpek
+Kangal Shepherd Dog=kangal/kangal köpeği/köpek
+Van cat=van kedisi/kedi
+Gorilla=goril
+Chimpanzee=şempanze
+Orangutan=orangutan
+Ring-tailed lemur=lemur
+Meerkat=mirket
+Spotted hyena=sırtlan
+Bald eagle=kartal/kel kartal
+Peregrine falcon=doğan/şahin
+Owl=baykuş
+Parrot=papağan
+Common ostrich=deve kuşu
+Penguin=penguen
+Flamingo=flamingo
+Peafowl=tavus kuşu
+Swan=kuğu
+Duck=ördek
+Goose=kaz
+Chicken=tavuk/horoz
+Turkey (bird)=hindi
+White stork=leylek
+Pelican=pelikan
+Seagull=martı
+Gull=martı
+Crow=karga
+Rock dove=güvercin
+House sparrow=serçe
+Toucan=tukan
+Woodpecker=ağaçkakan
+Hummingbird=sinek kuşu/kolibri/arı kuşu
+Great white shark=köpek balığı/büyük beyaz
+Blue whale=mavi balina/balina
+Orca=katil balina/orka
+Bottlenose dolphin=yunus
+Walrus=mors
+Octopus=ahtapot
+Squid=kalamar
+Jellyfish=denizanası
+Seahorse=denizatı
+Starfish=denizyıldızı
+Crab=yengeç
+Lobster=ıstakoz
+Shrimp=karides
+Clownfish=palyaço balığı
+Pufferfish=balon balığı
+Swordfish=kılıç balığı
+Turtle=kaplumbağa
+Crocodile=timsah
+Chameleon=bukalemun
+Iguana=iguana
+Komodo dragon=komodo ejderi/komodo
+Cobra=kobra/yılan
+Frog=kurbağa
+Salamander=semender
+Snail=salyangoz
+Butterfly=kelebek
+Honey bee=arı/bal arısı
+Ladybird=uğur böceği
+Coccinellidae=uğur böceği
+Dragonfly=yusufçuk
+Grasshopper=çekirge
+Mantis=peygamber devesi
+Ant=karınca
+Spider=örümcek
+Scorpion=akrep
+Mosquito=sivrisinek
+Earthworm=solucan
+#Bayraklar
+Flag of Turkey=Türkiye
+Flag of Azerbaijan=Azerbaycan
+Flag of Germany=Almanya
+Flag of France=Fransa
+Flag of Italy=İtalya
+Flag of Spain=İspanya
+Flag of Portugal=Portekiz
+Flag of the United Kingdom=İngiltere/Birleşik Krallık/Büyük Britanya
+Flag of the United States=Amerika/Amerika Birleşik Devletleri/ABD
+Flag of Canada=Kanada
+Flag of Brazil=Brezilya
+Flag of Argentina=Arjantin
+Flag of Mexico=Meksika
+Flag of Japan=Japonya
+Flag of China=Çin
+Flag of South Korea=Güney Kore/Kore
+Flag of India=Hindistan
+Flag of Greece=Yunanistan
+Flag of Bulgaria=Bulgaristan
+Flag of Romania=Romanya
+Flag of Russia=Rusya
+Flag of Ukraine=Ukrayna
+Flag of Poland=Polonya
+Flag of the Netherlands=Hollanda
+Flag of Belgium=Belçika
+Flag of Switzerland=İsviçre
+Flag of Austria=Avusturya
+Flag of Sweden=İsveç
+Flag of Norway=Norveç
+Flag of Finland=Finlandiya
+Flag of Denmark=Danimarka
+Flag of Iceland=İzlanda
+Flag of Ireland=İrlanda
+Flag of Albania=Arnavutluk
+Flag of Croatia=Hırvatistan
+Flag of Serbia=Sırbistan
+Flag of Bosnia and Herzegovina=Bosna Hersek/Bosna
+Flag of Hungary=Macaristan
+Flag of the Czech Republic=Çekya/Çek Cumhuriyeti
+Flag of Egypt=Mısır
+Flag of Morocco=Fas
+Flag of Algeria=Cezayir
+Flag of Tunisia=Tunus
+Flag of Nigeria=Nijerya
+Flag of South Africa=Güney Afrika
+Flag of Kenya=Kenya
+Flag of Senegal=Senegal
+Flag of Israel=İsrail
+Flag of Palestine=Filistin
+Flag of Saudi Arabia=Suudi Arabistan
+Flag of Qatar=Katar
+Flag of Iran=İran
+Flag of Pakistan=Pakistan
+Flag of Kazakhstan=Kazakistan
+Flag of Uzbekistan=Özbekistan
+Flag of Turkmenistan=Türkmenistan
+Flag of Kyrgyzstan=Kırgızistan
+Flag of Georgia (country)=Gürcistan
+Flag of Australia=Avustralya
+Flag of New Zealand=Yeni Zelanda
+Flag of Cuba=Küba
+Flag of Jamaica=Jamaika
+Flag of Colombia=Kolombiya
+Flag of Uruguay=Uruguay
+Flag of Vietnam=Vietnam
+Flag of Thailand=Tayland
+Flag of Indonesia=Endonezya
+#Eşyalar
+Scissors=makas
+Hammer=çekiç
+Screwdriver=tornavida
+Pliers=pense
+Hand saw=testere
+Ladder=merdiven
+Wheelbarrow=el arabası
+Umbrella=şemsiye
+Clock=saat
+Alarm clock=çalar saat/saat
+Hourglass=kum saati
+Compass=pusula
+Magnifying glass=büyüteç
+Binoculars=dürbün
+Telescope=teleskop
+Microscope=mikroskop
+Glasses=gözlük
+Sunglasses=güneş gözlüğü/gözlük
+Candle=mum
+Flashlight=el feneri/fener
+Incandescent light bulb=ampul
+Vacuum cleaner=elektrikli süpürge/süpürge
+Broom=süpürge
+Clothes iron=ütü
+Washing machine=çamaşır makinesi
+Refrigerator=buzdolabı
+Microwave oven=mikrodalga/mikrodalga fırın
+Toaster=tost makinesi/ekmek kızartma makinesi
+Teapot=çaydanlık/demlik
+Samovar=semaver
+Cezve=cezve
+Frying pan=tava
+Fork=çatal
+Spoon=kaşık
+Knife=bıçak
+Rolling pin=oklava/merdane
+Whisk=çırpıcı/çırpma teli
+Grater=rende
+Mortar and pestle=havan
+Corkscrew=tirbuşon
+Toothbrush=diş fırçası
+Comb=tarak
+Hair dryer=saç kurutma makinesi/fön makinesi/fön
+Safety razor=tıraş makinesi/jilet
+Mirror=ayna
+Chair=sandalye
+Couch=koltuk/kanepe
+Rocking chair=sallanan sandalye
+Bunk bed=ranza
+Pillow=yastık
+Carpet=halı
+Key=anahtar
+Padlock=asma kilit/kilit
+Backpack=sırt çantası/çanta
+Suitcase=bavul/valiz
+Typewriter=daktilo
+Computer keyboard=klavye
+Computer mouse=fare/mouse
+Rotary dial=çevirmeli telefon/telefon
+Camera=fotoğraf makinesi/kamera
+Television set=televizyon
+Gramophone record=plak
+Phonograph=gramofon
+Cassette tape=kaset
+Compact Cassette=kaset
+Calculator=hesap makinesi
+Pencil sharpener=kalemtıraş
+Stapler=zımba
+Paper clip=ataş
+Globe=küre/dünya küresi
+Abacus=abaküs
+Stethoscope=stetoskop
+Syringe=şırınga/iğne
+Wheelchair=tekerlekli sandalye
+Fire extinguisher=yangın söndürücü/yangın tüpü
+Anchor=çapa/çıpa
+Rope=halat/ip
+Balloon=balon
+Kite=uçurtma
+Rubik's Cube=rubik küpü/zeka küpü/küp
+Dice=zar
+Domino (game)=domino
+Chess=satranç
+Backgammon=tavla
+Playing card=iskambil/oyun kartı/kart
+Matryoshka doll=matruşka
+Teddy bear=oyuncak ayı/ayıcık
+Lego=lego
+Nazar (amulet)=nazar boncuğu
+Hookah=nargile
+Prayer beads=tespih
+#Müzik aletleri
+Guitar=gitar
+Electric guitar=elektro gitar/gitar
+Violin=keman
+Cello=çello/viyolonsel
+Piano=piyano
+Accordion=akordeon
+Harp=arp
+Saxophone=saksafon
+Trumpet=trompet
+Trombone=trombon
+Flute=flüt/yan flüt
+Clarinet=klarnet
+Harmonica=mızıka/armonika
+Drum kit=bateri/davul
+Tambourine=tef
+Xylophone=ksilofon
+Bagpipes=gayda
+Bağlama=bağlama/saz
+Oud=ud
+Qanun (instrument)=kanun
+Ney=ney
+Darbuka=darbuka
+Goblet drum=darbuka
+Zurna=zurna
+Kemenche=kemençe
+Triangle (musical instrument)=üçgen/çelik üçgen
+Castanets=kastanyet
+Maraca=marakas
+Banjo=banjo
+#Araçlar
+Bicycle=bisiklet
+Motorcycle=motosiklet/motor
+Scooter (motorcycle)=skuter/motosiklet
+Motorized scooter=elektrikli scooter/scooter/skuter
+Bus=otobüs
+Double-decker bus=çift katlı otobüs/otobüs
+Tram=tramvay
+Istanbul nostalgic tramways=nostaljik tramvay/tramvay
+High-speed rail=hızlı tren/tren
+Steam locomotive=buharlı tren/tren/lokomotif
+Rapid transit=metro
+Truck=kamyon
+Garbage truck=çöp kamyonu/çöp arabası
+Tow truck=çekici
+Fire engine=itfaiye/itfaiye arabası/itfaiye aracı
+Ambulance=ambulans
+Taxicab=taksi
+Tractor=traktör
+Combine harvester=biçerdöver
+Excavator=kepçe/ekskavatör
+Bulldozer=buldozer/dozer
+Crane (machine)=vinç
+Forklift=forklift
+Concrete mixer=beton mikseri/mikser
+Tank=tank
+Helicopter=helikopter
+Airliner=uçak/yolcu uçağı
+Fighter aircraft=savaş uçağı/uçak/jet
+Hot air balloon=sıcak hava balonu/balon
+Airship=zeplin
+Paragliding=yamaç paraşütü/paraşüt
+Space Shuttle=uzay mekiği/mekik
+Submarine=denizaltı
+Cruise ship=yolcu gemisi/gemi/kruvaziyer
+Container ship=konteyner gemisi/gemi/yük gemisi
+Sailboat=yelkenli
+Ferry=vapur/feribot
+Gondola=gondol
+Kayak=kano/kayık
+Hovercraft=hoverkraft
+Cable car=teleferik
+Gondola lift=teleferik
+Snowmobile=kar motosikleti/kar motoru
+Sled=kızak
+Carriage=fayton/at arabası
+Formula One car=formula 1/formula 1 arabası/yarış arabası
+Go-kart=go kart/karting
+Auto rickshaw=tuktuk/çekçek/rikşa
+Skateboard=kaykay
+Limousine=limuzin
+Volkswagen Beetle=vosvos/kaplumbağa/vosvagen
+#Spor
+Basketball (ball)=basketbol topu/basketbol
+Volleyball (ball)=voleybol topu/voleybol
+Tennis ball=tenis topu
+Golf ball=golf topu/golf
+Rugby ball=ragbi topu/ragbi/rugby
+Bowling pin=bowling labutu/labut/bowling
+Shuttlecock=badminton topu/badminton
+Billiard ball=bilardo topu/bilardo
+Table tennis=masa tenisi/pinpon
+Archery=okçuluk
+Fencing=eskrim
+Surfing=sörf
+Skiing=kayak
+Snowboarding=snowboard
+Ice skating=buz pateni
+Ice hockey=buz hokeyi/hokey
+Rock climbing=kaya tırmanışı/tırmanış/dağcılık
+Oil wrestling=yağlı güreş/güreş
+Sumo=sumo/sumo güreşi
+Boxing glove=boks eldiveni
+Boxing=boks
+Gymnastics=jimnastik
+Pole vault=sırıkla atlama/sırıkla yüksek atlama
+Weightlifting=halter
+Dumbbell=dambıl
+Trampoline=trambolin
+Darts=dart
+Water polo=su topu
+Rowing (sport)=kürek
+Scuba diving=dalış/tüplü dalış
+Parachuting=paraşüt/paraşütle atlama
+FIFA World Cup Trophy=dünya kupası/kupa
+Whistle=düdük
+#Doğa ve uzay
+Sunflower=ayçiçeği/günebakan
+Rose=gül
+Tulip=lale
+Bellis perennis=papatya
+Lavandula=lavanta
+Orchid=orkide
+Papaver rhoeas=gelincik
+Water lily=nilüfer
+Nymphaeaceae=nilüfer
+Narcissus (plant)=nergis
+Cactus=kaktüs
+Aloe vera=aloe vera/sarısabır
+Bamboo=bambu
+Bonsai=bonsai
+Venus flytrap=sinekkapan/sinek kapan
+Four-leaf clover=dört yapraklı yonca/yonca
+Taraxacum=karahindiba
+Pine=çam/çam ağacı
+Conifer cone=kozalak
+Acorn=meşe palamudu/palamut
+Amanita muscaria=mantar/sinek mantarı/zehirli mantar
+Rainbow=gökkuşağı
+Lightning=şimşek/yıldırım
+Tornado=hortum/kasırga
+Volcano=yanardağ/volkan
+Waterfall=şelale
+Niagara Falls=niagara şelalesi/niagara/şelale
+Glacier=buzul
+Iceberg=buzdağı/buz dağı
+Desert=çöl
+Cave=mağara
+Aurora=kuzey ışıkları/aurora
+Snowflake=kar tanesi
+Pamukkale=pamukkale
+Cappadocia=kapadokya/peri bacaları
+Mount Ararat=ağrı dağı/ağrı
+Mount Fuji=fuji dağı/fuji
+Mount Everest=everest
+Matterhorn=matterhorn
+Grand Canyon=büyük kanyon/kanyon
+Moon=ay
+Earth=dünya
+Sun=güneş
+Mars=mars
+Saturn=satürn
+Jupiter=jüpiter
+Neptune=neptün
+Milky Way=samanyolu/galaksi
+Solar eclipse=güneş tutulması/tutulma
+Comet=kuyruklu yıldız
+International Space Station=uluslararası uzay istasyonu/uzay istasyonu
+Astronaut=astronot
+#Kıyafet ve takı
+Fez (hat)=fes
+Fedora=fötr şapka/şapka
+Cowboy hat=kovboy şapkası/şapka
+Baseball cap=şapka/kep
+Beret=bere
+Bow tie=papyon
+Necktie=kravat
+High-heeled shoe=topuklu ayakkabı/ayakkabı
+Sneakers=spor ayakkabı/ayakkabı
+Flip-flops=parmak arası terlik/terlik
+Clog=takunya/terlik
+Jeans=kot pantolon/kot/pantolon
+Kilt=kilt/iskoç eteği/etek
+Kimono=kimono
+Wedding dress=gelinlik
+Glove=eldiven
+Sock=çorap
+Scarf=atkı
+Diamond ring=yüzük/pırlanta yüzük
+Wedding ring=alyans/yüzük
+Crown=taç
+Earring=küpe
+Necklace=kolye
+Watch=kol saati/saat
+Belt (clothing)=kemer`;
 const BANK_TXT = `#Hayvanlar
 Uzun boynuyla ağaçların tepesindeki yaprakları yer, karada yaşayan en uzun boylu hayvandır=zürafa
 Karada yaşayan en büyük hayvandır, uzun bir hortumu vardır=fil/afrika fili
@@ -949,6 +1664,49 @@ const SDK = window.BV_SDK || null;   // sitenin ortak köprüsü; yoksa oyun yin
 /* ============ Soru havuzu ============ */
 const BANK = []; { let c = ""; BANK_TXT.split("\n").forEach(l => { if (l[0] === "#") c = l.slice(1); else if (l) { const k = l.lastIndexOf("="); BANK.push({ c, q: l.slice(0, k), a: l.slice(k + 1).split("/") }); } }); }
 const CATS = [...new Set(BANK.map(q => q.c))];
+const PBANK = []; { let c = ""; PHOTO_TXT.split("\n").forEach(l => { if (l[0] === "#") c = l.slice(1); else if (l) { const k = l.lastIndexOf("="); PBANK.push({ c, q: "", w: l.slice(0, k), a: l.slice(k + 1).split("/") }); } }); }
+const PCATS = [...new Set(PBANK.map(q => q.c))];
+
+/* ============ Fotoğraflar (Wikipedia, yalnız özgür lisanslı görseller) ============ */
+const Pics = (() => {
+  const got = new Map();                                                   // "en:Başlık" -> {u,f} | null
+  const okUrl = u => { try { const x = new URL(u); return x.protocol === "https:" && x.hostname === "upload.wikimedia.org" ? x.href : ""; } catch (e) { return ""; } };
+  async function ask(lang, titles) {
+    const u = `https://${lang}.wikipedia.org/w/api.php?` + new URLSearchParams({ action: "query", format: "json", formatversion: "2", origin: "*", redirects: "1", prop: "pageimages", piprop: "thumbnail|name", pithumbsize: "500", pilimit: "50", pilicense: "free", titles: titles.join("|") });
+    const ab = new AbortController(), to = setTimeout(() => ab.abort(), 9000);
+    try {
+      const r = await fetch(u, { signal: ab.signal }); if (!r.ok) throw new Error("http " + r.status);
+      const q = (await r.json()).query || {}, go = {}, pg = {};
+      [...(q.normalized || []), ...(q.redirects || [])].forEach(x => go[x.from] = x.to);
+      (q.pages || []).forEach(p => pg[p.title] = p);
+      titles.forEach(t => { let k = t, n = 0; while (go[k] && n++ < 4) k = go[k]; const p = pg[k], src = p && p.thumbnail && okUrl(p.thumbnail.source); got.set(lang + ":" + t, src ? { u: src, f: String(p.pageimage || "") } : null); });
+    } finally { clearTimeout(to); }
+  }
+  async function many(lang, titles) {
+    const l = [...new Set(titles)].filter(t => !got.has(lang + ":" + t)), jobs = []; for (let i = 0; i < l.length; i += 50) jobs.push(ask(lang, l.slice(i, i + 50)));
+    const rs = await Promise.allSettled(jobs); return rs.every(r => r.status === "fulfilled");
+  }
+  const get = (lang, t) => got.get(lang + ":" + t) || null;
+  /* Sorulara fotoğraf bağla; fotoğrafı olmayanı ele */
+  async function bank(list) { await many("en", list.map(q => q.w)); return list.map(q => { const p = get("en", q.w); return p && { ...q, img: p.u, f: p.f }; }).filter(Boolean); }
+  /* Oda sahibinin yazdığı isimler: önce Türkçe, yoksa İngilizce Wikipedia */
+  async function own(list) {
+    const ok = await many("tr", list.map(q => q.w)), miss = list.filter(q => !get("tr", q.w)).map(q => q.w);
+    const ok2 = miss.length ? await many("en", miss) : true;
+    const out = list.map(q => { const p = get("tr", q.w) || get("en", q.w); return p && { ...q, img: p.u, f: p.f }; }).filter(Boolean);
+    return { out, ok: ok && ok2, miss: list.filter(q => !get("tr", q.w) && !get("en", q.w)).map(q => q.w) };
+  }
+  const PLACE = /^(kulesi|camii|cami|köprüsü|sarayı|kalesi|stadyumu|stadı|gölü|dağı|müzesi|meydanı|heykeli|adası|şelalesi|nehri|topu|filmi|dizisi|kupası|takımı|kulübü)$/;
+  function parse(txt) {
+    return String(txt || "").split("\n").map(l => l.trim()).filter(Boolean).slice(0, 300).map(l => {
+      const k = l.indexOf("="), w = (k < 0 ? l : l.slice(0, k)).replace(/[|#<>\[\]{}]/g, "").trim().slice(0, 80); if (!w) return null;
+      let a = k < 0 ? [] : l.slice(k + 1).split("/").map(x => x.trim().slice(0, 40)).filter(Boolean);
+      if (!a.length) { const n = w.replace(/\s*\(.*?\)\s*/g, " ").trim(), ws = n.split(/\s+/), son = ws[ws.length - 1]; a = [n]; if (ws.length > 1 && son.length > 2 && !PLACE.test(son.toLocaleLowerCase("tr"))) a.push(son); }
+      return { c: "Bizim liste", q: "", w, a };
+    }).filter(Boolean);
+  }
+  return { bank, own, parse, okUrl };
+})();
 
 /* ============ Sesler ============ */
 const Snd = (() => {
@@ -979,7 +1737,7 @@ const push = () => { const v = view(); if (local) { localView = v; onState(); } 
 /* ============================================================
  *  EV SAHİBİ: bütün doğru durum burada
  * ============================================================ */
-const DEF = { mode: "1v1", team: 1, fmt: "kap", tot: 9, qsec: 15, clk: 45, par: 0, lvl: 2, own: "off", cats: CATS.slice() };
+const DEF = { mode: "1v1", team: 1, fmt: "duel", src: "foto", pcats: PCATS.slice(), pown: "off", tot: 9, qsec: 15, clk: 45, par: 0, lvl: 2, own: "off", cats: CATS.slice() };
 let G = null, uid = 1;
 const BOTN = ["Bot Nuri","Bot Şaziye","Bot Rıza","Bot Müjgan","Bot Kazım","Bot Perihan","Bot Selami","Bot Nermin","Bot Cevat","Bot Hacer","Bot Tufan","Bot Zehra","Bot İdris","Bot Leman","Bot Fikri","Bot Suna"];
 const isBot = id => id.startsWith("bot_"), isLoc = id => id.startsWith("loc_");
@@ -987,7 +1745,8 @@ const mkBot = used => ({ id: "bot_" + (uid++), n: BOTN.find(n => !used.includes(
 function newG() {
   let cfg = { ...DEF }; try { cfg = { ...DEF, ...JSON.parse(store("dl_cfg") || "{}") }; } catch (e) {}
   cfg.cats = (Array.isArray(cfg.cats) ? cfg.cats : []).filter(c => CATS.includes(c)); if (!cfg.cats.length) cfg.cats = CATS.slice();
-  return { ph: "lobby", cfg, seats: [], seen: {}, off: {}, tok: {}, ents: [], cup: null, league: null, fin: null, live: [], auto: 0, champ: null, second: null, deck: [], own: Core.parsePool(store("dl_pool")).out };
+  cfg.pcats = (Array.isArray(cfg.pcats) ? cfg.pcats : []).filter(c => PCATS.includes(c)); if (!cfg.pcats.length) cfg.pcats = PCATS.slice();
+  return { ph: "lobby", cfg, seats: [], seen: {}, off: {}, tok: {}, ents: [], cup: null, league: null, fin: null, live: [], auto: 0, champ: null, second: null, deck: [], own: Core.parsePool(store("dl_pool")).out, pown: Pics.parse(store("dl_ppool")), pb: [], busy: false, nq: null };
 }
 const size = () => G.cfg.mode === "2v2" ? 2 : G.cfg.mode === "1v1" ? 1 : G.cfg.team;
 function entNeed() {
@@ -1013,16 +1772,34 @@ function syncSeats() {
   }
 }
 function pool() {
+  if (G.cfg.src === "foto") return G.pb;
   const base = BANK.filter(q => G.cfg.cats.includes(q.c)), o = G.own;
   return G.cfg.own === "off" || !o.length ? base : G.cfg.own === "only" ? o : base.concat(o);
 }
-function draw() { if (!G.deck.length) G.deck = Core.shuffle(pool()); return G.deck.pop(); }
+function draw() { const one = () => { if (!G.deck.length) G.deck = Core.shuffle(pool()); return G.deck.pop(); }, q = G.nq || one(); G.nq = G.cfg.src === "foto" ? one() : null; return q; }
+/* Seçilen kategorilerden karışık bir deste hazırla; fotoğraf adresleri başlamadan alınır */
+async function loadPhotos() {
+  const c = G.cfg, own = c.pown !== "off" && G.pown.length ? (await Pics.own(G.pown)).out : [];
+  const base = c.pown === "only" && own.length ? [] : await Pics.bank(Core.shuffle(PBANK.filter(q => c.pcats.includes(q.c))).slice(0, 200));
+  return base.concat(own);
+}
+async function begin() {
+  const g = G; if (!g || g.busy) return;
+  if (g.cfg.src === "foto") {
+    g.busy = true; push(); let pb = []; try { pb = await loadPhotos(); } catch (e) {}
+    if (G !== g) return; g.busy = false;
+    if (g.ph !== "lobby") return;
+    if (pb.length < 8) { push(); return toast(pb.length ? "Yeterli fotoğraf bulunamadı. Başka kategori de seç." : "Fotoğraflar gelmedi. İnterneti kontrol edip tekrar dene."); }
+    g.pb = pb;
+  }
+  startComp();
+}
 
 function startComp() {
   const z = size(), n = entNeed(), seats = G.seats.slice(0, n * z);
   while (seats.length < n * z) { const b = mkBot(G.seats.concat(seats).map(s => s.n)); seats.push(b); G.seats.push(b); }
   G.ents = []; for (let i = 0; i < n; i++) { const mem = seats.slice(i * z, i * z + z).map(s => ({ ...s })); G.ents.push({ mem, n: mem.map(m => m.n).join(" & ") }); }
-  Core.setVocab(BANK.concat(G.own).flatMap(q => q.a)); G.deck = [];
+  Core.setVocab((G.cfg.src === "foto" ? G.pb : BANK.concat(G.own)).flatMap(q => q.a)); G.deck = []; G.nq = null;
   G.live = []; G.cup = G.league = G.fin = null; G.champ = G.second = null;
   G.fmt = G.cfg.fmt === "duel" || (local && G.ents.flatMap(e => e.mem).filter(m => isLoc(m.id)).length > 1) ? "duel" : "kap";
   if (G.cfg.mode === "cup") G.cup = [Core.cupFirst(n)]; else if (G.cfg.mode === "league") G.league = Core.roundRobin(n); else G.fin = { a: 0, b: 1, s: null, w: null, done: false };
@@ -1089,9 +1866,9 @@ function planBots(m) {
   });
   m.plan.sort((x, y) => x.at - y.at);
 }
-function wrongWord(q) { const c = BANK.filter(x => x.c === q.c && !x.a.some(y => q.a.includes(y))), l = c.length ? c : BANK.filter(x => !q.a.includes(x.a[0])); return l[Math.floor(Math.random() * l.length)].a[0]; }
+function wrongWord(q) { const B = q.img ? G.pb : BANK, c = B.filter(x => x.c === q.c && !x.a.some(y => q.a.includes(y))), l = c.length ? c : B.filter(x => !q.a.includes(x.a[0])); return l[Math.floor(Math.random() * l.length)].a[0]; }
 function reveal(m, s, who, pass) {
-  m.rev = { ans: m.q.a[0], s, who: who || "", pass: !!pass }; m.ph = "rev"; m.plan = []; m.t = m.fmt === "kap" ? 2400 : s === null ? 1500 : 1100;
+  m.rev = { ans: m.q.a[0], img: m.q.img || "", f: m.q.f || "", s, who: who || "", pass: !!pass }; m.ph = "rev"; m.plan = []; m.t = m.fmt === "kap" ? 2400 : s === null ? 1500 : 1100;
   if (s !== null) m.score[s]++; push();
 }
 function doPass(m, s, who) {
@@ -1122,7 +1899,7 @@ function tick() {
         else { const ok = p.k === "ok"; evt("heard", { m: m.id, s: p.s, n: p.n, t: ok ? m.q.a[0] : wrongWord(m.q), ok: ok ? 1 : 0 }); if (ok) reveal(m, p.s, p.n); }
       }
       if (m.ph !== "q") continue;
-      if (!m.hint && m.el > (m.fmt === "kap" ? G.cfg.qsec * 500 : 6000)) { m.hint = true; push(); }
+      if (!m.hint && !m.q.img && m.el > (m.fmt === "kap" ? G.cfg.qsec * 500 : 6000)) { m.hint = true; push(); }
       if (m.fmt === "kap" && m.t <= 0) reveal(m, null);
     }
     else if (m.ph === "rev") { if (m.t <= 0) { if (m.fmt === "duel" && m.rev.s !== null) m.turn = 1 - m.turn; nextQ(m); } }
@@ -1148,9 +1925,13 @@ function onAct(peer, a) {
   if (a.t === "_join") { delete G.off[peer]; syncSeats(); return push(); }
   if (a.t === "hb") { G.seen[peer] = Date.now(); if (G.off[peer] && Net.players().some(p => p.peer === peer)) { delete G.off[peer]; push(); } return; }
   if (a.t === "_leave") { G.off[peer] = Date.now(); syncSeats(); return push(); }
-  if (a.t !== "say" && a.t !== "pass") return;
+  if (a.t !== "say" && a.t !== "pass" && a.t !== "img") return;
   const m = G.live.find(x => x.id === a.m); if (!m || m.ph !== "q" || m.qn !== a.q) return;
   const s = sideFor(m, peer); if (s < 0 || (m.fmt === "duel" && s !== m.turn)) return;
+  if (a.t === "img") {                                                       // fotoğraf açılmadı: ceza yok, soru değişir
+    if (!m.q.img || (m.bad = (m.bad || 0) + 1) > 4) return; if (m.fmt === "duel") m.clk[m.turn] = Math.min(G.cfg.clk * 1000, m.clk[m.turn] + m.el);
+    m.q = draw(); m.qn++; m.el = 0; if (m.fmt === "kap") { m.tot++; m.t = G.cfg.qsec * 1000; } m.pass = [false, false]; planBots(m); return push();
+  }
   const who = local ? ent(m, s).n : ent(m, s).mem.find(x => x.id === peer).n, say = (t, ok) => evt("heard", { m: m.id, s, n: who, t, ok });
   if (a.t === "pass") { say("Pas", 0); return doPass(m, s, who); }
   const alts = (Array.isArray(a.alts) ? a.alts : []).slice(0, 10).map(x => String(x).slice(-160)), shown = String(a.show || alts[0] || "").slice(-60);
@@ -1161,8 +1942,8 @@ function onAct(peer, a) {
 /* Herkese giden görünüm: cevap ancak soru kapanınca eklenir */
 function view() {
   const c = r => r.map(m => ({ a: m.a, b: m.b, s: m.s && m.s.slice(), w: m.w, d: m.done }));
-  return { ph: G.ph, cfg: { ...G.cfg, cats: G.cfg.cats.slice() }, ownN: G.own.length, seats: G.seats.map(s => ({ ...s })), need: entNeed(), z: size(), ents: G.ents.map(e => ({ n: e.n, ids: e.mem.map(m => m.id) })), fmt: G.fmt, cup: G.cup && G.cup.map(c), league: G.league && G.league.map(c), table: G.league && Core.table(G.ents.length, G.league), fin: G.fin && c([G.fin])[0], nb: G.ph === "board" ? nextBatch().map(m => [m.a, m.b]) : [], auto: G.auto, champ: G.champ, second: G.second, last: G.last || null,
-    live: G.live.map(m => ({ id: m.id, a: m.a, b: m.b, ko: m.ko, fmt: m.fmt, ph: m.ph, t: m.t, qn: m.qn, tot: m.tot, score: m.score.slice(), clk: m.clk.slice(), turn: m.turn, gold: m.gold, pass: m.pass.slice(), win: m.win, note: m.note, rs: m.ph === "end" ? m.ref.s.slice() : null, cat: m.q ? m.q.c : "", clue: m.q ? m.q.q : "", mask: m.q && m.hint ? Core.mask(m.q.a[0], true) : "", rev: m.rev && { ...m.rev } })) };
+  return { ph: G.ph, busy: G.busy, pre: G.nq && G.nq.img || "", cfg: { ...G.cfg, cats: G.cfg.cats.slice(), pcats: G.cfg.pcats.slice() }, ownN: G.own.length, pownN: G.pown.length, seats: G.seats.map(s => ({ ...s })), need: entNeed(), z: size(), ents: G.ents.map(e => ({ n: e.n, ids: e.mem.map(m => m.id) })), fmt: G.fmt, cup: G.cup && G.cup.map(c), league: G.league && G.league.map(c), table: G.league && Core.table(G.ents.length, G.league), fin: G.fin && c([G.fin])[0], nb: G.ph === "board" ? nextBatch().map(m => [m.a, m.b]) : [], auto: G.auto, champ: G.champ, second: G.second, last: G.last || null,
+    live: G.live.map(m => ({ id: m.id, a: m.a, b: m.b, ko: m.ko, fmt: m.fmt, ph: m.ph, t: m.t, qn: m.qn, tot: m.tot, score: m.score.slice(), clk: m.clk.slice(), turn: m.turn, gold: m.gold, pass: m.pass.slice(), win: m.win, note: m.note, rs: m.ph === "end" ? m.ref.s.slice() : null, cat: m.q ? m.q.c : "", clue: m.q ? m.q.q : "", img: m.q && m.q.img || "", mask: m.q && m.hint ? Core.mask(m.q.a[0], true) : "", rev: m.rev && { ...m.rev } })) };
 }
 
 /* ============================================================
@@ -1214,14 +1995,17 @@ function rRoom() {
   if (V.seats.length > slots) { s += `<h3>İzleyiciler</h3><div class="ent">`; for (let i = slots; i < V.seats.length; i++) s += seat(i); s += "</div>"; }
   setH($("seats"), s);
   $("seatTip").textContent = (z > 1 ? "Aynı kutudakiler takım arkadaşı. " : "") + (h ? "Yer değiştirmek için iki isme sırayla dokun." : "Eşleşmeleri ev sahibi ayarlıyor.");
-  show($("seatCtl"), h); show($("locAdd"), local); show($("bStart"), h); $("waitTx").textContent = h ? (local ? "" : "Ev sahibi sensin: oyun bitene kadar bu sayfa açık kalsın.") : "Ev sahibinin başlatması bekleniyor…";
+  show($("seatCtl"), h); show($("locAdd"), local); show($("bStart"), h); $("bStart").disabled = !!V.busy; $("bStart").textContent = V.busy ? "Fotoğraflar hazırlanıyor…" : "Başlat"; $("waitTx").textContent = h ? (local ? "" : "Ev sahibi sensin: oyun bitene kadar bu sayfa açık kalsın.") : "Ev sahibinin başlatması bekleniyor…";
   const multi = c.mode === "cup" || c.mode === "league", forced = local && V.seats.slice(0, slots).filter(p => isLoc(p.id)).length > 1, fmt = forced ? "duel" : c.fmt;
   let o = `<h3>Oyun modu</h3><div class="modes">${Object.entries(MODES).map(([k, [t, d]]) => `<button class="mode ${c.mode === k ? "on" : ""}" data-k="mode" data-v="${k}" aria-pressed="${c.mode === k}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`;
   if (multi) o += `<h3>Kim yarışıyor?</h3>${seg("team", c.team, [[1, "Tek tek"], [2, "İkili takımlar"]])}` + (local ? "" : `<h3>Maç düzeni</h3>${seg("par", c.par, [[0, "Sırayla, herkes izler"], [1, "Aynı anda"]])}`);
   o += `<h3>Maç tipi</h3>` + (forced ? `<p class="sm">Saatli düello. <span class="mut">Tek mikrofonda kimin konuştuğu ayırt edilemediği için sırayla oynanır.</span></p>` : seg("fmt", c.fmt, [["kap", "İlk bilen alır"], ["duel", "Saatli düello"]]) + `<p class="mut sm" style="margin-top:6px">${fmt === "kap" ? "Soru iki tarafa aynı anda gelir, ilk doğru söyleyen puanı alır." : "Sırası gelenin saati işler. Bilince sıra geçer, saati biten kaybeder."}</p>`);
   o += fmt === "kap" ? `<h3>Soru sayısı</h3>${seg("tot", c.tot, [[5, 5], [9, 9], [13, 13], [17, 17]])}<h3>Soru süresi</h3>${seg("qsec", c.qsec, [[10, "10 sn"], [15, "15 sn"], [20, "20 sn"], [30, "30 sn"]])}` : `<h3>Kişisel saat</h3>${seg("clk", c.clk, [[30, "30 sn"], [45, "45 sn"], [60, "60 sn"], [90, "90 sn"]])}`;
-  o += `<h3>Bot zorluğu</h3>${seg("lvl", c.lvl, [[1, "Kolay"], [2, "Orta"], [3, "Zor"]])}<h3>Kategoriler</h3><div class="chips">${CATS.map(k => `<button class="chip ${c.cats.includes(k) ? "on" : ""}" data-cat="${esc(k)}" aria-pressed="${c.cats.includes(k)}">${esc(k)}</button>`).join("")}</div>`;
-  o += `<h3>Kendi sorularınız${V.ownN ? ` (${+V.ownN})` : ""}</h3>` + (V.ownN ? seg("own", c.own, [["off", "Kapalı"], ["mix", "Karışık"], ["only", "Sadece bizim"]]) : "") + (h ? `<button class="btn s w" data-own="1" style="margin-top:8px">${V.ownN ? "Soruları düzenle" : "Soru ekle"}</button>` : V.ownN ? "" : `<p class="mut sm">Eklenmemiş.</p>`);
+  o = `<h3>Soru türü</h3>${seg("src", c.src, [["foto", "Fotoğraf"], ["yazi", "Yazılı ipucu"]])}<p class="mut sm" style="margin-top:6px">${c.src === "foto" ? "Ekrana gerçek bir fotoğraf gelir, ne olduğunu söylersin." : "Ekrana yazılı bir ipucu gelir."}</p>` + o;
+  const foto = c.src === "foto", CL = foto ? PCATS : CATS, CO = foto ? c.pcats : c.cats;
+  o += `<h3>Bot zorluğu</h3>${seg("lvl", c.lvl, [[1, "Kolay"], [2, "Orta"], [3, "Zor"]])}<h3>Kategoriler</h3><div class="chips">${CL.map(k => `<button class="chip ${CO.includes(k) ? "on" : ""}" data-cat="${esc(k)}" aria-pressed="${CO.includes(k)}">${esc(k)}</button>`).join("")}</div>`;
+  if (foto) o += `<h3>Kendi fotoğraf listeniz${V.pownN ? ` (${+V.pownN})` : ""}</h3><p class="mut sm" style="margin-bottom:8px">Ünlü, futbolcu, dizi oyuncusu, şehir… İsimleri yaz, fotoğraflarını oyun bulsun.</p>` + (V.pownN ? seg("pown", c.pown, [["off", "Kapalı"], ["mix", "Karışık"], ["only", "Sadece bizim"]]) : "") + (h ? `<button class="btn s w" data-pown="1" style="margin-top:8px">${V.pownN ? "Listeyi düzenle" : "İsim ekle"}</button>` : V.pownN ? "" : `<p class="mut sm">Eklenmemiş.</p>`);
+  else o += `<h3>Kendi sorularınız${V.ownN ? ` (${+V.ownN})` : ""}</h3>` + (V.ownN ? seg("own", c.own, [["off", "Kapalı"], ["mix", "Karışık"], ["only", "Sadece bizim"]]) : "") + (h ? `<button class="btn s w" data-own="1" style="margin-top:8px">${V.ownN ? "Soruları düzenle" : "Soru ekle"}</button>` : V.ownN ? "" : `<p class="mut sm">Eklenmemiş.</p>`);
   setH($("setBox"), h ? o : o.replace(/<button /g, "<button disabled "));
 }
 const en = i => i == null ? "?" : esc(V.ents[i].n);
@@ -1244,7 +2028,7 @@ function rBoard() {
   setH($("bdNext"), `<div class="nx"><span>${isFinal() ? "Büyük final" : V.nb.length > 1 ? "Sıradaki maçlar" : "Sıradaki maç"}</span>${V.nb.map(x => `<p>${en(x[0])} – ${en(x[1])}</p>`).join("")}<div class="sm" style="margin-top:6px"><span id="bdT"></span> saniye sonra başlıyor</div>${isHost() ? `<button class="btn w" data-go="1">Hemen başlat</button>` : ""}</div>`);
   setH($("bdMain"), boards());
 }
-let pk = "", pmId = null;
+let pk = "", pmId = null, preU = "", preI = null;
 function rMatch() {
   const m = curMatch(); if (!m) return; const side = mySide(m), pl = playing(m), duel = m.fmt === "duel", N = [en(m.a), en(m.b)], hot = local && duel && myEnts().filter(i => i === m.a || i === m.b).length > 1;
   const key = m.id + "/" + m.qn + "/" + m.ph;
@@ -1259,13 +2043,17 @@ function rMatch() {
   const sd = s => { const on = duel && m.ph === "q" && m.turn === s; return `<div class="sd ${s ? "r" : ""} ${on ? "act" : ""} ${duel && m.ph === "q" && !on ? "dim" : ""} ${pop === s ? "pop" : ""}" style="--c:var(--${s ? "b" : "a"})"><div class="nm">${N[s]}</div><div class="sc" ${duel ? `data-clk="${s}"` : ""}>${duel ? Math.ceil(m.clk[s] / 1000) : m.score[s]}</div></div>`; };
   setH($("mSb"), sd(0) + `<div class="mid">${m.ph === "intro" ? "<b>–</b>" : m.gold ? "<b>Altın</b>soru" : duel ? `<b>${m.qn}.</b>soru` : `<b>${Math.min(m.qn, m.tot)}/${m.tot}</b>soru`}</div>` + sd(1));
   $("mTb").parentNode.style.visibility = m.ph === "q" ? "visible" : "hidden";
-  let h = "";
+  let h = ""; if (V.pre && V.pre !== preU) { preU = V.pre; const u = Pics.okUrl(V.pre); if (u) { preI = new Image(); preI.src = u; } }
+  const ph = u => { u = Pics.okUrl(u); return u ? `<div class="ph"><img class="bg" src="${esc(u)}" alt="" aria-hidden="true"><img class="fg" src="${esc(u)}" alt="Bu fotoğrafta ne ya da kim var?" draggable="false"></div>` : ""; };
   if (m.ph === "intro") h = `<div class="vs"><span style="color:var(--a)">${N[0]}</span><span class="n3" id="mCd">3</span><span style="color:var(--b)">${N[1]}</span><small>${isFinal() ? "Büyük final" : duel ? "Saatli düello" : "İlk bilen alır"}</small></div>`;
+  else if (m.ph === "q" && m.img) h = `<div class="pf in ${duel ? (m.turn ? "tb1" : "ta1") : ""}">${ph(m.img)}${duel ? `<span class="tag">${hot || !pl || side !== m.turn ? `Söz ${N[m.turn]} tarafında` : "Sıra sende"}</span>` : ""}</div>`;
+  else if (m.ph === "rev" && m.rev.img) h = `<div class="pf ${m.rev.s === null ? "no" : "ok"}">${ph(m.rev.img)}<div class="rv"><span>${m.rev.s === null ? (m.rev.pass ? `${esc(m.rev.who)} pas geçti (−3 sn)` : "Kimse bilemedi") : `${esc(m.rev.who)} bildi`}</span><b>${esc(m.rev.ans)}</b></div>${m.rev.f ? `<a class="cr" target="_blank" rel="noopener noreferrer" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(m.rev.f)}">Fotoğraf: Wikimedia</a>` : ""}</div>`;
   else if (m.ph === "q") { const turn = !duel ? "" : (hot || !pl || side !== m.turn ? `Söz ${N[m.turn]} tarafında` : "Sıra sende") + " · "; h = `<div class="bub"><div class="cat">${turn}${esc(m.cat)}</div><div class="clue">${esc(m.clue)}</div><div class="mask">${[...m.mask].map(c => c === " " ? '<i class="sp"></i>' : `<i>${c === "_" ? "" : esc(c)}</i>`).join("")}</div></div>`; }
   else if (m.ph === "rev") h = `<div class="bub ${m.rev.s === null ? "n" : "g"}"><div class="cat">${m.rev.s === null ? (m.rev.pass ? `${esc(m.rev.who)} pas geçti (−3 sn)` : "Kimse bilemedi") : `${esc(m.rev.who)} bildi`}</div><div class="ans">${esc(m.rev.ans)}</div></div>`;
   else h = `<div class="vs"><span style="color:var(--${m.win === 1 ? "b" : "a"})">${m.win === -1 ? "Berabere" : N[m.win] + " kazandı"}</span><small>${duel ? (m.win === -1 ? "" : `Kalan süre ${m.rs[m.win]} sn`) : m.rs.join(" – ")}${m.gold ? " · altın soruyla" : ""}</small><small>${esc(m.note)}</small></div>`;
   // Aynı sorunun ipucu açılırken balonu yeniden zıplatma
   const mk = $("mMain").querySelector(".mask"); if (m.ph === "q" && $("mMain")._q === key && mk) { const t = document.createElement("div"); t.innerHTML = h; const nk = t.querySelector(".mask").innerHTML; if (mk.innerHTML !== nk) mk.innerHTML = nk; $("mMain")._h = h; } else setH($("mMain"), h);
+  const fg = m.ph === "q" && $("mMain").querySelector(".fg"); if (fg && !fg.onerror) fg.onerror = () => { const x = canSay(); if (x && x.id === m.id && x.qn === m.qn) act({ t: "img", m: m.id, q: m.qn }); };
   $("mMain")._q = key;
   const pq = m.ph === "q" || m.ph === "rev"; show($("mPlay"), pl && m.ph !== "end"); show($("rib"), pq && pl); show($("mHeard"), pq);
   const passed = !duel && side >= 0 && m.pass[side]; $("bPas").disabled = !canSay() || passed; $("bPas").textContent = passed ? "Geçtin" : "Pas";
@@ -1343,7 +2131,7 @@ function modal(html, onclose) {
   closeM = () => { o.remove(); closeM = null; onclose && onclose(); }; o.onclick = e => { if (e.target === o || e.target.closest("[data-x]")) closeM && closeM(); }; $("ovs").append(o); return o;
 }
 function rules() {
-  modal(`<h2>Nasıl oynanır?</h2><ul><li>Ekrana bir ipucu gelir. Cevabı <b>yüksek sesle söyle</b>; cümle içinde geçmesi de yeter. Küçük telaffuz farkları kabul edilir.</li><li><b>İlk bilen alır:</b> soru iki tarafa aynı anda gelir. Sürenin yarısında ilk harf açılır.</li><li><b>Saatli düello:</b> sıran gelince saatin işler. Bilince sıra rakibe geçer, saati biten kaybeder.</li><li>Bilmiyorsan <b>“pas”</b> de ya da düğmeye bas. Düelloda 3 saniyeye mal olur; diğer tipte iki taraf da pas derse soru geçer.</li><li><b>Turnuva:</b> 4 ya da 8 taraf, yenilen elenir. Boş yerleri bot doldurur.</li><li><b>Lig:</b> herkes herkesle oynar. İlk 2 tek maçlık finale çıkar.</li><li>Eleme ve final berabere biterse altın soru sorulur.</li></ul>
+  modal(`<h2>Nasıl oynanır?</h2><ul><li>Ekrana bir fotoğraf gelir. Ne ya da kim olduğunu <b>yüksek sesle söyle</b>; cümle içinde geçmesi de yeter. Küçük telaffuz farkları kabul edilir.</li><li><b>İlk bilen alır:</b> soru iki tarafa aynı anda gelir. Sürenin yarısında ilk harf açılır.</li><li><b>Saatli düello:</b> sıran gelince saatin işler. Bilince sıra rakibe geçer, saati biten kaybeder.</li><li>Bilmiyorsan <b>“pas”</b> de ya da düğmeye bas. Düelloda 3 saniyeye mal olur; diğer tipte iki taraf da pas derse soru geçer.</li><li><b>Turnuva:</b> 4 ya da 8 taraf, yenilen elenir. Boş yerleri bot doldurur.</li><li><b>Lig:</b> herkes herkesle oynar. İlk 2 tek maçlık finale çıkar.</li><li>Eleme ve final berabere biterse altın soru sorulur.</li></ul>
   <h3>Mikrofon için</h3><ul><li>Kulaklık tak: hoparlörden gelen arkadaşının sesi senin cevabın sanılabilir.</li><li>Telefonda Discord sesli sohbeti mikrofonu tutuyorsa tarayıcı seni duyamayabilir. Discord'u bir cihazda, oyunu diğerinde aç ya da yazarak cevapla.</li><li>Oyun ses kaydı tutmaz. Tanımayı tarayıcın yapar; bunun için sesi kendi sunucusuna gönderebilir.</li></ul>
   <h3>Klavye</h3><p class="sm">Boşluk: mikrofon · Enter: yaz · P: pas · M: oyun sesleri · H: bu pencere</p>`);
 }
@@ -1371,6 +2159,20 @@ function poolModal() {
   o.querySelector("#pS").onclick = () => { const v = o.querySelector("#pT").value, r = Core.parsePool(v); if (r.bad.length) { o.querySelector("#pE").textContent = `Şu satırlarda "ipucu = cevap" düzeni eksik: ${r.bad.join(", ")}`; return; } store("dl_pool", v); G.own = r.out; G.cfg.own = r.out.length ? (G.cfg.own === "off" ? "mix" : G.cfg.own) : "off"; saveCfg(); closeM(); toast(r.out.length + " soru kaydedildi"); };
 }
 
+function photoModal() {
+  const o = modal(`<h2>Kendi fotoğraf listeniz</h2><p class="mut sm" style="margin:6px 0 10px">Her satıra bir isim yaz. Fotoğrafı Wikipedia'dan bulunur. Farklı söylenişler de sayılsın istersen: <b>isim = söyleniş / söyleniş</b></p><textarea id="pT" rows="10" aria-label="İsimler" placeholder="Sevdiğin futbolcular, şarkıcılar, oyuncular, şehirler…"></textarea><p class="sm" id="pE" role="status" style="margin:8px 0"></p><button class="btn p w" id="pS">Fotoğrafları bul ve kaydet</button>`);
+  const q = s => o.querySelector(s); q("#pT").value = store("dl_ppool") || "";
+  q("#pS").onclick = async () => {
+    const v = q("#pT").value, l = Pics.parse(v), g = G; q("#pS").disabled = true; q("#pE").textContent = l.length ? "Fotoğraflar aranıyor…" : "";
+    const r = l.length ? await Pics.own(l) : { out: [], ok: true, miss: [] }; if (G !== g) return;
+    if (o.isConnected) q("#pS").disabled = false;
+    if (!r.ok && !r.out.length) { q("#pE").textContent = "Wikipedia'ya ulaşılamadı. İnterneti kontrol edip tekrar dene."; return; }
+    store("dl_ppool", v); G.pown = l; G.cfg.pown = r.out.length ? (G.cfg.pown === "off" ? "mix" : G.cfg.pown) : "off"; saveCfg();
+    if (r.miss.length && o.isConnected) q("#pE").textContent = `${r.out.length} fotoğraf bulundu. Bulunamayanlar: ${r.miss.slice(0, 12).join(", ")}. Yazımını kontrol et.`;
+    else { if (closeM) closeM(); toast(r.out.length + " fotoğraf hazır"); }
+  };
+}
+
 /* ---------- düğmeler ---------- */
 const saveCfg = () => { store("dl_cfg", JSON.stringify(G.cfg)); push(); };
 $("iName").value = store("dcoyun_name") || "";
@@ -1391,8 +2193,8 @@ const leave = () => { Mic.stop(); inRoom = false; G = null; V = null; if (!local
 $("bLeave").onclick = () => { if (!V || V.ph === "lobby" || V.ph === "done" || confirm(isHost() && !local ? "Çıkarsan oyun herkes için biter. Çıkılsın mı?" : "Maçtan çıkılsın mı?")) leave(); };
 const toRoom = () => { G.ph = "lobby"; G.live = []; G.ents = []; G.cup = G.league = G.fin = null; pk = ""; syncSeats(); push(); };
 $("bBack").onclick = () => { if (V.ph === "done" || confirm("Oyun yarıda kesilsin ve odaya dönülsün mü?")) toRoom(); };
-$("bRoom").onclick = toRoom; $("bAgain").onclick = () => { toRoom(); startComp(); }; $("bRe").onclick = leave;
-$("bStart").onclick = () => { Snd.go(); micMuted = false; if (closeM) closeM(); sel = null; startComp(); };
+$("bRoom").onclick = toRoom; $("bAgain").onclick = () => { toRoom(); begin(); }; $("bRe").onclick = leave;
+$("bStart").onclick = () => { Snd.go(); micMuted = false; if (closeM) closeM(); sel = null; begin(); };
 $("bCopy").onclick = async () => { const l = Net.inviteLink(Net.code()); try { await navigator.clipboard.writeText(l); toast("Davet linki kopyalandı"); } catch (e) { prompt("Linki kopyala:", l); } };
 $("bMicT").onclick = $("bMicT2").onclick = micModal; $("bHelp").onclick = rules;
 Snd.ui = () => $("bSnd").style.opacity = Snd.on() ? 1 : .4; $("bSnd").onclick = () => { Snd.toggle(); Snd.ui(); toast(Snd.on() ? "Oyun sesleri açık" : "Oyun sesleri kapalı"); }; Snd.ui();
@@ -1407,8 +2209,8 @@ $("seats").onclick = e => {
   const i = G.seats.findIndex(x => x.id === sel), j = G.seats.findIndex(x => x.id === id); if (i >= 0 && j >= 0) [G.seats[i], G.seats[j]] = [G.seats[j], G.seats[i]]; sel = null; push();
 };
 $("setBox").onclick = e => {
-  if (!isHost()) return; const b = e.target.closest("button"); if (!b) return; Snd.tap(); if (b.dataset.own) return poolModal();
-  if (b.dataset.cat) { const c = G.cfg.cats, i = c.indexOf(b.dataset.cat); if (i < 0) c.push(b.dataset.cat); else if (c.length > 1) c.splice(i, 1); else return toast("En az bir kategori kalsın."); return saveCfg(); }
+  if (!isHost()) return; const b = e.target.closest("button"); if (!b) return; Snd.tap(); if (b.dataset.own) return poolModal(); if (b.dataset.pown) return photoModal();
+  if (b.dataset.cat) { const c = G.cfg.src === "foto" ? G.cfg.pcats : G.cfg.cats, i = c.indexOf(b.dataset.cat); if (i < 0) c.push(b.dataset.cat); else if (c.length > 1) c.splice(i, 1); else return toast("En az bir kategori kalsın."); return saveCfg(); }
   if (b.dataset.k) { G.cfg[b.dataset.k] = typeof DEF[b.dataset.k] === "number" ? +b.dataset.v : b.dataset.v; saveCfg(); }
 };
 $("bdNext").onclick = e => { if (e.target.closest("[data-go]") && isHost() && G.ph === "board") playNext(); };
