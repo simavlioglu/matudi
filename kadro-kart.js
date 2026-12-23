@@ -85,10 +85,27 @@ function botKart() {
   });
 }
 /* --- maça geçerken --- */
+/* ---------- teknik direktörler: hepsi uydurma. Şansa 2 artı, 1 artı 1 eksi ya da 2 eksi ---------- */
+const HOCA_AD = [['İmparator', '👑'], ['Profesör', '🎓'], ['Baba Hoca', '🧔'], ['Laptop Hoca', '💻'], ['Demir Disiplin', '🪖'], ['Motivatör', '📣'], ['Kurt Teknik', '🐺'], ['Genç Deha', '🧠'], ['Eski Toprak', '📻'], ['Bavul Hoca', '🧳']];
+const HOCA_ARTI = { kimya: ['Kimya güçlenir (+3 güç)', { g: 3 }], hucum: ['Forvetler +5', { fv: 5 }], savunma: ['Defans +5', { df: 5 }], kaleci: ['Kaleci +7', { kl: 7 }], kondisyon: ['Takım geç yorulur', { kond: .6 }], temiz: ['Az faul, az kart', { sert: .55 }], uyum: ['', { uyum: 4 }] };
+const HOCA_EKSI = { kimya: ['Soyunma odası karışık (-3 güç)', { g: -3 }], hucum: ['Forvetler küstü (-5)', { fv: -5 }], savunma: ['Defans dağınık (-5)', { df: -5 }], kaleci: ['Kaleci gergin (-6)', { kl: -6 }], kondisyon: ['Takım çabuk yorulur', { kond: 1.6 }], sert: ['Sert oynatır: kart yağar', { sert: 1.7 }] };
+const HOCA_TARZ = [['dengeli', 'denge', 'Dengeli'], ['pres', 'orta', 'Pres'], ['hucum', 'hucum', 'Hücumcu'], ['otobus', 'savunma', 'Defansif'], ['kontra', 'denge', 'Kontracı']];
+const HOCA_ULKE = [['İspanya', 'İspanyol ekolü'], ['İtalya', 'İtalyan ekolü'], ['Almanya', 'Alman ekolü'], ['Fransa', 'Fransız ekolü'], ['Türkiye', 'Yerli ve milli'], ['Brezilya', 'Samba ekolü'], ['İngiltere', 'İngiliz ekolü']];
+function hocaUret(ad) {
+  const z = Math.random(), arti = z < .38 ? 2 : z < .8 ? 1 : 0, e = [], var_ = new Set(), sec = (H_, iyi) => { let k; do { k = kar(Object.keys(H_))[0]; } while (var_.has(k)); var_.add(k); e.push({ iyi, k, t: H_[k][0], m: H_[k][1] }); };
+  for (let i = 0; i < 2; i++) sec(i < arti ? HOCA_ARTI : HOCA_EKSI, i < arti ? 1 : 0);
+  const u = kar([...HOCA_ULKE])[0]; e.forEach(x => { if (x.k === 'uyum') x.t = u[1] + ': o ülkenin topçuları +4'; });
+  const t = kar([...HOCA_TARZ])[0]; return { ad: ad[0], em: ad[1], e, ulke: u[0], tarz: t[0], dz: t[1], tarzAd: t[2] };
+}
+function hocaSec(sonra) {
+  const A = H.acik, iste = {};
+  A.oy.forEach(o => { const L = kar([...HOCA_AD]).slice(0, 3).map(hocaUret), iyi = L.map((h, i) => [i, h.e.reduce((t, x) => t + x.iyi, 0)]).sort((a, b) => b[1] - a[1])[0][0]; iste[o.id] = { tip: 'hoca', baslik: 'Teknik direktörünü seç', sec: L.map((h, i) => ({ v: i, h })), oto: o.bot ? iyi : null }; });
+  sor(iste, 25, c => { A.oy.forEach(o => { const q = iste[o.id].sec[c[o.id]]; o.hoca = q ? q.h : null; if (o.hoca) { o.tk = o.hoca.tarz; o.dz = o.hoca.dz; } }); sonra(); });
+}
 function macKartlari(sonra) {
   const A = H.acik, iste = {};
   A.oy.forEach(o => { iste[o.id] = kartSec('Maç kartını seç', kar([...MAC_K]).slice(0, 3)); });
-  sor(iste, 20, c => { A.oy.forEach(o => { o.k2 = c[o.id]; }); takasRakip(() => kartHedef(sonra)); });
+  sor(iste, 20, c => { A.oy.forEach(o => { o.k2 = c[o.id]; }); takasRakip(() => kartHedef(() => hocaSec(sonra))); });
 }
 function takasRakip(sonra) {
   const A = H.acik, T = A.oy.filter(o => o.k2 === 'takas' && !o.gitti), iste = {};
@@ -139,23 +156,30 @@ function macKadrolari() {
   return M_;
 }
 /* --- ekran --- */
+function hocaYuz(b, h, n) {
+  const ic = el('span', 'kic'), on = el('span', 'on hc'), ar = el('span', 'ar'), am = el('span', 'kam'); b.style.animationDelay = n * .25 + 's'; b.style.setProperty('--a', ['#7fa8ff', '#d9a066', '#9ad0c2'][n]); b.style.setProperty('--k', ['#1c2a63', '#54300f', '#134a45'][n]); ic.style.animationDelay = .7 + n * .3 + 's';
+  am.append(el('i', '', h.em)); const L = el('span', 'hetk'); h.e.forEach(x => L.append(el('span', x.iyi ? 'iyi' : 'kotu', (x.iyi ? '▲ ' : '▼ ') + x.t)));
+  on.append(el('em', '', h.tarzAd), am, el('b', '', h.ad), L, el('span', 'kpar')); ar.append(el('i', '', '📋'), el('b', '', 'TEKNİK DİREKTÖR')); ic.append(ar, on); b.append(ic);
+}
 function sorCiz(s, C) {
   const q = s.iste && s.iste[benId], oldu = s.verdi.includes(benId), iz = s.sorNo + '|' + (q ? (oldu ? 1 : 0) : 'x');
   if (C.dataset.sor !== iz) {
     const ayni = C.dataset.sor && C.dataset.sor.split('|')[0] === String(s.sorNo); C.dataset.sor = iz;
-    if (ayni && oldu && q && q.tip === 'kart') { C.querySelectorAll('.skart').forEach(x => { x.disabled = true; x.classList.add(x.classList.contains('sec3') ? 'buyu' : 'yan'); }); return sorAlt(s, C); }
+    const kartli = q && (q.tip === 'kart' || q.tip === 'hoca');
+    if (ayni && oldu && kartli) { C.querySelectorAll('.skart').forEach(x => { x.disabled = true; x.classList.add(x.classList.contains('sec3') ? 'buyu' : 'yan'); }); return sorAlt(s, C); }
     C.textContent = ''; const d = el('div', 'sorp'); C.append(d);
     d.append(el('h2', '', q && !oldu ? q.baslik : 'Diğerleri seçiyor...'), el('div', 'sorsn'));
     if (q && !oldu) {
-      const g = el('div', q.tip === 'kart' ? 'skartlar' : 'sorl');
+      const g = el('div', kartli ? 'skartlar' : 'sorl');
       q.sec.forEach((x, n) => {
-        const b = el('button', q.tip === 'kart' ? 'skart' : 'b'); b.type = 'button';
-        if (q.tip === 'kart') { const k = KARTLAR[x.v]; b.style.animationDelay = n * .25 + 's'; const ic = el('span', 'kic'), on = el('span', 'on'), r = KART_RENK[x.v], am = el('span', 'kam'), ar = el('span', 'ar'); b.style.setProperty('--a', r[0]); b.style.setProperty('--k', r[1]); ic.style.animationDelay = .7 + n * .3 + 's'; am.append(el('i', '', k[0])); on.append(el('em', '', r[2]), am, el('b', '', k[1]), el('small', '', k[2]), el('span', 'kpar')); ar.append(el('i', '', '★'), el('b', '', 'TRANSFER GECESİ')); ic.append(ar, on); b.append(ic); b.onpointermove = e => { if (b.disabled || e.pointerType === 'touch') return; const q = b.getBoundingClientRect(); b.style.setProperty('--ry', ((e.clientX - q.left) / q.width - .5) * 16 + 'deg'); b.style.setProperty('--rx', (.5 - (e.clientY - q.top) / q.height) * 12 + 'deg'); }; b.onpointerleave = () => { b.style.removeProperty('--rx'); b.style.removeProperty('--ry'); }; }
+        const b = el('button', kartli ? 'skart' : 'b'); b.type = 'button';
+        if (q.tip === 'hoca') hocaYuz(b, x.h, n);
+        else if (q.tip === 'kart') { const k = KARTLAR[x.v]; b.style.animationDelay = n * .25 + 's'; const ic = el('span', 'kic'), on = el('span', 'on'), r = KART_RENK[x.v], am = el('span', 'kam'), ar = el('span', 'ar'); b.style.setProperty('--a', r[0]); b.style.setProperty('--k', r[1]); ic.style.animationDelay = .7 + n * .3 + 's'; am.append(el('i', '', k[0])); on.append(el('em', '', r[2]), am, el('b', '', k[1]), el('small', '', k[2]), el('span', 'kpar')); ar.append(el('i', '', '★'), el('b', '', 'TRANSFER GECESİ')); ic.append(ar, on); b.append(ic); b.onpointermove = e => { if (b.disabled || e.pointerType === 'touch') return; const q = b.getBoundingClientRect(); b.style.setProperty('--ry', ((e.clientX - q.left) / q.width - .5) * 16 + 'deg'); b.style.setProperty('--rx', (.5 - (e.clientY - q.top) / q.height) * 12 + 'deg'); }; b.onpointerleave = () => { b.style.removeProperty('--rx'); b.style.removeProperty('--ry'); }; }
         else b.textContent = x.t;
-        b.onclick = () => { if (q.tip === 'kart') { b.classList.add('sec3'); S_.kart(); } else S_.teklif(); g.querySelectorAll('button').forEach(z => { z.disabled = true; }); yolla({ t: 'sec', v: x.v }); };
+        b.onclick = () => { if (kartli) { b.classList.add('sec3'); S_.kart(); } else S_.teklif(); g.querySelectorAll('button').forEach(z => { z.disabled = true; }); yolla({ t: 'sec', v: x.v }); };
         g.append(b);
       });
-      d.append(g); if (q.tip === 'kart') S_.kart();
+      d.append(g); if (kartli) S_.kart();
     } else if (q) d.append(el('p', 'bilgi', 'Seçimin alındı.'));
   }
   sorAlt(s, C);
@@ -204,6 +228,7 @@ function tuzakGoster(s) {
 .skart .on>b{font-family:var(--m-fb,inherit);font-size:clamp(.95rem,3.6vw,1.35rem);line-height:1.05;text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.45);margin-top:4px}
 .skart small{font-size:clamp(.66rem,2.4vw,.78rem);line-height:1.28;text-align:center;background:rgba(8,20,32,.46);border-radius:12px;padding:6px 7px;margin-top:auto;width:100%;font-weight:700}
 .skart .kpar{position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.42) 50%,transparent 58%);transform:translateX(-70%);animation:kpar 3.2s ease-in-out infinite;pointer-events:none}
+.skart .hetk{display:grid;gap:4px;width:100%;margin-top:auto}.skart .hetk span{font-size:clamp(.64rem,2.3vw,.76rem);line-height:1.22;font-weight:800;border-radius:10px;padding:5px 6px;text-align:center}.skart .hetk .iyi{background:#1f9d63;color:#fff}.skart .hetk .kotu{background:#c93a33;color:#fff}
 .skart.sec3 .on{outline-color:#ffd43f;box-shadow:0 0 0 4px #ffd43f,0 0 44px #ffd43f}
 .skart.buyu{animation:kbuyu .6s ease forwards}.skart.yan{animation:kyan .7s ease forwards}
 @keyframes kisin{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes kpar{55%,100%{transform:translateX(70%)}}

@@ -38,6 +38,9 @@ function macFormalari(ids, oy) {
   if (renkUzak(r[0].r, r[1].r) < 110) r[1] = { r: [TK_RENK[no(ids[1]) % 8], '#f4f6f8', '#1fb6a6', '#7a5be0'].find(c => renkUzak(c, r[0].r) >= 110) || '#3d8bf2', k: '' };
   return r;
 }
+/* hocanın futbolcuya ve takıma etkisi */
+function hocaGuc(h, p, sl) { if (!h) return 0; return h.e.reduce((t, x) => t + (x.m.g || 0) + (sl === 0 ? x.m.kl || 0 : sl < 3 ? x.m.df || 0 : sl > 4 ? x.m.fv || 0 : 0) + (x.m.uyum && p[5] === h.ulke ? x.m.uyum : 0), 0); }
+function hocaMotor(h) { const r = { tarz: h ? h.tarz : '' }; (h ? h.e : []).forEach(x => { if (x.m.kond) r.kond = x.m.kond; if (x.m.sert) r.sert = x.m.sert; }); return r; }
 /* oyuncunun maç ayarları: forma ve diziliş; oyunu kuran ayrıca komik anları açar */
 function ayarIslem(o, a) {
   const A = H.acik, v = String(a.v); if (A.faz !== 'kadro' && A.faz !== 'mac') return;
@@ -90,7 +93,7 @@ function macAc() {
     m.vh = (m.hakem + 1 + rnd(HAKEMLER.length - 1)) % HAKEMLER.length; m.sakat = []; m.st = {};
     m.bag = [m.mk[0], m.mk[1]].map(mk => { const L = []; CIFT.forEach(q => { const x = P(mk[q[0]][0]), y = P(mk[q[1]][0]), v = bag(x, y); if (v >= 2) L.push([q[0], q[1], v]); }); return L; });
   });
-  H.ms = A.macs.map((m, i) => { const oyn = t => oyuncu(t ? m.b : m.a) || {}; const insan = [m.a, m.b].map(id => { const o = oyuncu(id); return !o.bot && !o.gitti; }), kart = (id, k) => H.T[id].k2 === k && !H.kul[id]; return { i, insan, mot: new MOTOR.Mac({ sure: HIZLAR[A.format].sure, insan, taktik: t => oyn(t).tk || 'dengeli', dizilis: t => oyn(t).dz || 'denge', hakem: HAKEMLER[m.hakem].m, hava: HAVA[m.hava].m, komik: !!A.komik, tk: [m.a, m.b].map((id, t) => ({ bag: m.bag[t].map(q => q[0] + '-' + q[1]), g: m.mk[t].map(k => P(k[0])[6] + k[1] + (H.form[k[0]] || 0) * 2), u: kimya(H.T[id].kad) * .05, var: kart(id, 'var') ? 1 : 0, son: kart(id, 'son') ? 1 : 0 })) }), son: 0, z: null, sec: {} }; });
+  H.ms = A.macs.map((m, i) => { const oyn = t => oyuncu(t ? m.b : m.a) || {}; const insan = [m.a, m.b].map(id => { const o = oyuncu(id); return !o.bot && !o.gitti; }), kart = (id, k) => H.T[id].k2 === k && !H.kul[id]; return { i, insan, mot: new MOTOR.Mac({ sure: HIZLAR[A.format].sure, insan, taktik: t => oyn(t).tk || 'dengeli', dizilis: t => oyn(t).dz || 'denge', hakem: HAKEMLER[m.hakem].m, hava: HAVA[m.hava].m, komik: !!A.komik, tk: [m.a, m.b].map((id, t) => ({ bag: m.bag[t].map(q => q[0] + '-' + q[1]), g: m.mk[t].map((k, sl) => P(k[0])[6] + k[1] + (H.form[k[0]] || 0) * 2 + hocaGuc(oyuncu(id).hoca, P(k[0]), sl)), ...hocaMotor(oyuncu(id).hoca), u: kimya(H.T[id].kad) * .05, var: kart(id, 'var') ? 1 : 0, son: kart(id, 'son') ? 1 : 0 })) }), son: 0, z: null, sec: {} }; });
   H.ms.forEach(s => { const c = s.mot.ilerle(0); bantYaz(s, A.macs[s.i], c); });   // dizilmiş takımlar
   /* maç, sahadaki gerçek oyuncular "Maçı başlat"a basınca başlar (yalnız botlar oynuyorsa oyunu kuran basar); kimse basmazsa 60 sn sonra kendiliğinden */
   const sahada = A.oy.filter(o => !o.bot && !o.gitti && A.macs.some(m => m.a === o.id || m.b === o.id)).map(o => o.id);
@@ -204,7 +207,7 @@ function macBas(s) {
 }
 function macSec(s) {   // izlenen maçı değiştir
   const m = s.macs[mv.sec], b = mv.b[mv.sec]; mv.cz = mv.sec; mv.kno = 0; yazi(''); mv.q('.mgson').textContent = ''; b.g = m.g.slice(); const kisa = m.bn > 1; if (mv.sahne) { mv.sahne.karar(null); mv.sahne.takimlar([0, 1].map(t => ({ r: m.fm[t].r, f: m.fm[t].k ? FORMALAR[m.fm[t].k].slice(1) : null, k: kadroSaha(m.mk[t]) })), m.b === benId ? 1 : 0); mv.sahne.hava(m.hava); mv.sahne.kimya(m.bag.flatMap((L, t) => L.map(q => [t * 7 + q[0], t * 7 + q[1], q[2]]))); b.hiz = s.hiz; mv.sahne.bant(b, HIZLAR[s.format].gol); }
-  if (s.ft === 'bas') { const fd = m.mk.flat().filter(k => (s.formda || []).includes(k[0])).map(k => kitle(P(k[0])[0])); yazi([m.ad || s.turAd, oyAd(m.a) + ' - ' + oyAd(m.b), HAVA[m.hava].ad, 'Hakem ' + HAKEMLER[m.hakem].ad + ': ' + HAKEMLER[m.hakem].huy, ...(fd.length ? ['🔥 Formda: ' + fd.join(', ')] : []), ...m.not], 'tur mb'); S_.tribun(); }
+  if (s.ft === 'bas') { const fd = m.mk.flat().filter(k => (s.formda || []).includes(k[0])).map(k => kitle(P(k[0])[0])); yazi([m.ad || s.turAd, oyAd(m.a) + ' - ' + oyAd(m.b), HAVA[m.hava].ad, 'Hakem ' + HAKEMLER[m.hakem].ad + ': ' + HAKEMLER[m.hakem].huy, ...(s.oy.filter(o => (o.id === m.a || o.id === m.b) && o.hoca).length ? ['📋 ' + [m.a, m.b].map(id => ((s.oy.find(o => o.id === id) || {}).hoca || {}).ad || '-').join(' - ')] : []), ...(fd.length ? ['🔥 Formda: ' + fd.join(', ')] : []), ...m.not], 'tur mb'); S_.tribun(); }
 }
 const anlik = () => { const b = mv.b[mv.sec]; return b && b.p != null ? b.p : -1; };
 function macUst(s) {

@@ -50,14 +50,14 @@
     adim() {
       this.t += DT; this.oyn += DT; if (this.oyn >= this.sure) this.uz += DT; const T = this.t;
       if (this.kv) { const q = this.kv, p = this.P[q.c.kim], u = kis((T - q.t) / .5, 0, 1), d = this.d(q.c.y); p.vx = d * 4.5 * u; p.vz = (this.b.z - q.z) * 1.6; p.x = q.x + (this.b.x - d * .55 - q.x) * u * u; p.z = q.z + (this.b.z - .15 - q.z) * u * u; p.fx = d; if (u >= 1) { this.kv = null; this.karar = q.c; this.kararVur(q.v, q.k); } return; }
-      if (!(Math.round(T / DT) % 25)) this.en = this.en.map((e, t) => kis(e + this.ta(t).en * .5 * 60 / this.sure, 0, 100)), this.P.forEach(p => { this.konGuncelle(p), p.r = p.r0 + (p.kon - 70) * .03 + ((YEN[this.o.taktik(p.t)] || {})[this.o.taktik(1 - p.t)] || 0) - (1 - this.en[p.t] / 100) * 7; });
+      if (!(Math.round(T / DT) % 25)) this.en = this.en.map((e, t) => kis(e + this.ta(t).en * .5 * 60 / this.sure, 0, 100)), this.P.forEach(p => { this.konGuncelle(p), p.r = p.r0 + (p.kon - 70) * .03 + (this.o.tk[p.t].tarz === this.o.taktik(p.t) ? 1.5 : 0) + ((YEN[this.o.taktik(p.t)] || {})[this.o.taktik(1 - p.t)] || 0) - (1 - this.en[p.t] / 100) * 7; });
       if (this.sahip) this.top0[this.sahip.t] += DT;
       if (this.olu) this.oluAdim(); else { this.dusun(); this.topIsi(); }
       this.kosu(); if (!this.olu && !this.dur) this.sinir();
       if (this.uz && !this.dur && !this.olu) this.bitisBak();
     }
     /* oyuncu kondisyonu: hızlı koştukça düşer, yavaşlayınca toplar; takım enerjisi düşükse daha çabuk biter (yarım saniyede bir) */
-    konGuncelle(p) { if (p.out) return; const v = hyp(p.vx, p.vz), k = 60 / this.sure, takim = .7 + .6 * (1 - this.en[p.t] / 100); p.kon = kis(p.kon + (v > 4.5 ? -(v - 4.5) * .55 * takim * (p.s ? 1 : .4) : (4.5 - v) * .28) * k, 20, 100); }
+    konGuncelle(p) { if (p.out) return; const v = hyp(p.vx, p.vz), k = 60 / this.sure, takim = (.7 + .6 * (1 - this.en[p.t] / 100)) * (this.o.tk[p.t].kond || 1); p.kon = kis(p.kon + (v > 4.5 ? -(v - 4.5) * .55 * takim * (p.s ? 1 : .4) : (4.5 - v) * .28) * k, 20, 100); }
     bitisBak() {
       const b = this.b, s = this.sahip, tehlike = this.kur || (s ? b.x * this.d(s.t) > 6 : Math.abs(b.x) > 14);
       if (this.k95 != null) { if (this.uz > this.k95S || (s && s.t !== this.k95)) this.dur = 'bitis'; return; }
@@ -222,7 +222,7 @@
       const T = this.t, R = this.R; if (s.elde || T < this.al - .05) return;
       for (const p of this.P) {
         if (p.t === s.t || p.out || !p.s || T < p.cd || T < p.dur) continue; const u = hyp(this.b.x - p.x, this.b.z - p.z), v = hyp(p.vx, p.vz), k = this.ta(p.t), e = this.en[p.t] / 100; const kay = u > 1.1 && u < 2.5 && v > 3.6 && R() < .036 * k.sert; if (!(u < .98 || kay)) continue; p.cd = T + .7 + R() * .7;
-        const ark = p.fx * s.fx + p.fz * s.fz > .55, pw = kis(.29 + (p.r - s.r) * .011 + (kay ? .1 : 0) - (ark ? .13 : 0) - (1 - e) * .12 + (k.sert - 1) * .15, .1, .75), ic = s.x * this.d(s.t) > BX - CX && Math.abs(s.z) < CZ, pf = ((kay ? .26 : .06) + (ark ? .06 : 0)) * k.sert * this.hk.faul * (ic ? .75 * this.hk.pen : 1), z = R();
+        const ark = p.fx * s.fx + p.fz * s.fz > .55, pw = kis(.29 + (p.r - s.r) * .011 + (kay ? .1 : 0) - (ark ? .13 : 0) - (1 - e) * .12 + (k.sert - 1) * .15, .1, .75), ic = s.x * this.d(s.t) > BX - CX && Math.abs(s.z) < CZ, pf = ((kay ? .26 : .06) + (ark ? .06 : 0)) * k.sert * this.hk.faul * (this.o.tk[p.t].sert || 1) * (ic ? .75 * this.hk.pen : 1), z = R();
         this.olay(kay ? 'kay' : 'mud', { i: p.i }); p.fx = (this.b.x - p.x) / (u || 1); p.fz = (this.b.z - p.z) / (u || 1); if (kay) { p.kay = 1; p.vx = p.fx * 7.5; p.vz = p.fz * 7.5; p.dur = T + 1.0; } else { p.kay = 0; }
         if (z < pf) return this.faul(p, s, kay, ark);
         if (z < pf + pw) { this.ist[p.t][3]++; const b = this.b; if (!kay && R() < .5) { this.birak(s, .5); s.dur = T + .3; this.degis = T; this.sahiplen(p); this.al = T + .2; } else { this.birak(s, .45); s.dur = T + .28; this.sonT = p.t; this.sonP = p; const a = Math.atan2(p.fz, p.fx) + this.n() * 1.2, q = 5 + R() * 5; b.vx = Math.cos(a) * q; b.vz = Math.sin(a) * q; b.vy = R() * 1.5; this._yt = -1; p.kc = T + .15; } return; }
