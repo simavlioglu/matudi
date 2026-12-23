@@ -8,7 +8,7 @@ const TAKTIK = {
   kontra:  ['⚡', 'Kontra', 'Agresif ve presi cezalandırır']
 };
 const TAK_L = Object.keys(TAKTIK);
-const HIZLAR = { kupa: { sure: 55, gol: 3 }, lig: { sure: 42, gol: 2.4 } };
+const HIZLAR = { kupa: { sure: 44, gol: 3 }, lig: { sure: 34, gol: 2.4 } };
 const FORMAT = [['kupa', 'Kupa', 'Maçlar sırayla, herkes izler'], ['lig', 'Mini lig', 'Herkes herkesle, aynı anda']];
 const TK_RENK = ['#1fb6a6', '#ff7a3c', '#ffd43f', '#7a5be0', '#f0628a', '#3d8bf2', '#8fce3c', '#f4f6f8'];
 const PARCA = 1.6;
@@ -133,21 +133,21 @@ function macYay() { yayin(); H.acik.macs.forEach(m => { delete m.bant; }); }
 /* net pozisyon: vuran ve kaleci aynı anda seçer. Seçmeyen için rastgele */
 const KARAR_MS = 4500;
 function kararAc(s, m, k, f) {
-  const A = H.acik, id = [k.y ? m.b : m.a, k.y ? m.a : m.b], no = m.kn = (m.kn || 0) + 1; s.sec = { v: null, k: null }; m.karar = { tip: k.tip, kim: k.kim, y: k.y, v: id[0], k: id[1], no, seri: m.pen ? 1 : 0, ok: [] };
-  const bitir_ = () => { if (!H || !H.ms.includes(s) || !m.karar || m.karar.no !== no) return; clearTimeout(s.z); if (!s.sec.v) s.sec.v = s.mot.rastV(); if (s.sec.k == null) s.sec.k = s.mot.rastK(); m.karar = null; f(); }; s.kapa = bitir_;
-  id.forEach((x, i) => { const o = oyuncu(x); if (o.bot) setTimeout(() => { if (m.karar && m.karar.no === no) kararIslem(o, { t: 'karar', no, v: i ? s.mot.rastK() : s.mot.rastV() }); }, Math.max(0, s.son - Date.now()) + 900 + rnd(900)); }); clearTimeout(s.z); s.z = setTimeout(bitir_, Math.max(0, s.son - Date.now()) + KARAR_MS + 700);
+  const A = H.acik, id = k.y ? m.b : m.a, no = m.kn = (m.kn || 0) + 1; s.sec = { v: null, k: 0 }; m.karar = { tip: k.tip, kim: k.kim, y: k.y, v: id, no, seri: m.pen ? 1 : 0 };
+  const bitir_ = () => { if (!H || !H.ms.includes(s) || !m.karar || m.karar.no !== no) return; clearTimeout(s.z); if (!s.sec.v) s.sec.v = s.mot.rastV(); m.karar = null; f(); }; s.kapa = bitir_;
+  const o = oyuncu(id); if (o.bot) setTimeout(() => { if (m.karar && m.karar.no === no) kararIslem(o, { t: 'karar', no, v: s.mot.rastV() }); }, Math.max(0, s.son - Date.now()) + 900 + rnd(900));
+  clearTimeout(s.z); s.z = setTimeout(bitir_, Math.max(0, s.son - Date.now()) + KARAR_MS + 700);
 }
 function kararIslem(o, a) {
-  const A = H.acik, s = H.ms.find(q => { const k = A.macs[q.i].karar; return k && k.no === Number(a.no) && (k.v === o.id || k.k === o.id); }); if (!s) return; const k = A.macs[s.i].karar, yon = v => v < 0 ? -1 : v > 0 ? 1 : 0;
-  if (k.v === o.id) { if (s.sec.v || !a.v || typeof a.v !== 'object') return; s.sec.v = { x: yon(Number(a.v.x)), y: Number(a.v.y) ? 1 : 0 }; } else { if (s.sec.k != null) return; s.sec.k = yon(Number(a.v)); }
-  k.ok.push(o.id); if (s.sec.v && s.sec.k != null) { clearTimeout(s.z); s.z = setTimeout(s.kapa, 250); } else yayin();
+  const A = H.acik, s = H.ms.find(q => { const k = A.macs[q.i].karar; return k && k.no === Number(a.no) && k.v === o.id; }); if (!s || s.sec.v || !a.v || typeof a.v !== 'object') return; const yon = v => v < 0 ? -1 : v > 0 ? 1 : 0;
+  s.sec.v = { x: yon(Number(a.v.x)), y: Number(a.v.y) ? 1 : 0 }; clearTimeout(s.z); s.z = setTimeout(s.kapa, 250);
 }
 /* beraberlikte seri penaltı: üçer atış, sonra ani ölüm */
 function penBitti(p) { const a = p[0].length, b = p[1].length, x = p[0].reduce((t, v) => t + v, 0), y = p[1].reduce((t, v) => t + v, 0); if (a <= 3 && b <= 3) return x > y + (3 - b) || y > x + (3 - a) || (a === 3 && b === 3 && x !== y); return a === b && x !== y; }
 function penSira(s, m) {
   const p = m.pen; if (penBitti(p)) return macBit(s, m); const t = p[0].length > p[1].length ? 1 : 0, M_ = s.mot, L = M_.P.filter(q => q.t === t && q.s && !q.out).sort((a, b) => b.r - a.r), at = L[p[t].length % L.length]; M_.dur = null; M_.penKur(t, at.s); M_.t += .02; const c = M_.ilerle(0); c.kes = 1; c.dk = 'Penaltı'; s.son = Date.now(); bantYaz(s, m, c);
   const vur = () => { const c2 = M_.penAt(s.sec.v, s.sec.k); p[t].push(c2.gol); s.son = Date.now() + (c2.s - c2.t) * 1000; bantYaz(s, m, c2); macYay(); clearTimeout(s.z); s.z = setTimeout(() => { if (H && H.ms.includes(s)) penSira(s, m); }, (c2.s - c2.t) * 1000 + 500); };
-  if (!s.insan[0] && !s.insan[1]) { s.sec = { v: M_.rastV(), k: M_.rastK() }; macYay(); clearTimeout(s.z); s.z = setTimeout(vur, 700); } else { kararAc(s, m, M_.karar, vur); macYay(); }
+  if (!s.insan[t]) { s.sec = { v: M_.rastV(), k: 0 }; macYay(); clearTimeout(s.z); s.z = setTimeout(vur, 700); } else { kararAc(s, m, M_.karar, vur); macYay(); }
 }
 function macBit(s, m) {
   const A = H.acik; m.bitti = true; m.karar = null;
@@ -215,6 +215,9 @@ function macUst(s) {
   if (siz !== mv.siz) { mv.siz = siz; K.textContent = ''; K.append(el('strong', '', s.format === 'lig' ? s.turAd + ' / ' + s.turTop : m.ad || s.turAd)); if (s.macs.length > 1) [...s.macs.keys()].sort((x, y) => (s.macs[y].a === benId || s.macs[y].b === benId) - (s.macs[x].a === benId || s.macs[x].b === benId)).forEach(i => { const x = s.macs[i], b = el('button', 'sek' + (i === mv.sec ? ' on' : ''), oyAd(x.a) + ' ' + (i === mv.sec ? g : x.g).join('-') + ' ' + oyAd(x.b)); b.type = 'button'; b.onclick = () => { mv.sec = i; macCiz(S()); }; K.append(b); }); else (s.siradaki || []).forEach(x => K.append(el('span', 'sek', 'Sırada: ' + oyAd(x[0]) + ' - ' + oyAd(x[1])))); }
   const A_ = mv.q('.ta'), B_ = mv.q('.tb'); A_.textContent = oyAd(m.a); B_.textContent = oyAd(m.b); A_.style.setProperty('--r', takimRenk(m.a)); B_.style.setProperty('--r', takimRenk(m.b)); mv.q('.mgsk b').textContent = g.join(' - '); mv.q('.mgalt').hidden = bend < 0 || !!m.pen;
   if (bend >= 0) { const tk = (ben() || {}).tk; mv.kok.querySelectorAll('.tkb').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === tk))); const dz = (ben() || {}).dz || 'denge'; mv.kok.querySelectorAll('.dzb').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.d === dz))); const e = m.en[bend], r = S().oy.find(o => o.id === (bend ? m.a : m.b)); mv.q('.mgen i').style.width = e + '%'; mv.q('.mgen').classList.toggle('az', e < 35); mv.q('.mgtk0').textContent = (e < 35 ? 'Takımın yoruldu, dinlendir. ' : 'Enerjin ' + Math.round(e) + '. ') + 'Rakip: ' + TAKTIK[r.tk][0] + ' ' + TAKTIK[r.tk][1]; }
+  if (mv.sahne) { const dk = m.bitti || m.pen ? 0 : parseInt(B.dk != null ? B.dk : m.dk, 10) || 0, ok = [0, 1].map(t => dk >= 80 && g[t] < g[1 - t]);
+    mv.sahne.taktik([m.a, m.b].map((id, t) => { const o = oyuncu(id) || {}, T_ = TAKTIK[o.tk] || TAKTIK.dengeli; return { ikon: ok[t] ? '💀' : T_[0], ad: ok[t] ? 'Ölüm kalım' : T_[1], tk: ok[t] ? 'olum' : o.tk || 'dengeli', dz: DIZILIS[o.dz || 'denge'], renk: takimRenk(id), takim: oyAd(id) }; }));
+    const yeni = ok[0] ? 0 : ok[1] ? 1 : -1; if (yeni >= 0 && mv.olum !== s.sira + '|' + mv.sec + '|' + yeni) { mv.olum = s.sira + '|' + mv.sec + '|' + yeni; yazi('💀 ' + oyAd(yeni ? m.b : m.a) + ': ölüm kalım!', 'kisa', 2200); S_.kotu(); } }
   const p = m.bitti || !mv.sahne ? 1e9 : anlik(), ol = m.ol.filter(o => o[5] <= p + .05), pn = m.pen && m.pen.map(x => x.slice()); if (pn && B.gizle != null && !m.bitti) { const q = pn[B.gizle]; if (q.length > B.pn[B.gizle]) q[q.length - 1] = -1; }
   const iz = [mv.sec, s.sira, ol.length, JSON.stringify(pn), s.gecmis.length].join(); if (iz === mv.iz) return; mv.iz = iz; const Q = mv.q('.mgbilgi'); Q.textContent = '';
   if (pn) { const d = el('div', 'mgpen'); pn.forEach((q, t) => { const x = el('p', '', oyAd(t ? m.b : m.a) + ' '); q.forEach(v => x.append(el('i', v < 0 ? '' : v ? 'v' : 'k'))); d.append(x); }); Q.append(d); }
@@ -241,7 +244,8 @@ function macOlay(e, f) {
   if (e.tip === 'gol') { if (!e.iptal) b.g = e.g.slice(); S_.gol(); S_.tribun(); an(''); mv.kok.style.setProperty('--gr', takimRenk(e.y ? m.b : m.a)); yazi(['GOOOL!', (e.kk === 2 ? f.o.p[0] + ' kendi kalesine' : e.kk ? 'Şanslı gol' : f.o.p[0]) + ' · ' + tk(e.y)], 'gol' + (ikonik(f.o.p) ? ' iko' : ''), 2600); if (navigator.vibrate) navigator.vibrate([40, 40, 90]); macUst(s); }
   else if (e.tip === 'sakat') { an('🩹 ' + ad + ' sakatlandı'); setTimeout(() => { if (mv) yazi(['🩹 ' + f.o.p[0], 'Sakatlandı: topallayacak, sonraki maç yok'], 'kisa', 1700); }, 900); }
   else if (e.tip === 'komik') { const t = { kacirdi: ad + ' topu elinden kaçırdı!', sektirdi: ad + ' kendi kalesine sektirdi!', kaydi: ad + ' ayağı kayıp yere serildi' }[e.tur]; an(t); yazi('🤦 ' + t, 'kisa', 1400); S_.kotu(); }
-  else if (e.tip === 'pas') { if (e.uz) an(ad + ' kesti'); else an(ad); } else if (e.tip === 'sut') { an(ad + (e.kafa ? ' kafayı vurdu' : ' vurdu')); S_.teklif(); }
+  else if (e.tip === 'pas') { if (e.uz) an(ad + ' kesti'); else an(ad); } else if (e.tip === 'sut') { an(ad + (e.kafa ? ' kafayı vurdu' : e.tur === 'fuze' ? ' füze gönderdi!' : e.tur === 'plase' ? ' plase vurdu' : e.tur === 'asirtma' ? ' aşırttı' : ' vurdu')); S_.teklif(); if (e.tur === 'fuze') S_.kart(); }
+  else if (e.tip === 'ofsayt') { an(ad + ' ofsayt'); yazi('🚩 Ofsayt', 'kisa', 1900); S_.duduk(); }
   else if (e.tip === 'kurt') { an(ad + ' kurtardı'); if (m.pen) yazi(ad + ' kurtardı!', 'kisa', 1300); S_.tribun(); } else if (e.tip === 'direk') { an('Direk!'); yazi('Direkten döndü!', 'kisa', 1100); S_.tribun(); }
   else if (e.tip === 'kes') an(ad + ' araya girdi'); else if (e.tip === 'kay') an(ad + ' kayarak girdi'); else if (e.tip === 'blok') an(ad + ' önüne yattı');
   else if (e.tip === 'faul') { S_.duduk(); an(ad + ' faul yaptı'); yazi(e.pen ? 'PENALTI!' : 'Faul', 'kisa', 1100); }
@@ -264,9 +268,9 @@ function gerilim(s, m, dk) {
 function macKarar(s) {
   const m = s.macs[mv.sec], k = m.karar, D = mv.q('.mgkarar'), b = mv.b[mv.sec]; if (!k) { if (!D.hidden) D.hidden = true; if (mv.kno && mv.sahne) mv.sahne.karar(null); mv.kno = 0; mv.kac = 0; return; }
   if (mv.kno !== k.no) { mv.kno = k.no; mv.kac = 0; if (m.pen) { b.gizle = k.y; b.pn = m.pen.map(p => p.length); } if (mv.sahne) mv.sahne.karar(k); }
-  if (mv.kac || (mv.sahne && !mv.sahne.hazir())) { if (mv.kac && k.ok.length) { const w = D.querySelector('.krb'); if (w && k.ok.includes(benId)) w.textContent = 'Rakip seçiyor...'; } return; } mv.kac = 1; mv.q('.mgson').textContent = ''; D.hidden = false; D.textContent = ''; const vur = k.v === benId, kal = k.k === benId, ad = kitle(P(m.mk[k.y][k.kim % 7][0])[0]), bas = { pen: 'Penaltı', fk: 'Serbest vuruş', karsi: 'Karşı karşıya' }[k.tip];
+  if (mv.kac || (mv.sahne && !mv.sahne.hazir())) return; mv.kac = 1; mv.q('.mgson').textContent = ''; D.hidden = false; D.textContent = ''; const vur = k.v === benId, ad = kitle(P(m.mk[k.y][k.kim % 7][0])[0]), bas = { pen: 'Penaltı', fk: 'Serbest vuruş', karsi: 'Karşı karşıya' }[k.tip];
   const at = (b_, v) => { b_.classList.add('sec4'); D.querySelectorAll('button').forEach(x => { x.disabled = true; }); S_.teklif(); yolla({ t: 'karar', no: k.no, v }); };
-  D.append(el('b', 'krb', vur ? bas + ': nereye vuruyorsun?' : kal ? bas + ': kalecin nereye uçsun?' : bas + ', ' + ad)); if (vur || kal) { S_.kart(); const c = el('div', 'krs'); c.append(el('i')); c.firstChild.style.animationDuration = KARAR_MS / 1000 + 's'; const g = el('div', vur ? 'krk' : 'krk kal'); (vur ? [1, 0] : [0]).forEach(y => [-1, 0, 1].forEach(x => { const q = el('button', '', vur ? '' : ['⬅️ Sol', 'Ortada kal', 'Sağ ➡️'][x + 1]); q.type = 'button'; q.setAttribute('aria-label', (vur ? (y ? 'Üst ' : 'Alt ') : '') + ['sol', 'orta', 'sağ'][x + 1]); q.onclick = () => at(q, vur ? { x, y } : x); g.append(q); })); D.append(g, c); }
+  D.append(el('b', 'krb', vur ? bas + ': nereye vuruyorsun?' : bas + ', ' + ad + ' vuracak')); if (vur) { S_.kart(); const c = el('div', 'krs'); c.append(el('i')); c.firstChild.style.animationDuration = KARAR_MS / 1000 + 's'; const g = el('div', 'krk'); [1, 0].forEach(y => [-1, 0, 1].forEach(x => { const q = el('button'); q.type = 'button'; q.setAttribute('aria-label', (y ? 'Üst ' : 'Alt ') + ['sol', 'orta', 'sağ'][x + 1]); q.onclick = () => at(q, { x, y }); g.append(q); })); D.append(g, c); }
 }
 /* sonuç ekranındaki tablo */
 function macTablo(s) {
