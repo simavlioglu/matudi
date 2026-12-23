@@ -918,6 +918,7 @@ function botDus(o){
 function islem(id, a){
   if (!H || !a || typeof a !== 'object') return; const A = H.acik, o = A.oy.find(x => x.id === id), L = A.lot; if (!o) return;
   if (a.t === 'sec' || a.t === 'oyna') return kartIslem(o, a);
+  if (a.t === 'ayar') return ayarIslem(o, a);
   if (a.t === 'basla') return A.faz === 'mac' ? basIslem(o) : undefined;
   if (a.t === 'karar') return A.faz === 'mac' ? kararIslem(o, a) : undefined;
   if (a.t === 'taktik') return A.faz === 'mac' || A.faz === 'kadro' ? taktikIslem(o, String(a.v)) : undefined;
@@ -954,7 +955,7 @@ const guc = k => k.reduce((t, x) => t + P(x.p)[6], 0);
 function kapanis(){
   const A = H.acik; altyapi(true);
   A.lot = null;
-  macKartlari(() => { A.faz = 'kadro'; A.hazir = A.oy.filter(o => o.bot).map(o => o.id); gec(25000, macGunu); });
+  macKartlari(() => { A.faz = 'kadro'; A.hazir = A.oy.filter(o => o.bot).map(o => o.id); gec(45000, macGunu); });
 }
 
 /* ===================== Maç ===================== */
@@ -1102,7 +1103,7 @@ function icCiz(s, yeni){
   const C = $('gIc');
   if (s.faz === 'sor') return sorCiz(s, C);
   delete C.dataset.sor;
-  if (s.faz === 'kadro') { if (yeni) { C.textContent = ''; C.append(el('h2', '', 'Kadrolar hazır')); s.duyuru.forEach(t => C.append(el('p', 'bilgi', t))); const g = el('div', 'sahalar'); s.oy.forEach(o => g.append(sahaCiz(o))); const b = el('button', 'b tk', 'Maça çık'); b.type = 'button'; b.id = 'bHazir'; b.onclick = () => { b.disabled = true; yolla({ t: 'hazir' }); }; const e = el('div', 'dug'); e.append(b); C.append(e, g); C.scrollTop = 0; } const b = $('bHazir'); if (b && s.hazir.includes(benId)) { b.disabled = true; b.textContent = 'Diğerleri bekleniyor'; } if (!ben() && b) b.hidden = true; return; }
+  if (s.faz === 'kadro') { if (yeni) { C.textContent = ''; C.append(el('h2', '', 'Kadrolar hazır')); s.duyuru.forEach(t => C.append(el('p', 'bilgi', t))); const g = el('div', 'sahalar'); s.oy.forEach(o => g.append(sahaCiz(o))); const b = el('button', 'b tk', 'Maça çık'); b.type = 'button'; b.id = 'bHazir'; b.onclick = () => { b.disabled = true; yolla({ t: 'hazir' }); }; const e = el('div', 'dug'); e.append(b); C.append(e, g); C.scrollTop = 0; } const ay = ayarPaneli(s); if (ay && !ay.isConnected) C.insertBefore(ay, $('bHazir').parentNode); const b = $('bHazir'); if (b && s.hazir.includes(benId)) { b.disabled = true; b.textContent = 'Diğerleri bekleniyor'; } if (!ben() && b) b.hidden = true; return; }
   if (s.faz === 'mac') return macCiz(s);
   if (s.faz === 'son' && yeni) {
     C.textContent = ''; const k = s.tablo[0], o = s.oy.find(x => x.id === k.id); C.innerHTML = '<svg class="kupa" viewBox="0 0 100 100" aria-hidden="true"><path fill="#ffd43f" d="M28 10h44v26a22 22 0 0 1-44 0z"/><path fill="none" stroke="#ffd43f" stroke-width="7" d="M28 17H13c0 18 6 25 17 27M72 17h15c0 18-6 25-17 27"/><path fill="#dfae35" d="M45 56h10v16H45zM30 72h40v14H30z"/><path fill="#fff" opacity=".5" d="M36 16h7v22a14 14 0 0 1-7-10z"/></svg>';
@@ -1214,10 +1215,10 @@ function sevinc(p, ad){ const d = el('div', 'sev' + (ikonik(p) ? ' iko' : '')); 
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');</script>
-<script src="kadro-kart.js?v=77"></script>
-<script src="kadro-motor.js?v=77"></script>
-<script src="kadro-saha.js?v=77"></script>
-<script src="kadro-mac.js?v=77"></script>
+<script src="kadro-kart.js?v=78"></script>
+<script src="kadro-motor.js?v=78"></script>
+<script src="kadro-saha.js?v=78"></script>
+<script src="kadro-mac.js?v=78"></script>
 <script src="bv-oda.js"></script>
 <script src="bv-tek.js"></script>
 </body>
