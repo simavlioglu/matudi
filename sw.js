@@ -1,4 +1,4 @@
-const CACHE = "babavance-v73";
+const CACHE = "babavance-v74";
 const SHELL = ["./", "./index.html", "./manifest.json", "./bv-sdk.js", "./bv-menu.css", "./bv-parti.css", "./bv-tema.css", "./bv-tema.js", "./bv-ses.js", "./kadro-kart.js", "./kadro-saha.js", "./kadro-motor.js", "./kadro-mac.js", "./bv-site.css", "./bv-ikon.js", "./bv-masa.js", "./bv-oda.js", "./bv-admin.js", "./test.html", "./bv-tek.js", "./bv-kontrol.js"];
 const ALLOWED_CDNS = ["cdnjs.cloudflare.com", "cdn.jsdelivr.net"];
 
@@ -20,7 +20,8 @@ self.addEventListener("fetch", e => {
   const isAllowedCdn = ALLOWED_CDNS.includes(url.hostname);
   if (!isSameOrigin && !isAllowedCdn) return;
   e.respondWith(
-    fetch(e.request)
+    // no-cache: tarayıcı önbelleğindeki eski dosya yeni sayfayla karışmasın
+    (isSameOrigin ? fetch(e.request.url, { cache: "no-cache", credentials: "same-origin" }) : fetch(e.request))
       .then(res => {
         if (res && (res.status === 200 || res.type === "opaque")) {
           const copy = res.clone();

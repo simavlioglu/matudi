@@ -51,7 +51,18 @@ function macAc() {
   A.ft = 'bas'; A.fs = 3000 + (A.macs.some(m => m.not.length) ? 1500 : 0); botTaktik();
   H.ms = A.macs.map((m, i) => { const insan = [m.a, m.b].map(id => { const o = oyuncu(id); return !o.bot && !o.gitti; }), kart = (id, k) => H.T[id].k2 === k && !H.kul[id]; return { i, insan, mot: new MOTOR.Mac({ sure: HIZLAR[A.format].sure, insan, taktik: t => (oyuncu(t ? m.b : m.a) || {}).tk || 'dengeli', tk: [m.a, m.b].map((id, t) => ({ g: m.mk[t].map(k => P(k[0])[6] + k[1]), u: kimya(H.T[id].kad) * .05, var: kart(id, 'var') ? 1 : 0, son: kart(id, 'son') ? 1 : 0 })) }), son: 0, z: null, sec: {} }; });
   H.ms.forEach(s => { const c = s.mot.ilerle(0); bantYaz(s, A.macs[s.i], c); });   // dizilmiş takımlar
-  const no = A.sira; clearTimeout(zaman); H.bitis = Date.now() + A.fs; macYay(); zaman = setTimeout(() => { if (!H || H.acik.sira !== no) return; A.ft = 'oyna'; H.ms.forEach(s => { s.son = Date.now(); uret(s); }); }, A.fs);
+  /* maç, sahadaki gerçek oyuncular "Maçı başlat"a basınca başlar (yalnız botlar oynuyorsa oyunu kuran basar); kimse basmazsa 60 sn sonra kendiliğinden */
+  const sahada = A.oy.filter(o => !o.bot && !o.gitti && A.macs.some(m => m.a === o.id || m.b === o.id)).map(o => o.id);
+  A.bekle = sahada.length ? sahada : [benId]; A.bastu = [];
+  const no = A.sira; clearTimeout(zaman); H.bitis = Date.now() + 60000; macYay(); zaman = setTimeout(() => { if (H && H.acik.sira === no) macOyna(); }, 60000);
+}
+function basIslem(o) {
+  const A = H.acik; if (A.ft !== 'bas' || !A.bekle.includes(o.id) || A.bastu.includes(o.id)) return; A.bastu.push(o.id);
+  if (A.bekle.every(id => A.bastu.includes(id) || (oyuncu(id) || {}).gitti)) macOyna(); else yayin();
+}
+function macOyna() {
+  const A = H.acik; if (A.ft !== 'bas') return; A.ft = 'duduk'; clearTimeout(zaman); const no = A.sira; H.bitis = Date.now() + 900; macYay();
+  zaman = setTimeout(() => { if (!H || H.acik.sira !== no) return; A.ft = 'oyna'; H.ms.forEach(s => { s.son = Date.now(); uret(s); }); }, 900);
 }
 function macDur() { (H && H.ms || []).forEach(s => clearTimeout(s.z)); if (H) H.ms = []; }
 /* cezalıların yerine altyapıdan biri çıkar */
@@ -128,7 +139,7 @@ function macCiz(s) {
   const C = $('gIc');
   if (!mv || !mv.kok.isConnected) {
     macKapat(); C.textContent = ''; C.scrollTop = 0; const k = el('div', 'mg');
-    k.innerHTML = '<div class="mgust"><button type="button" class="mgcik" aria-label="Çık">✕</button><div class="mgsek"></div></div><div class="mgsk"><span class="ta"></span><b></b><span class="tb"></span><small></small></div><div class="mgsahne"><canvas></canvas><button type="button" class="mgkam"></button><div class="mgyazi"></div><div class="mgson"></div><div class="mgkarar" hidden></div></div><div class="mgalt"><p class="mgtk0"></p><div class="mgtk"></div><div class="mgen"><i></i></div></div><div class="mgbilgi"></div>';
+    k.innerHTML = '<div class="mgust"><button type="button" class="mgcik" aria-label="Çık">✕</button><div class="mgsek"></div></div><div class="mgsk"><span class="ta"></span><b></b><span class="tb"></span><small></small></div><div class="mgsahne"><canvas></canvas><button type="button" class="mgkam"></button><div class="mgyazi"></div><div class="mgbas" hidden></div><div class="mgson"></div><div class="mgkarar" hidden></div></div><div class="mgalt"><p class="mgtk0"></p><div class="mgtk"></div><div class="mgen"><i></i></div></div><div class="mgbilgi"></div>';
     C.append(k); mv = { kok: k, sec: 0, sira: -1, b: [], q: x => k.querySelector(x) }; mv.q('.mgcik').onclick = () => $('gCik').click();
     TAK_L.forEach(t => { const b = el('button', 'tkb'); b.type = 'button'; b.dataset.t = t; b.append(el('i', '', TAKTIK[t][0]), el('b', '', TAKTIK[t][1]), el('small', '', TAKTIK[t][2])); b.onclick = () => { S_.teklif(); yolla({ t: 'taktik', v: t }); }; mv.q('.mgtk').append(b); });
     try { mv.sahne = window.SAHA ? SAHA.ac(mv.q('canvas'), mv.q('.mgsahne'), { olay: macOlay, saat: () => 0 }) : null; } catch (e) { mv.sahne = null; } if (!mv.sahne) mv.q('.mgsahne').classList.add('yok');
@@ -136,11 +147,18 @@ function macCiz(s) {
   }
   if (mv.sira !== s.sira) { mv.sira = s.sira; mv.b = s.macs.map(() => ({ L: [], p: null, e: 0, bn: 0, g: [0, 0], pg: null })); mv.sec = Math.max(0, s.macs.findIndex(m => m.a === benId || m.b === benId)); mv.cz = -1; mv.bitti = -1; }
   s.macs.forEach((m, i) => { const b = mv.b[i]; if (!m.bant || m.bn === b.bn) return; b.bn = m.bn; b.L.push(m.bant); if (b.L.length > 7) b.L.shift(); if (i === mv.sec && mv.cz === i && mv.sahne) mv.sahne.parca(m.bant); });
-  if (mv.cz !== mv.sec) macSec(s); macKarar(s); macUst(s);
+  if (mv.cz !== mv.sec) macSec(s); macBas(s); macKarar(s); macUst(s);
+}
+function macBas(s) {
+  const D = mv.q('.mgbas'); if (s.ft !== 'bas') { if (!D.hidden) { D.hidden = true; D.dataset.iz = ''; yazi(''); S_.duduk(); } return; }
+  const ben_ = s.bekle.includes(benId), bastim = s.bastu.includes(benId), iz = s.sira + '|' + s.bastu.length + bastim; if (D.dataset.iz === iz) return; D.dataset.iz = iz; D.hidden = false; D.textContent = '';
+  const kalan = s.bekle.filter(id => !s.bastu.includes(id)).map(oyAd).join(', ');
+  if (ben_ && !bastim) { const b = el('button', 'b pri mgbasb', '▶ Maçı başlat'); b.type = 'button'; b.onclick = () => { b.disabled = true; S_.teklif(); yolla({ t: 'basla' }); }; D.append(b); if (s.bekle.length > 1) D.append(el('small', '', 'Bekleniyor: ' + kalan)); }
+  else D.append(el('small', '', kalan + ' maçı başlatacak'));
 }
 function macSec(s) {   // izlenen maçı değiştir
   const m = s.macs[mv.sec], b = mv.b[mv.sec]; mv.cz = mv.sec; mv.kno = 0; yazi(''); mv.q('.mgson').textContent = ''; b.g = m.g.slice(); const kisa = m.bn > 1; if (mv.sahne) { mv.sahne.karar(null); mv.sahne.takimlar([{ r: takimRenk(m.a), k: kadroSaha(m.mk[0]) }, { r: takimRenk(m.b), k: kadroSaha(m.mk[1]) }], m.b === benId ? 1 : 0); mv.sahne.bant(b, HIZLAR[s.format].gol); }
-  if (s.ft === 'bas') { yazi([m.ad || s.turAd, oyAd(m.a) + ' - ' + oyAd(m.b), ...m.not], 'tur', s.fs - 200); S_.tribun(); setTimeout(() => S_.duduk(), Math.max(0, sure - Date.now())); }
+  if (s.ft === 'bas') { yazi([m.ad || s.turAd, oyAd(m.a) + ' - ' + oyAd(m.b), ...m.not], 'tur'); S_.tribun(); }
 }
 const anlik = () => { const b = mv.b[mv.sec]; return b && b.p != null ? b.p : -1; };
 function macUst(s) {
@@ -159,7 +177,7 @@ function yazi(t, c, ms) { if (!mv) return; const Y = mv.q('.mgyazi'); Y.textCont
 /* maç saati: izlenen parçanın dakikasına göre */
 function macSaat() {
   const s = S(); if (!mv || !s || s.faz !== 'mac' || !s.macs[mv.sec]) return; const m = s.macs[mv.sec], b = mv.b[mv.sec], D = mv.q('.mgsk small'), p = anlik(); if (!mv.sahne) b.g = m.g.slice();
-  const c = b.L.find(x => p >= x.t && p <= x.s) || b.L[b.L.length - 1], i = c && b.L.indexOf(c), o = i > 0 && typeof b.L[i - 1].dk === 'number' ? b.L[i - 1].dk : 1; D.textContent = m.bitti ? 'Bitti' : s.ft === 'bas' || !c ? 'Birazdan' : typeof c.dk === 'number' ? Math.round(o + (c.dk - o) * Math.min(1, Math.max(0, (p - c.t) / Math.max(.1, c.s - c.t)))) + "'" : c.dk + (c.dk === 'Penaltı' ? '' : "'");
+  const c = b.L.find(x => p >= x.t && p <= x.s) || b.L[b.L.length - 1], i = c && b.L.indexOf(c), o = i > 0 && typeof b.L[i - 1].dk === 'number' ? b.L[i - 1].dk : 1; D.textContent = m.bitti ? 'Bitti' : s.ft !== 'oyna' || !c ? 'Başlamadı' : typeof c.dk === 'number' ? Math.round(o + (c.dk - o) * Math.min(1, Math.max(0, (p - c.t) / Math.max(.1, c.s - c.t)))) + "'" : c.dk + (c.dk === 'Penaltı' ? '' : "'");
   const y = b.L.length ? b.L[b.L.length - 1] : null; if (m.bitti && mv.bitti !== s.sira + '|' + mv.sec && (!mv.sahne || !y || p >= y.s - .1)) { mv.bitti = s.sira + '|' + mv.sec; const w = kazT(m); S_.duduk(); yazi([w < 0 ? 'Berabere' : oyAd(w ? m.b : m.a) + (s.format === 'kupa' ? (m.ad === 'Final' ? ' kupayı aldı' : ' tur atladı') : ' kazandı'), m.g.join(' - ') + (m.pen ? ', penaltılarla' : '')], 'tur'); mv.q('.mgson').textContent = ''; macUst(s); }
   const pk = p + '|' + (m.karar && m.karar.no); if (m.karar) macKarar(s); if (Math.floor(p * 2) !== mv.pt) { mv.pt = Math.floor(p * 2); macUst(s); }
 }
@@ -216,6 +234,7 @@ addEventListener('load', () => { if (new URLSearchParams(location.search).get('m
 .mgsk span{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;white-space:nowrap;font-size:16px}.mgsk span::before{content:"";width:16px;height:16px;border-radius:6px;background:var(--r);flex:none}.mgsk .tb{flex-direction:row-reverse}
 .mgsk b{font-family:var(--m-fb);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}.mgsk small{grid-column:1/-1;text-align:center;color:var(--sari);font-size:14px;min-height:18px}
 .mgsahne{position:relative;height:clamp(250px,54dvh,620px);border-radius:24px;overflow:hidden;background:#0d3b2a}.mgsahne canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mgbas{position:absolute;inset:auto 0 46px;z-index:5;display:grid;justify-items:center;gap:8px;padding:0 16px}.mgbas[hidden]{display:none}.mgbasb{font-size:20px;min-height:58px;padding:0 34px;width:auto;box-shadow:0 10px 26px rgba(0,0,0,.4)}.mgbas small{background:rgba(6,22,24,.82);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;text-align:center}
 .mgsahne.yok{height:150px;background:repeating-linear-gradient(90deg,#1b7045 0 40px,#17633c 40px 80px)}
 .mgson{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:92%;background:rgba(6,22,24,.8);color:#fff;border-radius:99px;padding:6px 16px;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mgson:empty{display:none}
 .mgyazi{position:absolute;inset:0;display:flex;justify-content:center;pointer-events:none;z-index:2}
