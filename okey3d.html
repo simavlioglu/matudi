@@ -370,7 +370,9 @@ html,body{
   .tile{border-radius:5px;border-bottom-width:2.5px}
   .abtn{padding:7px 9px;font-size:11px}
 }
+.fly-tile{position:fixed;left:0;top:0;z-index:90;pointer-events:none;will-change:transform;filter:drop-shadow(0 14px 14px rgba(0,0,0,.6))}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <link rel="stylesheet" href="bv-menu.css">
 </head>
 <body>
@@ -430,7 +432,8 @@ html,body{
       Perler arasında boşluk bırak, taşını yukarı sürükleyerek veya <b>Taşı At</b> ile gönder!
     </p>
     <div class="m-btns">
-      <button class="abtn primary" id="btnPlay" style="padding:12px 26px;font-size:14px">▶ Masaya Otur</button>
+      <button class="abtn primary" id="btnPlay" style="padding:12px 18px;font-size:14px">▶ Botlarla Oyna</button>
+      <button class="abtn gold" id="btnOnline" style="padding:12px 18px;font-size:14px">👥 Oda Kur / Katıl</button>
     </div>
   </div>
 </div>
@@ -446,6 +449,116 @@ html,body{
   </div>
 </div>
 
+<script>
+/* ===================== BVOda: PeerJS oda bağlantısı (host-authoritative) ===================== */
+var BVOda = (function(){
+  var peer = null, timers = [], dead = false;
+  var clean = function(s){ return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 16); };
+  var cleanCode = function(s){ return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); };
+  var randomCode = function(){ var a = 'ABCDEFGHJKLMNPRSTUVYZ23456789', c = ''; for (var i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)]; return c; };
+  function send(conn, msg){ try { if (conn && conn.open) conn.send(msg); } catch (e) {} }
+  function stop(){ dead = true; timers.forEach(clearInterval); timers = []; if (peer) { try { peer.destroy(); } catch (e) {} peer = null; } }
+
+  // cb: open(), join(conn), data(conn, msg), leave(conn), error(metin)
+  function host(game, code, cb){
+    stop(); dead = false;
+    if (typeof Peer === 'undefined') return cb.error('Bağlantı kütüphanesi yüklenemedi.');
+    var conns = [];
+    var p = peer = new Peer('bv-' + game + '-' + code, { debug: 0 });
+    function drop(c){ var i = conns.indexOf(c); if (i < 0) return; conns.splice(i, 1); try { c.close(); } catch (e) {} cb.leave(c); }
+    p.on('open', function(){ cb.open(); });
+    p.on('error', function(e){ if (e && e.type === 'unavailable-id') cb.error('Bu kodla zaten bir oda var.'); else if (!p.open) cb.error('Sunucuya bağlanılamadı.'); });
+    p.on('disconnected', function(){ try { if (!dead) p.reconnect(); } catch (e) {} });
+    p.on('connection', function(c){
+      c.on('data', function(d){
+        if (!d || typeof d !== 'object') return;
+        c.bvSeen = Date.now();
+        if (d.k === 'hello' && conns.indexOf(c) < 0) { c.bvName = clean(d.name) || 'Oyuncu'; conns.push(c); cb.join(c); }
+        else if (d.k !== 'ping' && conns.indexOf(c) >= 0) cb.data(c, d);
+      });
+      c.on('close', function(){ drop(c); });
+      c.on('error', function(){ drop(c); });
+    });
+    timers.push(setInterval(function(){
+      conns.slice().forEach(function(c){ if (Date.now() - c.bvSeen > 20000) drop(c); else send(c, { k: 'ping' }); });
+    }, 3000));
+  }
+
+  // cb: open(conn), data(msg), close(), status(metin), error(metin)
+  function join(game, code, name, cb){
+    stop(); dead = false;
+    if (typeof Peer === 'undefined') return cb.error('Bağlantı kütüphanesi yüklenemedi.');
+    var tries = 0, joined = false, closed = false, seen = 0;
+    function lost(){ if (closed || dead) return; closed = true; stop(); cb.close(); }
+    function attempt(){
+      if (dead) return;
+      tries++;
+      cb.status('Odaya bağlanılıyor… (' + tries + ')');
+      var p = peer = new Peer({ debug: 0 }), over = false;
+      function retry(){
+        if (over || joined || dead) return; over = true; clearTimeout(t);
+        try { p.destroy(); } catch (e) {}
+        if (tries < 8) setTimeout(attempt, 1200); else cb.error('Oda bulunamadı: ' + code);
+      }
+      var t = setTimeout(retry, 5000);
+      p.on('error', function(){ retry(); });
+      p.on('open', function(){
+        var c = p.connect('bv-' + game + '-' + code, { reliable: true });
+        c.on('open', function(){ if (over || dead) return; joined = true; clearTimeout(t); seen = Date.now(); send(c, { k: 'hello', name: clean(name) || 'Oyuncu' }); cb.open(c);
+          timers.push(setInterval(function(){ if (Date.now() - seen > 20000) lost(); else send(c, { k: 'ping' }); }, 3000)); });
+        c.on('data', function(d){ if (!d || typeof d !== 'object') return; seen = Date.now(); if (d.k !== 'ping') cb.data(d); });
+        c.on('close', function(){ if (joined) lost(); else retry(); });
+      });
+    }
+    attempt();
+  }
+
+  // Oda paneli (tüm metinler textContent ile basılır)
+  var el = null;
+  function panel(o){
+    if (!el) {
+      el = document.createElement('div'); el.id = 'odaPanel';
+      el.style.cssText = 'position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,9,14,.88);font-family:inherit;overflow:auto';
+      document.body.appendChild(el);
+    }
+    el.textContent = '';
+    var box = document.createElement('div');
+    box.style.cssText = 'width:100%;max-width:340px;margin:auto;background:#14241f;border:1px solid rgba(251,191,36,.45);border-radius:20px;padding:20px;text-align:center;color:#fff';
+    el.appendChild(box);
+    function add(tag, text, css){ var n = document.createElement(tag); if (text != null) n.textContent = text; n.style.cssText = css || ''; box.appendChild(n); return n; }
+    add('h2', o.title, 'font-size:20px;margin:0 0 10px;color:#fef3c7');
+    if (o.code) add('div', o.code, 'font-size:34px;font-weight:900;letter-spacing:.18em;margin:4px 0 10px;color:#fbbf24;user-select:all');
+    (o.lines || []).forEach(function(l){ add('div', l, 'font-size:13px;line-height:1.7;color:#cbd5e1'); });
+    var inputs = (o.inputs || []).map(function(i){
+      var n = add('input', null, 'display:block;width:100%;box-sizing:border-box;margin:10px 0 0;padding:11px;border-radius:10px;border:1px solid #47645a;background:#0b1612;color:#fff;font-size:15px;text-align:center;user-select:text');
+      n.placeholder = i.placeholder; n.value = i.value || ''; n.maxLength = i.max || 16; return n;
+    });
+    (o.buttons || []).forEach(function(b){
+      var n = add('button', b.label, 'display:block;width:100%;margin:10px 0 0;padding:12px;border:0;border-radius:12px;font:800 14px inherit;font-family:inherit;cursor:pointer;color:#fff;background:' + (b.alt ? '#334155' : '#15803d'));
+      n.onclick = function(){ b.fn(inputs.map(function(x){ return x.value; })); };
+    });
+  }
+  function hide(){ if (el) { el.remove(); el = null; } }
+  function savedName(){ try { return localStorage.getItem('bv_ad') || ''; } catch (e) { return ''; } }
+  function saveName(n){ try { localStorage.setItem('bv_ad', n); } catch (e) {} }
+  // Menü: Oda Kur / Katıl
+  function menu(title, onHost, onJoin){
+    var nm = function(v){ var n = clean(v) || 'Oyuncu'; saveName(n); return n; };
+    panel({ title: title, inputs: [{ placeholder: 'Adın', value: savedName() }, { placeholder: 'Oda kodu (katılmak için)', max: 8 }], buttons: [
+      { label: 'Oda Kur', fn: function(v){ onHost(randomCode(), nm(v[0])); } },
+      { label: 'Katıl', fn: function(v){ var c = cleanCode(v[1]); if (c) onJoin(c, nm(v[0])); } },
+      { label: 'Vazgeç', alt: true, fn: hide }
+    ] });
+  }
+  function params(){
+    var q = new URLSearchParams(location.search), code = cleanCode(q.get('oda')), rol = q.get('rol');
+    if (!code || (rol !== 'host' && rol !== 'katil')) return null;
+    return { code: code, rol: rol, name: clean(q.get('ad')) || savedName() || 'Oyuncu' };
+  }
+  window.addEventListener('pagehide', stop);
+  return { host: host, join: join, send: send, stop: stop, panel: panel, hide: hide, menu: menu, params: params, clean: clean };
+})();
+</script>
 <script>
 /* ===================== OKEY KURAL MOTORU (saf fonksiyonlar, node ile test edildi) ===================== */
 var OkeyLogic = (function(){
@@ -1309,52 +1422,246 @@ var OkeyLogic = (function(){
   }
 
   // =========================================================================
-  // 5. OKEY DECK, DEAL & HAND VALIDATION
+  // 5. OKEY OYUN MOTORU (tek kişilikte ve host'ta çalışır) + GÖRÜNÜM
   // =========================================================================
+  // mode: 'solo' | 'host' | 'client'. Koltuk durumu yalnız burada (host) tutulur;
+  // herkese sadece kendi eli ve masada açık olan bilgiler gönderilir.
+  const BOT_NAMES = ['Sen', 'Tarık', 'Kemal Abi', 'Ayşe'];
+  let mode = 'solo';
+  let G = null;
+  let ctrl = ['me', null, null, null]; // 'me' | bağlantı | null (bot)
+  let myName = 'Sen';
+  let roomCode = '';
+  let started = false;
+  let hostConn = null;
+  let curRound = -1, lastEv = 0, roundNo = 0, evNo = 0, overShown = false;
+  let viewNames = BOT_NAMES.slice();
+  const hidePile = [false, false, false, false];
+
+  const seatName = i => ctrl[i] === 'me' ? myName : (ctrl[i] ? ctrl[i].bvName : (i === 0 ? 'Bot' : BOT_NAMES[i]));
+
   function startNewGame(){
+    if(mode === 'client') return;
+    const d = OkeyLogic.shuffle(OkeyLogic.makeDeck());
+    const ind = d.splice(d.findIndex(t => !t.fake), 1)[0];
+    G = {
+      round: ++roundNo, deck: d, indicator: ind, okey: OkeyLogic.okeyFrom(ind),
+      hands: [0,1,2,3].map(i => d.splice(0, i === 0 ? 15 : 14)),
+      discards: [[],[],[],[]], turn: 0, phase: 'discard', over: null,
+      drawn: [0,0,0,0], ev: null
+    };
+    publish();
+    showToast(`OKEY: ${COLOR_TR[G.okey.color]} ${G.okey.num}! Taşlarını diz, 1 taş at.`, 3600);
+  }
+
+  function viewFor(s){
+    const rel = a => (a - s + 4) % 4, abs = r => (r + s) % 4;
+    let over = null;
+    if(G.over) over = { winner: G.over.winner < 0 ? -1 : rel(G.over.winner), type: G.over.type };
+    let ev = null;
+    if(G.ev) ev = { n: G.ev.n, seat: rel(G.ev.seat), kind: G.ev.kind, tile: G.ev.tile };
+    return {
+      round: G.round, indicator: G.indicator, hand: G.hands[s].slice(), drawn: G.drawn[s], deck: G.deck.length,
+      piles: [0,1,2,3].map(r => { const p = G.discards[abs(r)]; return { n: p.length, top: p.length ? p[p.length - 1] : null }; }),
+      turn: rel(G.turn), phase: G.phase, names: [0,1,2,3].map(r => seatName(abs(r))), over, ev
+    };
+  }
+
+  function publish(){
     clearTimeout(botTimer);
-    deck = [];
-    let uid = 1;
-    for(let copy = 0; copy < 2; copy++){
-      for(const c of COLORS){
-        for(let n = 1; n <= 13; n++){
-          deck.push({id: uid++, color: c, num: n, fake: false});
-        }
+    if(!G) return;
+    for(let s = 1; s < 4; s++) if(ctrl[s]) BVOda.send(ctrl[s], { k: 'v', v: viewFor(s) });
+    applyView(viewFor(0));
+    if(!G.over && !ctrl[G.turn]) botTimer = setTimeout(runBotTurn, 750);
+  }
+
+  function setEv(seat, kind, tile){ G.ev = { n: ++evNo, seat, kind, tile: tile || null }; }
+
+  function nextTurn(){
+    G.turn = (G.turn + 1) % 4;
+    G.phase = 'draw';
+    if(G.deck.length === 0) G.over = { winner: -1, type: null };
+  }
+
+  // Tüm hamleler buradan geçer ve doğrulanır
+  function act(s, a){
+    if(!G || G.over || !a || s !== G.turn) return false;
+    const hand = G.hands[s];
+    if(a.t === 'center' || a.t === 'left'){
+      if(G.phase !== 'draw') return false;
+      const pile = a.t === 'center' ? G.deck : G.discards[(s + 3) % 4];
+      if(!pile.length) return false;
+      const t = pile.pop();
+      hand.push(t);
+      G.drawn[s] = t.id;
+      G.phase = 'discard';
+      setEv(s, a.t, a.t === 'left' ? t : null); // yerden çekilen taş gizli kalır
+      return true;
+    }
+    if(G.phase !== 'discard') return false;
+    if(a.t === 'discard'){
+      const i = hand.findIndex(t => t.id === a.id);
+      if(i < 0) return false;
+      const t = hand.splice(i, 1)[0];
+      G.discards[s].push(t);
+      G.drawn[s] = 0;
+      setEv(s, 'discard', t);
+      nextTurn();
+      return true;
+    }
+    if(a.t === 'finish' && hand.length === 15){
+      // Seçili taş bitirmiyorsa biten başka taş aranır; hiçbir taş körlemesine atılmaz
+      const f = OkeyLogic.findFinish(hand, G.okey, hand.find(t => t.id === a.id));
+      if(!f) return false;
+      hand.splice(hand.indexOf(f.discard), 1);
+      G.discards[s].push(f.discard);
+      setEv(s, 'discard', f.discard);
+      G.over = { winner: s, type: f.type };
+      return true;
+    }
+    return false;
+  }
+
+  function doAct(s, a){
+    if(act(s, a)) { publish(); return true; }
+    if(a && a.t === 'finish'){
+      const msg = 'El henüz bitmiyor: 14 taş per/seri ya da 7 çift olmalı.';
+      if(s === 0 && ctrl[0] === 'me') showToast(msg, 3200);
+      else BVOda.send(ctrl[s], { k: 'toast', m: msg });
+    }
+    if(s && ctrl[s] && G) BVOda.send(ctrl[s], { k: 'v', v: viewFor(s) });
+    return false;
+  }
+
+  function request(a){
+    if(mode === 'client') BVOda.send(hostConn, { k: 'a', a, round: curRound });
+    else doAct(0, a);
+  }
+
+  function runBotTurn(){
+    if(!G || G.over || ctrl[G.turn]) return;
+    const s = G.turn, hand = G.hands[s];
+    if(G.phase === 'draw'){
+      const prev = G.discards[(s + 3) % 4];
+      const take = prev.length && OkeyLogic.wantsDiscardTile(hand, prev[prev.length - 1], G.okey, 1);
+      act(s, { t: take ? 'left' : 'center' });
+    } else if(!act(s, { t: 'finish' })){
+      act(s, { t: 'discard', id: OkeyLogic.chooseDiscard(hand, G.okey, 1).id });
+    }
+    publish();
+  }
+
+  // Ağdan gelen taşı doğrula (innerHTML'e yalnız bilinen değerler girer)
+  function safeTile(t){
+    if(!t || !Number.isInteger(t.id) || t.id < 1 || t.id > 106) return null;
+    if(t.fake === true) return { id: t.id, color: 'fake', num: 0, fake: true };
+    if(!COLORS.includes(t.color) || !Number.isInteger(t.num) || t.num < 1 || t.num > 13) return null;
+    return { id: t.id, color: t.color, num: t.num, fake: false };
+  }
+  const safeInt = (v, a, b) => Number.isInteger(v) && v >= a && v <= b ? v : a;
+
+  function applyView(v){
+    if(!v || typeof v !== 'object' || !Array.isArray(v.hand) || !Array.isArray(v.piles) || !Array.isArray(v.names)) return;
+    const ind = safeTile(v.indicator);
+    if(!ind || ind.fake) return;
+    const hand = v.hand.slice(0, 15).map(safeTile).filter(Boolean);
+    indicator = ind;
+    okeyTile = OkeyLogic.okeyFrom(ind);
+    const newRound = v.round !== curRound;
+    if(newRound){
+      curRound = v.round;
+      lastEv = 0; overShown = false; drag = null;
+      dragGhostEl.classList.remove('show'); discardZoneEl.classList.remove('show');
+      document.getElementById('winModal').classList.remove('open');
+      rackSlots = new Array(RACK_SLOTS).fill(null);
+      hand.forEach((t, i) => { rackSlots[i < 8 ? 2 + i : 15 + (i - 8)] = t; });
+      selectedSlot = -1; lastDrawnSlot = -1;
+      setTileMeshFace(indicatorMesh, indicator);
+    } else {
+      const ids = new Set(hand.map(t => t.id));
+      rackSlots = rackSlots.map(t => t && ids.has(t.id) ? t : null);
+      const have = new Set(rackSlots.filter(Boolean).map(t => t.id));
+      hand.filter(t => !have.has(t.id)).forEach(t => {
+        addTileToRack(t);
+        if(t.id !== v.drawn) { selectedSlot = -1; lastDrawnSlot = -1; }
+      });
+      if(selectedSlot !== -1 && !rackSlots[selectedSlot]) selectedSlot = -1;
+    }
+    deck = new Array(safeInt(v.deck, 0, 106)).fill(null);
+    discards = [0,1,2,3].map(r => {
+      const p = v.piles[r] || {}, top = safeTile(p.top);
+      return top ? new Array(safeInt(p.n, 1, 106)).fill(top) : [];
+    });
+    const wasMine = turn === 0 && phase === 'draw';
+    turn = safeInt(v.turn, 0, 3);
+    phase = v.phase === 'draw' ? 'draw' : (turn === 0 ? 'discard' : 'wait');
+    viewNames = [0,1,2,3].map(i => BVOda.clean(v.names[i]) || 'Oyuncu');
+    gameOver = !!v.over;
+
+    const ev = v.ev;
+    if(ev && ev.n !== lastEv){
+      lastEv = ev.n;
+      const seat = safeInt(ev.seat, 0, 3), t = safeTile(ev.tile);
+      if(ev.kind === 'discard' && t){
+        flyDiscard(seat, t);
+        if(seat !== 0) showToast(`${viewNames[seat]} ${tileLabel(t)} attı.${turn === 0 && !gameOver ? ' Sıra sende!' : ''}`);
+      } else {
+        sfx('draw');
+        if(seat === 0) showToast('Taş aldın. Yerine koy, sonra 1 taş at.');
       }
-    }
-    deck.push({id: uid++, color: 'fake', num: 0, fake: true});
-    deck.push({id: uid++, color: 'fake', num: 0, fake: true});
+    } else if(!newRound && !wasMine && turn === 0 && phase === 'draw') showToast('Sıra sende!');
 
-    for(let i = deck.length - 1; i > 0; i--){
-      const j = Math.floor(Math.random() * (i + 1));
-      [deck[i], deck[j]] = [deck[j], deck[i]];
-    }
-
-    const indIdx = deck.findIndex(t => !t.fake);
-    indicator = deck.splice(indIdx, 1)[0];
-    okeyTile = {color: indicator.color, num: indicator.num === 13 ? 1 : indicator.num + 1};
-
-    // Deal 15 tiles neatly onto the 2-row x 13-slot ıstaka (with breathing room!)
-    rackSlots = new Array(RACK_SLOTS).fill(null);
-    for(let i = 0; i < 15; i++){
-      const slot = i < 8 ? (2 + i) : (15 + (i - 8));
-      rackSlots[slot] = deck.pop();
-    }
-
-    bots = [[], [], []];
-    for(let b = 0; b < 3; b++){
-      for(let i = 0; i < 14; i++) bots[b].push(deck.pop());
-    }
-    discards = [[], [], [], []];
-    turn = 0;
-    phase = 'discard';
-    selectedSlot = -1;
-    lastDrawnSlot = -1;
-    gameOver = false;
-
-    setTileMeshFace(indicatorMesh, indicator);
     syncAll();
-    showToast(`OKEY: ${COLOR_TR[okeyTile.color]} ${okeyTile.num}! 15 taşın var — istediğin gibi diz, 1 taş at.`, 3600);
+    if(v.over && !overShown){
+      overShown = true;
+      const w = safeInt(v.over.winner, -1, 3), pairs = v.over.type === 'pairs';
+      document.getElementById('winTitle').textContent = w < 0 ? '🤝 Taşlar Bitti!' : (w === 0 ? (pairs ? '🏆 ÇİFT OKEY!' : '🏆 OKEY BİTİRDİN!') : '🀄 ' + viewNames[w] + ' bitirdi');
+      document.getElementById('winSub').textContent = (w < 0 ? 'Ortada taş kalmadı, el berabere.' : (w === 0 ? 'Eli kazandın!' : 'Bu el ona gitti.')) + (mode === 'client' ? ' Yeni eli oda sahibi başlatır.' : '');
+      document.getElementById('btnNewGame').style.display = mode === 'client' ? 'none' : '';
+      document.getElementById('winModal').classList.add('open');
+      if(w === 0) sfx('win');
+      try{
+        window.parent.postMessage({ type: 'bv_finish', game: 'okey3d', title: '3D Okey', win: w === 0, score: w === 0 ? (pairs ? 450 : 350) : 60 }, '*');
+      }catch(e){}
+    }
+  }
+
+  const tileLabel = t => t.fake ? 'Sahte Okey' : COLOR_TR[t.color] + ' ' + t.num;
+
+  // Atılan taşın yayla uçup köşeye konması
+  const flyFrom = { x: 0, y: 0, w: 0, h: 0, at: 0 };
+  function setFlyFrom(rect){ Object.assign(flyFrom, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, w: rect.width, h: rect.height, at: performance.now() }); }
+
+  function flyDiscard(seat, tile){
+    const cr = canvas.getBoundingClientRect();
+    const p = new THREE.Vector3();
+    discardGroups[seat].getWorldPosition(p); p.y = 0.2; p.project(camera);
+    const x1 = cr.left + (p.x + 1) / 2 * cr.width, y1 = cr.top + (1 - p.y) / 2 * cr.height;
+    let x0, y0, w = 44, h = 60;
+    if(seat === 0){
+      if(performance.now() - flyFrom.at < 1500){ x0 = flyFrom.x; y0 = flyFrom.y; w = flyFrom.w || w; h = flyFrom.h || h; }
+      else { x0 = cr.left + cr.width / 2; y0 = cr.bottom; }
+    } else {
+      const r = document.getElementById('opp' + seat).getBoundingClientRect();
+      x0 = r.left + r.width / 2; y0 = r.top + r.height / 2;
+    }
+    flyFrom.at = 0;
+    const el = document.createElement('div');
+    el.className = 'fly-tile';
+    el.style.width = w + 'px'; el.style.height = h + 'px';
+    el.innerHTML = buildTileHTML(tile);
+    document.body.appendChild(el);
+    hidePile[seat] = true;
+    const end = Math.max(.4, Math.min(1, 34 / w)), dur = 430, t0 = performance.now();
+    const spin = (Math.random() - .5) * 30, lift = 60 + Math.hypot(x1 - x0, y1 - y0) * .18;
+    function step(now){
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), arc = Math.sin(Math.PI * e);
+      const x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e - arc * lift;
+      el.style.transform = `translate(${x - w / 2}px,${y - h / 2}px) perspective(400px) rotateX(${e * 48}deg) rotate(${spin * arc}deg) scale(${1 + (end - 1) * e + arc * .22})`;
+      if(k < 1) requestAnimationFrame(step);
+      else { el.remove(); hidePile[seat] = false; sfx('clack'); sync3D(); }
+    }
+    step(t0);
   }
 
   function checkValidGroup(group){
@@ -1566,34 +1873,24 @@ var OkeyLogic = (function(){
 
   function drawFromCenter(){
     if(turn !== 0 || phase !== 'draw' || deck.length === 0 || gameOver) return;
-    addTileToRack(deck.pop());
-    phase = 'discard';
-    sfx('draw');
-    syncAll();
-    showToast('Yerden taş çektin! İstediğin yuvaya taşı veya 1 taş at.');
+    request({ t: 'center' });
   }
 
   function drawFromLeft(){
     if(turn !== 0 || phase !== 'draw' || discards[3].length === 0 || gameOver) return;
-    addTileToRack(discards[3].pop());
-    phase = 'discard';
-    sfx('draw');
-    syncAll();
-    showToast('Soldaki taşı aldın! Şimdi 1 taş at.');
+    request({ t: 'left' });
   }
 
   function discardSlot(idx){
     if(turn !== 0 || phase !== 'discard' || idx < 0 || !rackSlots[idx] || gameOver) return;
     const t = rackSlots[idx];
+    if(performance.now() - flyFrom.at > 300) setFlyFrom(slotEls[idx].getBoundingClientRect());
     rackSlots[idx] = null;
-    discards[0].push(t);
     selectedSlot = -1;
     lastDrawnSlot = -1;
-    sfx('clack');
-    turn = 1;
     phase = 'wait';
     syncAll();
-    botTimer = setTimeout(runBotTurn, 620);
+    request({ t: 'discard', id: t.id });
   }
 
   function discardSelected(){
@@ -1602,94 +1899,76 @@ var OkeyLogic = (function(){
 
   function tryFinish(){
     if(turn !== 0 || phase !== 'discard' || gameOver) return;
-    const count = rackSlots.filter(Boolean).length;
-    if(count !== 15){
-      showToast('Bitirmek için ıstakada 15 taş olmalı (1 tanesi dışarı atılır).');
-      return;
-    }
-
-    const dropIdx = (selectedSlot !== -1 && rackSlots[selectedSlot])
-      ? selectedSlot
-      : rackSlots.findIndex(Boolean);
-    const temp = rackSlots.map((t, i) => i === dropIdx ? null : t);
-
-    const groups = [];
-    for(let row = 0; row < 2; row++){
-      let cur = [];
-      for(let col = 0; col < 13; col++){
-        const t = temp[row * 13 + col];
-        if(t) cur.push(t);
-        else if(cur.length){ groups.push(cur); cur = []; }
-      }
-      if(cur.length) groups.push(cur);
-    }
-
-    const isPairs = groups.length === 7 && groups.every(g => g.length === 2 && (
-      isOkey(g[0]) || isOkey(g[1]) || (g[0].color === g[1].color && g[0].num === g[1].num)
-    ));
-
-    if(isPairs || (groups.length >= 3 && groups.every(checkValidGroup))){
-      gameOver = true;
-      sfx('win');
-      document.getElementById('winTitle').textContent = isPairs ? '🏆 ÇİFT OKEY!' : '🏆 OKEY BİTİRDİN!';
-      document.getElementById('winSub').textContent = 'Ahşap ıstakada kusursuz per dizilimiyle eli kazandın!';
-      document.getElementById('winModal').classList.add('open');
-      try{
-        window.parent.postMessage({
-          type: 'bv_finish',
-          game: 'okey3d',
-          title: '3D Okey',
-          win: true,
-          score: isPairs ? 450 : 350
-        }, '*');
-      }catch(e){}
-    } else {
-      showToast('Perler arasında boş yuva bırak! Her grup en az 3 taşlı seri veya per olmalı.', 3200);
-    }
+    const sel = selectedSlot !== -1 ? rackSlots[selectedSlot] : null;
+    if(sel) setFlyFrom(slotEls[selectedSlot].getBoundingClientRect());
+    request({ t: 'finish', id: sel ? sel.id : 0 });
   }
 
-  function runBotTurn(){
-    if(gameOver) return;
-    const bIdx = turn - 1;
-    const hand = bots[bIdx];
-    const prevPile = discards[turn - 1];
+  // =========================================================================
+  // ONLINE ODA
+  // =========================================================================
+  function lobby(msg){
+    if(started) return;
+    const list = [0,1,2,3].map(i => (i + 1) + '. ' + (ctrl[i] ? seatName(i) : 'boş (bot oynar)'));
+    BVOda.panel({ title: 'Okey Odası', code: roomCode, lines: list.concat(msg ? [msg] : ['Arkadaşların bu kodla katılsın.']), buttons: [
+      { label: 'Oyunu Başlat', fn: () => { started = true; BVOda.hide(); startNewGame(); } },
+      { label: 'Odayı Kapat', alt: true, fn: () => location.replace(location.pathname) }
+    ] });
+  }
+  function lobbyBroadcast(){
+    const names = [0,1,2,3].map(i => ctrl[i] ? seatName(i) : null);
+    ctrl.forEach(c => { if(c && c !== 'me') BVOda.send(c, { k: 'lobby', names }); });
+  }
+  const fail = m => BVOda.panel({ title: 'Bağlantı', lines: [m], buttons: [{ label: 'Menüye Dön', fn: () => location.replace(location.pathname) }] });
 
-    if(deck.length === 0){
-      gameOver = true;
-      document.getElementById('winTitle').textContent = '🤝 Taşlar Bitti!';
-      document.getElementById('winSub').textContent = 'Ortada taş kalmadı — el berabere bitti.';
-      document.getElementById('winModal').classList.add('open');
-      try{
-        window.parent.postMessage({
-          type: 'bv_finish',
-          game: 'okey3d',
-          title: '3D Okey',
-          score: 60,
-          win: false
-        }, '*');
-      }catch(e){}
-      return;
-    }
+  function hostRoom(code, name){
+    clearTimeout(botTimer);
+    mode = 'host'; myName = name; roomCode = code; started = false; G = null;
+    ctrl = ['me', null, null, null];
+    document.getElementById('startModal').classList.remove('open');
+    BVOda.panel({ title: 'Okey Odası', code, lines: ['Oda kuruluyor…'] });
+    BVOda.host('okey', code, {
+      open: () => lobby(),
+      error: fail,
+      join: c => {
+        const s = ctrl.indexOf(null);
+        if(s < 0){ BVOda.send(c, { k: 'full' }); return; }
+        ctrl[s] = c;
+        if(started) publish(); else { lobby(); lobbyBroadcast(); }
+        if(started) showToast(c.bvName + ' masaya oturdu.');
+      },
+      data: (c, d) => {
+        const s = ctrl.indexOf(c);
+        if(s > 0 && d.k === 'a' && G && d.round === G.round && d.a && typeof d.a === 'object') doAct(s, { t: String(d.a.t), id: d.a.id | 0 });
+      },
+      leave: c => {
+        const s = ctrl.indexOf(c);
+        if(s < 0) return;
+        ctrl[s] = null;
+        if(started){ showToast(c.bvName + ' ayrıldı, yerine bot oynuyor.'); publish(); }
+        else { lobby(); lobbyBroadcast(); }
+      }
+    });
+  }
 
-    const takePrev = prevPile.length > 0 && Math.random() < 0.25;
-    hand.push(takePrev ? prevPile.pop() : deck.pop());
-
-    let dropIdx = hand.findIndex(t => !isOkey(t) && !t.fake);
-    if(dropIdx === -1) dropIdx = 0;
-    const dropped = hand.splice(dropIdx, 1)[0];
-    discards[turn].push(dropped);
-    sfx('clack');
-
-    if(turn === 3){
-      turn = 0;
-      phase = 'draw';
-      syncAll();
-      showToast(`Ayşe ${dropped.fake ? 'Sahte Okey' : COLOR_TR[dropped.color] + ' ' + dropped.num} attı. Sıra sende!`);
-    } else {
-      turn++;
-      syncAll();
-      botTimer = setTimeout(runBotTurn, 620);
-    }
+  function joinRoom(code, name){
+    clearTimeout(botTimer);
+    mode = 'client'; myName = name; roomCode = code; G = null; curRound = -1;
+    document.getElementById('startModal').classList.remove('open');
+    document.getElementById('winModal').classList.remove('open');
+    gameOver = true; syncAll();
+    BVOda.join('okey', code, name, {
+      status: m => BVOda.panel({ title: 'Okey Odası', code, lines: [m], buttons: [{ label: 'Vazgeç', alt: true, fn: () => location.replace(location.pathname) }] }),
+      error: fail,
+      open: c => { hostConn = c; BVOda.panel({ title: 'Okey Odası', code, lines: ['Odadasın, oyun bekleniyor…'] }); },
+      data: d => {
+        if(d.k === 'v'){ BVOda.hide(); applyView(d.v); }
+        else if(d.k === 'lobby' && Array.isArray(d.names)) BVOda.panel({ title: 'Okey Odası', code, lines: d.names.slice(0,4).map((n, i) => (i + 1) + '. ' + (n ? BVOda.clean(n) : 'boş (bot oynar)')).concat(['Oda sahibinin başlatması bekleniyor…']) });
+        else if(d.k === 'toast') showToast(String(d.m).slice(0, 120), 3200);
+        else if(d.k === 'full'){ BVOda.stop(); fail('Oda dolu (4 kişi).'); }
+      },
+      close: () => fail('Oda sahibiyle bağlantı koptu.')
+    });
   }
 
   // =========================================================================
@@ -1748,9 +2027,10 @@ var OkeyLogic = (function(){
       const pile = discards[s];
       const top = discardTopMeshes[s];
       const under = discardGroups[s].userData.under;
-      if(pile.length > 0){
+      if(pile.length > 0 && !(hidePile[s] && pile.length === 1)){
         top.visible = true;
         top.position.y = pile.length > 1 ? 0.25 : 0.14;
+        top.visible = !hidePile[s];
         setTileMeshFace(top, pile[pile.length - 1]);
         under.visible = pile.length > 1;
       } else {
@@ -1770,10 +2050,10 @@ var OkeyLogic = (function(){
       document.getElementById('okeyPill').textContent = `★ OKEY: ${COLOR_TR[okeyTile.color]} ${okeyTile.num}`;
     }
     document.getElementById('deckPill').textContent = `🧱 ${deck.length} Taş`;
-    const names = ['Sen', 'Tarık', 'Kemal Abi', 'Ayşe'];
-    document.getElementById('turnPill').textContent = `Sıra: ${names[turn]}`;
+    document.getElementById('turnPill').textContent = `Sıra: ${turn === 0 ? 'Sen' : viewNames[turn]}`;
 
     ['opp1','opp2','opp3'].forEach((id, i) => {
+      document.getElementById(id).textContent = ['🎲 ','☕ ','🧿 '][i] + viewNames[i + 1];
       document.getElementById(id).classList.toggle('active', turn === i + 1);
     });
 
@@ -1868,6 +2148,9 @@ var OkeyLogic = (function(){
       }
     }
 
+    const vx = e.clientX - (drag.lastX ?? e.clientX);
+    drag.lastX = e.clientX;
+    dragGhostEl.style.transform = `translate(-50%,-62%) rotate(${Math.max(-14, Math.min(14, vx * 1.3))}deg) scale(1.12)`;
     dragGhostEl.style.left = e.clientX + 'px';
     dragGhostEl.style.top = e.clientY + 'px';
 
@@ -1885,6 +2168,26 @@ var OkeyLogic = (function(){
       }
     }
   }, {passive: false});
+
+  // Taşı istenen yuvaya koy; doluysa aynı sıradaki en yakın boşluğa doğru komşular kayar
+  function moveTile(from, to){
+    const t = rackSlots[from];
+    rackSlots[from] = null;
+    if(rackSlots[to]){
+      const base = to < 13 ? 0 : 13;
+      let gap = -1;
+      for(let d = 1; d < 13 && gap < 0; d++){
+        const order = from < to ? [to - d, to + d] : [to + d, to - d];
+        gap = order.find(i => i >= base && i < base + 13 && !rackSlots[i]) ?? -1;
+      }
+      if(gap < 0) rackSlots[from] = rackSlots[to];
+      else {
+        const step = gap > to ? -1 : 1;
+        for(let i = gap; i !== to; i += step) rackSlots[i] = rackSlots[i + step];
+      }
+    }
+    rackSlots[to] = t;
+  }
 
   function endDrag(e){
     if(!drag || e.pointerId !== drag.pointerId) return;
@@ -1904,13 +2207,12 @@ var OkeyLogic = (function(){
 
       clearHover();
 
-      if(dropAbove){
+      if(dropAbove && e.type !== 'pointercancel'){
+        const gr = slotEls[d.fromIdx].getBoundingClientRect();
+        setFlyFrom({ left: e.clientX - gr.width / 2, top: e.clientY - gr.height / 2, width: gr.width, height: gr.height });
         discardSlot(d.fromIdx);
       } else if(targetIdx !== -1 && targetIdx !== d.fromIdx){
-        // Move to empty slot OR swap two tiles directly!
-        const tmp = rackSlots[targetIdx];
-        rackSlots[targetIdx] = rackSlots[d.fromIdx];
-        rackSlots[d.fromIdx] = tmp;
+        moveTile(d.fromIdx, targetIdx);
         selectedSlot = -1;
         lastDrawnSlot = -1;
         sfx('rack');
@@ -1984,6 +2286,7 @@ var OkeyLogic = (function(){
     soundOn = !soundOn;
     e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
   });
+  document.getElementById('btnOnline').addEventListener('click', () => BVOda.menu('Arkadaşlarla Okey', hostRoom, joinRoom));
   document.getElementById('btnPlay').addEventListener('click', () => {
     document.getElementById('startModal').classList.remove('open');
     startNewGame();
@@ -2034,6 +2337,8 @@ var OkeyLogic = (function(){
     init3D();
     startNewGame();
     animate(0);
+    const q = BVOda.params();
+    if(q) (q.rol === 'host' ? hostRoom : joinRoom)(q.code, q.name);
   }
   boot();
 })();

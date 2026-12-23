@@ -256,7 +256,10 @@ html,body{
   .hbtn{width:36px;height:36px;font-size:15px}
   .sz-btn{font-size:11px}
 }
+#oppName{display:inline-block;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.online-btn{position:fixed;right:10px;top:42%;z-index:30;padding:10px 14px;border-radius:14px;border:1px solid rgba(251,191,36,.5);background:rgba(15,23,42,.85);color:#fff;font:800 12px inherit;font-family:inherit;cursor:pointer}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <link rel="stylesheet" href="bv-menu.css">
 </head>
 <body>
@@ -280,7 +283,7 @@ html,body{
           <div class="sb-round" id="roundBadge">1 / 5</div>
         </div>
         <div class="sb-team">
-          <div class="sb-tag">RAKİP<span class="dot-badge" style="background:#ef4444"></span></div>
+          <div class="sb-tag"><span id="oppName">RAKİP</span><span class="dot-badge" style="background:#ef4444"></span></div>
           <div class="sb-score" id="botScore">0</div>
         </div>
       </div>
@@ -296,6 +299,7 @@ html,body{
     </div>
   </header>
 
+  <button class="online-btn" id="btnOnline">👥 Oda Kur / Katıl</button>
   <div class="atmo-pill" id="atmoPill">🌙 Şampiyonlar Gecesi</div>
 
   <div class="shot-meter" id="shotMeter">
@@ -342,6 +346,116 @@ html,body{
   </div>
 </div>
 
+<script>
+/* ===================== BVOda: PeerJS oda bağlantısı (host-authoritative) ===================== */
+var BVOda = (function(){
+  var peer = null, timers = [], dead = false;
+  var clean = function(s){ return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 16); };
+  var cleanCode = function(s){ return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8); };
+  var randomCode = function(){ var a = 'ABCDEFGHJKLMNPRSTUVYZ23456789', c = ''; for (var i = 0; i < 4; i++) c += a[Math.floor(Math.random() * a.length)]; return c; };
+  function send(conn, msg){ try { if (conn && conn.open) conn.send(msg); } catch (e) {} }
+  function stop(){ dead = true; timers.forEach(clearInterval); timers = []; if (peer) { try { peer.destroy(); } catch (e) {} peer = null; } }
+
+  // cb: open(), join(conn), data(conn, msg), leave(conn), error(metin)
+  function host(game, code, cb){
+    stop(); dead = false;
+    if (typeof Peer === 'undefined') return cb.error('Bağlantı kütüphanesi yüklenemedi.');
+    var conns = [];
+    var p = peer = new Peer('bv-' + game + '-' + code, { debug: 0 });
+    function drop(c){ var i = conns.indexOf(c); if (i < 0) return; conns.splice(i, 1); try { c.close(); } catch (e) {} cb.leave(c); }
+    p.on('open', function(){ cb.open(); });
+    p.on('error', function(e){ if (e && e.type === 'unavailable-id') cb.error('Bu kodla zaten bir oda var.'); else if (!p.open) cb.error('Sunucuya bağlanılamadı.'); });
+    p.on('disconnected', function(){ try { if (!dead) p.reconnect(); } catch (e) {} });
+    p.on('connection', function(c){
+      c.on('data', function(d){
+        if (!d || typeof d !== 'object') return;
+        c.bvSeen = Date.now();
+        if (d.k === 'hello' && conns.indexOf(c) < 0) { c.bvName = clean(d.name) || 'Oyuncu'; conns.push(c); cb.join(c); }
+        else if (d.k !== 'ping' && conns.indexOf(c) >= 0) cb.data(c, d);
+      });
+      c.on('close', function(){ drop(c); });
+      c.on('error', function(){ drop(c); });
+    });
+    timers.push(setInterval(function(){
+      conns.slice().forEach(function(c){ if (Date.now() - c.bvSeen > 20000) drop(c); else send(c, { k: 'ping' }); });
+    }, 3000));
+  }
+
+  // cb: open(conn), data(msg), close(), status(metin), error(metin)
+  function join(game, code, name, cb){
+    stop(); dead = false;
+    if (typeof Peer === 'undefined') return cb.error('Bağlantı kütüphanesi yüklenemedi.');
+    var tries = 0, joined = false, closed = false, seen = 0;
+    function lost(){ if (closed || dead) return; closed = true; stop(); cb.close(); }
+    function attempt(){
+      if (dead) return;
+      tries++;
+      cb.status('Odaya bağlanılıyor… (' + tries + ')');
+      var p = peer = new Peer({ debug: 0 }), over = false;
+      function retry(){
+        if (over || joined || dead) return; over = true; clearTimeout(t);
+        try { p.destroy(); } catch (e) {}
+        if (tries < 8) setTimeout(attempt, 1200); else cb.error('Oda bulunamadı: ' + code);
+      }
+      var t = setTimeout(retry, 5000);
+      p.on('error', function(){ retry(); });
+      p.on('open', function(){
+        var c = p.connect('bv-' + game + '-' + code, { reliable: true });
+        c.on('open', function(){ if (over || dead) return; joined = true; clearTimeout(t); seen = Date.now(); send(c, { k: 'hello', name: clean(name) || 'Oyuncu' }); cb.open(c);
+          timers.push(setInterval(function(){ if (Date.now() - seen > 20000) lost(); else send(c, { k: 'ping' }); }, 3000)); });
+        c.on('data', function(d){ if (!d || typeof d !== 'object') return; seen = Date.now(); if (d.k !== 'ping') cb.data(d); });
+        c.on('close', function(){ if (joined) lost(); else retry(); });
+      });
+    }
+    attempt();
+  }
+
+  // Oda paneli (tüm metinler textContent ile basılır)
+  var el = null;
+  function panel(o){
+    if (!el) {
+      el = document.createElement('div'); el.id = 'odaPanel';
+      el.style.cssText = 'position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,9,14,.88);font-family:inherit;overflow:auto';
+      document.body.appendChild(el);
+    }
+    el.textContent = '';
+    var box = document.createElement('div');
+    box.style.cssText = 'width:100%;max-width:340px;margin:auto;background:#14241f;border:1px solid rgba(251,191,36,.45);border-radius:20px;padding:20px;text-align:center;color:#fff';
+    el.appendChild(box);
+    function add(tag, text, css){ var n = document.createElement(tag); if (text != null) n.textContent = text; n.style.cssText = css || ''; box.appendChild(n); return n; }
+    add('h2', o.title, 'font-size:20px;margin:0 0 10px;color:#fef3c7');
+    if (o.code) add('div', o.code, 'font-size:34px;font-weight:900;letter-spacing:.18em;margin:4px 0 10px;color:#fbbf24;user-select:all');
+    (o.lines || []).forEach(function(l){ add('div', l, 'font-size:13px;line-height:1.7;color:#cbd5e1'); });
+    var inputs = (o.inputs || []).map(function(i){
+      var n = add('input', null, 'display:block;width:100%;box-sizing:border-box;margin:10px 0 0;padding:11px;border-radius:10px;border:1px solid #47645a;background:#0b1612;color:#fff;font-size:15px;text-align:center;user-select:text');
+      n.placeholder = i.placeholder; n.value = i.value || ''; n.maxLength = i.max || 16; return n;
+    });
+    (o.buttons || []).forEach(function(b){
+      var n = add('button', b.label, 'display:block;width:100%;margin:10px 0 0;padding:12px;border:0;border-radius:12px;font:800 14px inherit;font-family:inherit;cursor:pointer;color:#fff;background:' + (b.alt ? '#334155' : '#15803d'));
+      n.onclick = function(){ b.fn(inputs.map(function(x){ return x.value; })); };
+    });
+  }
+  function hide(){ if (el) { el.remove(); el = null; } }
+  function savedName(){ try { return localStorage.getItem('bv_ad') || ''; } catch (e) { return ''; } }
+  function saveName(n){ try { localStorage.setItem('bv_ad', n); } catch (e) {} }
+  // Menü: Oda Kur / Katıl
+  function menu(title, onHost, onJoin){
+    var nm = function(v){ var n = clean(v) || 'Oyuncu'; saveName(n); return n; };
+    panel({ title: title, inputs: [{ placeholder: 'Adın', value: savedName() }, { placeholder: 'Oda kodu (katılmak için)', max: 8 }], buttons: [
+      { label: 'Oda Kur', fn: function(v){ onHost(randomCode(), nm(v[0])); } },
+      { label: 'Katıl', fn: function(v){ var c = cleanCode(v[1]); if (c) onJoin(c, nm(v[0])); } },
+      { label: 'Vazgeç', alt: true, fn: hide }
+    ] });
+  }
+  function params(){
+    var q = new URLSearchParams(location.search), code = cleanCode(q.get('oda')), rol = q.get('rol');
+    if (!code || (rol !== 'host' && rol !== 'katil')) return null;
+    return { code: code, rol: rol, name: clean(q.get('ad')) || savedName() || 'Oyuncu' };
+  }
+  window.addEventListener('pagehide', stop);
+  return { host: host, join: join, send: send, stop: stop, panel: panel, hide: hide, menu: menu, params: params, clean: clean };
+})();
+</script>
 <script>
 (function(){
   'use strict';
@@ -969,7 +1083,14 @@ html,body{
   let aimDots = [], aimReticle;
   let trailMeshes = [], trailHistory = [];
   let particles = [];
-  let keeper, striker;
+  let keeper, striker, hero, rivalRig;
+  let online = null; // {host, conn, opp, inputs, sent, started}
+  let kickRun = null;  // vuruş öncesi koşu {t, dur, launch}
+  let followT = 9;     // vuruş sonrası takip hareketi
+  let react = null;    // gol sevinci / üzüntü {t, outcome}
+  let netWaves = [];
+  let onlineKick = null; // {shot, zone, verdict}
+  let physAcc = 0, fovPunch = 0, turnToken = 0, followK = 0;
   let telegraphRing;
 
   // Game state
@@ -1458,6 +1579,10 @@ html,body{
     striker.root.rotation.y = Math.PI; // Facing goal (-Z)
     striker.root.visible = false;
     scene.add(striker.root);
+    rivalRig = striker;
+    hero = createPlayerRig({ isKeeper: false, jersey: '#2563eb', accent: '#ffffff', shorts: 0xf8fafc, socks: '#2563eb', boots: 0xfbbf24, number: '10' });
+    hero.root.visible = false;
+    scene.add(hero.root);
   }
 
   function buildParticlesAndWeather(){
@@ -1549,23 +1674,32 @@ html,body{
   }
 
   function updateNet(dt){
-    const k = 42;
-    const damp = Math.pow(0.08, dt);
+    const k = 42, damp = Math.pow(0.08, dt);
+    netWaves.forEach(w=> w.t += dt);
+    netWaves = netWaves.filter(w=> w.t < 1.6);
     for(let pi=0;pi<netPanels.length;pi++){
       const p = netPanels[pi];
       const arr = p.geo.attributes.position.array;
-      const orig = p.orig;
-      const vel = p.vel;
+      const orig = p.orig, vel = p.vel;
+      const disp = p.disp || (p.disp = new Float32Array(arr.length));
+      const local = netWaves.map(w=> ({ w, o: p.mesh.worldToLocal(w.pos.clone()) }));
       let dirty = false;
       for(let i=0;i<arr.length;i+=3){
-        const disp = arr[i+2] - orig[i+2];
-        if(Math.abs(disp) > 0.0005 || Math.abs(vel[i+2]) > 0.0005){
-          vel[i+2] += -k * disp * dt;
+        if(Math.abs(disp[i+2]) > 0.0005 || Math.abs(vel[i+2]) > 0.0005){
+          vel[i+2] += -k * disp[i+2] * dt;
           vel[i+2] *= damp;
-          arr[i+2] += vel[i+2] * dt;
-          arr[i+2] = Math.max(-1.15, Math.min(1.15, arr[i+2]));
+          disp[i+2] = Math.max(-1.15, Math.min(1.15, disp[i+2] + vel[i+2] * dt));
           dirty = true;
         }
+        let wave = 0;
+        for(let j=0;j<local.length;j++){
+          const {w, o} = local[j];
+          const d = Math.hypot(orig[i] - o.x, orig[i+1] - o.y);
+          const front = d - w.t * 4.5;
+          if(front < 0) wave += w.amp * Math.sin(front * 7) * Math.exp(-d * 0.45 - w.t * 2.4);
+        }
+        const z = orig[i+2] + disp[i+2] + wave;
+        if(Math.abs(z - arr[i+2]) > 0.0002){ arr[i+2] = z; dirty = true; }
       }
       if(dirty) p.geo.attributes.position.needsUpdate = true;
     }
@@ -1749,6 +1883,33 @@ html,body{
     }
   }
 
+  // Dalış öncesi yaylanma ve indikten sonra doğrulma
+  function polishKeeper(){
+    if(!keeperDive.active) return;
+    const u = keeperDive.t / keeperDive.duration;
+    if(u < 0.22){
+      const c = Math.sin(u / 0.22 * Math.PI);
+      keeper.root.position.y = Math.max(0, keeper.root.position.y * (u / 0.22) - 0.16 * c);
+      keeper.leftLeg.knee.rotation.x += 0.9 * c; keeper.rightLeg.knee.rotation.x += 0.9 * c;
+      keeper.leftLeg.hip.rotation.x -= 0.5 * c;  keeper.rightLeg.hip.rotation.x -= 0.5 * c;
+      keeper.torso.rotation.x += 0.3 * c;
+    }
+    keeper.headGroup.rotation.y = THREE.MathUtils.clamp((ballPos.x - keeper.root.position.x) * 0.25, -0.7, 0.7);
+    const up = THREE.MathUtils.clamp((keeperDive.t - 1.25) / 0.55, 0, 1);
+    if(up > 0){
+      const good = react && react.outcome !== 'goal';
+      keeper.root.rotation.z *= 1 - up;
+      keeper.root.position.y *= 1 - up;
+      const pump = good ? Math.abs(Math.sin(keeperDive.t * 9)) * 0.5 : 0;
+      keeper.leftArm.sh.rotation.set(good ? -0.3 : 0.1, 0, good ? 2.3 + pump : 0.15);
+      keeper.rightArm.sh.rotation.set(good ? -0.3 : 0.1, 0, good ? -2.3 - pump : -0.15);
+      keeper.torso.rotation.x = good ? -0.08 : 0.55 * up;
+      keeper.headGroup.rotation.x = good ? -0.3 : 0.55;
+      keeper.leftLeg.hip.rotation.set(0, 0, 0.12 * up); keeper.rightLeg.hip.rotation.set(0, 0, -0.12 * up);
+      keeper.leftLeg.knee.rotation.x = 0.1; keeper.rightLeg.knee.rotation.x = 0.1;
+    }
+  }
+
   function distPointToSegment(p, a, b){
     _v4.subVectors(b, a);
     const lenSq = _v4.lengthSq();
@@ -1792,49 +1953,112 @@ html,body{
     return false;
   }
 
-  /* ==================== AI STRIKER RUN-UP ANIMATION ==================== */
-  function updateStrikerAnim(dt){
-    if(!striker.root.visible) return;
-    if(matchState.phase === 'aiRunup'){
-      const t = aiShot.runupT;
-      const readyDur = 0.45;
-      const runDur = 1.85;
-      if(t < readyDur){
-        striker.root.position.set(-0.95, 0, PENALTY_Z + 3.8);
-        striker.root.rotation.y = Math.PI - 0.16;
-        striker.leftLeg.hip.rotation.x = 0; striker.rightLeg.hip.rotation.x = 0;
-        striker.leftLeg.knee.rotation.x = 0.08; striker.rightLeg.knee.rotation.x = 0.08;
-        striker.leftArm.sh.rotation.set(0, 0, 0.12); striker.rightArm.sh.rotation.set(0, 0, -0.12);
-        striker.torso.rotation.x = 0.08 + Math.sin(t * 6) * 0.03;
-        return;
-      }
-      const u = Math.min(1, (t - readyDur) / (runDur - readyDur));
-      striker.root.position.set(
-        THREE.MathUtils.lerp(-0.95, -0.18, u),
-        Math.abs(Math.sin(t * 11)) * 0.08,
-        THREE.MathUtils.lerp(PENALTY_Z + 3.8, PENALTY_Z + 0.52, u)
-      );
-      striker.root.rotation.y = Math.PI - 0.16 * (1 - u);
-
-      const stride = Math.sin(t * 12);
-      if(u < 0.84){
-        striker.leftLeg.hip.rotation.x = stride * 0.72;
-        striker.rightLeg.hip.rotation.x = -stride * 0.72;
-        striker.leftLeg.knee.rotation.x = Math.max(0, -stride * 0.85);
-        striker.rightLeg.knee.rotation.x = Math.max(0, stride * 0.85);
-        striker.leftArm.sh.rotation.x = -stride * 0.65;
-        striker.rightArm.sh.rotation.x = stride * 0.65;
-        striker.torso.rotation.x = 0.18;
+  /* ==================== KOŞU, VURUŞ VE TEPKİ ANİMASYONLARI ==================== */
+  const L = THREE.MathUtils.lerp;
+  function resetRig(r){
+    r.root.rotation.set(0, Math.PI, 0);
+    r.hips.position.y = 0.96;
+    [r.torso, r.headGroup, r.leftArm.sh, r.rightArm.sh, r.leftArm.elbow, r.rightArm.elbow,
+     r.leftLeg.hip, r.rightLeg.hip, r.leftLeg.knee, r.rightLeg.knee].forEach(o=> o.rotation.set(0, 0, 0));
+    r.leftArm.sh.rotation.z = -0.12; r.rightArm.sh.rotation.z = 0.12;
+  }
+  function startRunner(rig){
+    striker = rig;
+    hero.root.visible = rivalRig.root.visible = false;
+    resetRig(rig);
+    rig.root.visible = true;
+    rig.root.position.set(-1.25, 0, PENALTY_Z + 2.7);
+  }
+  // u: 0 (bekleme) .. 1 (topa temas)
+  function poseRun(u, t){
+    const r = striker;
+    resetRig(r);
+    if(u < 0.16){
+      r.root.position.set(-1.25, 0, PENALTY_Z + 2.7);
+      r.torso.rotation.x = 0.1 + Math.sin(t * 7) * 0.03;
+      return;
+    }
+    const v = Math.min(1, (u - 0.16) / 0.66);
+    r.root.position.set(L(-1.25, -0.3, v), Math.abs(Math.sin(v * Math.PI * 4)) * 0.1 * (1 - v * 0.6), L(PENALTY_Z + 2.7, PENALTY_Z + 0.48, v));
+    r.root.rotation.y = Math.PI - 0.3 * (1 - v);
+    if(u < 0.82){
+      const st = Math.sin(v * Math.PI * 4);
+      r.leftLeg.hip.rotation.x = st * 0.9; r.rightLeg.hip.rotation.x = -st * 0.9;
+      r.leftLeg.knee.rotation.x = 0.15 + Math.max(0, -st); r.rightLeg.knee.rotation.x = 0.15 + Math.max(0, st);
+      r.leftArm.sh.rotation.x = -st * 0.9; r.rightArm.sh.rotation.x = st * 0.9;
+      r.leftArm.elbow.rotation.x = r.rightArm.elbow.rotation.x = -1.1;
+      r.torso.rotation.x = 0.24;
+    } else {
+      const k = (u - 0.82) / 0.18;
+      // geriye gerilme, sonra kamçı gibi vuruş
+      const back = k < 0.55 ? k / 0.55 : 1;
+      const swing = k < 0.55 ? 0 : (k - 0.55) / 0.45;
+      r.rightLeg.hip.rotation.x = L(1.25 * back, -0.35, swing);
+      r.rightLeg.knee.rotation.x = L(1.7 * back, 0.1, swing);
+      r.leftLeg.hip.rotation.x = -0.25; r.leftLeg.knee.rotation.x = 0.35;
+      r.leftArm.sh.rotation.set(-0.5, 0, -1.3); r.rightArm.sh.rotation.set(0.6, 0, 0.7);
+      r.torso.rotation.x = L(0.22, -0.05, swing);
+      r.torso.rotation.y = L(-0.35 * back, 0.35, swing);
+    }
+  }
+  function poseFollow(f){
+    const r = striker, e = Math.sin(Math.min(1, f / 0.55) * Math.PI);
+    r.rightLeg.hip.rotation.x = -0.35 - e * 1.2;
+    r.rightLeg.knee.rotation.x = 0.1;
+    r.root.position.y = e * 0.18;
+    r.root.position.z = PENALTY_Z + 0.48 - Math.min(1, f / 0.55) * 0.6;
+    r.torso.rotation.x = -0.05 - e * 0.22;
+  }
+  function poseReaction(){
+    const r = striker, t = react.t, happy = react.outcome === 'goal';
+    resetRig(r);
+    if(happy){
+      // köşeye koş, sıçra, dizlerinin üstünde kay
+      const run = Math.min(1, t / 1.2), side = ballPos.x >= 0 ? -1 : 1;
+      r.root.position.x = L(-0.3, side * 3.4, run);
+      r.root.position.z = L(PENALTY_Z - 0.1, PENALTY_Z - 2.2, run);
+      r.root.rotation.y = run < 1 ? side * Math.PI / 2 : Math.PI;
+      if(t < 1.2){
+        const st = Math.sin(t * 13);
+        r.leftLeg.hip.rotation.x = st * 0.9; r.rightLeg.hip.rotation.x = -st * 0.9;
+        r.leftLeg.knee.rotation.x = Math.max(0, -st); r.rightLeg.knee.rotation.x = Math.max(0, st);
+        r.leftArm.sh.rotation.set(0, 0, -1.5); r.rightArm.sh.rotation.set(0, 0, 1.5);
+        r.root.position.y = Math.abs(st) * 0.1;
       } else {
-        // Kick follow-through swing!
-        const ku = (u - 0.84) / 0.16;
-        striker.leftLeg.hip.rotation.x = 0.1;
-        striker.rightLeg.hip.rotation.x = THREE.MathUtils.lerp(0.85, -1.05, ku);
-        striker.rightLeg.knee.rotation.x = THREE.MathUtils.lerp(0.95, 0.1, ku);
-        striker.leftArm.sh.rotation.set(-0.4, 0, 0.8);
-        striker.rightArm.sh.rotation.set(0.4, 0, -0.5);
-        striker.torso.rotation.x = 0.12 - ku * 0.2;
+        const j = Math.abs(Math.sin((t - 1.2) * 6)), pump = j * 0.35;
+        r.root.position.y = j * 0.45;
+        r.leftArm.sh.rotation.set(0, 0, -2.6 - pump); r.rightArm.sh.rotation.set(0, 0, 2.6 + pump);
+        r.leftLeg.knee.rotation.x = r.rightLeg.knee.rotation.x = j * 0.9;
+        r.torso.rotation.x = -0.18;
       }
+    } else {
+      // başını tut, dizlerinin üstüne çök
+      const k = Math.min(1, t / 0.5), d = THREE.MathUtils.clamp((t - 0.9) / 0.5, 0, 1);
+      r.root.position.set(-0.3, 0, PENALTY_Z - 0.1);
+      r.leftArm.sh.rotation.set(-0.5 * k, 0, -2.5 * k); r.rightArm.sh.rotation.set(-0.5 * k, 0, 2.5 * k);
+      r.leftArm.elbow.rotation.z = 1.9 * k; r.rightArm.elbow.rotation.z = -1.9 * k;
+      r.headGroup.rotation.x = 0.35 * k + 0.25 * d;
+      r.torso.rotation.x = 0.1 + 0.4 * d;
+      r.hips.position.y = 0.96 - 0.42 * d;
+      r.leftLeg.hip.rotation.x = r.rightLeg.hip.rotation.x = -0.25 * d;
+      r.leftLeg.knee.rotation.x = r.rightLeg.knee.rotation.x = 1.75 * d;
+    }
+  }
+  function updateStrikerAnim(dt){
+    if(react) react.t += dt;
+    if(!striker.root.visible) return;
+    if(matchState.phase === 'aiRunup') poseRun(Math.min(1, Math.max(0, (aiShot.runupT - 0.5) / 1.35)), aiShot.runupT);
+    else if(matchState.phase === 'runup' && kickRun) poseRun(Math.min(1, kickRun.t / kickRun.dur), kickRun.t);
+    else if(react) poseReaction();
+    else if(followT < 0.7){ followT += dt; poseFollow(followT); }
+    else if(matchState.phase === 'aim' || matchState.phase === 'waiting') poseRun(0, elapsed);
+  }
+  function updateKickRun(dt){
+    kickRun.t += dt;
+    if(kickRun.t >= kickRun.dur){
+      const fn = kickRun.launch;
+      kickRun = null;
+      fn();
     }
   }
 
@@ -1884,51 +2108,220 @@ html,body{
     document.getElementById('meterPct').textContent = pct + '%';
   }
 
-  function firePlayerShot(){
-    const { vx, vy, vz } = computeShotVelocity(drag.aimX, drag.aimY, drag.power, drag.curve);
+  // Topu vuruş noktasından çıkar (tek kişilik, rakip AI ve online ortak)
+  function launchBall(shot, curveMul){
+    const { vx, vy, vz } = computeShotVelocity(shot.x, shot.y, shot.p, shot.c);
     ballVel.set(vx, vy, vz);
-    ballCurveX = drag.curve * 3.8;
-    ballShotPower = drag.power;
-    ballSpin.set(-16 - drag.power * 12, -drag.curve * 14, drag.curve * 6);
-    ballFlightTime = 0;
-    ballResolved = false;
-    ballHitKeeper = false;
-    ballHitPost = false;
-    ballEnteredGoal = false;
-    ballCrossedGoalLine = false;
+    ballCurveX = shot.c * curveMul;
+    ballShotPower = shot.p;
+    ballSpin.set(-14 - shot.p * 18, -shot.c * 26, shot.c * 9);
+    ballFlightTime = 0; physAcc = 0; followT = 0; fovPunch = 1;
+    ballResolved = false; ballHitKeeper = false; ballHitPost = false;
+    ballEnteredGoal = false; ballCrossedGoalLine = false;
     trailHistory.length = 0;
+    SFX.kick(shot.p);
+    spawnBurst(new THREE.Vector3(0, 0.08, PENALTY_Z), 14, weatherMode === 'rain' ? matSplash : matTurf, 3.0, 1.6);
+  }
 
-    matchState.phase = 'flying';
+  function firePlayerShot(){
+    const shot = { x: drag.aimX, y: drag.aimY, p: drag.power, c: drag.curve };
     drag.active = false; drag.valid = false;
     updateAimPreview();
-    SFX.kick(drag.power);
+    if(online){ submitShot(shot); return; }
+    matchState.phase = 'runup';
+    document.getElementById('btnOnline').style.display = 'none';
+    kickRun = { t: 0, dur: 0.8, launch: ()=>{
+      matchState.phase = 'flying';
+      launchBall(shot, 3.8);
+      aiKeeperReact(shot);
+    } };
+  }
 
-    // Subtle turf kick puff
-    spawnBurst(new THREE.Vector3(0, 0.08, PENALTY_Z), 8, weatherMode === 'rain' ? matSplash : matTurf, 2.4, 1.2);
-
-    // AI Goalkeeper decides dive after realistic human reaction delay (~170ms)
-    const shotAimX = drag.aimX;
-    const shotAimY = drag.aimY;
-    const isTop90 = Math.abs(shotAimX) > 2.35 && shotAimY > 1.58 && Math.abs(shotAimX) < GOAL_HALF_W - 0.1;
-
+  function aiKeeperReact(shot){
+    const isTop90 = Math.abs(shot.x) > 2.35 && shot.y > 1.58 && Math.abs(shot.x) < GOAL_HALF_W - 0.1;
+    const token = turnToken;
     setTimeout(()=>{
-      if(matchState.phase !== 'flying') return;
-      // Balanced AI keeper intelligence: reads direction ~42% of the time (less on curved or top90 shots)
-      const readChance = isTop90 ? 0.28 : (Math.abs(drag.curve) > 0.55 ? 0.34 : 0.46);
+      if(matchState.phase !== 'flying' || token !== turnToken) return;
+      // Kaleci yönü %28-46 okur (falsolu / 90 şutlarda daha az)
+      const readChance = isTop90 ? 0.28 : (Math.abs(shot.c) > 0.55 ? 0.34 : 0.46);
       let diveX, diveY;
       if(Math.random() < readChance){
-        diveX = THREE.MathUtils.clamp(shotAimX * (0.85 + Math.random()*0.2), -2.95, 2.95);
-        diveY = THREE.MathUtils.clamp(shotAimY * (0.82 + Math.random()*0.2), 0.45, 2.05);
+        diveX = THREE.MathUtils.clamp(shot.x * (0.85 + Math.random()*0.2), -2.95, 2.95);
+        diveY = THREE.MathUtils.clamp(shot.y * (0.82 + Math.random()*0.2), 0.45, 2.05);
       } else {
-        const wrongDir = Math.random() < 0.72 ? -Math.sign(shotAimX || (Math.random()-0.5)) : 0;
+        const wrongDir = Math.random() < 0.72 ? -Math.sign(shot.x || (Math.random()-0.5)) : 0;
         diveX = wrongDir * (1.8 + Math.random()*1.15);
         diveY = 0.55 + Math.random()*1.35;
       }
       triggerKeeperDive(diveX, diveY);
-    }, 165);
+    }, 110);
+  }
+
+  /* ==================== ONLINE (host-authoritative) ==================== */
+  const STEP = 1 / 120;
+  const num = (v, a, b)=> Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : 0;
+  const safeShot = s => s && typeof s === 'object' ? { x: num(s.x, -4.35, 4.35), y: num(s.y, 0.32, 2.75), p: num(s.p, 0.12, 1), c: num(s.c, -1.25, 1.25) } : null;
+  const isZone = z => typeof z === 'string' && Object.prototype.hasOwnProperty.call(DIVE_ZONES, z);
+  const kickNo = ()=> matchState.meHistory.length + matchState.botHistory.length;
+  const iShoot = n => (n % 2 === 0) === online.host;
+
+  // Host'un hükmü: aynı sabit adımlı fizikle topun kale çizgisindeki yeri hesaplanır
+  function judge(shot, zone){
+    const v0 = computeShotVelocity(shot.x, shot.y, shot.p, shot.c);
+    const pos = new THREE.Vector3(0, BALL_R, PENALTY_Z), vel = new THREE.Vector3(v0.vx, v0.vy, v0.vz);
+    let curve = shot.c * 3.8;
+    for(let i=0;i<300;i++){
+      for(let k=0;k<4;k++){
+        const h = STEP / 4;
+        vel.x += curve * h; vel.y -= 9.81 * h; vel.multiplyScalar(1 - 0.08 * h);
+        pos.addScaledVector(vel, h);
+        if(pos.y < BALL_R){
+          pos.y = BALL_R;
+          if(vel.y < -1.2){ vel.y *= -0.52; vel.x *= 0.82; vel.z *= 0.82; } else { vel.y = 0; vel.x *= 0.96; vel.z *= 0.96; }
+        }
+        if(pos.z <= 0){
+          const r = POST_R + BALL_R;
+          const post = (Math.abs(Math.abs(pos.x) - GOAL_HALF_W) < r && pos.y < GOAL_H + POST_R) ||
+                       (Math.abs(pos.y - GOAL_H) < r && Math.abs(pos.x) < GOAL_HALF_W + POST_R);
+          const inside = Math.abs(pos.x) < GOAL_HALF_W - BALL_R * 0.45 && pos.y < GOAL_H - BALL_R * 0.35;
+          const z = DIVE_ZONES[zone];
+          const shrink = shot.p > 0.85 ? 0.82 : 1;
+          const saved = Math.abs(pos.x - z.x) < (zone === 'center' ? 1.15 : 1.25) * shrink &&
+                        Math.abs(pos.y - z.y) < (zone === 'center' ? 1.0 : 0.85) * shrink;
+          if(saved && Math.abs(pos.x) < GOAL_HALF_W && pos.y < GOAL_H) return { r: 'saved', x: pos.x, y: pos.y };
+          if(post) return { r: 'post', x: pos.x, y: pos.y };
+          return { r: inside ? 'goal' : 'miss', x: pos.x, y: pos.y };
+        }
+      }
+    }
+    return { r: 'miss', x: pos.x, y: pos.y };
+  }
+
+  function setChip(cls, text, hint){
+    const chip = document.getElementById('roleChip');
+    chip.className = 'role-chip ' + cls;
+    chip.textContent = text;
+    document.getElementById('roleHint').textContent = hint;
+  }
+
+  function submitShot(shot){
+    const n = kickNo();
+    if(!iShoot(n) || matchState.phase !== 'aim') return;
+    matchState.phase = 'waiting';
+    setChip('kick', '⚽ ŞUT HAZIR', online.opp + ' köşesini seçiyor…');
+    if(online.host){ online.inputs.shot = shot; tryKick(); }
+    else BVOda.send(online.conn, { k: 'shot', n, s: shot });
+  }
+  function submitDive(screenZone){
+    const n = kickNo(), zone = MIRROR_ZONE[screenZone];
+    if(iShoot(n) || matchState.phase !== 'aim' || !isZone(zone)) return;
+    matchState.phase = 'waiting';
+    document.getElementById('saveZones').classList.remove('active');
+    setChip('save', '🧤 KÖŞE SEÇİLDİ', online.opp + ' şutunu hazırlıyor…');
+    if(online.host){ online.inputs.zone = zone; tryKick(); }
+    else BVOda.send(online.conn, { k: 'dive', n, z: zone });
+  }
+  function tryKick(){
+    const i = online.inputs;
+    if(!i.shot || !i.zone) return;
+    const msg = { k: 'kick', n: kickNo(), s: i.shot, z: i.zone, v: judge(i.shot, i.zone) };
+    online.inputs = {};
+    BVOda.send(online.conn, msg);
+    playKick(msg);
+  }
+  function playKick(m){
+    const shot = safeShot(m.s);
+    if(!shot || !isZone(m.z) || !m.v || !['goal','saved','post','miss'].includes(m.v.r) || m.n !== kickNo()) return;
+    if(matchState.phase !== 'waiting' && matchState.phase !== 'aim') return;
+    onlineKick = { shot, zone: m.z, verdict: { r: m.v.r, x: num(m.v.x, -20, 20), y: num(m.v.y, 0, 20) } };
+    matchState.phase = 'runup';
+    document.getElementById('saveZones').classList.remove('active');
+    setChip(matchState.turn === 'kick' ? 'kick' : 'save', '🎬 VURUŞ!', '');
+    kickRun = { t: 0, dur: 1.25, launch: ()=>{
+      matchState.phase = matchState.turn === 'kick' ? 'flying' : 'aiFlying';
+      launchBall(shot, 3.8);
+      const z = DIVE_ZONES[onlineKick.zone], v = onlineKick.verdict;
+      const saved = v.r === 'saved';
+      triggerKeeperDive(saved ? v.x : z.x, saved ? v.y : z.y, z.style);
+      if(saved) keeperDive.duration = Math.min(0.6, PENALTY_Z / (15.5 + shot.p * 13.5) * 1.05);
+    } };
+  }
+
+  function onlineSetup(){
+    const n = kickNo(), shoot = iShoot(n);
+    matchState.turn = shoot ? 'kick' : 'save';
+    matchState.round = Math.floor(n / 2) + 1;
+    if(shoot) setupKickTurn(); else setupSaveTurn();
+    updateHUD();
+  }
+  function onlineStart(opp){
+    online.opp = opp;
+    online.started = true;
+    online.inputs = {};
+    document.getElementById('oppName').textContent = opp;
+    document.getElementById('btnOnline').style.display = 'none';
+    BVOda.hide();
+    restartMatch(false, true);
+  }
+  const toMenu = ()=> location.replace(location.pathname);
+  const fail = m => BVOda.panel({ title: 'Bağlantı', lines: [m], buttons: [{ label: 'Menüye Dön', fn: toMenu }] });
+
+  function hostRoom(code, name){
+    turnToken++;
+    online = { host: true, conn: null, opp: 'Rakip', inputs: {}, name };
+    const wait = m => BVOda.panel({ title: 'Penaltı Odası', code, lines: [m], buttons: [{ label: 'Vazgeç', alt: true, fn: toMenu }] });
+    wait('Oda kuruluyor…');
+    BVOda.host('penalti', code, {
+      open: ()=> wait('Rakibin bu kodla katılsın.'),
+      error: fail,
+      join: c => {
+        if(online.conn){ BVOda.send(c, { k: 'full' }); return; }
+        online.conn = c;
+        BVOda.send(c, { k: 'start', name });
+        onlineStart(c.bvName);
+      },
+      data: (c, d)=>{
+        if(c !== online.conn || d.n !== kickNo() || iShoot(d.n) === (d.k === 'shot')) return;
+        if(d.k === 'shot' && !online.inputs.shot) online.inputs.shot = safeShot(d.s);
+        else if(d.k === 'dive' && !online.inputs.zone && isZone(d.z)) online.inputs.zone = d.z;
+        else return;
+        tryKick();
+      },
+      leave: c => { if(c === online.conn){ matchState.phase = 'ended'; BVOda.stop(); fail(online.opp + ' oyundan ayrıldı.'); } }
+    });
+  }
+  function joinRoom(code, name){
+    turnToken++;
+    online = { host: false, conn: null, opp: 'Rakip', inputs: {}, name };
+    matchState.phase = 'ended';
+    const wait = m => BVOda.panel({ title: 'Penaltı Odası', code, lines: [m], buttons: [{ label: 'Vazgeç', alt: true, fn: toMenu }] });
+    BVOda.join('penalti', code, name, {
+      status: wait,
+      error: fail,
+      open: c => { online.conn = c; wait('Odadasın, maç başlıyor…'); },
+      data: d => {
+        if(d.k === 'start') onlineStart(BVOda.clean(d.name) || 'Rakip');
+        else if(!online.started){ if(d.k === 'full'){ BVOda.stop(); fail('Oda dolu (2 kişi).'); } }
+        else if(d.k === 'kick') playKick(d);
+        else if(d.k === 'restart') restartMatch(true, true);
+      },
+      close: ()=>{ matchState.phase = 'ended'; fail('Oda sahibiyle bağlantı koptu.'); }
+    });
   }
 
   /* ==================== BALL PHYSICS & COLLISIONS ==================== */
+  function deflect(){
+    ballHitKeeper = true;
+    ballVel.z = Math.abs(ballVel.z) * 0.42 + 3.8;
+    ballVel.x = THREE.MathUtils.clamp((ballPos.x - keeper.root.position.x) * 3.2, -8, 8);
+    ballVel.y = Math.max(2.6, Math.abs(ballVel.y) * 0.55 + 2.2);
+    ballCurveX = 0;
+    ballSpin.multiplyScalar(-0.6);
+    SFX.saveSmack(); SFX.crowdGasp();
+    shakeTimer = 0.24; shakeMag = 0.14;
+    spawnBurst(ballPos.clone(), 16, matSpark, 3.8, 1.4);
+  }
+
   function stepBallPhysics(dt){
     ballFlightTime += dt;
     const substeps = 4;
@@ -1958,7 +2351,10 @@ html,body{
       }
 
       // Check Keeper Glove/Body Capsule Collision
-      if(!ballCrossedGoalLine) checkKeeperCollision();
+      if(!ballCrossedGoalLine){
+        if(!online) checkKeeperCollision();
+        else if(onlineKick && onlineKick.verdict.r === 'saved' && !ballHitKeeper && ballPos.z <= KEEPER_Z + 0.12) deflect();
+      }
 
       // Check Goal Posts & Crossbar Metallic Rebound
       if(!ballHitPost && Math.abs(ballPos.z) < POST_R + BALL_R + 0.05){
@@ -2000,6 +2396,7 @@ html,body{
         if(Math.abs(ballPos.x) < GOAL_HALF_W - BALL_R * 0.45 && ballPos.y < GOAL_H - BALL_R * 0.35 && ballPos.y >= 0){
           ballEnteredGoal = true;
           SFX.netSwish();
+          netWaves.push({ pos: new THREE.Vector3(ballPos.x, ballPos.y, -GOAL_DEPTH), t: 0, amp: 0.16 + ballShotPower * 0.2 });
           const isTop90 = Math.abs(ballPos.x) > 2.25 && ballPos.y > 1.55;
           if(isTop90 && matchState.turn === 'kick'){
             slowMoTimer = 0.45;
@@ -2031,9 +2428,9 @@ html,body{
 
     // Update Ball Visuals & Spin
     ballMesh.position.copy(ballPos);
-    ballMesh.rotation.x += ballSpin.x * dt;
-    ballMesh.rotation.y += ballSpin.y * dt;
-    ballMesh.rotation.z += ballSpin.z * dt;
+    const spinRate = ballSpin.length();
+    if(spinRate > 0.01) ballMesh.rotateOnWorldAxis(_v1.copy(ballSpin).divideScalar(spinRate), spinRate * dt);
+    ballSpin.multiplyScalar(1 - 0.35 * dt);
 
     // Ground shadow tracks ball
     ballShadow.position.set(ballPos.x, 0.02, ballPos.z);
@@ -2059,13 +2456,16 @@ html,body{
     }
 
     // Dramatic camera follow during player's kick
-    if(matchState.turn === 'kick' && !ballResolved){
-      camGoalPos.set(ballPos.x * 0.25, 2.0 + Math.min(0.6, ballPos.y * 0.18), Math.max(6.2, ballPos.z + 5.2));
+    if(matchState.turn === 'kick' && !ballResolved && ballFlightTime > 0){
+      camGoalPos.set(ballPos.x * 0.25 - ballCurveX * 0.25, 2.0 + Math.min(0.6, ballPos.y * 0.18), Math.max(6.2, ballPos.z + 5.2));
       camGoalLook.set(ballPos.x * 0.65, Math.max(1.0, ballPos.y * 0.85), Math.min(0, ballPos.z - 2.0));
     }
 
     // Resolve outcome once ball has scored, been saved, or gone wide/over
-    if(!ballResolved){
+    if(!ballResolved && online){
+      const r = onlineKick.verdict.r;
+      if((r === 'goal' && ballFlightTime > 0.75) || (r === 'saved' && ballFlightTime > 0.85) || ((r === 'post' || r === 'miss') && ballFlightTime > 1.3)) resolveOutcome(r);
+    } else if(!ballResolved){
       if(ballEnteredGoal && ballFlightTime > 0.55){
         resolveOutcome('goal');
       } else if(ballHitKeeper && ballFlightTime > 0.65){
@@ -2092,6 +2492,12 @@ html,body{
     telegraphRing.visible = false;
 
     const isPlayerKick = matchState.turn === 'kick';
+    react = { t: 0, outcome };
+    // Kamera: golde atıcıya, kurtarışta kaleciye dön
+    if(outcome === 'goal'){
+      if(isPlayerKick){ camGoalPos.set(0, 2.5, 4.2); camGoalLook.set(ballPos.x >= 0 ? -2.2 : 2.2, 1.0, PENALTY_Z - 1.5); }
+      else { camGoalPos.set(ballPos.x * 0.3, 2.7, -4.4); camGoalLook.set(0, 0.9, 8); }
+    } else if(isPlayerKick){ camGoalPos.set(keeper.root.position.x * 0.5 + 1.6, 1.9, 7.2); camGoalLook.set(keeper.root.position.x * 0.7, 1.0, 1); }
     const scored = outcome === 'goal';
 
     if(isPlayerKick){
@@ -2142,10 +2548,11 @@ html,body{
 
     updateHUD();
 
+    const token = turnToken;
     setTimeout(()=>{
-      if(checkMatchEnd()) return;
+      if(token !== turnToken || checkMatchEnd()) return;
       advanceTurn();
-    }, 1650);
+    }, 2600);
   }
 
   function checkMatchEnd(){
@@ -2185,8 +2592,9 @@ html,body{
     const score = (matchState.meScore * 120) + (matchState.savesCount * 150) + (matchState.top90Count * 80) + (won ? 250 : 60);
 
     document.getElementById('endTrophy').textContent = won ? '🏆' : '🥈';
-    document.getElementById('endTitle').textContent = won ? 'KUPA SENİN!' : 'RAKİP KAZANDI!';
-    document.getElementById('endSub').textContent = `Final Skoru: Sen ${matchState.meScore} - ${matchState.botScore} Rakip`;
+    document.getElementById('endTitle').textContent = won ? 'KUPA SENİN!' : (online ? online.opp + ' KAZANDI!' : 'RAKİP KAZANDI!');
+    document.getElementById('btnPlayAgain').style.display = online && !online.host ? 'none' : '';
+    document.getElementById('endSub').textContent = `Final Skoru: Sen ${matchState.meScore} - ${matchState.botScore} ${online ? online.opp : 'Rakip'}`;
     document.getElementById('stGoals').textContent = matchState.meScore;
     document.getElementById('stSaves').textContent = matchState.savesCount;
     document.getElementById('stScore').textContent = score;
@@ -2204,6 +2612,7 @@ html,body{
   }
 
   function advanceTurn(){
+    if(online){ onlineSetup(); return; }
     if(matchState.turn === 'kick'){
       matchState.turn = 'save';
       setupSaveTurn();
@@ -2217,9 +2626,10 @@ html,body{
 
   function setupKickTurn(){
     matchState.phase = 'aim';
+    react = null; kickRun = null; onlineKick = null; followT = 9;
     resetBall();
     resetKeeper();
-    striker.root.visible = false;
+    startRunner(hero);
     if(netBackMat) netBackMat.opacity = 0.72;
     document.getElementById('saveZones').classList.remove('active');
 
@@ -2236,11 +2646,11 @@ html,body{
   }
 
   function setupSaveTurn(){
-    matchState.phase = 'aiRunup';
+    matchState.phase = online ? 'aim' : 'aiRunup';
+    react = null; kickRun = null; onlineKick = null; followT = 9;
     resetBall();
     resetKeeper();
-    striker.root.visible = true;
-    striker.root.position.set(-0.95, 0, PENALTY_Z + 3.8);
+    startRunner(rivalRig);
     if(netBackMat) netBackMat.opacity = 0.22; // Clear view through back net!
 
     // Camera behind goal looking out at keeper & incoming striker
@@ -2253,6 +2663,14 @@ html,body{
     chip.className = 'role-chip save';
     chip.textContent = '🧤 KALECİ SENSİN — KURTAR!';
     document.getElementById('roleHint').textContent = 'Parıltıyı takip et! Köşeye dokun veya kaydırarak atla!';
+
+    if(online){
+      document.getElementById('roleHint').textContent = 'Şuttan önce köşeni seç! Seçim kilitlenir.';
+      document.querySelectorAll('.sz-btn').forEach(b=> { b.classList.remove('telegraph'); b.style.borderColor=''; b.style.background=''; });
+      document.getElementById('saveZones').classList.add('active');
+      SFX.whistle();
+      return;
+    }
 
     // Pick AI target zone
     const keys = Object.keys(DIVE_ZONES);
@@ -2296,6 +2714,7 @@ html,body{
 
   function playerDiveTo(zoneKey){
     if(matchState.turn !== 'save') return;
+    if(online){ submitDive(zoneKey); return; }
     if(matchState.phase === 'aiRunup'){
       // Queue dive so keeper launches at the exact moment of the kick (never lands early!)
       aiShot.queuedScreenZone = zoneKey;
@@ -2336,22 +2755,8 @@ html,body{
       telegraphRing.visible = false;
       document.querySelectorAll('.sz-btn').forEach(b=> b.classList.remove('telegraph'));
 
-      const { vx, vy, vz } = computeShotVelocity(aiShot.targetX, aiShot.targetY, aiShot.power, aiShot.curve);
-      ballVel.set(vx, vy, vz);
-      ballCurveX = aiShot.curve * 3.2;
-      ballShotPower = aiShot.power;
-      ballSpin.set(-18, -aiShot.curve * 12, 0);
-      ballFlightTime = 0;
-      ballResolved = false;
-      ballHitKeeper = false;
-      ballHitPost = false;
-      ballEnteredGoal = false;
-      ballCrossedGoalLine = false;
-      trailHistory.length = 0;
-
       matchState.phase = 'aiFlying';
-      SFX.kick(aiShot.power);
-      spawnBurst(new THREE.Vector3(0, 0.08, PENALTY_Z), 8, weatherMode === 'rain' ? matSplash : matTurf, 2.2, 1.0);
+      launchBall({ x: aiShot.targetX, y: aiShot.targetY, p: aiShot.power, c: aiShot.curve }, 3.2);
 
       // Launch queued player dive at the exact kick moment for peak mid-air intercept!
       if(aiShot.queuedScreenZone){
@@ -2374,7 +2779,13 @@ html,body{
     trailMeshes.forEach(t=> t.visible = false);
   }
 
-  function restartMatch(rotateAtmo){
+  function restartMatch(rotateAtmo, fromNet){
+    if(online && !fromNet){
+      if(!online.host || !online.started || !online.conn) return;
+      BVOda.send(online.conn, { k: 'restart' });
+    }
+    turnToken++;
+    if(online) online.inputs = {};
     document.getElementById('endModal').classList.remove('open');
     if(rotateAtmo) applyAtmosphere(atmoIndex + 1);
     matchState = {
@@ -2383,8 +2794,8 @@ html,body{
       turn: 'kick', round: 1, suddenDeath: false,
       phase: 'aim', savesCount: 0, top90Count: 0
     };
-    updateHUD();
-    setupKickTurn();
+    if(online) onlineSetup();
+    else { updateHUD(); setupKickTurn(); }
   }
 
   /* ==================== HUD UPDATES ==================== */
@@ -2558,6 +2969,8 @@ html,body{
       if(isFire) firePlayerShot(); else updateAimPreview();
     });
 
+    document.getElementById('btnOnline').addEventListener('click', ()=>{ SFX.unlock(); BVOda.menu('Arkadaşınla Penaltı', hostRoom, joinRoom); });
+
     // HUD buttons
     document.getElementById('btnAtmo').addEventListener('click', ()=>{
       SFX.unlock();
@@ -2645,13 +3058,18 @@ html,body{
     }
 
     // Update game phases
-    if(matchState.phase === 'flying' || matchState.phase === 'aiFlying'){
-      stepBallPhysics(dt);
+    if(matchState.phase === 'runup' && kickRun) updateKickRun(dt);
+    if(matchState.phase === 'flying' || matchState.phase === 'aiFlying' || (matchState.phase === 'result' && ballFlightTime > 0)){
+      if(online){ // herkes aynı yörüngeyi görsün diye sabit adım
+        physAcc += dt;
+        while(physAcc >= STEP){ physAcc -= STEP; stepBallPhysics(STEP); }
+      } else stepBallPhysics(dt);
     } else if(matchState.phase === 'aiRunup'){
       updateAIRunup(dt);
     }
 
     updateKeeperAnim(dt, elapsed);
+    polishKeeper();
     updateStrikerAnim(dt);
     updateNet(rawDt);
     updateParticles(rawDt);
@@ -2669,6 +3087,19 @@ html,body{
       sy = (Math.random() - 0.5) * shakeMag;
     }
     camera.position.set(camPos.x + breathX + sx, camPos.y + breathY + sy, camPos.z);
+    // Kalecilikte dalış dar (dikey) ekranda kadrajdan çıkmasın: kamera kaleciyi izler ve geri çekilir
+    const followOn = matchState.turn === 'save' && keeperDive.active ? 1 : 0;
+    followK += (followOn - followK) * (1 - Math.exp(-6 * rawDt));
+    const narrow = camera.aspect < 0.85;
+    camera.position.x += keeper.root.position.x * (narrow ? 0.75 : 0.3) * followK;
+    if(narrow) camera.position.z -= 2.2 * followK;
+    camera.lookAt(_v1.set(camLook.x + keeper.root.position.x * (narrow ? 0.7 : 0.25) * followK, camLook.y, camLook.z));
+    // Koşuda yavaş yaklaşma, vuruş anında kısa kadraj açılması
+    fovPunch = Math.max(0, fovPunch - rawDt * 2.6);
+    const baseFov = camera.aspect < 0.85 ? THREE.MathUtils.clamp(48 / Math.max(0.56, camera.aspect * 1.04), 48, 66) : 48;
+    const zoom = kickRun ? Math.min(1, kickRun.t / kickRun.dur) * 3 : 0;
+    camera.fov = baseFov - zoom + Math.sin(fovPunch * Math.PI) * 4;
+    camera.updateProjectionMatrix();
     camera.lookAt(camLook);
 
     renderer.render(scene, camera);
@@ -2697,6 +3128,8 @@ html,body{
     updateHUD();
     setupKickTurn();
     requestAnimationFrame(animate);
+    const q = BVOda.params();
+    if(q) (q.rol === 'host' ? hostRoom : joinRoom)(q.code, q.name);
   }
   boot();
 })();
