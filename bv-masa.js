@@ -48,6 +48,11 @@
   const temiz = l => [...new Set(Array.isArray(l) ? l : [])].filter(h => byHref.has(h)).slice(0, EKMAX);
   let masa = temiz(lsGet('bv_masa', null) || ilk.slice(0, 8)).filter(h => ANA.has(h));
   if (masa.length < EKMIN) masa = ilk.slice(0, 6);
+  if (!lsGet('bv_masa_g1', 0)) {   // bir kerelik: karaoke ve denge kulesi çarktan insin, sumo ve imposter gelsin
+    masa = masa.filter(h => h !== 'karaoke-yeni.html' && h !== 'kule3d.html');
+    ['sumo3d.html', 'imposter-yeni.html'].forEach(h => { if (!masa.includes(h) && masa.length < EKMAX) masa.push(h); });
+    lsSet('bv_masa', masa); lsSet('bv_masa_g1', 1);
+  }
   const kk = lsGet('bv_kisiler', []);
   let kisiler = (Array.isArray(kk) ? kk : []).filter(x => typeof x === 'string').map(x => x.slice(0, 12)).slice(0, 11);
   let don = 0, donuyor = false, sonuc = null, tur = 0, bekleyen = false;
