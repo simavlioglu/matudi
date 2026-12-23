@@ -531,7 +531,9 @@
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
   }
 </style>
+<link rel="stylesheet" href="bv-tema.css">
 <link rel="stylesheet" href="bv-menu.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 
@@ -803,6 +805,12 @@ window.BVRoom = window.BVRoom || function (opts) {
   const cleanCode = s => String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   const R = { role: 'off', slot: 0, code: '', players: [], started: false };
   let peer = null, hostConn = null, conns = {}, busy = false, gen = 0;
+  /* siteden (?oda=&rol=&kisi=) gelindiyse kimse yeniden oda kurmasın */
+  const urlQ = new URLSearchParams(location.search), urlRol = urlQ.get('rol');
+  let fromUrl = !!cleanCode(urlQ.get('oda')) && (urlRol === 'host' || urlRol === 'katil');
+  const need = fromUrl && urlRol === 'host' ? Math.min(Math.max(0, parseInt(urlQ.get('kisi'), 10) || 0), MAX) : 0;
+  let timer = null, left = 0, autoOff = false;
+  const stopCount = () => { clearInterval(timer); timer = null; };
 
   const css = document.createElement('style');
   css.textContent = '.bvr{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;background:rgba(4,8,18,.86);padding:14px;font-family:system-ui,sans-serif}' +
@@ -838,25 +846,38 @@ window.BVRoom = window.BVRoom || function (opts) {
   const msg = t => { msgEl.textContent = t || ''; };
   R.show = () => { root.classList.add('on'); };
   R.hide = () => { root.classList.remove('on'); };
-  R.button = v => { openBtn.style.display = v ? '' : 'none'; };
+  R.button = v => { openBtn.style.display = v && !fromUrl ? '' : 'none'; };
+  R.button(true);
   openBtn.onclick = R.show;
+  card.addEventListener('pointerdown', e => { if (timer && e.target !== startBtn) { stopCount(); autoOff = true; render(); } });
+  function autoStart() {
+    if (!need || autoOff || R.role !== 'host' || R.started) { stopCount(); return; }
+    if (R.players.length < need) { stopCount(); info.textContent = 'Arkadaşların geliyor: ' + R.players.length + ' / ' + need; return; }
+    if (!timer) {
+      left = 6;
+      timer = setInterval(() => { if (--left > 0) info.textContent = left + ' sn sonra başlıyor'; else { stopCount(); startBtn.onclick(); } }, 1000);
+    }
+    info.textContent = left + ' sn sonra başlıyor';
+  }
 
   function render() {
     const inRoom = R.role !== 'off';
     form.hidden = inRoom; lobby.hidden = !inRoom;
-    closeBtn.textContent = inRoom ? (R.started ? 'Oyuna dön' : 'Odadan çık') : 'Kapat';
-    if (!inRoom) return;
+    closeBtn.textContent = inRoom && !fromUrl ? (R.started ? 'Oyuna dön' : 'Odadan çık') : 'Kapat';
+    if (!inRoom) { stopCount(); return; }
+    codeEl.hidden = fromUrl;
     codeEl.textContent = R.code;
     list.textContent = '';
     R.players.forEach(p => el('li', { textContent: (p.slot + 1) + '. ' + p.name + (p.slot === R.slot ? ' (sen)' : '') + (p.slot === 0 ? ' 👑' : '') }, list));
-    info.textContent = R.role === 'host' ? 'Boş yerler botla dolacak. Kodu arkadaşlarına gönder.' : (R.started ? '' : 'Kurucunun başlatması bekleniyor…');
+    info.textContent = R.role === 'host' ? 'Boş yerler botla dolacak.' + (fromUrl ? '' : ' Kodu arkadaşlarına gönder.') : (R.started ? '' : fromUrl ? 'Oda kuran başlatıyor…' : 'Kurucunun başlatması bekleniyor…');
     startBtn.hidden = R.role !== 'host';
+    autoStart();
   }
   closeBtn.onclick = () => {
     if (R.role !== 'off' && !R.started) { location.href = location.pathname; return; }
     R.hide();
   };
-  startBtn.onclick = () => { if (R.role !== 'host') return; R.started = true; R.hide(); render(); opts.onStart(); };
+  startBtn.onclick = () => { if (R.role !== 'host') return; stopCount(); autoOff = true; R.started = true; R.hide(); render(); opts.onStart(); };
 
   function loadPeer() {
     if (window.Peer) return Promise.resolve();
@@ -937,12 +958,12 @@ window.BVRoom = window.BVRoom || function (opts) {
       peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
       openBtn.textContent = '🌐 ' + c;
       msg(''); render(); if (opts.onRoom) opts.onRoom();
-    } catch (e) { msg(e.message); }
+    } catch (e) { fromUrl = false; R.button(true); msg(e.message); }
     busy = false;
   }
 
   function lost(text) {
-    R.role = 'off'; R.started = false; render(); msg(text); R.show(); R.button(true);
+    R.role = 'off'; R.started = false; fromUrl = false; autoOff = true; render(); msg(text); R.show(); R.button(true);
     openBtn.textContent = '🌐 Online Oda';
     try { if (peer) peer.destroy(); } catch (e) {}
     peer = hostConn = null;
@@ -992,7 +1013,7 @@ window.BVRoom = window.BVRoom || function (opts) {
       if (last) throw last;
       openBtn.textContent = '🌐 ' + k;
       msg(''); render(); if (opts.onRoom) opts.onRoom();
-    } catch (e) { try { if (peer) peer.destroy(); } catch (x) {} peer = null; msg(e && e.message || 'Bağlanılamadı.'); }
+    } catch (e) { try { if (peer) peer.destroy(); } catch (x) {} peer = null; fromUrl = false; R.button(true); msg(e && e.message || 'Bağlanılamadı.'); }
     busy = false;
   }
 
@@ -5869,6 +5890,10 @@ var camBank = 0;
   function startNewMatch() {
     if (!isClient()) online = !!(net && net.role === 'host' && net.started);
     if (online) matchId++;
+    if (online && !isClient()) { // rövanşta da format oyuncu sayısına göre
+      var humans = net.players.length;
+      gameMode = (humans > 2 || (netMode === 'coop' && humans > 1)) ? '2v2' : netSize;
+    }
     if (net) net.button(false);
     unlockAudio();
     resolveMapForMatch();
@@ -6640,6 +6665,7 @@ var camBank = 0;
       triggerGoalExplosion(num(d.b[0], -100, 100), Math.max(2, num(d.b[1], 0, 60)), lastScoringTeam === 'blue' ? HALF_L : -HALF_L, lastScoringTeam);
     }
     if (Array.isArray(d.ev)) d.ev.slice(0, 40).forEach(playEvent);
+    if (fresh && !d.cars.some(function (c) { return (c.s | 0) === net.slot; })) showBanner('İzliyorsun, sonraki maçta oynarsın', '', 5);
     var st = d.st;
     if (st === 'replay') {
       if (prev !== 'replay') startGoalReplay();
@@ -6730,11 +6756,7 @@ var camBank = 0;
         b2.onclick = function () { netSize = netSize === '1v1' ? '2v2' : '1v1'; label(); };
         label(); net.extra.appendChild(b1); net.extra.appendChild(b2);
       },
-      onStart: function () {
-        var n = net.players.length;
-        gameMode = (n > 2 || (netMode === 'coop' && n > 1)) ? '2v2' : netSize;
-        startNewMatch();
-      },
+      onStart: function () { startNewMatch(); },
       onRoster: function () { if (net.role === 'host' && online) assignSlots(); },
       onLeave: function (slot) { delete netIn[slot]; delete netCar[slot]; },
       onInput: function (slot, d) {

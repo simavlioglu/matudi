@@ -373,7 +373,9 @@ html,body{
 .fly-tile{position:fixed;left:0;top:0;z-index:90;pointer-events:none;will-change:transform;filter:drop-shadow(0 14px 14px rgba(0,0,0,.6))}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link rel="stylesheet" href="bv-tema.css">
 <link rel="stylesheet" href="bv-menu.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <div id="app">
@@ -466,9 +468,14 @@ var BVOda = (function(){
     var conns = [];
     var p = peer = new Peer('bv-' + game + '-' + code, { debug: 0 });
     function drop(c){ var i = conns.indexOf(c); if (i < 0) return; conns.splice(i, 1); try { c.close(); } catch (e) {} cb.leave(c); }
-    p.on('open', function(){ cb.open(); });
-    p.on('error', function(e){ if (e && e.type === 'unavailable-id') cb.error('Bu kodla zaten bir oda var.'); else if (!p.open) cb.error('Sunucuya bağlanılamadı.'); });
-    p.on('disconnected', function(){ try { if (!dead) p.reconnect(); } catch (e) {} });
+    var opened = false, again = null; // oda açıldıktan sonra sunucu hataları oyuncu bağlantılarını etkilemez
+    p.on('open', function(){ if (opened) return; opened = true; cb.open(); });
+    p.on('error', function(e){ if (opened) return; if (e && e.type === 'unavailable-id') cb.error('Bu kodla zaten bir oda var.'); else if (!p.open) cb.error('Sunucuya bağlanılamadı.'); });
+    p.on('disconnected', function(){
+      if (dead || again) return;
+      again = setTimeout(function(){ again = null; try { if (!dead && !p.destroyed && p.disconnected) p.reconnect(); } catch (e) {} }, 2000);
+      timers.push(again);
+    });
     p.on('connection', function(c){
       c.on('data', function(d){
         if (!d || typeof d !== 'object') return;
@@ -1909,9 +1916,16 @@ var OkeyLogic = (function(){
   // =========================================================================
   function lobby(msg){
     if(started) return;
+    const go = () => { if(started) return; started = true; BVOda.hide(); startNewGame(); };
+    if(need){ // siteden gelindi: herkes gelince kendiliğinden başlar
+      const filled = ctrl.filter(Boolean).length;
+      if(filled >= need) return go();
+      BVOda.panel({ title: 'Arkadaşların geliyor', lines: [filled + ' / ' + need + ' kişi geldi'].concat(msg ? [msg] : []), buttons: [{ label: 'Beklemeden başlat', fn: go }] });
+      return;
+    }
     const list = [0,1,2,3].map(i => (i + 1) + '. ' + (ctrl[i] ? seatName(i) : 'boş (bot oynar)'));
     BVOda.panel({ title: 'Okey Odası', code: roomCode, lines: list.concat(msg ? [msg] : ['Arkadaşların bu kodla katılsın.']), buttons: [
-      { label: 'Oyunu Başlat', fn: () => { started = true; BVOda.hide(); startNewGame(); } },
+      { label: 'Oyunu Başlat', fn: go },
       { label: 'Odayı Kapat', alt: true, fn: () => location.replace(location.pathname) }
     ] });
   }
@@ -1921,8 +1935,10 @@ var OkeyLogic = (function(){
   }
   const fail = m => BVOda.panel({ title: 'Bağlantı', lines: [m], buttons: [{ label: 'Menüye Dön', fn: () => location.replace(location.pathname) }] });
 
-  function hostRoom(code, name){
+  let need = 0; // siteden gelindiyse beklenen kişi sayısı
+  function hostRoom(code, name, kisi){
     clearTimeout(botTimer);
+    need = Math.min(Math.max(0, parseInt(kisi, 10) || 0), 4);
     mode = 'host'; myName = name; roomCode = code; started = false; G = null;
     ctrl = ['me', null, null, null];
     document.getElementById('startModal').classList.remove('open');
@@ -1934,7 +1950,7 @@ var OkeyLogic = (function(){
         const s = ctrl.indexOf(null);
         if(s < 0){ BVOda.send(c, { k: 'full' }); return; }
         ctrl[s] = c;
-        if(started) publish(); else { lobby(); lobbyBroadcast(); }
+        if(started) publish(); else { lobbyBroadcast(); lobby(); }
         if(started) showToast(c.bvName + ' masaya oturdu.');
       },
       data: (c, d) => {
@@ -2338,7 +2354,7 @@ var OkeyLogic = (function(){
     startNewGame();
     animate(0);
     const q = BVOda.params();
-    if(q) (q.rol === 'host' ? hostRoom : joinRoom)(q.code, q.name);
+    if(q) (q.rol === 'host' ? hostRoom : joinRoom)(q.code, q.name, new URLSearchParams(location.search).get('kisi'));
   }
   boot();
 })();

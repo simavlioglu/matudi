@@ -287,7 +287,9 @@
   .stat-v{font-size:18px;font-weight:900;color:var(--gold)}
   .stat-l{font-size:10px;color:var(--muted);font-weight:700;margin-top:2px}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
 <link rel="stylesheet" href="bv-menu.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <canvas id="c3d"></canvas>
@@ -441,6 +443,12 @@ window.BVRoom = window.BVRoom || function (opts) {
   const cleanCode = s => String(s == null ? '' : s).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
   const R = { role: 'off', slot: 0, code: '', players: [], started: false };
   let peer = null, hostConn = null, conns = {}, busy = false, gen = 0;
+  /* siteden (?oda=&rol=&kisi=) gelindiyse kimse yeniden oda kurmasın */
+  const urlQ = new URLSearchParams(location.search), urlRol = urlQ.get('rol');
+  let fromUrl = !!cleanCode(urlQ.get('oda')) && (urlRol === 'host' || urlRol === 'katil');
+  const need = fromUrl && urlRol === 'host' ? Math.min(Math.max(0, parseInt(urlQ.get('kisi'), 10) || 0), MAX) : 0;
+  let timer = null, left = 0, autoOff = false;
+  const stopCount = () => { clearInterval(timer); timer = null; };
 
   const css = document.createElement('style');
   css.textContent = '.bvr{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;background:rgba(4,8,18,.86);padding:14px;font-family:system-ui,sans-serif}' +
@@ -476,25 +484,38 @@ window.BVRoom = window.BVRoom || function (opts) {
   const msg = t => { msgEl.textContent = t || ''; };
   R.show = () => { root.classList.add('on'); };
   R.hide = () => { root.classList.remove('on'); };
-  R.button = v => { openBtn.style.display = v ? '' : 'none'; };
+  R.button = v => { openBtn.style.display = v && !fromUrl ? '' : 'none'; };
+  R.button(true);
   openBtn.onclick = R.show;
+  card.addEventListener('pointerdown', e => { if (timer && e.target !== startBtn) { stopCount(); autoOff = true; render(); } });
+  function autoStart() {
+    if (!need || autoOff || R.role !== 'host' || R.started) { stopCount(); return; }
+    if (R.players.length < need) { stopCount(); info.textContent = 'Arkadaşların geliyor: ' + R.players.length + ' / ' + need; return; }
+    if (!timer) {
+      left = 6;
+      timer = setInterval(() => { if (--left > 0) info.textContent = left + ' sn sonra başlıyor'; else { stopCount(); startBtn.onclick(); } }, 1000);
+    }
+    info.textContent = left + ' sn sonra başlıyor';
+  }
 
   function render() {
     const inRoom = R.role !== 'off';
     form.hidden = inRoom; lobby.hidden = !inRoom;
-    closeBtn.textContent = inRoom ? (R.started ? 'Oyuna dön' : 'Odadan çık') : 'Kapat';
-    if (!inRoom) return;
+    closeBtn.textContent = inRoom && !fromUrl ? (R.started ? 'Oyuna dön' : 'Odadan çık') : 'Kapat';
+    if (!inRoom) { stopCount(); return; }
+    codeEl.hidden = fromUrl;
     codeEl.textContent = R.code;
     list.textContent = '';
     R.players.forEach(p => el('li', { textContent: (p.slot + 1) + '. ' + p.name + (p.slot === R.slot ? ' (sen)' : '') + (p.slot === 0 ? ' 👑' : '') }, list));
-    info.textContent = R.role === 'host' ? 'Boş yerler botla dolacak. Kodu arkadaşlarına gönder.' : (R.started ? '' : 'Kurucunun başlatması bekleniyor…');
+    info.textContent = R.role === 'host' ? 'Boş yerler botla dolacak.' + (fromUrl ? '' : ' Kodu arkadaşlarına gönder.') : (R.started ? '' : fromUrl ? 'Oda kuran başlatıyor…' : 'Kurucunun başlatması bekleniyor…');
     startBtn.hidden = R.role !== 'host';
+    autoStart();
   }
   closeBtn.onclick = () => {
     if (R.role !== 'off' && !R.started) { location.href = location.pathname; return; }
     R.hide();
   };
-  startBtn.onclick = () => { if (R.role !== 'host') return; R.started = true; R.hide(); render(); opts.onStart(); };
+  startBtn.onclick = () => { if (R.role !== 'host') return; stopCount(); autoOff = true; R.started = true; R.hide(); render(); opts.onStart(); };
 
   function loadPeer() {
     if (window.Peer) return Promise.resolve();
@@ -575,12 +596,12 @@ window.BVRoom = window.BVRoom || function (opts) {
       peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
       openBtn.textContent = '🌐 ' + c;
       msg(''); render(); if (opts.onRoom) opts.onRoom();
-    } catch (e) { msg(e.message); }
+    } catch (e) { fromUrl = false; R.button(true); msg(e.message); }
     busy = false;
   }
 
   function lost(text) {
-    R.role = 'off'; R.started = false; render(); msg(text); R.show(); R.button(true);
+    R.role = 'off'; R.started = false; fromUrl = false; autoOff = true; render(); msg(text); R.show(); R.button(true);
     openBtn.textContent = '🌐 Online Oda';
     try { if (peer) peer.destroy(); } catch (e) {}
     peer = hostConn = null;
@@ -630,7 +651,7 @@ window.BVRoom = window.BVRoom || function (opts) {
       if (last) throw last;
       openBtn.textContent = '🌐 ' + k;
       msg(''); render(); if (opts.onRoom) opts.onRoom();
-    } catch (e) { try { if (peer) peer.destroy(); } catch (x) {} peer = null; msg(e && e.message || 'Bağlanılamadı.'); }
+    } catch (e) { try { if (peer) peer.destroy(); } catch (x) {} peer = null; fromUrl = false; R.button(true); msg(e && e.message || 'Bağlanılamadı.'); }
     busy = false;
   }
 
@@ -3284,7 +3305,8 @@ function clientData(d){
   const st = ['playing','goal_pause','ended'].indexOf(d.st) >= 0 ? d.st : null;
   const per = d.fmt === 4 ? 4 : 3;
   if(!st || d.pl.length !== per * 2) return;
-  if(!online || d.mid !== seenMatch){
+  const fresh = !online || d.mid !== seenMatch;
+  if(fresh){
     seenMatch = d.mid; online = true; net.started = true; net.hide();
     selectedFmt = per; selectedKitIdx = num(d.kit, 0, KITS.length - 1) | 0;
     if(Object.prototype.hasOwnProperty.call(THEMES, d.th)) applyTheme(d.th);
@@ -3303,6 +3325,7 @@ function clientData(d){
   myGoals = g0; aiGoals = g1;
   updateScoreboard();
   if(Array.isArray(d.ev)) d.ev.slice(0, 60).forEach(playEvent);
+  if(fresh && !myPlayer()) showTicker('İzliyorsun, sonraki maçta oynarsın', true);
   ball.lastTouchPlayer = players[d.sc] || null;
   const mine = myPlayer();
   if(mine){ myShots = num(d.pl[players.indexOf(mine)][9], 0, 999); document.getElementById('staminaFill').style.width = Math.round(num(d.pl[players.indexOf(mine)][7], 0, 1) * 100) + '%'; }
@@ -3369,7 +3392,7 @@ function initOnline(){
       }
     },
     onData: clientData,
-    onClosed(){ if(online) setTimeout(() => { location.href = location.pathname; }, 2500); }
+    onClosed(){ if(online){ online = false; setTimeout(() => { location.href = location.pathname; }, 2500); } }
   });
 }
 

@@ -1789,7 +1789,7 @@ async function begin() {
     g.busy = true; push(); let pb = []; try { pb = await loadPhotos(); } catch (e) {}
     if (G !== g) return; g.busy = false;
     if (g.ph !== "lobby") return;
-    if (pb.length < 8) { push(); return toast(pb.length ? "Yeterli fotoğraf bulunamadı. Başka kategori de seç." : "Fotoğraflar gelmedi. İnterneti kontrol edip tekrar dene."); }
+    if (pb.length < 8) { push(); return toast(pb.length && g.cfg.pown === "only" && g.pown.length ? "En az 8 isim gerekli" : pb.length ? "Yeterli fotoğraf bulunamadı. Başka kategori de seç." : "Fotoğraflar gelmedi. İnterneti kontrol edip tekrar dene."); }
     g.pb = pb;
   }
   startComp();
@@ -1929,8 +1929,9 @@ function onAct(peer, a) {
   const m = G.live.find(x => x.id === a.m); if (!m || m.ph !== "q" || m.qn !== a.q) return;
   const s = sideFor(m, peer); if (s < 0 || (m.fmt === "duel" && s !== m.turn)) return;
   if (a.t === "img") {                                                       // fotoğraf açılmadı: ceza yok, soru değişir
-    if (!m.q.img || (m.bad = (m.bad || 0) + 1) > 4) return; if (m.fmt === "duel") m.clk[m.turn] = Math.min(G.cfg.clk * 1000, m.clk[m.turn] + m.el);
-    m.q = draw(); m.qn++; m.el = 0; if (m.fmt === "kap") { m.tot++; m.t = G.cfg.qsec * 1000; } m.pass = [false, false]; planBots(m); return push();
+    if (!m.q.img) return; m.bad = (m.bad || 0) + 1; if (m.fmt === "duel") m.clk[m.turn] = Math.min(G.cfg.clk * 1000, m.clk[m.turn] + m.el);
+    m.q = m.bad > 4 ? Core.shuffle(BANK.filter(q => G.cfg.cats.includes(q.c)))[0] : draw();   // sınır aşıldıysa bu tur yazılı ipucu
+    m.qn++; m.el = 0; m.hint = false; if (m.fmt === "kap") { m.tot++; m.t = G.cfg.qsec * 1000; } m.pass = [false, false]; planBots(m); return push();
   }
   const who = local ? ent(m, s).n : ent(m, s).mem.find(x => x.id === peer).n, say = (t, ok) => evt("heard", { m: m.id, s, n: who, t, ok });
   if (a.t === "pass") { say("Pas", 0); return doPass(m, s, who); }
@@ -2131,7 +2132,7 @@ function modal(html, onclose) {
   closeM = () => { o.remove(); closeM = null; onclose && onclose(); }; o.onclick = e => { if (e.target === o || e.target.closest("[data-x]")) closeM && closeM(); }; $("ovs").append(o); return o;
 }
 function rules() {
-  modal(`<h2>Nasıl oynanır?</h2><ul><li>Ekrana bir fotoğraf gelir. Ne ya da kim olduğunu <b>yüksek sesle söyle</b>; cümle içinde geçmesi de yeter. Küçük telaffuz farkları kabul edilir.</li><li><b>İlk bilen alır:</b> soru iki tarafa aynı anda gelir. Sürenin yarısında ilk harf açılır.</li><li><b>Saatli düello:</b> sıran gelince saatin işler. Bilince sıra rakibe geçer, saati biten kaybeder.</li><li>Bilmiyorsan <b>“pas”</b> de ya da düğmeye bas. Düelloda 3 saniyeye mal olur; diğer tipte iki taraf da pas derse soru geçer.</li><li><b>Turnuva:</b> 4 ya da 8 taraf, yenilen elenir. Boş yerleri bot doldurur.</li><li><b>Lig:</b> herkes herkesle oynar. İlk 2 tek maçlık finale çıkar.</li><li>Eleme ve final berabere biterse altın soru sorulur.</li></ul>
+  modal(`<h2>Nasıl oynanır?</h2><ul><li>Ekrana bir fotoğraf gelir. Ne ya da kim olduğunu <b>yüksek sesle söyle</b>; cümle içinde geçmesi de yeter. Küçük telaffuz farkları kabul edilir.</li><li><b>İlk bilen alır:</b> soru iki tarafa aynı anda gelir. Yazılı ipuçlarında sürenin yarısında ilk harf açılır.</li><li><b>Saatli düello:</b> sıran gelince saatin işler. Bilince sıra rakibe geçer, saati biten kaybeder.</li><li>Bilmiyorsan <b>“pas”</b> de ya da düğmeye bas. Düelloda 3 saniyeye mal olur; diğer tipte iki taraf da pas derse soru geçer.</li><li><b>Turnuva:</b> 4 ya da 8 taraf, yenilen elenir. Boş yerleri bot doldurur.</li><li><b>Lig:</b> herkes herkesle oynar. İlk 2 tek maçlık finale çıkar.</li><li>Eleme ve final berabere biterse altın soru sorulur.</li></ul>
   <h3>Mikrofon için</h3><ul><li>Kulaklık tak: hoparlörden gelen arkadaşının sesi senin cevabın sanılabilir.</li><li>Telefonda Discord sesli sohbeti mikrofonu tutuyorsa tarayıcı seni duyamayabilir. Discord'u bir cihazda, oyunu diğerinde aç ya da yazarak cevapla.</li><li>Oyun ses kaydı tutmaz. Tanımayı tarayıcın yapar; bunun için sesi kendi sunucusuna gönderebilir.</li></ul>
   <h3>Klavye</h3><p class="sm">Boşluk: mikrofon · Enter: yaz · P: pas · M: oyun sesleri · H: bu pencere</p>`);
 }
@@ -2222,5 +2223,6 @@ document.addEventListener("keydown", e => {
   else if (!closeM && curScr === "match" && !$("mPlay").classList.contains("hid")) { if (k === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); $("orb").click(); } else if (k === "p") $("bPas").click(); else if (k === "enter" && e.target.tagName !== "BUTTON") { e.preventDefault(); kb(true); } }
 });
 </script>
+<script src="bv-oda.js"></script>
 </body>
 </html>

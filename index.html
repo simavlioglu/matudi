@@ -37,7 +37,8 @@
       <p id="masaAlt">Önündeki oyunu o kişi açar.</p>
       <div class="oda">
         <button class="b pri buyuk" type="button" data-oda-kur>Oda Kur</button>
-        <form id="odaForm"><input class="inp" id="odaKod" aria-label="Oda kodu" placeholder="Oda kodu" maxlength="8" autocomplete="off" style="text-transform:uppercase"><button class="b sec" type="submit">Katıl</button></form>
+        <button class="b buyuk oyb" type="button" data-oy>Oy ver</button>
+        <form id="odaForm"><input class="inp" id="odaKod" aria-label="Oda kodu" placeholder="Oda kodu" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><button class="b sec" type="submit">Katıl</button></form>
       </div>
     </div>
     <div class="masa" id="masa">
@@ -45,8 +46,10 @@
       <button class="dondur" id="dondur" type="button">Döndür</button>
     </div>
     <div class="ustunde">
-      <h2>Masadaki oyunlar</h2>
+      <div class="ubas"><h2>Masada</h2><button class="b oyb" type="button" data-oy>Oy ver</button></div>
       <div class="tepsi" id="tepsi"></div>
+      <h2>Kenarda</h2>
+      <div class="kenar" id="kenar"></div>
       <button class="b" id="btnEkle" type="button">Oyun ekle</button>
     </div>
   </section>
@@ -58,7 +61,7 @@
     <section class="son" id="recentSec"><b>Son oynadıkların</b><div id="recentRow"></div></section>
     <section><h2>Öne çıkanlar</h2><div class="one" id="one"></div></section>
     <section>
-      <div class="kbas"><h2>Oyun kutusu</h2><input class="inp" id="searchInp" type="search" placeholder="Oyun ara" aria-label="Oyun ara" autocomplete="off"></div>
+      <div class="kbas"><h2 id="kutuBas">Oyun kutusu</h2><input class="inp" id="searchInp" type="search" placeholder="Oyun ara" aria-label="Oyun ara" autocomplete="off"></div>
       <div class="cip" id="cip"></div>
       <div class="kutu" id="kutu"></div>
       <p class="yok" id="yok" role="status"></p>
@@ -67,6 +70,14 @@
   </div>
 </main>
 <div class="dip"><button class="b pri" type="button" data-oda-kur>Oda Kur</button><button class="b sec" type="button" data-oda-kod>Kodla Katıl</button></div>
+
+<!-- Oylama ekranı -->
+<div class="oybolum" id="oyBolum" role="dialog" aria-modal="true" aria-labelledby="oyBas">
+  <div class="oyust"><h2 id="oyBas">Ne oynayalım?</h2><button class="kare" id="oyKapat" type="button" aria-label="Kapat">✕</button></div>
+  <div class="oyodasiz" id="oyOdasiz"><p>Oylama odada yapılır. Oda kur, kodu arkadaşlarına ver, herkes kendi telefonundan oy versin.</p><button class="b pri buyuk" type="button" data-oda-kur>Oda Kur</button><button class="b sec buyuk" type="button" data-oda-kod>Kodla Katıl</button></div>
+  <div class="oyic" id="oyIc"><input class="inp" id="oyAra" type="search" placeholder="Oyun ara" aria-label="Oyun ara"><div class="oyliste" id="oyListe"></div></div>
+  <div class="oyalt" id="oyAlt"><p id="oyDurum" role="status"></p><button class="b pri" id="oyBitir" type="button">Kazananı aç</button></div>
+</div>
 
 <!-- Oyun penceresi -->
 <div class="modal-bg" id="oyunModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="oyunBas"><div class="m-head"><strong id="oyunBas">Oyun</strong><button class="m-close" type="button" aria-label="Kapat" data-kapat>✕</button></div><div id="oyunIc"></div></div></div>
@@ -259,10 +270,10 @@
     <p style="font-size:14px;color:var(--muted);margin-top:4px">Arkadaşlarınla aynı odaya bağlan, oyuna oy verin ve hep birlikte aynı oyunu açın!</p>
     <div class="sq-box">
       <div style="display:flex;gap:8px">
-        <button class="w-spin" id="btnSqHost" type="button" style="flex:1;font-size:13px">🚀 Oda Kur (Kod Al)</button>
+        <button class="w-spin" id="btnSqHost" type="button" style="flex:1;font-size:13px">Oda Kur</button>
       </div>
       <div class="sq-row">
-        <input class="sq-inp" id="sqCodeInp" placeholder="ODA KODU (ÖRN: BV42)" maxlength="8">
+        <input class="sq-inp" id="sqCodeInp" placeholder="4 haneli oda kodu" aria-label="Oda kodu" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off">
         <button class="w-spin ik" id="btnSqJoin" type="button" style="width:auto;padding:0 16px;font-size:13px">Katıl</button>
       </div>
       <div id="sqStatus" style="font-size:14px;color:var(--m-soft);font-weight:700;margin-top:8px">Henüz bir odaya bağlı değilsin.</div>
@@ -766,7 +777,7 @@ window.BV_DYNAMIC = (function(){
 const norm = s => String(s || "").replace(/İ/g,"i").replace(/I/g,"i").toLocaleLowerCase("tr-TR")
   .replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ç/g,"c");
 
-let favs = lsGet("bv_favs", []);
+let favs = lsGet("bv_favs", []); if (!Array.isArray(favs)) favs = [];
 const wModal = document.getElementById("wheelModal");
 const nickTxt = document.getElementById("nickTxt");
 const getNick = () => { try { return localStorage.getItem("dc_name") || "Oyuncu"; } catch(e) { return "Oyuncu"; } };
@@ -1761,8 +1772,8 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
     renderQuests();
 
     // --- Live PeerJS Squad Room (host-authoritative: üyeler + oylama) ---
-    const SQ_ONLINE = ['sumo3d.html','halisaha.html','turbofutbol3d.html','okey3d.html','penalti3d.html'];
-    const SQ_MAX = 16;
+    const SQ_ONLINE = ['okey3d.html','halisaha.html','turbofutbol3d.html','penalti3d.html','sumo3d.html','dilucu.html','vampir.html','imposter-yeni.html','ciz.html','kodadi.html','tavla3d.html','bilardo.html','bomba3d.html','bowling3d.html','caps.html','dart3d.html','emoji.html','eniyimezat.html','frekans.html','hangimiz-yeni.html','karaoke-yeni.html','korsiralama.html','kule3d.html','quiz.html','redflag.html','sarkiemoji.html','secim-yeni.html','taklit.html','turnuva.html','uydur.html','yalan3.html','yasak-yeni.html'];
+    const SQ_MAX = 12;
     window.BV_ONLINE = SQ_ONLINE;
     let sqMasa = null, sqSonDon = null, sqDonSon = 0;
     let sqPeer = null, sqConns = [], sqMembersMap = {}, sqVotes = {};
@@ -1888,7 +1899,7 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
     function sqOpenGame(href, role){
       const title = sqGames.get(href);
       let url = href;
-      if(SQ_ONLINE.includes(href)) url += '?oda=' + encodeURIComponent(sqCode) + '&rol=' + role + '&ad=' + encodeURIComponent(mySquadInfo().nick);
+      if(SQ_ONLINE.includes(href)) url += '?oda=' + encodeURIComponent(sqCode) + '&rol=' + role + '&ad=' + encodeURIComponent(mySquadInfo().nick) + '&kisi=' + Object.keys(sqMembersMap).length;
       $sq('squadModal').classList.remove('open');
       if(typeof window.openInSite === 'function') window.openInSite(url, title);
       else location.href = url;
@@ -1975,7 +1986,7 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
           const v = d.votes && d.votes[id];
           if(sqGames.has(v)){ sqVotes[id] = v; sqCounts[v] = (sqCounts[v] || 0) + 1; }
         });
-        sqMasa = Array.isArray(d.masa) ? d.masa.filter(h => sqGames.has(h)).slice(0, 8) : null;
+        sqMasa = Array.isArray(d.masa) ? d.masa.filter(h => sqGames.has(h)).slice(0, 12) : null;
         sqStatus.textContent = `✅ ${sqCode} odasındasın. Oyuna oy verebilirsin.`;
         if(sqLiveArea.style.display !== 'block'){ sqMasaGoster(); if(window.BVMasa) window.BVMasa.uyar(sqCode + ' odasına katıldın'); }
         sqLiveArea.style.display = 'block';
@@ -1996,8 +2007,7 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
     function sqHost(tries){
       if(typeof Peer === 'undefined'){ sqStatus.textContent = 'PeerJS yükleniyor, 2 sn sonra tekrar dene.'; return; }
       sqReset('Oda kuruluyor...');
-      const abc = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
-      const code = 'BV' + Array.from({length:4}, () => abc[Math.floor(Math.random() * abc.length)]).join('');
+      const code = String(1000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000);   // 4 haneli sayı
       try{
         const peer = sqPeer = new Peer('babavance-sq-' + code);
         peer.on('open', id => {
@@ -2014,7 +2024,7 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
         peer.on('disconnected', () => { if(peer === sqPeer && !peer.destroyed) try{ peer.reconnect(); }catch(e){} });
         peer.on('error', err => {
           if(peer !== sqPeer) return;
-          if(err && err.type === 'unavailable-id' && tries < 3) sqHost(tries + 1);
+          if(err && err.type === 'unavailable-id' && tries < 8) sqHost(tries + 1);
           else if(!sqRole) sqReset('Bağlantı hatası, tekrar dene.');
         });
       }catch(e){ sqReset('Oda açılamadı.'); }
@@ -2023,7 +2033,7 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
     function sqJoin(raw){
       if(typeof Peer === 'undefined'){ sqStatus.textContent = 'PeerJS yükleniyor, tekrar dene.'; return; }
       const code = String(raw || '').trim().toUpperCase();
-      if(!/^[A-Z0-9]{3,8}$/.test(code)){ sqStatus.textContent = 'Geçerli bir oda kodu yaz.'; return; }
+      if(!/^\d{4}$/.test(code)){ sqStatus.textContent = 'Oda kodu 4 haneli bir sayıdır.'; return; }
       sqReset(`${code} odasına bağlanılıyor...`);
       try{
         const peer = sqPeer = new Peer();
@@ -2057,6 +2067,8 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
       oylar: () => sqCounts,
       oyum: () => sqVotes[sqMyId] || '',
       oyVer: sqCastVote,
+      oyBitir: sqFinishVote,
+      oyVerenler: () => { const k = {}; Object.entries(sqVotes).forEach(([id, h]) => { if(sqMembersMap[id]) (k[h] = k[h] || []).push(sqMembersMap[id].nick); }); return k; },
       davet: () => $sq('btnSqLink').click(),
       baslat: sqStartGame,
       acIste: h => { sqSend({ t:'ac', href:h }); window.BVMasa.uyar('Oyun herkese açılıyor'); },
@@ -2093,7 +2105,7 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
     // Davet linki: index.html?oda=KOD
     const sqInvite = new URLSearchParams(location.search).get('oda');
     if(sqInvite){
-      const go = () => { $sq('sqCodeInp').value = sqInvite.slice(0, 8); sm.classList.add('open'); sqJoin(sqInvite); };
+      const go = () => { $sq('sqCodeInp').value = sqInvite.slice(0, 4); sm.classList.add('open'); sqJoin(sqInvite); };
       if(document.readyState === 'complete') go(); else window.addEventListener('load', go);
     }
   })();

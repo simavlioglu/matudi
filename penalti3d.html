@@ -260,7 +260,9 @@ html,body{
 .online-btn{position:fixed;right:10px;top:42%;z-index:30;padding:10px 14px;border-radius:14px;border:1px solid rgba(251,191,36,.5);background:rgba(15,23,42,.85);color:#fff;font:800 12px inherit;font-family:inherit;cursor:pointer}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link rel="stylesheet" href="bv-tema.css">
 <link rel="stylesheet" href="bv-menu.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <div id="app">
@@ -363,9 +365,14 @@ var BVOda = (function(){
     var conns = [];
     var p = peer = new Peer('bv-' + game + '-' + code, { debug: 0 });
     function drop(c){ var i = conns.indexOf(c); if (i < 0) return; conns.splice(i, 1); try { c.close(); } catch (e) {} cb.leave(c); }
-    p.on('open', function(){ cb.open(); });
-    p.on('error', function(e){ if (e && e.type === 'unavailable-id') cb.error('Bu kodla zaten bir oda var.'); else if (!p.open) cb.error('Sunucuya bağlanılamadı.'); });
-    p.on('disconnected', function(){ try { if (!dead) p.reconnect(); } catch (e) {} });
+    var opened = false, again = null; // oda açıldıktan sonra sunucu hataları oyuncu bağlantılarını etkilemez
+    p.on('open', function(){ if (opened) return; opened = true; cb.open(); });
+    p.on('error', function(e){ if (opened) return; if (e && e.type === 'unavailable-id') cb.error('Bu kodla zaten bir oda var.'); else if (!p.open) cb.error('Sunucuya bağlanılamadı.'); });
+    p.on('disconnected', function(){
+      if (dead || again) return;
+      again = setTimeout(function(){ again = null; try { if (!dead && !p.destroyed && p.disconnected) p.reconnect(); } catch (e) {} }, 2000);
+      timers.push(again);
+    });
     p.on('connection', function(c){
       c.on('data', function(d){
         if (!d || typeof d !== 'object') return;
@@ -2253,6 +2260,13 @@ var BVOda = (function(){
     matchState.round = Math.floor(n / 2) + 1;
     if(shoot) setupKickTurn(); else setupSaveTurn();
     updateHUD();
+    const next = online.next;
+    if(next && next.n === n){
+      online.next = null;
+      if(next.shot) online.inputs.shot = next.shot;
+      if(next.zone) online.inputs.zone = next.zone;
+      tryKick();
+    }
   }
   function onlineStart(opp){
     online.opp = opp;
@@ -2266,10 +2280,10 @@ var BVOda = (function(){
   const toMenu = ()=> location.replace(location.pathname);
   const fail = m => BVOda.panel({ title: 'Bağlantı', lines: [m], buttons: [{ label: 'Menüye Dön', fn: toMenu }] });
 
-  function hostRoom(code, name){
+  function hostRoom(code, name, fromUrl){
     turnToken++;
     online = { host: true, conn: null, opp: 'Rakip', inputs: {}, name };
-    const wait = m => BVOda.panel({ title: 'Penaltı Odası', code, lines: [m], buttons: [{ label: 'Vazgeç', alt: true, fn: toMenu }] });
+    const wait = m => BVOda.panel({ title: fromUrl ? 'Rakibin geliyor' : 'Penaltı Odası', code: fromUrl ? '' : code, lines: [fromUrl ? 'Birazdan başlıyor' : m], buttons: [{ label: 'Vazgeç', alt: true, fn: toMenu }] });
     wait('Oda kuruluyor…');
     BVOda.host('penalti', code, {
       open: ()=> wait('Rakibin bu kodla katılsın.'),
@@ -2281,11 +2295,14 @@ var BVOda = (function(){
         onlineStart(c.bvName);
       },
       data: (c, d)=>{
-        if(c !== online.conn || d.n !== kickNo() || iShoot(d.n) === (d.k === 'shot')) return;
-        if(d.k === 'shot' && !online.inputs.shot) online.inputs.shot = safeShot(d.s);
-        else if(d.k === 'dive' && !online.inputs.zone && isZone(d.z)) online.inputs.zone = d.z;
+        const cur = kickNo();
+        if(c !== online.conn || (d.n !== cur && d.n !== cur + 1) || iShoot(d.n) === (d.k === 'shot')) return;
+        // host sekmesi geride kaldıysa sonraki vuruşun seçimi saklanır
+        const into = d.n === cur ? online.inputs : (online.next && online.next.n === d.n ? online.next : { n: d.n });
+        if(d.k === 'shot' && !into.shot) into.shot = safeShot(d.s);
+        else if(d.k === 'dive' && !into.zone && isZone(d.z)) into.zone = d.z;
         else return;
-        tryKick();
+        if(d.n === cur) tryKick(); else online.next = into;
       },
       leave: c => { if(c === online.conn){ matchState.phase = 'ended'; BVOda.stop(); fail(online.opp + ' oyundan ayrıldı.'); } }
     });
@@ -2785,7 +2802,8 @@ var BVOda = (function(){
       BVOda.send(online.conn, { k: 'restart' });
     }
     turnToken++;
-    if(online) online.inputs = {};
+    if(online){ online.inputs = {}; online.next = null; }
+    else if(!BVOda.params()) document.getElementById('btnOnline').style.display = '';
     document.getElementById('endModal').classList.remove('open');
     if(rotateAtmo) applyAtmosphere(atmoIndex + 1);
     matchState = {
@@ -3100,7 +3118,6 @@ var BVOda = (function(){
     const zoom = kickRun ? Math.min(1, kickRun.t / kickRun.dur) * 3 : 0;
     camera.fov = baseFov - zoom + Math.sin(fovPunch * Math.PI) * 4;
     camera.updateProjectionMatrix();
-    camera.lookAt(camLook);
 
     renderer.render(scene, camera);
   }
@@ -3129,7 +3146,10 @@ var BVOda = (function(){
     setupKickTurn();
     requestAnimationFrame(animate);
     const q = BVOda.params();
-    if(q) (q.rol === 'host' ? hostRoom : joinRoom)(q.code, q.name);
+    if(q){
+      document.getElementById('btnOnline').style.display = 'none';
+      (q.rol === 'host' ? hostRoom : joinRoom)(q.code, q.name, true);
+    }
   }
   boot();
 })();

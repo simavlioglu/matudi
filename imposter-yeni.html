@@ -576,7 +576,7 @@ function render(){
   app.appendChild(back);
 
   if (screen === "closed") return renderClosed();
-  if (screen === "lobby") return renderLobby();
+  if (screen === "lobby" || screen === "joinform") return renderLobby();
   if (screen === "room") return renderRoom();
   renderRoom();
 }
@@ -1017,5 +1017,6 @@ async function wakeLock(){
 
 render();
 </script>
+<script src="bv-oda.js"></script>
 </body>
 </html>

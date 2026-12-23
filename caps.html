@@ -585,9 +585,9 @@ function submitVote(targetId, pts) {
 const app = document.getElementById("app");
 setInterval(() => {
   const bars = document.querySelectorAll("[data-tfill]");
-  if (!bar || !S || !S.remMs) return;
+  if (!bars.length || !S || !S.remMs) return;
   const rem = Math.max(0, (S._localEnd || 0) - Date.now());
-  bar.style.width = Math.min(100, (rem / S.remMs) * 100) + "%";
+  bars.forEach(b => { b.style.width = Math.min(100, (rem / S.remMs) * 100) + "%"; });
 }, 200);
 
 function render() {
@@ -798,5 +798,6 @@ document.getElementById("btnCloseRules").onclick = () => document.getElementById
 document.getElementById("rulesModal").onclick = e => { if (e.target.id === "rulesModal") e.currentTarget.classList.remove("open"); };
 render();
 </script>
+<script src="bv-oda.js"></script>
 </body>
 </html>
