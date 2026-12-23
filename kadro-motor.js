@@ -23,7 +23,7 @@
     constructor(o) {
       this.hk = o.hakem || { faul: 1, kart: 1, pen: 1 }; this.hv = o.hava || { surt: 1, hiz: 1, tut: 1 }; this.komik = !!o.komik; this.bagli = o.tk.map(k => new Set(k.bag || []));
       this.o = o; this.sure = o.sure || 60; this.R = o.rnd || Math.random; this.t = 0; this.oyn = 0; this.g = [0, 0]; this.en = [100, 100]; this.P = []; this.ist = [[0, 0, 0, 0], [0, 0, 0, 0]]; this.top0 = [0, 0]; this.net = [0, 0]; this.uz = 0;
-      o.tk.forEach((k, t) => k.g.forEach((r, s) => this.P.push({ i: t * 7 + s, t, s, r: r + (k.u || 0), r0: r + (k.u || 0), x: 0, z: 0, vx: 0, vz: 0, fx: t ? -1 : 1, fz: 0, dur: 0, cd: 0, kc: 0, sari: 0, out: false, kos: 0, kx: 0, kz: 0 })));
+      o.tk.forEach((k, t) => k.g.forEach((r, s) => this.P.push({ i: t * 7 + s, t, s, r: r + (k.u || 0), r0: r + (k.u || 0), x: 0, z: 0, vx: 0, vz: 0, fx: t ? -1 : 1, fz: 0, dur: 0, cd: 0, kc: 0, sari: 0, out: false, kos: 0, kx: 0, kz: 0, kon: 100 })));
       this.b = { x: 0, y: .22, z: 0, vx: 0, vy: 0, vz: 0, eg: 0 }; this.ol = []; this.kes = true; this.basla(this.R() < .5 ? 0 : 1);
     }
     n() { return this.R() + this.R() + this.R() - 1.5; }                 // yaklaşık normal, sapma .5
@@ -43,19 +43,21 @@
       const f = [], t0 = this.t, kes = this.kes, son = this.t + sn; this.kes = false; this.ol = []; this.dur = null; this.yaz(f); let n = 0;
       while (this.t < son - 1e-6 && !this.dur) { this.adim(); if (++n % KARE === 0) this.yaz(f); }
       while (n % KARE) { this.t += DT; this.topFizik(); n++; if (n % KARE === 0) this.yaz(f); }
-      const c = { t: +t0.toFixed(2), s: +this.t.toFixed(2), f, ol: this.ol, dk: this.dk(), g: this.g.slice(), en: this.en.map(Math.round), dur: this.dur }; if (kes) c.kes = 1; return c;
+      const c = { t: +t0.toFixed(2), s: +this.t.toFixed(2), f, ol: this.ol, dk: this.dk(), g: this.g.slice(), en: this.en.map(Math.round), kon: this.P.map(p => Math.round(p.kon)), dur: this.dur }; if (kes) c.kes = 1; return c;
     }
     yaz(f) { const b = this.b, q = [Math.round(b.x * 100), Math.round(b.y * 100), Math.round(b.z * 100), this.sahip ? this.sahip.i : -1]; for (const p of this.P) q.push(Math.round(p.x * 100), Math.round(p.z * 100)); f.push(q); }
 
     adim() {
       this.t += DT; this.oyn += DT; if (this.oyn >= this.sure) this.uz += DT; const T = this.t;
       if (this.kv) { const q = this.kv, p = this.P[q.c.kim], u = kis((T - q.t) / .5, 0, 1), d = this.d(q.c.y); p.vx = d * 4.5 * u; p.vz = (this.b.z - q.z) * 1.6; p.x = q.x + (this.b.x - d * .55 - q.x) * u * u; p.z = q.z + (this.b.z - .15 - q.z) * u * u; p.fx = d; if (u >= 1) { this.kv = null; this.karar = q.c; this.kararVur(q.v, q.k); } return; }
-      if (!(Math.round(T / DT) % 25)) this.en = this.en.map((e, t) => kis(e + this.ta(t).en * .5 * 60 / this.sure, 0, 100)), this.P.forEach(p => { p.r = p.r0 + ((YEN[this.o.taktik(p.t)] || {})[this.o.taktik(1 - p.t)] || 0) - (1 - this.en[p.t] / 100) * 7; });
+      if (!(Math.round(T / DT) % 25)) this.en = this.en.map((e, t) => kis(e + this.ta(t).en * .5 * 60 / this.sure, 0, 100)), this.P.forEach(p => { this.konGuncelle(p), p.r = p.r0 + (p.kon - 70) * .03 + ((YEN[this.o.taktik(p.t)] || {})[this.o.taktik(1 - p.t)] || 0) - (1 - this.en[p.t] / 100) * 7; });
       if (this.sahip) this.top0[this.sahip.t] += DT;
       if (this.olu) this.oluAdim(); else { this.dusun(); this.topIsi(); }
       this.kosu(); if (!this.olu && !this.dur) this.sinir();
       if (this.uz && !this.dur && !this.olu) this.bitisBak();
     }
+    /* oyuncu kondisyonu: hızlı koştukça düşer, yavaşlayınca toplar; takım enerjisi düşükse daha çabuk biter (yarım saniyede bir) */
+    konGuncelle(p) { if (p.out) return; const v = hyp(p.vx, p.vz), k = 60 / this.sure, takim = .7 + .6 * (1 - this.en[p.t] / 100); p.kon = kis(p.kon + (v > 4.5 ? -(v - 4.5) * .55 * takim * (p.s ? 1 : .4) : (4.5 - v) * .28) * k, 20, 100); }
     bitisBak() {
       const b = this.b, s = this.sahip, tehlike = this.kur || (s ? b.x * this.d(s.t) > 6 : Math.abs(b.x) > 14);
       if (this.k95 != null) { if (this.uz > this.k95S || (s && s.t !== this.k95)) this.dur = 'bitis'; return; }
@@ -66,7 +68,7 @@
     }
 
     /* ---------- hız sınırı ve koşu ---------- */
-    hizi(p) { const e = this.en[p.t] / 100, ko = this.o.taktik(p.t) === 'kontra' && this.t - this.degis < 3.2 && this.sonT === p.t ? 1.1 : 1; return (7.3 + (p.r - 60) * .035) * (.86 + .14 * e) * this.ta(p.t).hiz * this.hv.hiz * ko * (this.sahip === p ? .95 : 1); }
+    hizi(p) { const e = (this.en[p.t] + p.kon) / 200, ko = this.o.taktik(p.t) === 'kontra' && this.t - this.degis < 3.2 && this.sonT === p.t ? 1.1 : 1; return (7.3 + (p.r - 60) * .035) * (.86 + .14 * e) * this.ta(p.t).hiz * this.hv.hiz * ko * (this.sahip === p ? .95 : 1); }
     git(p, x, z, k) { p.hx = x; p.hz = z; p.hk = k == null ? 1 : k; }
     kosu() {
       const T = this.t, L = this.P;
@@ -288,7 +290,7 @@
     penAt(v, k) {
       const f = [], t0 = this.t; this.ol = []; const y = this.karar.y; this.yaz(f); const s = this.P[this.karar.kim], x0 = s.x, z0 = s.z, d = this.d(y); let n = 0; const ad = () => { this.t += DT; if (++n % KARE === 0) this.yaz(f); };
       for (let i = 0; i < 30; i++) { const u = (i + 1) / 30; s.x = x0 + (d * (BX - 9.05) - x0) * u * u; s.z = z0 * (1 - u * .8); ad(); } this.kararVur(v, k); let gol = 0, bit = 0; for (let i = 0; i < 75; i++) { this.fizik(this.b, DT); this.ucur(); this.kurtar(); if (this.sahip) { this.sahip = null; this.b.vx = this.b.vz = 0; } const u = this.P[(1 - y) * 7].ucus, g = this.P[(1 - y) * 7]; if (u && this.t < u.t1) g.z += u.vz * DT; if (!bit && Math.abs(this.b.x) > BX) { bit = 1; if (Math.abs(this.b.z) < KG && this.b.y < KY) { gol = 1; this.olay('pgol', { y, i: s.i }); } else this.olay('pkac', { y, i: s.i }); } if (gol) { this.b.vx *= .8; this.b.vz *= .85; } ad(); }
-      if (!bit) this.olay('pkac', { y, i: s.i }); return { t: +t0.toFixed(2), s: +this.t.toFixed(2), f, ol: this.ol, g: this.g.slice(), en: this.en.map(Math.round), dk: 'Penaltı', dur: 'pen', gol };
+      if (!bit) this.olay('pkac', { y, i: s.i }); return { t: +t0.toFixed(2), s: +this.t.toFixed(2), f, ol: this.ol, g: this.g.slice(), en: this.en.map(Math.round), kon: this.P.map(p => Math.round(p.kon)), dk: 'Penaltı', dur: 'pen', gol };
     }
     rastV() { const z = this.R(); return { x: z < .42 ? -1 : z < .84 ? 1 : 0, y: this.R() < .4 ? 1 : 0 }; }
     rastK() { const z = this.R(); return z < .43 ? -1 : z < .86 ? 1 : 0; }

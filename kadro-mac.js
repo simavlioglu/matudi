@@ -211,13 +211,13 @@ function macTablo(s) {
 /* ---------- yalnız maç denemesi: kadro.html?mac=1 ---------- */
 function macDene(n, format) {
   solo = true; benId = 'ben'; cfg.format = format; const oy = [{ id: 'ben', ad: adim() === 'Oyuncu' ? 'Sen' : adim(), para: 60, kad: [], bot: false }], bn = kar([...BOTLAR]); for (let i = 1; i < n; i++) oy.push({ id: 'bot' + i, ad: bn[i - 1], para: rnd(90), kad: [], bot: true });
-  const al_ = new Set(); oy.forEach(o => { for (const m in ADET) for (let i = 0; i < ADET[m]; i++) { const alt = Math.random() < .5 ? 84 : 74, L = OYUNCULAR.map((p, x) => x).filter(x => P(x)[3] === m && !al_.has(x) && !alty(P(x)) && P(x)[6] >= alt), x = (L.length ? L : OYUNCULAR.map((p, y) => y).filter(y => P(y)[3] === m && !al_.has(y)))[rnd(L.length || 1)]; al_.add(x); o.kad.push({ p: x, f: 40 }); } o.k2 = ['var', 'son', 'krampon'][rnd(3)]; if (o.k2 === 'krampon') o.kad[6].ek = 6; });
+  const al_ = new Set(); oy.forEach(o => { for (const m in ADET) for (let i = 0; i < ADET[m]; i++) { const alt = Math.random() < .5 ? 84 : 74, L = OYUNCULAR.map((p, x) => x).filter(x => P(x)[3] === m && !al_.has(x) && !alty(P(x)) && P(x)[6] >= alt), x = (L.length ? L : OYUNCULAR.map((p, y) => y).filter(y => P(y)[3] === m && !al_.has(y)))[rnd(L.length || 1)]; al_.add(x); o.kad.push({ p: x, f: 40 }); } });
   H = { sira: [], ic: {}, bitis: 0, bot: {}, piyasa: 1, satis: 0, deneme: true, acik: { faz: 'mac', mod: 'acik', ligYok: false, piyasa: 1, oy, no: 0, top: 0, lot: null, haber: '', alt: [], duyuru: [], iste: {}, verdi: [], kira: [], hazir: [] } };
-  macGunu();
+  macKartlari(macGunu);   // gerçek oyundaki gibi önce maç kartı seçilir
 }
 function denemeEkrani() {
   let E = $('eDene'); if (!E) { E = el('div'); E.id = 'eDene'; document.body.append(E); }
-  E.hidden = false; E.textContent = ''; const d = el('div', 'dnk'); d.append(el('h2', '', 'Maç denemesi'), el('p', '', 'Kadrolar rastgele kurulur, doğrudan sahaya çıkarsın.')); let f = 'kupa', n = 4;
+  E.hidden = false; E.textContent = ''; const d = el('div', 'dnk'); d.append(el('h2', '', 'Maç denemesi'), el('p', '', 'Kadrolar rastgele kurulur. Maç kartını seçip sahaya çıkarsın.')); let f = 'kupa', n = 4;
   const grup = (L, sec, cb) => { const g = el('div', 'dng'); L.forEach(([v, t]) => { const b = el('button', 'b', t); b.type = 'button'; b.setAttribute('aria-pressed', String(v === sec)); b.onclick = () => { g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); cb(v); }; g.append(b); }); return g; };
   const b = el('button', 'b pri dev', 'Sahaya çık'); b.type = 'button'; b.onclick = () => { E.hidden = true; macDene(n, f); };
   d.append(grup([['kupa', 'Kupa'], ['lig', 'Mini lig']], f, v => { f = v; }), grup([[2, '2 takım'], [4, '4 takım'], [8, '8 takım']], n, v => { n = v; }), b); E.append(d);

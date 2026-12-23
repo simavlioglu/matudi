@@ -152,7 +152,7 @@ window.SAHA = (() => {
     const topD = tuval(256, 128, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#17323f'; for (let i = 0; i < 6; i++) for (let q = 0; q < 3; q++) { x.beginPath(); x.arc(i * 43 + (q % 2 ? 21 : 0) + 8, q * 44 + 20, 11, 0, 7); x.fill(); } });
     const top = new T.Mesh(new T.SphereGeometry(.24, 18, 14), mat('#fff', { map: topD })); top.castShadow = true; sc.add(top); const tg = new T.Mesh(new T.CircleGeometry(.26, 16), new T.MeshBasicMaterial({ color: '#04140c', transparent: true, opacity: .35, depthWrite: false })); tg.rotation.x = -Math.PI / 2; tg.position.y = .025; sc.add(tg);
     const izler = [0, 1, 2, 3, 4, 5].map(i => { const m = new T.Mesh(new T.SphereGeometry(.2 - i * .022, 10, 8), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .32 - i * .045, depthWrite: false })); m.visible = false; sc.add(m); return m; }), izP = [];
-    const etiket = document.createElement('span'); etiket.className = 'mgad'; kutu.append(etiket);
+    const katman = document.createElement('div'); katman.className = 'mgadlar'; kutu.append(katman); let etk = [], konSon = null;
     let F = [], hk = null, B = null, tkm = null, su = 0, son = 0, raf = 0, kapali = false, cosku = 0, kes = true, mod = 'yayin', sev = null, bekle = null, kKal = 0, yavas = 0, serb = null, hkH = null, topH = V3(0, 0, 0), topV = V3(0, 0, 0), sahip = -1, benim = 0, C_ = 3;
     /* hava durumu */
     const AYDIN = sc.children.find(o => o.isHemisphereLight), GOK = sc.background, SIS = sc.fog; let yagis = null, hvTip = '';
@@ -178,7 +178,7 @@ window.SAHA = (() => {
 
     function takimlar(L, ben_) {
       F.concat(hk ? [hk] : []).forEach(f => { sc.remove(f.kok); Object.values(f.m).forEach(m => { if (m.map && m !== f.m.yuz) m.map.dispose(); m.dispose(); }); }); tkm = L; benim = ben_ > 0 ? 1 : 0; F = [];
-      L.forEach((t, ti) => t.k.forEach((o, i) => { const f = figurYap(o, t.r, i === 0, false, t.f); f.takim = ti; f.yuva = i; f.golge.visible = !golgeli; f.dy = ti ? -1 : 1; sc.add(f.kok); F.push(f); })); hk = figurYap({ p: ['Hakem', '', '', 'DF'], no: 3 }, '#23292e', false, true); hk.golge.visible = !golgeli; hk.pos.set(-4, 0, 7); sc.add(hk.kok);
+      L.forEach((t, ti) => t.k.forEach((o, i) => { const f = figurYap(o, t.r, i === 0, false, t.f); f.takim = ti; f.yuva = i; f.golge.visible = !golgeli; f.dy = ti ? -1 : 1; sc.add(f.kok); F.push(f); })); katman.textContent = ''; etk = F.map(f => { const d = document.createElement('span'); d.className = 'mgad'; d.style.setProperty('--t', tkm[f.takim].r); d.style.setProperty('--y', parlak(tkm[f.takim].r) > .5 ? '#10242a' : '#fff'); const b = document.createElement('b'); b.textContent = kitle(f.o.p[0]); const k = document.createElement('span'); k.className = 'kon'; const i = document.createElement('i'); k.append(i); d.append(b, k); katman.append(d); return { d, bar: i, kon: -1, acik: null }; }); hk = figurYap({ p: ['Hakem', '', '', 'DF'], no: 3 }, '#23292e', false, true); hk.golge.visible = !golgeli; hk.pos.set(-4, 0, 7); sc.add(hk.kok);
       const rr = L.map(t => lin(t.r)), b = lin('#e8eef2'); ST.halk.forEach(h => { h.L.forEach((y, i) => { const v = Math.random(), t = y[1] ? (y[1] < 0 ? 0 : 1) : y[0].x < 0 ? 0 : 1; h.a.setColorAt(i, v < .68 ? rr[t] : v < .84 ? b : rr[1 - t]); }); h.a.instanceColor.needsUpdate = true; }); kes = true; sev = null; bekle = null; kKal = 0; serb = null;
     }
     /* bant: { L: [parça], p: oynatma anı, e: işlenen olay anı } */
@@ -199,7 +199,7 @@ window.SAHA = (() => {
       topV.set((d[0] - b[0]) * HZ / 100, (d[1] - b[1]) * HZ / 100, (d[2] - b[2]) * HZ / 100); topH.set((b[0] + (d[0] - b[0]) * u) / 100, (b[1] + (d[1] - b[1]) * u) / 100, (b[2] + (d[2] - b[2]) * u) / 100); sahip = b[3];
       F.forEach((f, n) => { const q = 4 + n * 2; f.pos.set(cr(a[q], b[q], d[q], e[q], u) / 100, 0, cr(a[q + 1], b[q + 1], d[q + 1], e[q + 1], u) / 100); if (dur) f.hiz.multiplyScalar(Math.exp(-dt * 5)); else f.hiz.set(crv(a[q], b[q], d[q], e[q], u) * HZ / 100, 0, crv(a[q + 1], b[q + 1], d[q + 1], e[q + 1], u) * HZ / 100); const v = Math.hypot(f.hiz.x, f.hiz.z); if (v > 1.1) f.yon = Math.atan2(f.hiz.x, f.hiz.z); else if (v < .9) f.yon = Math.atan2(topH.x - f.pos.x, topH.z - f.pos.z); if (f.kaleci && (v < 3.2 || (f.an[0] && f.an[0].tip === 'dal'))) f.yon = f.dy * Math.PI / 2; f.elde = f.kaleci && sahip === n && topH.y > .6; f.gizli = Math.abs(f.pos.z) > 21.2; if (kes) f.kok.rotation.y = f.yon; });
       if (dur) topV.set(0, 0, 0); top.position.copy(topH); if (F[sahip] && F[sahip].elde) { const f = F[sahip]; top.position.set(f.pos.x + Math.sin(f.kok.rotation.y) * .36, 1.34, f.pos.z + Math.cos(f.kok.rotation.y) * .36); }
-      for (const ol of c.ol) if (ol.t > B.e && ol.t <= B.p + 1e-6) islet(ol); const o2 = B.L[ci - 1]; if (o2) for (const ol of o2.ol) if (ol.t > B.e && ol.t <= B.p) islet(ol); B.e = B.p; geri.saat(B.p, c);
+      for (const ol of c.ol) if (ol.t > B.e && ol.t <= B.p + 1e-6) islet(ol); const o2 = B.L[ci - 1]; if (o2) for (const ol of o2.ol) if (ol.t > B.e && ol.t <= B.p) islet(ol); B.e = B.p; konSon = c.kon; geri.saat(B.p, c);
       return dur;
     }
     function islet(e) {
@@ -232,13 +232,19 @@ window.SAHA = (() => {
       else { hed.set(kis(x * .8 + on, -23, 23), (dar ? 11.5 : 13) - yk * 2, (dar ? 27 : 31) + z * .15 - yk * 3); bak_.set(kis(x * .93 + on, -27, 27), .6, z * .42 - 1); fov = (dar ? 36 : 29) - yk * 4; }
       if (kes) { kp.copy(hed); kb.copy(bak_); kes = false; } const k = 1 - Math.exp(-dt * hz); kp.lerp(hed, k); kb.lerp(bak_, 1 - Math.exp(-dt * (hz + 1)));
     }
-    const pr = V3(0, 0, 0); let sonAd = '';
-    function etiketle(f) { if (!f || f.gizli) { if (sonAd) { etiket.style.display = 'none'; sonAd = ''; } return; } const ad = kitle(f.o.p[0]); if (ad !== sonAd) { sonAd = ad; etiket.textContent = ad; etiket.style.background = tkm[f.takim].r; etiket.style.color = parlak(tkm[f.takim].r) > .5 ? '#10242a' : '#fff'; etiket.style.display = ''; } pr.set(f.pos.x, 2.75, f.pos.z).project(kam); etiket.style.transform = 'translate(-50%,-100%) translate(' + ((pr.x + 1) / 2 * kutu.clientWidth).toFixed(1) + 'px,' + ((1 - pr.y) / 2 * kutu.clientHeight).toFixed(1) + 'px)'; }
+    const pr = V3(0, 0, 0);
+    /* herkesin başında adı ve yıldırımlı kondisyon barı; topu alan büyür */
+    function etiketle(gizle) {
+      const W = kutu.clientWidth, H = kutu.clientHeight; etk.forEach((e, i) => { const f = F[i]; let gor = !gizle && f && !f.gizli && !f.sak; if (gor) { pr.set(f.pos.x, 2.62, f.pos.z).project(kam); gor = pr.z < 1 && Math.abs(pr.x) < 1.05 && pr.y > -1 && pr.y < .97; }
+        if (gor !== e.acik) { e.acik = gor; e.d.style.display = gor ? '' : 'none'; } if (!gor) return; const top_ = sahip === i; if (top_ !== e.top) { e.top = top_; e.d.classList.toggle('topta', top_); }
+        e.d.style.transform = 'translate(' + ((pr.x + 1) / 2 * W).toFixed(1) + 'px,' + ((1 - pr.y) / 2 * H).toFixed(1) + 'px) translate(-50%,-100%)';
+        const k = konSon ? konSon[i] : 100; if (k !== e.kon) { e.kon = k; e.bar.style.width = k + '%'; e.bar.style.background = k > 65 ? '#2fd58a' : k > 42 ? '#ffd43f' : '#ff5a4a'; e.d.classList.toggle('yorgun', k <= 42); } });
+    }
     let agir = 0, say = 0, galeri = null;
     function kare(n) {
       if (kapali) return; raf = requestAnimationFrame(kare); if (document.hidden || !F.length) { son = n; return; } if (!cv.isConnected) return kapat(); const ham = (n - son) / 1000, dt = kis(ham, .001, .12); son = n; su += dt; const now = B && B.p != null ? B.p : 0;
       if (galeri) { galeri(F, kp, kb, dt); fov = 32; } else { if (sev) sevinmek(dt); else { oynat(dt); if (!sev) { if (bekle && B.p >= B.L[B.L.length - 1].s - .03) { bekle.hazir = 1; kKal = { pen: 3.3, fk: 2.3, karsi: 1.3 }[bekle.tip]; serb = bekle; } if ((bekle && bekle.hazir) || (kKal > 0 && serb)) { if (!bekle || !bekle.hazir) kKal -= dt; kameraKarar(dt); if (kKal <= 0) serb = null; } else kameraOyun(dt); } } hakemKare(dt); }
-      yagisKare(dt); kimyaKare(); etiketle(sev || galeri ? null : F[sahip]); for (let i = 0, d = Math.min(dt, .05); i < F.length; i++) figurKare(F[i], d * (sev || galeri ? 1 : B && B.hiz || 1), su, now); figurKare(hk, Math.min(dt, .05), su, now);
+      yagisKare(dt); kimyaKare(); etiketle(sev || galeri || (bekle && bekle.hazir) || (kKal > 0 && serb)); for (let i = 0, d = Math.min(dt, .05); i < F.length; i++) figurKare(F[i], d * (sev || galeri ? 1 : B && B.hiz || 1), su, now); figurKare(hk, Math.min(dt, .05), su, now);
       const v = Math.hypot(topV.x, topV.z); if (v > .3) { pr.set(topV.z / v, 0, -topV.x / v); top.rotateOnWorldAxis(pr, v * dt / .3); } tg.position.x = top.position.x; tg.position.z = top.position.z; tg.visible = !golgeli; tg.scale.setScalar(Math.max(.4, 1 - top.position.y * .1));
       if (izAc > 0) { izAc -= dt; izP.unshift(top.position.clone()); if (izP.length > 14) izP.pop(); } izler.forEach((m, i) => { const q = izP[(i + 1) * 2]; m.visible = izAc > 0 && !!q && !sev; if (q) m.position.copy(q); });
       cosku = Math.max(0, cosku - dt * .35); ST.halk.forEach((h, i) => { h.a.position.y = h.b.position.y = Math.max(0, Math.sin(su * (cosku > .1 ? 11 : 2) + i * 1.6)) * (.05 + cosku * .55); }); ST.panolar.forEach(p => { p.offset.x += dt * .02; });
@@ -246,10 +252,19 @@ window.SAHA = (() => {
       if (Math.abs(kam.fov - fov) > .05 || kam.as !== kam.aspect) { kam.fov += (fov - kam.fov) * (sev && sev.t < .5 ? 1 : 1 - Math.exp(-dt * 5)); kam.as = kam.aspect; kam.updateProjectionMatrix(); } kam.position.copy(kp); kam.lookAt(kb); R.render(sc, kam);
       if (ham < .5) { agir = agir * .95 + ham * .05; if (++say > 90 && agir > .03) { say = 0; if (oran > 1) { oran = Math.max(1, oran - .5); boyut(); } else if (golgeli) { golgeli = false; gun.castShadow = false; F.concat(hk).forEach(f => { f.golge.visible = true; }); } } }
     }
-    function kapat() { if (kapali) return; kapali = true; cancelAnimationFrame(raf); ro.disconnect(); etiket.remove(); sc.traverse(o => { if (o.geometry && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); for (const k in yuzler) delete yuzler[k]; R.dispose(); if (R.forceContextLoss) R.forceContextLoss(); }
+    function kapat() { if (kapali) return; kapali = true; cancelAnimationFrame(raf); ro.disconnect(); katman.remove(); sc.traverse(o => { if (o.geometry && !Object.values(G).includes(o.geometry)) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); for (const k in yuzler) delete yuzler[k]; R.dispose(); if (R.forceContextLoss) R.forceContextLoss(); }
     raf = requestAnimationFrame(n => { son = n; kare(n); });
     return { takimlar, hava, kimya: kimyaKur, bant, parca, kapat, kamera: m => { mod = m; kes = true; }, karar: c => { if (c) { bekle = Object.assign({}, c, { kesik: c.seri ? 1 : 0 }); serb = null; } else bekle = null; }, hazir: () => !!(bekle && bekle.hazir), galeri: f => { galeri = f; }, _: { get F() { return F; }, get sev() { return sev; }, get B() { return B; }, kam } };
   }
-  const st = document.createElement('style'); st.textContent = '.mgad{position:absolute;left:0;top:0;font-weight:800;font-size:12.5px;line-height:1;padding:5px 9px 4px;border-radius:99px;pointer-events:none;white-space:nowrap;z-index:1}'; document.head.append(st);
+  const st = document.createElement('style'); st.textContent = `
+.mgadlar{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.mgad{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap;line-height:1}
+.mgad b{font-size:10px;font-weight:800;padding:2px 6px 2px;border-radius:99px;background:rgba(6,22,24,.74);color:#fff;border-bottom:2px solid var(--t)}
+.mgad .kon{position:relative;display:block;width:30px;height:4px;border-radius:4px;background:rgba(6,22,24,.66);margin-left:8px}
+.mgad .kon::before{content:"⚡";position:absolute;left:-10px;top:50%;transform:translateY(-50%);font-size:9px}
+.mgad .kon i{display:block;height:100%;width:100%;border-radius:4px;background:#2fd58a;transition:width .5s,background .5s}
+.mgad.topta{z-index:2}.mgad.topta b{font-size:12.5px;padding:3px 9px;background:var(--t);color:var(--y);border-bottom-color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.mgad.topta .kon{width:42px;height:6px}.mgad.yorgun .kon::before{animation:yrg .6s steps(2) infinite}@keyframes yrg{to{opacity:.15}}
+@media(min-width:900px){.mgad b{font-size:12px;padding:3px 8px}.mgad .kon{width:42px;height:5px}.mgad .kon::before{font-size:11px;left:-12px}.mgad.topta b{font-size:14.5px}.mgad.topta .kon{width:56px}}`; document.head.append(st);
   return { ac };
 })();
