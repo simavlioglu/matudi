@@ -2,7 +2,6 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script src="bv-ses.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10282a">
 <title>Topçu Kapmaca</title>
@@ -241,9 +240,9 @@ button.sh{width:100%}.sh.sec2{border-color:var(--sari)}.sh.b0{border-color:var(-
       <p><b>Altyapı:</b> bir mevkinin kartı biterse yeri boş kalan herkese altyapıdan 50 ile 57 güç arası biri gelir. Bedavadır ama kimya da puan da getirmez.</p>
       <p><b>Karışık kalite:</b> kartların dörtte biri yıldız, onda dördü gücü düşük kült isim. İyi bir kült oyuncu ucuza kimya kurar.</p>
       <p><b>Kimya:</b> sahada yan yana duran iki oyuncu aynı takımdansa 3, aynı ülkedense 2, aynı ligdense 1 bağ kurar. Süper Lig gibi tek liglik pazarlarda aynı lig sayılmaz. Kimya yükseldikçe takım daha güçlü oynar.</p>
-      <p><b>Ortalama fiyat:</b> her oyuncunun bu pazardaki ortalama fiyatı görünür. Altına alırsan kelepir, çok üstüne alırsan kazık. Sonuç, oyuncuyu biri alınca büyük yazıyla ve sesle duyurulur.</p>
+      <p><b>Piyasa değeri:</b> satıştan önce yalnızca bir aralık görünür, örneğin 35-55 milyon. Biri alınca gerçek değeri açılır: altına aldıysa kelepir, çok üstüne aldıysa kazık.</p>
       <p><b>Canlı puan:</b> her oyuncunun 60 üstündeki gücü ve kimyanın yarısı kadro puanını yapar. Pazar bitince kadro puanı en yüksek olan 3, ikinci 1 bonus puan alır.</p>
-      <p><b>Kakalama:</b> teklif sendeyken ya da kör kartı kazanınca oyuncuyu bir rakibe yıkabilirsin. Rakip en fazla ortalama fiyatı öder, üstü ve 10 milyon komisyon senden çıkar. Herkesin 1 hakkı var. Pazarın yarısında son sıradaki 1 hak daha alır. Aynı kişiye en fazla 2 kez kakalanır.</p>
+      <p><b>Kakalama:</b> teklif sendeyken ya da kör kartı kazanınca oyuncuyu bir rakibe yıkabilirsin. Rakip en fazla gerçek değerini öder, üstü ve 10 milyon komisyon senden çıkar. Herkesin 1 hakkı var. Pazarın yarısında son sıradaki 1 hak daha alır. Aynı kişiye en fazla 2 kez kakalanır.</p>
       <p><b>Kasa:</b> boş her mevki için 5 milyon kilitli kalır. 200 milyonun üstüne yüzde 10 lüks vergisi eklenir. Her 6 satışta bir, en zayıf kadroya 20 milyon sponsor parası gelir. Artan her 50 milyon sonda 1 puandır, en fazla 3.</p>
     </details>
   </div>
@@ -968,6 +967,8 @@ function kimyaEtki(k, i){                 // bu oyuncu alınırsa kimya kaç art
 }
 /* Bu pazardaki ortalama fiyat: oyuncunun değeri, havuzun pahalılığı ve gücü */
 const ortFiyat = (p, piyasa) => Math.max(KILIT, Math.round((p[7] * piyasa * .62 + 62 * Math.max(.2, (p[6] - 62) / 20)) * .78 / 5) * 5);
+/* Satıştan önce yalnızca aralık görünür; gerçek değer aralığın herhangi bir yerinde olabilir */
+function aralik(s, i){ const o = ortFiyat(P(i), s.piyasa), w = Math.max(10, Math.round(o * .45 / 5) * 5); let h = (i * 2654435761 + Math.round(s.piyasa * 1000) * 40503 + s.top) >>> 0; h = (h ^ (h >>> 15)) >>> 0; const alt = Math.max(KILIT, o - 5 * (h % (w / 5 + 1))); return [alt, alt + w]; }
 function fiyatYorum(v, o){ const f = v - o; return f <= -Math.max(10, o * .2) ? ['ucuz', 'Ortalamanın ' + M(-f) + ' altında, kelepir'] : f >= Math.max(10, o * .25) ? ['pah', 'Ortalamanın ' + M(f) + ' üstünde, pahalı'] : ['', 'Ortalama fiyatında']; }
 const pazarlik = (k, piyasa) => k.reduce((t, x) => t + (x.alt ? 0 : ortFiyat(P(x.p), piyasa) - x.f), 0);
 /* Canlı kadro puanı: her oyuncunun 60 üstü gücü + kimyanın yarısı */
@@ -1043,8 +1044,8 @@ function altCiz(s, yeni){
 let kimIz = '';
 function kimCiz(s, b){
   const K = $('gKim'), L = s.lot, p = OYUNCULAR[L.p]; if (!p) { K.textContent = ''; kimIz = ''; return; }
-  const o = ortFiyat(p, s.piyasa), v = s.faz === 'satildi' && L.sonuc.kim ? L.sonuc.f : 0, y = ['', 'Ortalama fiyatı ' + M(o)], iz = [s.no, s.faz, v, L.sonuc && L.sonuc.kakala].join(); if (iz === kimIz) return; const ayni = kimIz.split(',')[0] === String(s.no); kimIz = iz; K.textContent = '';
-  if (v) { const q = fiyatYorum(v, o)[0], d = el('div', 'hukum ' + (q || 'nor'), q ? M(Math.abs(v - o)) + (q === 'ucuz' ? ' ucuza' : ' fazlaya') : 'Tam fiyatına'); d.append(el('small', '', (q === 'ucuz' ? 'Kelepir. ' : q === 'pah' ? 'Kazık yedi. ' : '') + 'Ortalaması ' + M(o))); d.style.animationDelay = s.mod === 'kor' && !L.sonuc.kakala ? '.9s' : '.1s'; K.append(d); return; }
+  const o = ortFiyat(p, s.piyasa), v = s.faz === 'satildi' && L.sonuc.kim ? L.sonuc.f : 0, ar = aralik(s, L.p), y = ['', 'Piyasa değeri ' + ar[0] + '-' + M(ar[1])], iz = [s.no, s.faz, v, L.sonuc && L.sonuc.kakala].join(); if (iz === kimIz) return; const ayni = kimIz.split(',')[0] === String(s.no); kimIz = iz; K.textContent = '';
+  if (v) { const q = fiyatYorum(v, o)[0], d = el('div', 'hukum ' + (q || 'nor'), q ? M(Math.abs(v - o)) + (q === 'ucuz' ? ' ucuza' : ' fazlaya') : 'Tam fiyatına'); d.append(el('small', '', (q === 'ucuz' ? 'Kelepir. ' : q === 'pah' ? 'Kazık yedi. ' : '') + 'Gerçek değeri ' + M(o))); d.style.animationDelay = s.mod === 'kor' && !L.sonuc.kakala ? '.9s' : '.1s'; K.append(d); return; }
   if (s.faz === 'satildi') return;
   const f = el('span', (y[0] === 'ucuz' ? 'iyi2' : y[0] === 'pah' ? 'kotu' : '') + (ayni ? ' art2' : ''), y[1]); K.append(f);
   if (s.faz === 'lot' && !s.kont[L.m] && b && eksik(b, L.m) > 0) K.append(el('span', 'kotu', 'Almazsan altyapıdan gelir'));
@@ -1067,7 +1068,7 @@ function kadromCiz(b, hedef){
 function kakaCiz(s, b, K, v){
   const p = OYUNCULAR[s.lot.p]; if (!p || !b.kak) return; const h = kakaHedef(s, b, p[3], v, p); if (!h.length) return; const q = kakaBedel(v, p, s.piyasa);
   const d = el('button', 'b kkl', 'Kakala (' + b.kak + ' hak)'); d.type = 'button';
-  d.onclick = () => { const g = el('div', 'kak'); siraL(h).forEach(([o]) => { const x = el('button', 'b kkl', o.ad); x.type = 'button'; x.onclick = () => { g.querySelectorAll('button').forEach(z => { z.disabled = true; }); yolla({ t: 'kakala', id: o.id }); }; g.append(x); }); kakaAcik = s.no; const w = el('p', 'bilgi', 'Kime? O ' + M(q.o) + ' öder, senden ' + M(q.ben) + ' çıkar'); d.replaceWith(g); g.before(w); };
+  d.onclick = () => { const g = el('div', 'kak'); siraL(h).forEach(([o]) => { const x = el('button', 'b kkl', o.ad); x.type = 'button'; x.onclick = () => { g.querySelectorAll('button').forEach(z => { z.disabled = true; }); yolla({ t: 'kakala', id: o.id }); }; g.append(x); }); kakaAcik = s.no; const w = el('p', 'bilgi', 'Kime? O en fazla gerçek değerini öder, üstü ve ' + M(KOM) + ' senden çıkar'); d.replaceWith(g); g.before(w); };
   K.append(d); if (kakaAcik === s.no) d.click();
 }
 let kakaAcik = -1;
