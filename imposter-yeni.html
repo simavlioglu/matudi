@@ -969,7 +969,7 @@ function renderGuess(s){
 }
 
 function renderResults(s){
-  if (prevPhaseForSound !== "results"){ (s.winner==="dürüst"?Snd.success:Snd.fail)(); prevPhaseForSound="results"; confettiBurst(s.winner==="dürüst"); }
+  if (prevPhaseForSound !== "results"){ try{window.parent.postMessage({type:"bv_finish",game:"imposter",title:"İmposter",score:150,win:true},"*");}catch(_){} (s.winner==="dürüst"?Snd.success:Snd.fail)(); prevPhaseForSound="results"; confettiBurst(s.winner==="dürüst"); }
   const won = s.winner === "dürüst";
   const banner = document.createElement("div"); banner.className="card center";
   banner.innerHTML = `<h2 style="color:${won?'var(--ok)':'var(--accent2)'}">${won?"Dürüstler Kazandı! 🎉":"İmposter Kazandı! 😈"}</h2>

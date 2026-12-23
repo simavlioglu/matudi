@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Klip Turnuvası & Görsel Turnuva — Babavance</title>
+<title>Kralını Seç — Dev Turnuva | Babavance</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -11,7 +11,7 @@
   --text:#f8fafc; --muted:#a5b4fc; --pink:#ec4899; --cyan:#06b6d4; --gold:#fbbf24; --green:#22c55e;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0b0818 65%);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif}
+html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#23184d,#0b0818 65%);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif}
 .app{max-width:1120px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:12px 16px max(24px,env(safe-area-inset-bottom))}
 
 /* Top Bar */
@@ -19,32 +19,51 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
 .ibtn{
   width:42px;height:42px;border-radius:14px;background:var(--surface);border:1px solid var(--border);
   color:#fff;font-size:18px;display:grid;place-items:center;cursor:pointer;text-decoration:none;flex-shrink:0;
+  transition:transform .14s, border-color .18s;
 }
+.ibtn:hover{border-color:var(--gold)}
 .ibtn:active{transform:scale(.92)}
 .brand{text-align:center;flex:1}
-.brand h1{font-family:'Fredoka',sans-serif;font-size:25px;background:linear-gradient(90deg,#f472b6,#fbbf24,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.brand h1{font-family:'Fredoka',sans-serif;font-size:clamp(21px,4.5vw,28px);background:linear-gradient(90deg,#f472b6,#fbbf24,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .brand p{font-size:12px;color:var(--muted);font-weight:700}
 
-/* Lobby Cup Cards with Real Cover Collages */
+/* Lobby Filter Pills */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:4px}
+.fpill{
+  padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:var(--surface);
+  color:var(--muted);font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;
+  transition:all .16s cubic-bezier(.34,1.56,.64,1);
+}
+.fpill:hover{border-color:var(--gold);color:#fff;transform:translateY(-1px)}
+.fpill.active{background:linear-gradient(135deg,#ec4899,#8b5cf6);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(236,72,153,.35)}
+
+/* Lobby Cup Cards */
 .lobby{display:flex;flex-direction:column;gap:16px}
 .cup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
 .cup-card{
   position:relative;overflow:hidden;border-radius:24px;background:var(--surface);
   border:1.5px solid var(--border);cursor:pointer;color:#fff;text-align:left;
-  transition:transform .18s, box-shadow .2s, border-color .2s;display:flex;flex-direction:column;
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1), box-shadow .22s, border-color .2s;display:flex;flex-direction:column;
 }
-.cup-card:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 16px 36px rgba(0,0,0,.45)}
+.cup-card:hover{transform:translateY(-5px) scale(1.012);border-color:var(--gold);box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 22px rgba(251,191,36,.16)}
+.cup-card:active{transform:scale(.97)}
 .cup-thumbs{display:grid;grid-template-columns:1fr 1fr;height:132px;position:relative;background:#090714}
 .cup-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.cup-emoji-half{
+  display:flex;align-items:center;justify-content:center;font-size:52px;position:relative;overflow:hidden;
+  text-shadow:0 8px 20px rgba(0,0,0,.45);
+}
 .cup-thumbs::after{
-  content:'VS';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:38px;height:38px;border-radius:50%;background:var(--bg);border:2px solid var(--gold);
-  display:grid;place-items:center;font-family:'Fredoka',sans-serif;font-size:13px;font-weight:700;color:var(--gold);
+  content:'⚡VS';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:42px;height:42px;border-radius:50%;background:var(--bg);border:2px solid var(--gold);
+  display:grid;place-items:center;font-family:'Fredoka',sans-serif;font-size:12px;font-weight:700;color:var(--gold);
+  box-shadow:0 4px 16px rgba(0,0,0,.6);
 }
 .cup-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
 .cup-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:2px}
 .cbadge{padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(236,72,153,.2);color:#f9a8d4;border:1px solid rgba(236,72,153,.35)}
 .cbadge.gold{background:rgba(251,191,36,.18);color:var(--gold);border-color:rgba(251,191,36,.4)}
+.cbadge.cyan{background:rgba(6,182,212,.18);color:#67e8f9;border-color:rgba(6,182,212,.38)}
 .cup-title{font-family:'Fredoka',sans-serif;font-size:20px;line-height:1.15}
 .cup-desc{font-size:12px;color:#cbd5e1;line-height:1.45}
 
@@ -66,10 +85,10 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:11px 16px;margin-bottom:14px;
 }
-.round-name{font-family:'Fredoka',sans-serif;font-size:19px;color:var(--gold)}
+.round-name{font-family:'Fredoka',sans-serif;font-size:20px;color:var(--gold)}
 .round-sub{font-size:12px;color:var(--muted);font-weight:700}
-.prog-track{width:100%;height:7px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:4px}
-.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#ec4899,#fbbf24,#38bdf8);transition:width .35s}
+.prog-track{width:100%;height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:4px}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#ec4899,#fbbf24,#38bdf8);transition:width .38s cubic-bezier(.34,1.56,.64,1)}
 
 .duel-wrap{
   flex:1;display:grid;grid-template-columns:1fr 1fr;gap:18px;position:relative;align-items:stretch;
@@ -81,21 +100,44 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
 
 .fighter{
   background:var(--surface);border-radius:26px;overflow:hidden;border:2px solid var(--border);
-  display:flex;flex-direction:column;transition:transform .2s, border-color .2s, box-shadow .2s, opacity .2s;
+  display:flex;flex-direction:column;
+  transition:transform .24s cubic-bezier(.34,1.56,.64,1), border-color .2s, box-shadow .24s, opacity .2s;
   box-shadow:0 14px 34px rgba(0,0,0,.38);
 }
+.fighter:hover{transform:translateY(-4px);box-shadow:0 20px 44px rgba(0,0,0,.5)}
 .fighter.left{border-top:4px solid #f43f5e}
 .fighter.right{border-top:4px solid #38bdf8}
-.fighter.win{border-color:#fde047;box-shadow:0 0 0 4px rgba(253,224,71,.35),0 18px 42px rgba(0,0,0,.55);transform:scale(1.015)}
-.fighter.lose{opacity:.38;transform:scale(.97)}
+.fighter.win{border-color:#fde047;box-shadow:0 0 0 4px rgba(253,224,71,.38),0 22px 48px rgba(0,0,0,.6);transform:scale(1.022)}
+.fighter.lose{opacity:.34;transform:scale(.96);filter:grayscale(.45)}
 
-/* 16:9 Media / Video Player Area */
+/* 16:9 Media / Visual Poster Area */
 .media-box{
   position:relative;width:100%;aspect-ratio:16 / 9;background:#080612;overflow:hidden;
 }
 .media-box img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
-.media-box:hover img{transform:scale(1.03)}
+.media-box:hover img{transform:scale(1.04)}
 .media-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.visual-poster{
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  overflow:hidden;
+}
+.visual-poster::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 30% 25%, rgba(255,255,255,.24), transparent 55%),
+             radial-gradient(circle at 80% 85%, rgba(0,0,0,.35), transparent 60%);
+}
+.vp-emoji{
+  position:relative;z-index:2;font-size:clamp(64px,11vw,94px);line-height:1;
+  filter:drop-shadow(0 10px 22px rgba(0,0,0,.45));
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.fighter:hover .vp-emoji{transform:scale(1.12) rotate(-3deg)}
+.vp-tag{
+  position:relative;z-index:2;padding:4px 12px;border-radius:999px;
+  background:rgba(13,10,28,.65);border:1px solid rgba(255,255,255,.24);
+  font-size:11px;font-weight:800;letter-spacing:.4px;color:#fff;backdrop-filter:blur(4px);
+}
+
 .play-overlay{
   position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.62));
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;
@@ -105,7 +147,7 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
   display:grid;place-items:center;font-size:24px;color:#fff;box-shadow:0 8px 26px rgba(0,0,0,.55);
   transition:transform .16s;padding-left:4px;
 }
-.play-overlay:hover .play-circle{transform:scale(1.08)}
+.play-overlay:hover .play-circle{transform:scale(1.1)}
 .play-label{
   padding:4px 12px;border-radius:999px;background:rgba(13,10,28,.82);border:1px solid rgba(255,255,255,.22);
   font-size:11.5px;font-weight:800;color:#fff;
@@ -134,29 +176,34 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
 .pick-btn{
   margin-top:6px;width:100%;padding:13px;border-radius:16px;border:none;
   font-family:'Fredoka',sans-serif;font-size:17px;font-weight:700;color:#fff;cursor:pointer;
-  transition:transform .15s, filter .15s;
+  transition:transform .16s cubic-bezier(.34,1.56,.64,1), filter .15s;
 }
-.pick-btn:active{transform:scale(.96)}
+.pick-btn:hover{filter:brightness(1.08);transform:translateY(-2px)}
+.pick-btn:active{transform:scale(.95)}
 .fighter.left .pick-btn{background:linear-gradient(135deg,#e11d48,#f97316)}
 .fighter.right .pick-btn{background:linear-gradient(135deg,#2563eb,#06b6d4)}
 
 .vs-orb{
   position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);z-index:8;
-  width:60px;height:60px;border-radius:50%;background:var(--bg);border:3px solid var(--gold);
-  display:grid;place-items:center;font-family:'Fredoka',sans-serif;font-size:20px;font-weight:700;color:var(--gold);
-  box-shadow:0 8px 28px rgba(0,0,0,.65);pointer-events:none;
+  width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#1d123b,#0d0a1c);border:3px solid var(--gold);
+  display:grid;place-items:center;font-family:'Fredoka',sans-serif;font-size:19px;font-weight:700;color:var(--gold);
+  box-shadow:0 0 0 7px rgba(251,191,36,.15), 0 0 28px rgba(236,72,153,.45), 0 8px 28px rgba(0,0,0,.65);pointer-events:none;
+  animation:orbPulse 1.6s ease-in-out infinite;
 }
+@keyframes orbPulse{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-50%) scale(1.1);}}
 
 /* Champion Screen */
 .champ-screen{
   display:none;flex-direction:column;align-items:center;text-align:center;margin:auto;
-  max-width:560px;width:100%;padding:24px;border-radius:30px;
-  background:radial-gradient(circle at 50% 0%,rgba(251,191,36,.26),rgba(23,18,46,.96) 72%);
-  border:2px solid var(--gold);box-shadow:0 20px 55px rgba(0,0,0,.6);
+  max-width:580px;width:100%;padding:26px 24px;border-radius:30px;
+  background:radial-gradient(circle at 50% 0%,rgba(251,191,36,.3),rgba(236,72,153,.12) 42%,rgba(23,18,46,.97) 75%);
+  border:2px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 42px rgba(251,191,36,.2);
+  animation:champIn .45s cubic-bezier(.34,1.56,.64,1);
 }
+@keyframes champIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
 .champ-screen.show{display:flex}
-.ch-media{width:100%;border-radius:18px;overflow:hidden;margin:10px 0 14px;border:2px solid rgba(251,191,36,.5)}
-.ch-name{font-family:'Fredoka',sans-serif;font-size:28px;color:var(--gold);line-height:1.15}
+.ch-media{width:100%;border-radius:18px;overflow:hidden;margin:10px 0 14px;border:2px solid rgba(251,191,36,.55)}
+.ch-name{font-family:'Fredoka',sans-serif;font-size:30px;color:var(--gold);line-height:1.15;text-shadow:0 0 22px rgba(251,191,36,.4)}
 .ch-artist{font-size:14px;font-weight:800;color:#f472b6;margin:4px 0 8px}
 .ch-desc{font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:14px}
 .path-box{
@@ -171,9 +218,15 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
   padding:12px 18px;border-radius:14px;border:none;font-family:'Fredoka',sans-serif;
   font-size:15px;font-weight:700;color:#fff;cursor:pointer;
   background:linear-gradient(135deg,#ec4899,#8b5cf6);
+  transition:transform .14s;
 }
+.btn:active{transform:scale(.96)}
 .btn.sec{background:var(--card);border:1px solid var(--border)}
 .btn.gold{background:linear-gradient(135deg,#f59e0b,#d97706);color:#111827}
+
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:99}
+.confetti i{position:absolute;top:-18px;width:9px;height:15px;border-radius:2px;animation:cfFall linear forwards}
+@keyframes cfFall{to{transform:translateY(108vh) rotate(680deg);opacity:.15}}
 </style>
 </head>
 <body>
@@ -181,21 +234,27 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
   <div class="top">
     <a class="ibtn" href="index.html" title="Ana Sayfa">←</a>
     <div class="brand">
-      <h1>🎬 Klip Turnuvası Turnuva</h1>
-      <p>Mouse’u Karta Getir → Klip Oynasın · Çekince Dursun!</p>
+      <h1>👑 Kralını Seç — Dev Turnuva</h1>
+      <p>12 Efsane Türkçe Turnuva · Video Klipler &amp; Kültür Kapışmaları!</p>
     </div>
     <button class="ibtn" id="btnHome" title="Turnuvalar">📋</button>
   </div>
 
   <!-- Lobby -->
   <div class="lobby" id="lobbyScreen">
+    <div class="filter-bar" id="filterBar">
+      <button class="fpill active" data-f="all" type="button">🏆 Tümü (12)</button>
+      <button class="fpill" data-f="video" type="button">🎬 Video Klipler (3)</button>
+      <button class="fpill" data-f="culture" type="button">🇹🇷 Kültür, Lezzet &amp; Eğlence (9)</button>
+    </div>
+
     <div class="cup-grid" id="cupGrid"></div>
 
     <div class="builder">
       <h3>✨ Kendi Görselli / Videolu Turnuvanı Kur</h3>
-      <p>Her satıra <code>Şarkı veya Başlık | YouTube Linki (veya Görsel URL) | Açıklama</code> şeklinde yaz (en az 4 satır) — kendi videolu Klip Turnuvası turnuvan anında açılsın!</p>
+      <p>Her satıra <code>Başlık | YouTube Linki (veya Görsel URL) | Açıklama</code> şeklinde yaz (en az 4 satır) — kendi özel Kralını Seç turnuvan anında açılsın!</p>
       <textarea id="customInput" placeholder="Tarkan - Şımarık | https://www.youtube.com/watch?v=cpp69ghR1IM | 1997'nin dünyayı sallayan öpücük klasiği&#10;Duman - Senden Daha Güzel | https://www.youtube.com/watch?v=3bfkyXtuIXk | Türkçe rock'ın en sevilen aşk marşı&#10;Ceza - Holocaust | https://www.youtube.com/watch?v=UiyxPIvB89Q | Nefes kesen Türkçe rap klasiği&#10;Queen - Bohemian Rhapsody | https://www.youtube.com/watch?v=fJ9rUzIMcZQ | Rock tarihinin 6 dakikalık başyapıtı"></textarea>
-      <button class="btn gold" id="btnStartCustom">🚀 Özel Video Turnuvasını Başlat</button>
+      <button class="btn gold" id="btnStartCustom">🚀 Özel Turnuvanı Başlat</button>
     </div>
   </div>
 
@@ -230,7 +289,7 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
         </div>
       </div>
 
-      <div class="vs-orb">VS</div>
+      <div class="vs-orb">⚡VS</div>
 
       <!-- Right Fighter -->
       <div class="fighter right" id="fRight">
@@ -252,10 +311,10 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
 
   <!-- Champion Screen -->
   <div class="champ-screen" id="champScreen">
-    <div style="font-size:12px;font-weight:800;letter-spacing:1.2px;color:var(--muted)">👑 DÜNYA KUPASI ŞAMPİYONU</div>
+    <div style="font-size:12.5px;font-weight:800;letter-spacing:1.4px;color:var(--gold)">👑 KRALINI SEÇ · BÜYÜK ŞAMPİYON</div>
     <div class="ch-media media-box" id="chMedia"></div>
-    <div class="ch-name" id="chName">Şarkı Adı</div>
-    <div class="ch-artist" id="chArtist">Sanatçı</div>
+    <div class="ch-name" id="chName">Şampiyon</div>
+    <div class="ch-artist" id="chArtist">Kategori</div>
     <div class="ch-desc" id="chDesc"></div>
     <div class="path-box">
       <b>🔥 Elediği Rakipler:</b>
@@ -267,6 +326,7 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
     </div>
   </div>
 </div>
+<div class="confetti" id="confetti"></div>
 
 <script>
 (function(){
@@ -274,10 +334,33 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
 
   const ytThumb = id => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
-  // 100% Verified Real YouTube Video IDs + Rich Turkish Descriptions
+  // Helper for visual cultural brackets (16 items each)
+  const GRADS = [
+    'linear-gradient(135deg,#be123c,#f97316)',
+    'linear-gradient(135deg,#1d4ed8,#06b6d4)',
+    'linear-gradient(135deg,#7e22ce,#ec4899)',
+    'linear-gradient(135deg,#047857,#10b981)',
+    'linear-gradient(135deg,#b45309,#f59e0b)',
+    'linear-gradient(135deg,#4338ca,#3b82f6)',
+    'linear-gradient(135deg,#9d174d,#fb7185)',
+    'linear-gradient(135deg,#0f766e,#2dd4bf)'
+  ];
+  function mkVisualItems(list){
+    return list.map((it, idx) => ({
+      emoji: it[0],
+      title: it[1],
+      artist: it[2],
+      year: it[3],
+      genre: it[4],
+      desc: it[5],
+      grad: GRADS[idx % GRADS.length]
+    }));
+  }
+
+  // 12 Rich Turkish Brackets (3 Verified YouTube Video Cups + 9 Rich Cultural/Fun Visual Cups)
   const CUPS = [
     {
-      id:'tr-songs',
+      id:'tr-songs', kind:'video',
       title:'En Efsane Türkçe Şarkılar',
       tag:'🎵 16 Video Klip',
       desc:'90’lardan günümüze Tarkan, Duman, Barış Manço, Ceza, Sezen Aksu ve daha fazlası! Klibi açıp dinle, kazananı seç.',
@@ -318,9 +401,9 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
       ]
     },
     {
-      id:'global-hits',
-      title:'Dünya & Türkiye Karışık Hit Kapışması',
-      tag:'🌍 16 Global & Yerli',
+      id:'global-hits', kind:'video',
+      title:'Dünya & Türkiye Hit Kapışması',
+      tag:'🌍 16 Video Klip',
       desc:'Queen, Michael Jackson, Eminem, Linkin Park, The Weeknd ve Türkiye’nin en büyük yıldızları aynı ringde!',
       coverA:'fJ9rUzIMcZQ', coverB:'4NRXx6U8ABQ',
       items:[
@@ -359,7 +442,7 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
       ]
     },
     {
-      id:'rock-rap',
+      id:'rock-rap', kind:'video',
       title:'Türkçe Rock vs Rap Kapışması',
       tag:'🎸 8 Video Klip',
       desc:'Duman, Mor ve Ötesi, Şebnem Ferah ve Teoman mı; yoksa Ceza, Sagopa, Ezhel ve Athena mı?',
@@ -374,6 +457,231 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
         {yt:'XokJGO8ALVs', title:'Geceler', artist:'Ezhel', year:'2017', genre:'Trap', desc:'Türkçe trap devrimini başlatan Müptezhel hiti.'},
         {yt:'pipamUl14A4', title:'For Real', artist:'Athena', year:'2004', genre:'Ska Punk', desc:'Eurovision 2004 sahnesini sallayan yüksek enerji.'}
       ]
+    },
+    {
+      id:'tr-food', kind:'culture',
+      title:'Türk Mutfağı Krallığı',
+      tag:'🥙 16 Efsane Lezzet',
+      desc:'Adana Kebap mı İskender mi? Mantı mı Lahmacun mu? Sofranın tek gerçek kralını seç!',
+      coverEmojiA:'🥙', coverEmojiB:'🍖', gradA:'linear-gradient(135deg,#be123c,#f97316)', gradB:'linear-gradient(135deg,#b45309,#f59e0b)',
+      items: mkVisualItems([
+        ['🍢','Adana Kebap','Adana','Zırh Kıyması','Kebap','Köz biber, sumaklı soğan ve acılı şalgamla sofraların tartışmasız ağır topu.'],
+        ['🥩','Bursa İskender','Bursa','Cızırdayan Tereyağı','Kebap','Pide, domates sosu, yoğurt ve son dokunuşta dökülen kızgın tereyağı!'],
+        ['🥟','Kayseri Mantısı','Kayseri','Bir Kaşığa 40 Adet','Hamur İşi','Sarımsaklı yoğurt ve naneli tereyağı sosuyla anne mutfağının baş tacı.'],
+        ['🫓','Çıtır Lahmacun','Gaziantep & Urfa','Taş Fırın','Fırın','Bol maydanoz, taze limon ve çıtır hamuruyla tek geçilen akşam ziyafeti.'],
+        ['🍆','Karnıyarık','Ev Yemeği','Pilav & Cacıkla','Tencere','Kızarmış patlıcan ve kıymalı harcın yanına pirinç pilavı şart!'],
+        ['🌶️','Çiğ Köfte','Şanlıurfa','Lavaş & Nar Ekşisi','Efsane','Marul, limon ve bol nar ekşisiyle gece yarısı kurtarıcısı.'],
+        ['🫘','Kuru Fasulye & Pilav','Anadolu','Milli İkili','Ev Yemeği','Yanında turşu ve kuru soğanla hiçbir lüks restoranın yenemediği klasik.'],
+        ['🍖','Hünkar Beğendi','Osmanlı Sarayı','Köz Patlıcan Püresi','Saray Mutfağı','Közlenmiş patlıcan beğendi üzerinde lokum gibi kuzu eti.'],
+        ['🔥','Cağ Kebabı','Erzurum','Yatık Döner','Kebap','Odun ateşinde ağır ağır pişen, şiş şiş servis edilen Erzurum harikası.'],
+        ['🌯','Mersin Tantuni','Mersin','Pamuk Gibi Lavaş','Sokak','İncecik et, sumak, domates ve acı biberle 3 dürüm bile az gelir!'],
+        ['🍃','Zeytinyağlı Yaprak Sarma','Ege & Anadolu','Kalem Gibi','Zeytinyağlı','Bayram sabahlarının ve misafir sofralarının en hızlı biten tabağı.'],
+        ['🍳','Menemen','Kahvaltı Kralı','Soğanlı mı Soğansız mı?','Kahvaltı','Sıcacık ekmeği bandıra bandıra yenen, Türkiye’yi ikiye bölen lezzet.'],
+        ['🥖','Konya Etli Ekmek','Konya','1 Metrelik Şölen','Fırın','İncecik açılmış çıtır hamuru ve özel harcıyla taş fırının gururu.'],
+        ['🏺','Testi Kebabı','Kapadokya','Kırılarak Servis','Yöresel','Alevli şovla testisi kırılıp tabağa dökülen görkemli Nevşehir lezzeti.'],
+        ['🧆','Izgara Köfte','Tekirdağ & İnegöl','Piyazla Efsane','Izgara','Çocukluktan yetişkinliğe her yaşın gözdesi, piyazsız düşünülemez.'],
+        ['🥗','Kısır','Altın Günü','Nar Ekşili','Meze','Marul yaprağında bol limon ve taze yeşillikle çay saatlerinin yıldızı.']
+      ])
+    },
+    {
+      id:'tr-desserts', kind:'culture',
+      title:'Efsane Tatlılar Kupası',
+      tag:'🍮 16 Tatlı Şöleni',
+      desc:'Fıstıklı Baklava mı, sıcacık Künefe mi, yoksa sütlü tatlıların kralı Fırın Sütlaç mı?',
+      coverEmojiA:'🍯', coverEmojiB:'🍮', gradA:'linear-gradient(135deg,#b45309,#f59e0b)', gradB:'linear-gradient(135deg,#9d174d,#fb7185)',
+      items: mkVisualItems([
+        ['🥮','Antep Baklavası','Gaziantep','40 Kat Yufka','Şerbetli','Çıtır sesi kulakta yankılanan, bol boz fıstıklı tatlıların imparatoru.'],
+        ['🧀','Hatay Künefe','Hatay','Sıcak & Uzayan Peynir','Şerbetli','Sıcak şerbeti, çıtır kadayıfı ve uzadıkça uzayan peyniriyle zirve!'],
+        ['🍮','Fırın Sütlaç','Karadeniz','Üstü Nar Gibi Yanık','Sütlü','Üzerine bol fındık kırığı serpilen, serin serin yenen çocukluk klasiği.'],
+        ['🔥','Kazandibi','İstanbul','Karamelize Lezzet','Sütlü','Hafif yanık tadıyla sütlü tatlı severlerin asla hayır diyemediği efsane.'],
+        ['🍰','Trileçe','Balkan & TR','3 Sütlü Karamel','Sütlü','Sünger gibi sütlü keki ve karamel sosuyla son yılların tartışmasız fenomeni.'],
+        ['🍫','Profiterol','Pastane Klasiği','Bol Çikolata Soslu','Çikolatalı','Kremalı hamur toplarının üzerinde akışkan sıcak çikolata şelalesi!'],
+        ['🌸','Güllaç','Ramazan Sultanı','Gül Sulu & Cevizli','Sütlü','Nar taneleri ve cevizle hafifliğin zirvesi, Ramazan sofralarının tacı.'],
+        ['🍪','Şekerpare','Ev Klasiği','Fındıklı & Şerbetli','Şerbetli','Ağızda dağılan irmikli dokusuyla bayram ziyaretlerinin vazgeçilmezi.'],
+        ['🥨','Çıtır Tulumba','Sokak Tatlısı','Sıcak Çıtır','Şerbetli','Dışı çıtır içi şerbetli; tatlı krizlerinin en pratik ve lezzetli çözümü.'],
+        ['🍩','İzmir Lokma','Ege','Sıcak & Tarçınlı','Şerbetli','Sokakta mis gibi kokusuyla sıraya sokan altın rengi çıtır toplar.'],
+        ['🍨','Maraş Dondurması','Kahramanmaraş','Satırla Kesilir','Soğuk','Keçi sütü ve hakiki saleple kıvamı bambaşka, şovlu yaz efsanesi.'],
+        ['🥧','Kemalpaşa Tatlısı','Bursa','Kaymaklı','Şerbetli','Üzerine bir kaşık manda kaymağı konunca bambaşka bir seviyeye çıkar.'],
+        ['🥣','Aşure','Bereket Tatlısı','40 Çeşit Malzeme','Geleneksel','Nar, ceviz, tarçın ve komşuluk geleneğinin en tatlı simgesi.'],
+        ['🍫','Supangle','Pastane','Soğuk Çikolata','Sütlü','Altında kek parçası, üstünde buz gibi yoğun kakao kreması.'],
+        ['🎃','Kabak Tatlısı','Sakarya & Hatay','Tahin & Cevizli','Meyveli','Bol tahin ve iri ceviz parçalarıyla kış akşamlarının baş tacı.'],
+        ['🍯','Tel Kadayıf','Anadolu','Cevizli / Fıstıklı','Şerbetli','Altın gibi kızarmış tel tel kadayıfın kaymakla muhteşem uyumu.']
+      ])
+    },
+    {
+      id:'tr-series', kind:'culture',
+      title:"90'lar–2000'ler Türk Dizileri",
+      tag:'📺 16 Kült Dizi',
+      desc:'Kurtlar Vadisi mi Avrupa Yakası mı? Ezel mi Leyla ile Mecnun mu? Televizyon tarihimizin kralını seç!',
+      coverEmojiA:'📺', coverEmojiB:'🎬', gradA:'linear-gradient(135deg,#4338ca,#3b82f6)', gradB:'linear-gradient(135deg,#7e22ce,#ec4899)',
+      items: mkVisualItems([
+        ['🐺','Kurtlar Vadisi','2003','Polat & Çakır','Aksiyon / Dram','Perşembe akşamları sokakları boşaltan, replikleri hâlâ ezbere bilinen fenomen.'],
+        ['🥂','Avrupa Yakası','2004','Burhan Altıntop','Sitcom','Gaffur, Şahika, Burhan ve Sütçüoğlu ailesiyle kahkaha tarihimizin zirvesi.'],
+        ['💎','Aşk-ı Memnu','2008','Bihter & Behlül','Dram','Final bölümüyle reyting rekoru kıran, her yaz tekrar izlenen başyapıt.'],
+        ['🃏','Ezel','2009','Ramiz Dayı','Gerilim / Dram','İhanet, intikam ve Ramiz Dayı’nın efsane şiirleriyle unutulmaz senaryo.'],
+        ['🚀','Leyla ile Mecnun','2011','İsmail Abi!','Absürt Komedi','Kireçburnu sahilinde "O gemi bir gün gelecek" diyenlerin gönül tahtı.'],
+        ['🚓','Behzat Ç.','2010','Ankara Polisiyesi','Polisiye','Saçma sapan konuşma la! Ankara’nın karanlık sokaklarından kült başyapıt.'],
+        ['🍂','Yaprak Dökümü','2006','Ali Rıza Bey','Aile Dramı','"Aman Ali Rıza Bey ağzımızın tadı kaçmasın" ile hafızalara kazındı.'],
+        ['🏡','Süper Baba','1993','Fiko & Çengelköy','Nostalji','90’lar mahalle sıcaklığını ve Yeni Türkü jeneriğini kalplere kazıyan efsane.'],
+        ['🍲','İkinci Bahar','1998','Ali Haydar & Hanım','Mahalle','Şener Şen ve Türkan Şoray’ın Samatya’daki sıcacık kebapçı hikayesi.'],
+        ['🏰','Asmalı Konak','2002','Seymen & Bahar','Dram','Kapadokya’yı Türkiye’nin göz bebeği yapan, rekorlar kıran aşk destanı.'],
+        ['🥊','Kuzey Güney','2011','Kuzey Tekinoğlu','Dram','Kuzey’in makara sahneleri ve öfkesiyle internet kültürünün bitmeyen kaynağı.'],
+        ['👑','Muhteşem Yüzyıl','2011','Hürrem & Süleyman','Tarih','Dünyanın 70’ten fazla ülkesinde izlenen görkemli saray prodüksiyonu.'],
+        ['🥁','Cennet Mahallesi','2004','Pembe & Ferhat','Komedi','Roman ezgileri, renkli kostümler ve hiç bitmeyen mahalle curcunası.'],
+        ['✨','Sihirli Annem','2003','Betüş & Taci','Fantastik','2000’ler çocukluğunun okul çıkışı ekran başına kilitleyen sihirli dünyası.'],
+        ['🚨','Arka Sokaklar','2006','Rıza Baba','Polisiye','Neredeyse 20 yıldır Cuma akşamlarının değişmez ekibi: Mesut, Hüsnü, Rıza Baba!'],
+        ['🎥','İşler Güçler','2012','Ahmet, Murat, Sadi','Komedi','Üç kafadarın modern komediye yön veren absürt ve zeki esprileri.']
+      ])
+    },
+    {
+      id:'yesilcam', kind:'culture',
+      title:'Yeşilçam Efsaneleri',
+      tag:'🎬 16 Ölümsüz Film',
+      desc:'Hababam Sınıfı mı Tosun Paşa mı? Selvi Boylum Al Yazmalım mı Süt Kardeşler mi? Türk sinemasının tacını ver!',
+      coverEmojiA:'🎞️', coverEmojiB:'🎭', gradA:'linear-gradient(135deg,#b45309,#f59e0b)', gradB:'linear-gradient(135deg,#be123c,#f97316)',
+      items: mkVisualItems([
+        ['🏫','Hababam Sınıfı','1975','Mahmut Hoca & İnek Şaban','Komedi','Türk sinemasının gelmiş geçmiş en sevilen, her kuşağın ezbere bildiği başyapıtı.'],
+        ['🏜️','Tosun Paşa','1976','Tellioğulları vs Seferoğulları','Komedi','Yeşil Vadi mücadelesi ve "Hakiki Tosun Paşa benim!" sahnesiyle efsane.'],
+        ['👻','Süt Kardeşler','1976','Gulyabani!','Komedi / Korku','Şaban, Ramazan ve konaktaki Gulyabani’yle gülmekten kırıp geçiren klasik.'],
+        ['🎺','Şabanoğlu Şaban','1977','Kumandan Hüsamettin','Komedi','Keman sahnesi ve nazırın elmasını bulma macerasıyla zirve Kemal Sunal filmi.'],
+        ['🌾','Kibar Feyzo','1978','Maho Ağa','Hiciv / Komedi','Hiciv gücü ve replikleriyle sadece güldürmeyen, düşündüren ölümsüz eser.'],
+        ['🧹','Çöpçüler Kralı','1977','Apti Şakrak','Komedi','Zabıta amiri Şener Şen ve Apti’nin Hacer için verdiği unutulmaz mücadele.'],
+        ['🧣','Selvi Boylum Al Yazmalım','1977','Sevgi Emektir','Aşk / Dram','Cahit Berkay’ın unutulmaz müziği, Kadir İnanır ve Türkan Şoray’ın efsane aşkı.'],
+        ['👨‍👩‍👧‍👦','Bizim Aile','1975','Yaşar Usta','Aile','Münir Özkul’un "Bak beyim!" tiradıyla sinema tarihine kazınan aile sıcaklığı.'],
+        ['🥒','Neşeli Günler','1978','Sirke mi Limon mu?','Komedi / Aile','Turşu suyu yüzünden ayrılan anne-baba ve 6 çocuğun kalpleri ısıtan hikayesi.'],
+        ['✈️','Gülen Gözler','1977','Vecihi Geliyor!','Komedi','Şener Şen’in uçağıyla mahalleye daldığı, Münir Özkul ve Adile Naşit klasiği.'],
+        ['🔵','Mavi Boncuk','1974','Emel Sayın’ı Kaçırmak','Komedi','Yeşilçam’ın tüm dev kadrosunu tek filmde buluşturan efsane dostluk hikayesi.'],
+        ['🍅','Züğürt Ağa','1985','Domates!','Dram / Hiciv','Şener Şen’in Haraptar köyünden İstanbul sokaklarına uzanan başyapıtı.'],
+        ['🔑','Kapıcılar Kralı','1976','Seyit','Komedi','Apartmanın gerçek patronu Seyit’in zekice manevraları ve Altın Portakal ödülü.'],
+        ['🚐','Çiçek Abbas','1982','Şakir & Abbas','Komedi / Dram','İlyas Salman ve Şener Şen’in efsane atışma sahnesiyle minibüs hattı savaşı.'],
+        ['💣','Korkusuz Korkak','1979','Bombacı Mülayim','Komedi','6 ay ömrü kaldığını sanan Mülayim’in bir anda korkusuz kahramana dönüşmesi.'],
+        ['🕊️','Canım Kardeşim','1973','Tarık Akan & Halit Akçatepe','Dram','Türk sinemasının en dokunaklı, gözyaşlarını tutmanın imkansız olduğu başyapıtı.']
+      ])
+    },
+    {
+      id:'street-food', kind:'culture',
+      title:'Sokak Lezzetleri Savaşı',
+      tag:'🌯 16 Sokak Efsanesi',
+      desc:'Gece yarısı Kokoreç mi, Taksim Islak Hamburgeri mi, yoksa Eminönü Balık Ekmek mi?',
+      coverEmojiA:'🌯', coverEmojiB:'🍔', gradA:'linear-gradient(135deg,#047857,#10b981)', gradB:'linear-gradient(135deg,#be123c,#f97316)',
+      items: mkVisualItems([
+        ['🥖','Yarım Ekmek Kokoreç','Gece Kralı','Kekik & Pul Biber','Sokak','İnce kıyım, közde çıtır ekmek ve bol kimyonla gecenin tartışmasız şampiyonu.'],
+        ['🦪','Midye Dolma','Sahil Klasiği','Taze Limonla','Sokak','Bir tane diye başlayıp 30 tanede zor durulan bağımlılık yapıcı lezzet.'],
+        ['🍔','Islak Hamburger','Taksim','Sarımsaklı Domates Sosu','Sokak','Buhar kutusundan dumanı tüterek çıkan, yumuşacık gece kurtarıcısı.'],
+        ['🐟','Balık Ekmek','Eminönü','Soğan & Limon','Sokak','Boğaz havası, martı sesleri ve ızgara uskumrunun ekmek arası mucizesi.'],
+        ['🥔','Ortaköy Kumpir','Ortaköy','Bol Tereyağı & Kaşar','Sokak','İçine ne istersen doldur: Rus salatası, mısır, zeytin, sosis, turşu!'],
+        ['🥯','Çıtır Simit & Kaşar','Sabah Klasiği','Vapurda Çayla','Sokak','Susamı bol, fırından yeni çıkmış çıtır simit — Türkiye’nin ortak sabahı.'],
+        ['🌯','Mersin Tantuni','Mersin','Acı Biber Turşusuyla','Sokak','Pamuk lavaşta sıcacık et ve sumaklı soğan uyumu.'],
+        ['🌶️','Çiğ Köfte Dürüm','Her Köşe Başı','Nar Ekşisi & Marul','Sokak','Öğrenci dostu, gece-gündüz her saat ulaşılabilen acılı efsane.'],
+        ['🍚','Nohutlu Tavuk Pilav','Araba Klasiği','Karabiber & Ayran','Sokak','Camlı arabadan tane tane pirinç pilavı, üstüne haşlanmış tavuk ve acı biber.'],
+        ['🫓','Ayaküstü Lahmacun','Taş Fırın','Sarıp Yemelilik','Sokak','Limon sıkıp rulo yapınca dünyanın en iyi fast-food’una dönüşür.'],
+        ['🥞','Sacda Gözleme','Pazar & Sahil','Peynirli / Patatesli','Sokak','İncecik açılıp sacda tereyağlanan sıcacık anne eli lezzeti.'],
+        ['🥛','Vefa Boza','Kış Gecesi','Tarçın & Leblebi','İçecek','Kış akşamlarında tarçın ve sarı leblebiyle içilen nostaljik sokak mirası.'],
+        ['🌰','Közde Kestane','Kış Sokağı','İstiklal Kokusu','Atıştırmalık','Soğuk havada elleri ısıtan, mis gibi kokusuyla sokağı saran kestane.'],
+        ['🌽','Közde / Haşlama Mısır','Sahil Yürüyüşü','Tuzlu','Atıştırmalık','Yaz akşamı yürüyüşlerinin vazgeçilmez neşesi.'],
+        ['🥙','Hatay Soslu Döner','Dürüm','Özel Sos & Patates','Sokak','Sarımsaklı mayonez ve domates sosuyla efsaneleşen dev dürüm.'],
+        ['🥯','İzmir Kumru & Boyoz','İzmir','Ege Rüzgarı','Sokak','Kömürde sucuk-kaşarlı kumru ve çıtır boyozla Ege’nin sokak gururu.']
+      ])
+    },
+    {
+      id:'vacation', kind:'culture',
+      title:'Türkiye Tatil Rotaları',
+      tag:'🏖️ 16 Rüya Rota',
+      desc:'Kapadokya’da gün doğumu balonları mı, Kaş’ın turkuaz koyları mı, yoksa Karadeniz’in yaylaları mı?',
+      coverEmojiA:'🎈', coverEmojiB:'🏖️', gradA:'linear-gradient(135deg,#1d4ed8,#06b6d4)', gradB:'linear-gradient(135deg,#0f766e,#2dd4bf)',
+      items: mkVisualItems([
+        ['🎈','Kapadokya','Nevşehir','Peri Bacaları & Balon','Kültür & Doğa','Gün doğumunda yüzlerce sıcak hava balonuyla dünyanın en büyülü manzarası.'],
+        ['🤿','Kaş','Antalya','Turkuaz Koylar','Deniz','Berrak suları, dalış noktaları ve sakin bohem ruhuyla Akdeniz’in incisi.'],
+        ['⛵','Bodrum','Muğla','Beyaz Evler','Deniz & Gece','Bodrum Kalesi, begonvilli sokakları ve masmavi koylarıyla yazın başkenti.'],
+        ['🪂','Fethiye & Ölüdeniz','Muğla','Babadağ Yamaç Paraşütü','Macera & Deniz','Dünyanın en güzel lagününe gökyüzünden süzülerek inmek!'],
+        ['🏄','Alaçatı & Çeşme','İzmir','Taş Evler & Rüzgar','Ege','Rüzgar sörfü, renkli panjurlu taş sokaklar ve buz gibi Ege denizi.'],
+        ['🌿','Datça','Muğla','Palamutbükü','Huzur','Badem ağaçları, el değmemiş koylar ve "acele etme" felsefesi.'],
+        ['🍇','Bozcaada','Çanakkale','Ada Rüzgarı','Ada','Polente Feneri’nde gün batımı ve arnavut kaldırımlı rengarenk sokaklar.'],
+        ['🌊','Marmaris','Muğla','Çam Ormanları','Deniz','Yeşil ile mavinin kucaklaştığı koylar ve tekne turlarının merkezi.'],
+        ['🛶','Akyaka','Muğla','Azmak Nehri','Doğa','Buz gibi berrak Azmak sularında kano ve kite-surf cenneti.'],
+        ['🏛️','Pamukkale','Denizli','Beyaz Travertenler','Doğa Harikası','UNESCO mirası bembeyaz şifalı sular ve antik Hierapolis kenti.'],
+        ['🌲','Uzungöl & Yaylalar','Trabzon & Rize','Bulutların Üstünde','Karadeniz','Sisli çam ormanları, gürül gürül dereler ve bol tereyağlı kuymak!'],
+        ['🌅','Mardin','Güneydoğu','Taş Şehir','Tarih','Mezopotamya ovasına bakan altın renkli taş konaklar ve eşsiz mutfak.'],
+        ['🫒','Ayvalık & Cunda','Balıkesir','Şeytan Sofrası','Ege','Zeytin ağaçları, tarihi Rum evleri ve unutulmaz Ege mezeleri.'],
+        ['🔥','Olimpos & Çıralı','Antalya','Yanartaş & Ağaç Evler','Kamp & Doğa','Antik kalıntılar arasından geçip ulaşılan huzurlu sahil ve yıldızlı geceler.'],
+        ['🏞️','Sapanca & Abant','Marmara / Bolu','Göl Kenarı','Hafta Sonu','Şehirden kaçıp şömine başında göl manzarasına karşı dinlenme rotası.'],
+        ['⚓','Amasra','Bartın','Çeşm-i Cihan','Karadeniz','Fatih’in "Dünyanın Gözü" dediği şirin yarımada ve meşhur Amasra salatası.']
+      ])
+    },
+    {
+      id:'drinks', kind:'culture',
+      title:'İçecekler Turnuvası',
+      tag:'☕ 16 Efsane İçecek',
+      desc:'İnce belli bardakta Demli Çay mı, bol köpüklü Türk Kahvesi mi, yoksa buz gibi Ayran mı?',
+      coverEmojiA:'🫖', coverEmojiB:'☕', gradA:'linear-gradient(135deg,#be123c,#f97316)', gradB:'linear-gradient(135deg,#4338ca,#3b82f6)',
+      items: mkVisualItems([
+        ['🫖','İnce Belli Demli Çay','Rize','Her Anın İlacı','Sıcak','Sabah, öğle, akşam, yazın sıcağında bile harareti alan milli içeceğimiz!'],
+        ['☕','Türk Kahvesi','40 Yıl Hatır','Bol Köpüklü','Sıcak','Yanında lokum ve soğuk suyla sohbetlerin ve fal ritüellerinin yıldızı.'],
+        ['🥛','Buz Gibi Ayran','Milli İçecek','Bol Köpüklü','Soğuk','Kebap, lahmacun ve dönerin vazgeçilmez, ferahlatıcı yol arkadaşı.'],
+        ['🟣','Acılı Şalgam','Adana','Mor Mucize','Soğuk','Kebap sofralarının keskin, acılı ve bağımlılık yapan efsanesi.'],
+        ['🍋','Ev Yapımı Limonata','Yaz Klasiği','Taze Naneli','Soğuk','Sıcak yaz günlerinde buz gibi ferahlık veren naneli altın sıvı.'],
+        ['❄️','Tarçınlı Salep','Kış Kralı','Vapur & Kar','Sıcak','Kar yağarken üzerine bol tarçın serpilip içilen kadifemsi kış klasiği.'],
+        ['🏺','Boza','Vefa','Leblebi & Tarçın','Geleneksel','Kış akşamlarında kaşıkla bile içilebilen yoğun ve nostaljik lezzet.'],
+        ['🫧','Türk Gazozu','Nostalji','Buz Gibi Şişe','Soğuk','Çocukluk bakkallarından günümüze, kapak açma sesiyle mutlu eden klasik.'],
+        ['💧','Maden Suyu','Doğal Mineral','Limonlu / Sade','Soğuk','Ağır yemeklerin ardından anında ferahlatan doğal soda.'],
+        ['🧊','Soğuk Kahve (Iced Latte)','Modern Favori','Buzlu','Soğuk','Yaz aylarında kahveseverlerin elinden düşmeyen enerji kaynağı.'],
+        ['🍓','Nar Suyu','Taze Sıkma','Vitamin Deposu','Soğuk','Kışın sokak tezgahlarında taze sıkılan kıpkırmızı enerji bombası.'],
+        ['🌿','Ihlamur','Kış Şifası','Ballı & Limonlu','Sıcak','Soğuk algınlığına birebir, evi mis gibi kokutan anne şifası.'],
+        ['🍒','Vişne Suyu','Klasik','Ekşi-Tatlı','Soğuk','Hem kahvaltıda hem sıcak yaz günlerinde keskin lezzetiyle favori.'],
+        ['🍫','Sıcak Çikolata','Kış Keyfi','Kremalı','Sıcak','Yağmurlu bir akşamda battaniye altında içilen en tatlı mutluluk.'],
+        ['🥤','Milkshake','Tatlı Serinlik','Çilekli / Çikolatalı','Soğuk','Dondurma ve sütün kıvamlı birleşimi, tatlı krizlerinin soğuk çözümü.'],
+        ['🌹','Osmanlı Şerbeti','Saray Geleneği','Gül / Demirhindi','Soğuk','Baharatlı ve çiçeksi aromalarıyla yüzyıllık serinletici miras.']
+      ])
+    },
+    {
+      id:'cartoons', kind:'culture',
+      title:'Efsane Çizgi Filmler',
+      tag:'📺 16 Çocukluk Efsanesi',
+      desc:'Tom ve Jerry mi SüngerBob mu? Avatar: Son Hava Bükücü mü Esrarengiz Kasaba mı? Çocukluğunun kralını seç!',
+      coverEmojiA:'🐱', coverEmojiB:'🧽', gradA:'linear-gradient(135deg,#7e22ce,#ec4899)', gradB:'linear-gradient(135deg,#047857,#10b981)',
+      items: mkVisualItems([
+        ['🐱','Tom ve Jerry','1940','Sonsuz Kovalamaca','Klasik','Tek kelime konuşmadan 80 yıldır bütün dünyayı güldüren efsane ikili.'],
+        ['🧽','SüngerBob KareŞort','1999','Bikini Kasabası','Komedi','Patrick, Squidward ve Yengeç Burger ile her yaşta izlenen neşe kaynağı.'],
+        ['🥕','Bugs Bunny (Looney Tunes)','1940','Naber Cınım?','Klasik','Havuç kemiren zeki tavşan, Daffy Duck ve Road Runner ile unutulmaz.'],
+        ['🌪️','Avatar: Son Hava Bükücü','2005','Aang & 4 Element','Macera','Derin hikayesi, Zuko’nun dönüşümü ve Iroh Amca ile animasyon zirvesi!'],
+        ['🐕','Scooby-Doo','1969','Gizem Makinesi','Gizem','Shaggy ve Scooby’nin korkak ama sevimli gizem çözme maceraları.'],
+        ['🌲','Esrarengiz Kasaba','2012','Dipper & Mabel','Gizem / Komedi','Bill Cipher, şifreli günlükler ve yaz tatili gizemleriyle modern başyapıt.'],
+        ['🐦','Sürekli Dizi','2010','Mordecai & Rigby','Absürt Komedi','Sıradan bir park işinin 5 dakikada galaktik kaosa dönüştüğü efsane!'],
+        ['🐱','Gumball’ın Muhteşem Dünyası','2011','Gumball & Darwin','Komedi','Keskin mizahı ve benzersiz animasyon tarzıyla hem çocuklara hem büyüklere.'],
+        ['⌚','Ben 10','2005','Omnitrix!','Aksiyon','Koluna uzaylı saati takıp 10 farklı kahramana dönüşmek herkesin hayaliydi.'],
+        ['⚡','Pokémon','1997','Ash & Pikachu','Anime','Hepsini yakalamak için sabahın köründe televizyon başına koştuğumuz efsane.'],
+        ['⚽','Kaptan Tsubasa','1983','Kartal Şutu!','Spor Anime','3 bölüm süren sahası ve efsane şutlarıyla bir kuşağa futbolu sevdirdi.'],
+        ['🍄','Şirinler','1981','Gargamel’den Kaçış','Klasik','Eğer iyi bir çocuk olursanız bir gün siz de Şirinler’i görebilirsiniz!'],
+        ['🦕','Taş Devri','1960','Yabba Dabba Doo!','Klasik','Fred Çakmaktaş, Barney ve ayakla sürülen taş arabalarıyla nostalji.'],
+        ['🩷','Pembe Panter','1964','Efsane Saksafon','Klasik','Havalı yürüyüşü, zeki şakaları ve unutulmaz caz müziğiyle ikon.'],
+        ['🤠','Red Kit (Lucky Luke)','1983','Gölgesinden Hızlı','Western','Daltonlar, Düldül ve Rintintin ile vahşi batının en sevilen kovboyu.'],
+        ['🧒','Rafadan Tayfa','2014','Yerli Mahalle','Yerli','Hayri, Kamil, Akın ve Mert ile yeni neslin en sevilen mahalle tayfası.']
+      ])
+    },
+    {
+      id:'tr-cities', kind:'culture',
+      title:'Türkiye Şehirleri Kupası',
+      tag:'🏙️ 16 Eşsiz Şehir',
+      desc:'Boğaz’ın incisi İstanbul mu, Ege’nin kalbi İzmir mi, gastronomi başkenti Gaziantep mi? Şehrini zirveye taşı!',
+      coverEmojiA:'🌉', coverEmojiB:'🏔️', gradA:'linear-gradient(135deg,#1d4ed8,#06b6d4)', gradB:'linear-gradient(135deg,#9d174d,#fb7185)',
+      items: mkVisualItems([
+        ['🌉','İstanbul','Marmara','İki Kıtanın Kalbi','Metropol','Boğazı, tarihi yarımadası, vapurları ve bitmeyen enerjisiyle dünya başkenti.'],
+        ['🌊','İzmir','Ege','Kordon & Saat Kulesi','Sahil','Kordon’da gün batımı, boyoz, gevrek ve sıcacık Ege özgürlüğü.'],
+        ['🏛️','Ankara','İç Anadolu','Başkent','Başkent','Anıtkabir, geniş bulvarları, üniversiteleri ve düzenli şehir kültürüyle gururumuz.'],
+        ['☀️','Antalya','Akdeniz','Turizmin Başkenti','Akdeniz','300 gün güneş, Kaleiçi, şelaleler ve dünyanın en güzel plajları.'],
+        ['🥮','Gaziantep','Güneydoğu','Gastronomi Başkenti','Lezzet','Baklava, beyran, katmer ve Zeugma Müzesi’yle lezzet cenneti.'],
+        ['🚋','Eskişehir','İç Anadolu','Porsuk Çayı','Öğrenci Şehri','Venedik havasında gondolları, Odunpazarı evleri ve capcanlı genç enerjisi.'],
+        ['🏔️','Bursa','Marmara','Uludağ & Yeşil','Tarih & Doğa','Osmanlı’nın ilk başkenti, İskender kebabı ve kışın Uludağ keyfi.'],
+        ['⛵','Muğla','Ege / Akdeniz','Koylar Cenneti','Tatil','Bodrum, Fethiye, Marmaris, Datça, Kaş’a komşu mavi cennet.'],
+        ['🔥','Adana','Akdeniz','Taşköprü & Kebap','Lezzet','Sıcakkanlı insanları, efsane mutfağı ve bitmeyen mizah enerjisiyle tek!'],
+        ['🌲','Trabzon','Karadeniz','Sümela & Yaylalar','Karadeniz','Bulutlara komşu manastırı, horonu, hamsisi ve yemyeşil doğası.'],
+        ['🧀','Hatay','Akdeniz','Medeniyetler Şehri','Lezzet & Tarih','Künefesi, humus ve mezeleriyle binlerce yıllık hoşgörü başkenti.'],
+        ['🏰','Mardin','Güneydoğu','Gündüz Seyranlık','Tarih','Gece gerdanlık gibi parlayan taş konakları ve büyülü sokakları.'],
+        ['⚔️','Çanakkale','Marmara','Truva & Destan','Tarih & Boğaz','Bozcaada’sı, Şehitler Abidesi ve huzurlu kordonuyla gönüllerde ayrı.'],
+        ['🎈','Nevşehir','İç Anadolu','Kapadokya','Doğa Harikası','Peri bacaları, yeraltı şehirleri ve balonlu gökyüzüyle masal diyarı.'],
+        ['🕌','Edirne','Trakya','Selimiye & Tava Ciğer','Tarih','Mimar Sinan’ın ustalık eseri Selimiye ve neşeli Trakya misafirperverliği.'],
+        ['🕊️','Konya','İç Anadolu','Mevlana & Etli Ekmek','Kültür','Mevlana’nın hoşgörü şehri, geniş ovaları ve enfes taş fırın lezzetleri.']
+      ])
     }
   ];
 
@@ -386,13 +694,14 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
       const o = actx.createOscillator(), g = actx.createGain();
       o.type = 'triangle'; o.frequency.value = freq;
       o.connect(g); g.connect(actx.destination);
-      g.gain.setValueAtTime(0.2, actx.currentTime);
+      g.gain.setValueAtTime(0.18, actx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
       o.start(); o.stop(actx.currentTime + dur + 0.01);
     }catch(e){}
   }
 
   let activeCup = null;
+  let activeFilter = 'all';
   let roundPool = [], nextPool = [], matchIdx = 0, locked = false;
 
   const lobbyScreen = document.getElementById('lobbyScreen');
@@ -420,71 +729,19 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
     };
   }
 
-  // --- YouTube IFrame API: videoyu kaldığı yerden devam ettirmek için ---
-  // Eskiden her hover'da iframe src'si sıfırdan yazılıyordu, bu yüzden video her seferinde
-  // baştan başlıyordu. Artık YT.Player ile gerçek oynatma konumu (saniye) klip id'sine göre
-  // hafızada tutuluyor ve video tekrar açıldığında (hover ile ya da ekrana dönünce) o saniyeden
-  // devam ediyor.
-  let ytApiReady = false, ytApiLoading = false;
-  const ytApiCallbacks = [];
-  const ytPlayers = {};   // sideId -> YT.Player
-  const clipTimes = {};   // yt video id -> son bilinen saniye
-
-  function ensureYTApi(cb){
-    if(window.YT && window.YT.Player){ cb(); return; }
-    ytApiCallbacks.push(cb);
-    if(ytApiLoading) return;
-    ytApiLoading = true;
-    const prevReady = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      if(typeof prevReady === 'function') try{ prevReady(); }catch(e){}
-      ytApiCallbacks.splice(0).forEach(f => { try{ f(); }catch(e){} });
-    };
-    const tag = document.createElement('script');
-    tag.src = 'https://www.youtube.com/iframe_api';
-    document.head.appendChild(tag);
-  }
-
-  function destroyPlayer(sideId){
-    const p = ytPlayers[sideId];
-    if(!p) return;
-    try{
-      if(p._ytid && typeof p.getCurrentTime === 'function'){
-        const t = p.getCurrentTime();
-        if(t > 0.3) clipTimes[p._ytid] = t;
-      }
-    }catch(e){}
-    try{ p.destroy(); }catch(e){}
-    delete ytPlayers[sideId];
-  }
-
   function startVideoIn(container, item, sideId){
     if(!item || !item.yt) return;
-    if(container.querySelector('.yt-player-mount')) return;
+    if(container.querySelector('iframe')) return;
     if(sideId === 'L') stopVideoIn('mediaR', roundPool[matchIdx * 2 + 1], 'R');
     if(sideId === 'R') stopVideoIn('mediaL', roundPool[matchIdx * 2], 'L');
     const muteParam = hoverMuted ? 1 : 0;
-    const mountId = 'ytmount_' + sideId;
-    container.innerHTML = `<div id="${mountId}" class="yt-player-mount" style="width:100%;height:100%;"></div>`;
-    const startAt = Math.max(0, Math.floor(clipTimes[item.yt] || 0));
-    ensureYTApi(() => {
-      if(!document.getElementById(mountId)) return; // kullanıcı hover'dan hızlıca çıktıysa
-      const player = new YT.Player(mountId, {
-        videoId: item.yt,
-        playerVars: { autoplay:1, mute:muteParam, rel:0, playsinline:1, start:startAt, modestbranding:1 },
-        events: { onReady: e => { try{ e.target.playVideo(); }catch(err){} } }
-      });
-      player._ytid = item.yt;
-      ytPlayers[sideId] = player;
-    });
+    container.innerHTML = `<iframe src="https://www.youtube.com/embed/${item.yt}?autoplay=1&mute=${muteParam}&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
   }
 
   function stopVideoIn(elId, item, sideId){
     clearTimeout(hoverTimers[sideId]);
-    const hadPlayer = !!ytPlayers[sideId];
-    destroyPlayer(sideId);
     const el = document.getElementById(elId);
-    if(el && hadPlayer && item){
+    if(el && el.querySelector('iframe') && item){
       renderMedia(el, item, sideId);
     }
   }
@@ -499,7 +756,11 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
       img.loading = 'lazy';
       container.appendChild(img);
     } else {
-      container.style.background = 'linear-gradient(135deg,#312e81,#701a75)';
+      const vp = document.createElement('div');
+      vp.className = 'visual-poster';
+      vp.style.background = item.grad || 'linear-gradient(135deg,#312e81,#701a75)';
+      vp.innerHTML = `<div class="vp-emoji">${esc(item.emoji || '🏆')}</div><div class="vp-tag">${esc(item.genre || 'Turnuva')}</div>`;
+      container.appendChild(vp);
     }
 
     if(item.yt){
@@ -533,14 +794,14 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
       hoverTimers[sideId] = setTimeout(() => {
         const it = getItem();
         const box = document.getElementById(mediaId);
-        if(it && box && !locked) startVideoIn(box, it, sideId);
+        if(it && it.yt && box && !locked) startVideoIn(box, it, sideId);
       }, 140);
     });
     card.addEventListener('pointerleave', e => {
       if(e.pointerType === 'touch') return;
       clearTimeout(hoverTimers[sideId]);
       const it = getItem();
-      if(it) stopVideoIn(mediaId, it, sideId);
+      if(it && it.yt) stopVideoIn(mediaId, it, sideId);
     });
   }
   bindHoverCard('fLeft',  'mediaL', 'L', () => roundPool[matchIdx * 2]);
@@ -550,18 +811,22 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
   function renderLobby(){
     const grid = document.getElementById('cupGrid');
     grid.innerHTML = '';
-    CUPS.forEach(c => {
+    const list = CUPS.filter(c => activeFilter === 'all' || c.kind === activeFilter);
+    list.forEach(c => {
       const card = document.createElement('button');
       card.className = 'cup-card';
+      const thumbsHtml = c.coverA
+        ? `<img src="${ytThumb(c.coverA)}" alt="" loading="lazy"><img src="${ytThumb(c.coverB)}" alt="" loading="lazy">`
+        : `<div class="cup-emoji-half" style="background:${c.gradA}">${esc(c.coverEmojiA || '🏆')}</div><div class="cup-emoji-half" style="background:${c.gradB}">${esc(c.coverEmojiB || '🔥')}</div>`;
+      const typeBadge = c.kind === 'video'
+        ? `<span class="cbadge gold">▶ Videolu Klip</span>`
+        : `<span class="cbadge cyan">✨ Hızlı Eleme</span>`;
       card.innerHTML = `
-        <div class="cup-thumbs">
-          <img src="${ytThumb(c.coverA)}" alt="" loading="lazy">
-          <img src="${ytThumb(c.coverB)}" alt="" loading="lazy">
-        </div>
+        <div class="cup-thumbs">${thumbsHtml}</div>
         <div class="cup-body">
           <div class="cup-badges">
             <span class="cbadge">${esc(c.tag)}</span>
-            <span class="cbadge gold">▶ Videolu & Görselli</span>
+            ${typeBadge}
           </div>
           <div class="cup-title">${esc(c.title)}</div>
           <div class="cup-desc">${esc(c.desc)}</div>
@@ -571,6 +836,15 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
       grid.appendChild(card);
     });
   }
+
+  document.getElementById('filterBar').addEventListener('click', e => {
+    const btn = e.target.closest('.fpill');
+    if(!btn) return;
+    sfx(540, 0.06);
+    activeFilter = btn.dataset.f || 'all';
+    document.querySelectorAll('#filterBar .fpill').forEach(b => b.classList.toggle('active', b === btn));
+    renderLobby();
+  });
 
   function shuffle(arr){
     const a = arr.map(x => ({...x, beaten:[]}));
@@ -582,6 +856,7 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
   }
 
   function startCup(cup){
+    sfx(600, 0.08);
     activeCup = cup;
     roundPool = shuffle(cup.items);
     nextPool = [];
@@ -591,6 +866,7 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
     champScreen.classList.remove('show');
     arenaScreen.classList.add('show');
     document.getElementById('cupTitleActive').textContent = cup.title;
+    if(btnHoverMute) btnHoverMute.style.display = cup.items.some(x => x.yt) ? '' : 'none';
     renderMatch();
   }
 
@@ -613,7 +889,7 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
 
     renderMedia(document.getElementById('mediaL'), a, 'L');
     document.getElementById('yrL').textContent = a.year || 'Klasik';
-    document.getElementById('genreL').textContent = a.genre || 'Müzik';
+    document.getElementById('genreL').textContent = a.genre || 'Turnuva';
     document.getElementById('winL').textContent = a.beaten.length ? `🔥 ${a.beaten.length} Galibiyet` : 'İlk Maç';
     document.getElementById('titleL').textContent = a.title;
     document.getElementById('artistL').textContent = a.artist || '';
@@ -621,7 +897,7 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
 
     renderMedia(document.getElementById('mediaR'), b, 'R');
     document.getElementById('yrR').textContent = b.year || 'Klasik';
-    document.getElementById('genreR').textContent = b.genre || 'Müzik';
+    document.getElementById('genreR').textContent = b.genre || 'Turnuva';
     document.getElementById('winR').textContent = b.beaten.length ? `🔥 ${b.beaten.length} Galibiyet` : 'İlk Maç';
     document.getElementById('titleR').textContent = b.title;
     document.getElementById('artistR').textContent = b.artist || '';
@@ -637,15 +913,13 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
     const b = roundPool[matchIdx * 2 + 1];
     const winner = side === 0 ? a : b;
     const loser  = side === 0 ? b : a;
-    winner.beaten.push(loser.artist ? `${loser.artist} - ${loser.title}` : loser.title);
+    winner.beaten.push(loser.artist && activeCup.kind === 'video' ? `${loser.artist} - ${loser.title}` : loser.title);
 
     document.getElementById(side === 0 ? 'fLeft' : 'fRight').classList.add('win');
     document.getElementById(side === 0 ? 'fRight' : 'fLeft').classList.add('lose');
     nextPool.push(winner);
 
     setTimeout(() => {
-      // Aktif oynatıcıları kapat ki ses turlar arasında net kesilsin (konumları yine de kayıtlı kalır)
-      destroyPlayer('L'); destroyPlayer('R');
       document.getElementById('mediaL').innerHTML = '';
       document.getElementById('mediaR').innerHTML = '';
       matchIdx++;
@@ -660,16 +934,32 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
         matchIdx = 0;
       }
       renderMatch();
-    }, 380);
+    }, 360);
+  }
+
+  function launchConfetti(){
+    const box = document.getElementById('confetti');
+    box.innerHTML = '';
+    const cols = ['#ec4899','#fbbf24','#38bdf8','#22c55e','#a855f7','#fff'];
+    for(let i = 0; i < 55; i++){
+      const el = document.createElement('i');
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = cols[i % cols.length];
+      el.style.animationDuration = (1.7 + Math.random() * 1.9) + 's';
+      box.appendChild(el);
+    }
+    setTimeout(() => { box.innerHTML = ''; }, 4200);
   }
 
   function showChampion(w){
-    sfx(880, 0.25);
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => sfx(f, 0.2), i * 110));
     arenaScreen.classList.remove('show');
-    champScreen.classList.add('show'); try{window.parent.postMessage({type:'bv_finish',game:'Klip Turnuvası',win:true,score:220},'*');}catch(e){}
+    champScreen.classList.add('show');
+    launchConfetti();
+    try{window.parent.postMessage({type:'bv_finish',game:'uwufufu',title:'Kralını Seç — Dev Turnuva',win:true,score:220},'*');}catch(e){}
     renderMedia(document.getElementById('chMedia'), w, 'C');
     document.getElementById('chName').textContent = w.title;
-    document.getElementById('chArtist').textContent = w.artist ? `${w.artist} · ${w.year || ''}` : '';
+    document.getElementById('chArtist').textContent = w.artist ? `${w.artist}${w.year ? ' · ' + w.year : ''}` : '';
     document.getElementById('chDesc').textContent = w.desc || `${activeCup.title} turnuvasının tek şampiyonu!`;
     const pathEl = document.getElementById('chPath');
     pathEl.innerHTML = '';
@@ -696,19 +986,25 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#1f1645,#0
   document.getElementById('btnBackLobby').onclick = goHome;
   document.getElementById('btnReplayCup').onclick = () => activeCup && startCup(activeCup);
 
+  document.addEventListener('keydown', e => {
+    if(!arenaScreen.classList.contains('show') || locked) return;
+    if(e.key === 'ArrowLeft') choose(0);
+    else if(e.key === 'ArrowRight') choose(1);
+  });
+
   document.getElementById('btnStartCustom').onclick = () => {
     const lines = document.getElementById('customInput').value.split('\n').map(s => s.trim()).filter(Boolean);
     if(lines.length < 4){ alert('En az 4 aday satırı yazmalısın!'); return; }
-    const items = lines.slice(0, 16).map(line => {
+    const items = lines.slice(0, 16).map((line, i) => {
       const parts = line.split('|').map(x => x.trim());
       const title = parts[0] || 'Aday';
       const media = parts[1] || '';
       const desc = parts[2] || 'Özel turnuva adayı.';
       const yt = extractYT(media);
       const img = (!yt && /^https?:\/\//i.test(media)) ? media : '';
-      return {title, artist:'Özel Aday', year:'Özel', genre:'Turnuva', yt, img, desc};
+      return {title, artist:'Özel Aday', year:'Özel', genre:'Turnuva', yt, img, emoji:'🏆', grad:GRADS[i % GRADS.length], desc};
     });
-    startCup({id:'custom', title:'Özel Video Turnuvan', items});
+    startCup({id:'custom', kind:'video', title:'Özel Turnuvan', items});
   };
 
   renderLobby();

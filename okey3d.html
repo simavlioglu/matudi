@@ -3,97 +3,375 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>3D Okey & Ahşap Istaka — Babavance</title>
+<title>3D Okey &amp; Ahşap Istaka — Babavance</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>/* Yedek CDN senkron yüklenir (eski onerror yöntemi async kaldığı için kod THREE tanımsızken çöküyordu) */
+window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');</script>
 <style>
 :root{
-  --bg:#0d1a14; --surface:#12241b; --card:#193125; --border:rgba(255,255,255,.13);
-  --text:#f8fafc; --muted:#94a3b8; --gold:#fbbf24; --accent:#22c55e; --danger:#ef4444;
+  --bg:#09140e;
+  --surface:#102118;
+  --card:#173024;
+  --border:rgba(255,240,210,.15);
+  --text:#f8fafc;
+  --muted:#94a3b8;
+  --gold:#f59e0b;
+  --gold-light:#fde68a;
+  --accent:#22c55e;
+  --danger:#ef4444;
+  --wood-dark:#2b1509;
+  --wood-mid:#5b2e14;
+  --wood-light:#874b23;
+  --brass:#d4a24c;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;touch-action:none}
+html,body{
+  height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--text);
+  font-family:'Plus Jakarta Sans',sans-serif;touch-action:none;
+}
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
 
 /* Top HUD */
 .hud{
-  position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));
-  background:linear-gradient(180deg,rgba(10,22,16,.95),rgba(10,22,16,.75));
-  border-bottom:1px solid var(--border);backdrop-filter:blur(10px);
+  position:relative;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 10px;padding-top:max(7px,env(safe-area-inset-top));
+  background:linear-gradient(180deg,rgba(14,9,5,.96),rgba(14,26,19,.86));
+  border-bottom:1px solid rgba(212,162,76,.28);backdrop-filter:blur(10px);
 }
 .hbtn{
-  width:36px;height:36px;border-radius:12px;border:1px solid var(--border);background:var(--card);
+  width:36px;height:36px;border-radius:11px;border:1px solid var(--border);
+  background:linear-gradient(180deg,#1d382a,#12241b);
   color:#fff;font-size:16px;display:grid;place-items:center;cursor:pointer;text-decoration:none;flex-shrink:0;
+  box-shadow:0 2px 6px rgba(0,0,0,.4);transition:.15s;
 }
 .hbtn:active{transform:scale(.92)}
-.hud-mid{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.hud-mid{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 .pill{
-  display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;
-  background:rgba(255,255,255,.08);border:1px solid var(--border);font-size:11px;font-weight:800;
+  display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;
+  background:rgba(255,255,255,.07);border:1px solid var(--border);font-size:11px;font-weight:800;
+  letter-spacing:.01em;
 }
-.pill.okey{background:rgba(251,191,36,.18);border-color:rgba(251,191,36,.5);color:var(--gold)}
+.pill.okey{
+  background:linear-gradient(135deg,rgba(245,158,11,.26),rgba(180,83,9,.22));
+  border-color:rgba(251,191,36,.55);color:#fde68a;
+  box-shadow:0 0 12px rgba(245,158,11,.18);
+}
 .pill.turn{background:rgba(34,197,94,.2);border-color:rgba(34,197,94,.5);color:#86efac}
 
-/* 3D Stage */
-.stage{position:relative;flex:1;min-height:0;overflow:hidden}
+/* 3D Kahvehane Table Stage */
+.stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#09140e}
 #c3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 
-/* Opponent Nameplates floating on 3D table */
+/* Opponent Nameplates */
 .opp-tag{
   position:absolute;z-index:12;padding:4px 10px;border-radius:999px;
-  background:rgba(10,22,16,.84);border:1px solid var(--border);
+  background:rgba(15,10,6,.82);border:1px solid rgba(212,162,76,.3);
   font-size:11px;font-weight:800;display:flex;align-items:center;gap:5px;pointer-events:none;
-  transition:.2s;
+  box-shadow:0 4px 12px rgba(0,0,0,.45);transition:.22s;color:#f1f5f9;
 }
-.opp-tag.active{border-color:var(--gold);background:rgba(251,191,36,.22);color:var(--gold);box-shadow:0 0 14px rgba(251,191,36,.35)}
+.opp-tag.active{
+  border-color:#fbbf24;background:rgba(120,53,15,.85);color:#fde68a;
+  box-shadow:0 0 16px rgba(251,191,36,.42);transform:scale(1.05);
+}
 .opp-top{top:8px;left:50%;transform:translateX(-50%)}
-.opp-left{left:8px;top:36%}
-.opp-right{right:8px;top:36%}
+.opp-top.active{transform:translateX(-50%) scale(1.05)}
+.opp-left{left:8px;top:40%}
+.opp-right{right:8px;top:40%}
 
 /* Toast */
 .toast{
-  position:absolute;top:44px;left:50%;transform:translateX(-50%);z-index:16;
-  background:rgba(12,24,18,.94);border:1px solid rgba(251,191,36,.5);color:#fff;
-  padding:7px 14px;border-radius:999px;font-size:12px;font-weight:700;
-  pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5);
-  transition:.25s;
+  position:absolute;top:42px;left:50%;transform:translateX(-50%);z-index:18;
+  background:rgba(18,12,7,.92);border:1px solid rgba(251,191,36,.55);color:#fef3c7;
+  padding:6px 14px;border-radius:999px;font-size:11.5px;font-weight:700;
+  pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 8px 24px rgba(0,0,0,.55);transition:opacity .25s,transform .25s;
 }
 .toast.hide{opacity:0;transform:translate(-50%,-8px)}
 
+/* Drag-to-Discard Drop Zone over 3D Table */
+.discard-zone{
+  position:absolute;left:50%;bottom:12px;transform:translateX(-50%) translateY(10px);
+  z-index:22;padding:10px 22px;border-radius:16px;
+  background:rgba(127,29,29,.78);border:2px dashed rgba(252,165,165,.75);
+  color:#fee2e2;font-size:12.5px;font-weight:800;letter-spacing:.02em;
+  display:flex;align-items:center;gap:8px;pointer-events:none;
+  opacity:0;transition:opacity .18s,transform .18s,background .15s,border-color .15s;
+  backdrop-filter:blur(6px);box-shadow:0 10px 28px rgba(0,0,0,.55);
+}
+.discard-zone.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.discard-zone.hot{
+  background:rgba(220,38,38,.92);border-color:#fde68a;color:#fff;
+  transform:translateX(-50%) translateY(-4px) scale(1.05);
+  box-shadow:0 0 24px rgba(239,68,68,.65);
+}
+
+/* =========================================================
+   PLAYER'S REALISTIC CARVED WALNUT 2-ROW ISTAKA (2 x 13)
+   ========================================================= */
+.rack-dock{
+  position:relative;z-index:24;
+  padding:7px 8px 6px;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,220,160,.12),transparent 70%),
+    linear-gradient(180deg,#1a0d06 0%,#120904 100%);
+  border-top:2px solid #8a5228;
+  box-shadow:0 -10px 30px rgba(0,0,0,.72);
+}
+.istaka{
+  position:relative;max-width:780px;margin:0 auto;
+  padding:9px 11px 12px;border-radius:14px;
+  /* Rich polished walnut wood grain */
+  background:
+    repeating-linear-gradient(
+      92deg,
+      rgba(255,210,150,.035) 0px, rgba(255,210,150,.035) 2px,
+      rgba(20,8,2,.09) 2px, rgba(20,8,2,.09) 7px,
+      transparent 7px, transparent 15px
+    ),
+    repeating-linear-gradient(
+      87deg,
+      rgba(0,0,0,.08) 0px, rgba(0,0,0,.08) 1px,
+      transparent 1px, transparent 11px
+    ),
+    linear-gradient(180deg,#7a421d 0%,#5e3013 24%,#4a230c 52%,#693617 78%,#3c1c09 100%);
+  border:2px solid #351807;
+  border-top-color:#a56233;
+  box-shadow:
+    inset 0 2px 3px rgba(255,220,170,.28),
+    inset 0 -4px 8px rgba(0,0,0,.65),
+    0 6px 18px rgba(0,0,0,.7);
+}
+/* Carved walnut side end-caps */
+.istaka::before,.istaka::after{
+  content:'';position:absolute;top:4px;bottom:4px;width:6px;border-radius:4px;
+  background:linear-gradient(180deg,#8c5025,#3d1c09);
+  box-shadow:inset 0 1px 1px rgba(255,215,160,.25),0 0 4px rgba(0,0,0,.6);
+  pointer-events:none;
+}
+.istaka::before{left:3px}
+.istaka::after{right:3px}
+
+/* Brass center nameplate on bottom lip */
+.brass-plate{
+  position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
+  padding:1px 12px;border-radius:999px;
+  background:linear-gradient(180deg,#f3d182 0%,#c79133 55%,#8c6018 100%);
+  color:#2b1506;font-size:8px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;
+  box-shadow:0 1px 3px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,250,220,.7);
+  pointer-events:none;white-space:nowrap;
+}
+
+.rack-row{
+  position:relative;
+  display:grid;grid-template-columns:repeat(13,minmax(0,1fr));
+  gap:5px;
+  padding:4px 5px 7px;
+  border-radius:8px;
+  /* Recessed dark walnut channel */
+  background:linear-gradient(180deg,rgba(18,7,2,.62) 0%,rgba(34,15,6,.42) 68%,rgba(12,4,1,.72) 100%);
+  box-shadow:
+    inset 0 3px 7px rgba(0,0,0,.75),
+    inset 0 -2px 3px rgba(255,205,140,.14),
+    0 2px 0 rgba(165,98,51,.45);
+}
+.rack-row + .rack-row{margin-top:7px}
+
+/* Subtle horizontal wooden ledge lip under each row */
+.rack-row::after{
+  content:'';position:absolute;left:2px;right:2px;bottom:0;height:4px;border-radius:0 0 6px 6px;
+  background:linear-gradient(180deg,#7c4620,#3e1d0a);
+  box-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none;
+}
+
+/* Individual Fixed Slot (26 total) */
+.slot{
+  position:relative;
+  aspect-ratio: 0.72 / 1;
+  min-height:44px;max-height:66px;
+  border-radius:7px;
+  background:rgba(14,6,2,.35);
+  border:1px solid rgba(255,214,153,.11);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.55);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  transition:border-color .14s,background .14s,transform .14s,box-shadow .14s;
+}
+.slot.valid-grp::after{
+  content:'';position:absolute;left:12%;right:12%;bottom:-5px;height:3px;border-radius:999px;
+  background:linear-gradient(90deg,#34d399,#fbbf24);
+  box-shadow:0 0 6px rgba(52,211,153,.75);z-index:3;pointer-events:none;
+}
+.istaka.picking .slot.empty,
+.istaka.dragging .slot.empty{
+  border:1.5px dashed rgba(251,191,36,.42);
+  background:rgba(251,191,36,.07);
+}
+.slot.drop-hover{
+  border:2px solid #fde68a !important;
+  background:rgba(251,191,36,.24) !important;
+  box-shadow:0 0 14px rgba(251,191,36,.55),inset 0 0 8px rgba(251,191,36,.25);
+  transform:scale(1.06);
+  z-index:5;
+}
+.slot.drag-src .tile{opacity:.24;transform:scale(.94)}
+
+/* =========================================================
+   REALISTIC 3D-SHADED IVORY CERAMIC OKEY TILE
+   ========================================================= */
+.tile{
+  position:relative;width:100%;height:100%;
+  border-radius:7px;
+  /* Warm ivory/cream ceramic face */
+  background:
+    radial-gradient(circle at 30% 18%,rgba(255,255,255,.95),transparent 55%),
+    linear-gradient(168deg,#fffef9 0%,#f8f1e3 54%,#e8dac0 100%);
+  border:1px solid #d7c5a4;
+  border-bottom:3.5px solid #bfa77d;
+  border-right:1.5px solid #cdb893;
+  box-shadow:
+    0 4px 8px rgba(0,0,0,.55),
+    0 1px 2px rgba(0,0,0,.4),
+    inset 0 1.5px 1px rgba(255,255,255,.95),
+    inset 0 -1px 2px rgba(145,112,62,.28);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;padding-bottom:2px;
+  transition:transform .14s cubic-bezier(.22,.8,.36,1),box-shadow .14s;
+  pointer-events:none;
+}
+.slot.selected .tile{
+  transform:translateY(-8px) scale(1.07);
+  box-shadow:
+    0 12px 20px rgba(0,0,0,.68),
+    0 0 0 2.5px #fbbf24,
+    inset 0 1.5px 1px rgba(255,255,255,.98);
+  z-index:8;
+}
+.slot.just-drawn .tile{
+  animation:tilePop .32s cubic-bezier(.22,1,.36,1);
+}
+@keyframes tilePop{
+  0%{transform:translateY(-16px) scale(1.12);opacity:.4}
+  100%{transform:translateY(0) scale(1);opacity:1}
+}
+
+.tile-num{
+  font-family:'Fredoka',sans-serif;
+  font-size:clamp(15px,3.2vw,23px);
+  font-weight:700;line-height:1;
+  letter-spacing:-.02em;
+  text-shadow:0 1px 0 rgba(255,255,255,.85),0 -0.5px 0 rgba(0,0,0,.18);
+}
+/* Classic Turkish Okey high-contrast colors */
+.tile.c-red .tile-num{color:#d92626}
+.tile.c-blue .tile-num{color:#1d4ed8}
+.tile.c-black .tile-num{color:#111827}
+.tile.c-yellow .tile-num{color:#d97706}
+
+/* Indented ceramic bottom dimple/dot */
+.tile-dot{
+  width:clamp(6px,1.3vw,9px);height:clamp(6px,1.3vw,9px);
+  border-radius:50%;
+  box-shadow:
+    inset 0 1.5px 2.5px rgba(0,0,0,.5),
+    0 1px 0 rgba(255,255,255,.9);
+}
+.tile.c-red .tile-dot{background:radial-gradient(circle at 38% 35%,#ef4444,#b91c1c)}
+.tile.c-blue .tile-dot{background:radial-gradient(circle at 38% 35%,#3b82f6,#1e40af)}
+.tile.c-black .tile-dot{background:radial-gradient(circle at 38% 35%,#374151,#030712)}
+.tile.c-yellow .tile-dot{background:radial-gradient(circle at 38% 35%,#f59e0b,#b45309)}
+
+/* Special Gleaming OKEY Tile */
+.tile.is-okey{
+  background:
+    radial-gradient(circle at 28% 16%,rgba(255,255,255,.98),transparent 52%),
+    linear-gradient(165deg,#fffbeb 0%,#fef3c7 52%,#f6d57a 100%);
+  border-color:#e5a922;border-bottom-color:#b7791f;
+  box-shadow:
+    0 4px 10px rgba(0,0,0,.55),
+    0 0 10px rgba(245,158,11,.42),
+    inset 0 1.5px 1px rgba(255,255,255,.98);
+}
+.tile-okey-star{
+  position:absolute;top:1px;right:2px;
+  font-size:clamp(8px,1.5vw,10px);line-height:1;color:#d97706;
+  text-shadow:0 0 4px rgba(251,191,36,.8);
+}
+
+/* Sahte Okey Emblem */
+.tile.is-fake{
+  background:
+    radial-gradient(circle at 30% 20%,rgba(255,255,255,.98),transparent 55%),
+    linear-gradient(168deg,#faf5ff 0%,#f3e8ff 52%,#e4d4f7 100%);
+  border-color:#c084fc;border-bottom-color:#9333ea;
+}
+.tile.is-fake .tile-emblem{
+  font-size:clamp(15px,3vw,22px);line-height:1;color:#7e22ce;
+  text-shadow:0 1px 0 rgba(255,255,255,.9);
+}
+.tile.is-fake .tile-sub{
+  font-size:clamp(6.5px,1.2vw,8px);font-weight:900;color:#6b21a8;letter-spacing:.03em;
+}
+
+/* Floating Drag Ghost Tile */
+#dragGhost{
+  position:fixed;left:0;top:0;z-index:100;pointer-events:none;
+  width:52px;height:72px;display:none;
+  transform:translate(-50%,-62%) rotate(-3deg) scale(1.12);
+  filter:drop-shadow(0 16px 20px rgba(0,0,0,.68));
+}
+#dragGhost.show{display:block}
+#dragGhost .tile{box-shadow:0 0 0 2px #fbbf24,inset 0 1.5px 1px rgba(255,255,255,.98)}
+
 /* Bottom Action Bar */
 .controls{
-  position:relative;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:6px;
-  padding:8px 10px;padding-bottom:max(10px,env(safe-area-inset-bottom));
-  background:linear-gradient(0deg,rgba(10,20,15,.98),rgba(14,28,21,.92));
-  border-top:1px solid var(--border);flex-wrap:wrap;
+  position:relative;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:7px 10px;padding-bottom:max(9px,env(safe-area-inset-bottom));
+  background:linear-gradient(0deg,rgba(8,14,10,.99),rgba(14,26,19,.95));
+  border-top:1px solid rgba(212,162,76,.22);flex-wrap:wrap;
 }
-.cgrp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cgrp{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .abtn{
-  padding:9px 12px;border-radius:13px;border:1px solid var(--border);background:var(--card);
-  color:#fff;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;
-  display:flex;align-items:center;gap:5px;transition:.15s;
+  padding:8px 11px;border-radius:12px;border:1px solid var(--border);
+  background:linear-gradient(180deg,#1c382a,#12251b);
+  color:#fff;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer;
+  display:flex;align-items:center;gap:5px;transition:.14s;
+  box-shadow:0 2px 6px rgba(0,0,0,.35);
 }
 .abtn:active{transform:scale(.94)}
-.abtn.primary{background:linear-gradient(135deg,#22c55e,#16a34a);border-color:transparent}
-.abtn.gold{background:linear-gradient(135deg,#f59e0b,#d97706);border-color:transparent;color:#111827}
-.abtn.danger{background:linear-gradient(135deg,#ef4444,#dc2626);border-color:transparent}
-.abtn:disabled{opacity:.38;pointer-events:none}
+.abtn.primary{background:linear-gradient(135deg,#22c55e,#15803d);border-color:rgba(134,239,172,.35)}
+.abtn.gold{background:linear-gradient(135deg,#fbbf24,#d97706);border-color:rgba(254,243,199,.45);color:#1c1104}
+.abtn.danger{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:rgba(252,165,165,.35)}
+.abtn:disabled{opacity:.35;pointer-events:none}
 
-/* Modal */
+/* Modals */
 .modal-bg{
-  position:fixed;inset:0;z-index:50;background:rgba(5,12,8,.78);backdrop-filter:blur(6px);
+  position:fixed;inset:0;z-index:60;background:rgba(5,11,8,.8);backdrop-filter:blur(7px);
   display:none;align-items:center;justify-content:center;padding:18px;
 }
 .modal-bg.open{display:flex}
 .modal{
-  width:100%;max-width:340px;background:var(--surface);border:1px solid var(--border);
-  border-radius:24px;padding:20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6);
+  width:100%;max-width:356px;
+  background:linear-gradient(180deg,#162b20,#0f1e16);
+  border:1px solid rgba(212,162,76,.42);
+  border-radius:24px;padding:22px;text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.72);
 }
-.modal h2{font-family:'Fredoka',sans-serif;font-size:22px;margin-bottom:8px}
-.modal p{font-size:12.5px;color:#cbd5e1;line-height:1.5;margin-bottom:14px}
+.modal h2{font-family:'Fredoka',sans-serif;font-size:23px;margin-bottom:8px;color:#fef3c7}
+.modal p{font-size:12.5px;color:#cbd5e1;line-height:1.55;margin-bottom:16px}
 .m-btns{display:flex;gap:8px;justify-content:center}
+
+@media (max-width: 520px){
+  .rack-dock{padding:5px 4px 5px}
+  .istaka{padding:7px 7px 11px;border-radius:11px}
+  .rack-row{gap:3px;padding:3px 3px 6px}
+  .rack-row + .rack-row{margin-top:5px}
+  .slot{min-height:40px;border-radius:5px}
+  .tile{border-radius:5px;border-bottom-width:2.5px}
+  .abtn{padding:7px 9px;font-size:11px}
+}
 </style>
+<link rel="stylesheet" href="bv-menu.css">
 </head>
 <body>
 <div id="app">
@@ -113,7 +391,17 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
     <div class="opp-tag opp-top" id="opp2">☕ Kemal Abi</div>
     <div class="opp-tag opp-left" id="opp3">🧿 Ayşe</div>
     <div class="opp-tag opp-right" id="opp1">🎲 Tarık</div>
-    <div class="toast" id="toast">3D Istakana hoş geldin! Önce yerden veya soldan taş çek.</div>
+    <div class="toast" id="toast">Kahvehane masasına hoş geldin! Taşları sürükleyip istediğin boşluğa koy.</div>
+    <div class="discard-zone" id="discardZone">📤 Taşı Buraya Bırak (At)</div>
+  </div>
+
+  <!-- Player's Carved Walnut 2-Row x 13-Slot Interactive Istaka -->
+  <div class="rack-dock">
+    <div class="istaka" id="istaka">
+      <div class="rack-row" id="rackRow0"></div>
+      <div class="rack-row" id="rackRow1"></div>
+      <div class="brass-plate">★ KAHVEHANE ISTAKASI ★</div>
+    </div>
   </div>
 
   <div class="controls">
@@ -130,23 +418,30 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
   </div>
 </div>
 
-<!-- End / Info Modal -->
+<!-- Floating Drag Ghost -->
+<div id="dragGhost"></div>
+
+<!-- Start Modal -->
 <div class="modal-bg open" id="startModal">
   <div class="modal">
     <h2>🀄 3D Kahvehane Okeyi</h2>
-    <p>Gerçek <b>3D Ahşap Istaka</b> üzerinde taşlarına dokunarak yer değiştir, <b>Yerden</b> veya <b>Soldan</b> taş çek, seçtiğin taşı <b>Taşı At</b> ile gönder!</p>
+    <p>
+      Gerçek <b>2 sıralı ahşap ıstaka</b> üzerinde taşlarını <b>sürükle-bırak</b> veya <b>dokunarak</b> dilediğin boş yuvaya yerleştir.<br>
+      Perler arasında boşluk bırak, taşını yukarı sürükleyerek veya <b>Taşı At</b> ile gönder!
+    </p>
     <div class="m-btns">
-      <button class="abtn primary" id="btnPlay" style="padding:12px 24px;font-size:14px">▶ Masaya Otur</button>
+      <button class="abtn primary" id="btnPlay" style="padding:12px 26px;font-size:14px">▶ Masaya Otur</button>
     </div>
   </div>
 </div>
 
+<!-- End Modal -->
 <div class="modal-bg" id="winModal">
   <div class="modal">
     <h2 id="winTitle">🏆 OKEY!</h2>
     <p id="winSub">Tebrikler, masayı dağıttın!</p>
     <div class="m-btns">
-      <button class="abtn primary" id="btnNewGame" style="padding:11px 22px">🔄 Yeni El</button>
+      <button class="abtn primary" id="btnNewGame" style="padding:11px 24px">🔄 Yeni El</button>
     </div>
   </div>
 </div>
@@ -416,329 +711,331 @@ var OkeyLogic = (function(){
 (function(){
   'use strict';
 
-  // --- Audio ---
-  let actx = null, soundOn = true;
+  // =========================================================================
+  // 1. REALISTIC WEB AUDIO (Wooden Rack Click + Heavy Ceramic Discard Clack)
+  // =========================================================================
+  let actx = null, soundOn = true, noiseBuf = null;
+  function getCtx(){
+    if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === 'suspended') actx.resume();
+    if(!noiseBuf){
+      const len = Math.floor(actx.sampleRate * 0.08);
+      noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for(let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.22));
+    }
+    return actx;
+  }
+
   function sfx(type){
     if(!soundOn) return;
     try{
-      if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-      if(actx.state === 'suspended') actx.resume();
-      const now = actx.currentTime;
-      const o = actx.createOscillator(), g = actx.createGain();
-      o.connect(g); g.connect(actx.destination);
-      if(type === 'clack'){
+      const ctx = getCtx();
+      const now = ctx.currentTime;
+      if(type === 'rack' || type === 'pick'){
+        // Crisp wooden click when placing/swapping a tile on the ıstaka
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(type === 'pick' ? 1850 : 1450 + Math.random()*240, now);
+        bp.Q.value = 3.2;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(type === 'pick' ? 0.22 : 0.36, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
+        src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+        src.start(now); src.stop(now + 0.045);
+
+        const o = ctx.createOscillator(), og = ctx.createGain();
         o.type = 'triangle';
-        o.frequency.setValueAtTime(620 + Math.random()*180, now);
-        o.frequency.exponentialRampToValueAtTime(180, now + 0.055);
-        g.gain.setValueAtTime(0.32, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-        o.start(now); o.stop(now + 0.06);
+        o.frequency.setValueAtTime(type === 'pick' ? 760 : 540 + Math.random()*110, now);
+        o.frequency.exponentialRampToValueAtTime(210, now + 0.032);
+        og.gain.setValueAtTime(0.18, now);
+        og.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        o.connect(og); og.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.036);
+      } else if(type === 'clack'){
+        // Heavy ceramic-on-table clack on discard
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.setValueAtTime(1150 + Math.random()*220, now);
+        bp.Q.value = 2.0;
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.48, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.068);
+        src.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+        src.start(now); src.stop(now + 0.072);
+
+        const o = ctx.createOscillator(), og = ctx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(420 + Math.random()*90, now);
+        o.frequency.exponentialRampToValueAtTime(125, now + 0.065);
+        og.gain.setValueAtTime(0.32, now);
+        og.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        o.connect(og); og.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.072);
       } else if(type === 'draw'){
+        const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = 'sine';
         o.frequency.setValueAtTime(340, now);
-        o.frequency.exponentialRampToValueAtTime(520, now + 0.07);
-        g.gain.setValueAtTime(0.22, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        o.start(now); o.stop(now + 0.08);
+        o.frequency.exponentialRampToValueAtTime(560, now + 0.065);
+        g.gain.setValueAtTime(0.2, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.078);
       } else if(type === 'win'){
-        [523,659,784,1046].forEach((f, i) => {
-          const oo = actx.createOscillator(), gg = actx.createGain();
-          oo.connect(gg); gg.connect(actx.destination);
-          oo.frequency.setValueAtTime(f, now + i*0.09);
-          gg.gain.setValueAtTime(0.25, now + i*0.09);
-          gg.gain.exponentialRampToValueAtTime(0.001, now + i*0.09 + 0.25);
-          oo.start(now + i*0.09); oo.stop(now + i*0.09 + 0.26);
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const oo = ctx.createOscillator(), gg = ctx.createGain();
+          oo.type = 'triangle';
+          oo.frequency.setValueAtTime(f, now + i * 0.09);
+          gg.gain.setValueAtTime(0.24, now + i * 0.09);
+          gg.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.32);
+          oo.connect(gg); gg.connect(ctx.destination);
+          oo.start(now + i * 0.09); oo.stop(now + i * 0.09 + 0.34);
         });
       }
     }catch(e){}
   }
 
-  // --- Okey Constants ---
+  // =========================================================================
+  // 2. OKEY CONSTANTS & STATE (2 Rows x 13 Fixed Slots = 26 Slots)
+  // =========================================================================
   const COLORS = ['red','blue','black','yellow'];
-  const COLOR_HEX = {red:'#dc2626', blue:'#2563eb', black:'#111827', yellow:'#d97706'};
+  const COLOR_HEX = {red:'#d92626', blue:'#1d4ed8', black:'#111827', yellow:'#d97706'};
   const COLOR_TR  = {red:'Kırmızı', blue:'Mavi', black:'Siyah', yellow:'Sarı'};
-  const RACK_SLOTS = 26; // 13 top row + 13 bottom row on the 3D wooden ıstaka!
+  const RACK_SLOTS = 26;
 
-  // --- Game State ---
   let deck = [];
   let indicator = null;
-  let okeyTile = null; // {color, num}
-  let rack = new Array(RACK_SLOTS).fill(null); // player's 3D wooden rack slots
-  let bots = [[], [], []]; // 3 bots: 1=Right(Tarık), 2=Top(Kemal), 3=Left(Ayşe)
-  let discards = [[], [], [], []]; // 0=player right, 1=bot1, 2=bot2, 3=bot3 (player draws from discards[3])
-  let turn = 0; // 0=player, 1..3=bots
-  let phase = 'discard'; // player starts with 15 tiles -> first move is discard!
+  let okeyTile = null;
+  let rackSlots = new Array(RACK_SLOTS).fill(null);
+  let bots = [[], [], []];
+  let discards = [[], [], [], []]; // 0=player right, 1=Tarık, 2=Kemal, 3=Ayşe (left of player)
+  let turn = 0;
+  let phase = 'discard';
   let selectedSlot = -1;
-  let camAngle = 0; // 0 = Istaka Focus, 1 = Wide Table
+  let lastDrawnSlot = -1;
+  let camAngle = 0;
   let gameOver = false;
+  let botTimer = null;
 
-  // --- DOM ---
   const stage = document.getElementById('stage');
   const canvas = document.getElementById('c3d');
   const toastEl = document.getElementById('toast');
+  const istakaEl = document.getElementById('istaka');
+  const rackRow0 = document.getElementById('rackRow0');
+  const rackRow1 = document.getElementById('rackRow1');
+  const discardZoneEl = document.getElementById('discardZone');
+  const dragGhostEl = document.getElementById('dragGhost');
+
   let toastT = null;
-  function showToast(msg, ms = 2500){
+  function showToast(msg, ms = 2600){
     toastEl.textContent = msg;
     toastEl.classList.remove('hide');
     clearTimeout(toastT);
     if(ms > 0) toastT = setTimeout(() => toastEl.classList.add('hide'), ms);
   }
 
-  // --- Texture Cache for 3D Okey Tiles ---
+  function isOkey(t){
+    return !!(t && !t.fake && okeyTile && t.color === okeyTile.color && t.num === okeyTile.num);
+  }
+
+  // =========================================================================
+  // 3. PROCEDURAL REALISTIC TEXTURES (Baize Felt, Walnut Wood, Ivory Tiles)
+  // =========================================================================
   const texCache = new Map();
+
+  function createFeltTexture(){
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+
+    // Deep rich emerald kahvehane baize base with warm overhead lamp radial glow
+    const rad = ctx.createRadialGradient(256, 256, 30, 256, 256, 360);
+    rad.addColorStop(0, '#177547');
+    rad.addColorStop(0.55, '#0f5c36');
+    rad.addColorStop(1, '#083620');
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Fine woven felt fibers
+    const img = ctx.getImageData(0, 0, 512, 512);
+    const data = img.data;
+    for(let i = 0; i < data.length; i += 4){
+      const px = (i >> 2) & 511;
+      const py = (i >> 2) >> 9;
+      const weave = ((px + py) & 1) ? 4 : -4;
+      const grain = (Math.random() - 0.5) * 16 + weave;
+      data[i]   = Math.max(0, Math.min(255, data[i] + grain * 0.7));
+      data[i+1] = Math.max(0, Math.min(255, data[i+1] + grain));
+      data[i+2] = Math.max(0, Math.min(255, data[i+2] + grain * 0.7));
+    }
+    ctx.putImageData(img, 0, 0);
+
+    // Subtle brass-gold inner border inlay line on felt
+    ctx.strokeStyle = 'rgba(218, 178, 92, 0.22)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(24, 24, 464, 464);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function createWoodTexture(baseHex, grainHex, darkHex){
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 256;
+    const ctx = c.getContext('2d');
+
+    const grad = ctx.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, baseHex);
+    grad.addColorStop(0.5, grainHex);
+    grad.addColorStop(1, darkHex);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 256);
+
+    // Organic walnut wood grain waves
+    for(let i = 0; i < 85; i++){
+      const y = (i / 85) * 256;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      const amp = 2 + Math.random() * 6;
+      const freq = 0.008 + Math.random() * 0.012;
+      const phase = Math.random() * Math.PI * 2;
+      for(let x = 0; x <= 512; x += 16){
+        ctx.lineTo(x, y + Math.sin(x * freq + phase) * amp);
+      }
+      ctx.strokeStyle = i % 3 === 0 ? 'rgba(255, 210, 155, 0.07)' : 'rgba(20, 8, 2, 0.16)';
+      ctx.lineWidth = 1 + Math.random() * 2.2;
+      ctx.stroke();
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
   function getTileTexture(tile){
     const key = tile ? (tile.fake ? 'FAKE' : `${tile.color}_${tile.num}_${isOkey(tile)?1:0}`) : 'BACK';
     if(texCache.has(key)) return texCache.get(key);
 
     const c = document.createElement('canvas');
-    c.width = 160; c.height = 224;
+    c.width = 256; c.height = 360;
     const ctx = c.getContext('2d');
 
     if(!tile){
-      // Back of ivory tile
-      ctx.fillStyle = '#efe5cf';
-      ctx.fillRect(0, 0, 160, 224);
-      ctx.strokeStyle = '#d4c3a1';
-      ctx.lineWidth = 8;
-      ctx.strokeRect(8, 8, 144, 208);
+      // Back of ivory ceramic tile
+      const g = ctx.createLinearGradient(0, 0, 256, 360);
+      g.addColorStop(0, '#f4ebd7');
+      g.addColorStop(1, '#dfd0b0');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 360);
+      ctx.strokeStyle = '#c9b48c';
+      ctx.lineWidth = 12;
+      ctx.strokeRect(10, 10, 236, 340);
     } else {
-      // Front ivory face
-      const grad = ctx.createLinearGradient(0, 0, 0, 224);
-      grad.addColorStop(0, '#fffdf7');
-      grad.addColorStop(1, '#f3ead6');
+      const okey = isOkey(tile);
+      const grad = ctx.createLinearGradient(0, 0, 40, 360);
+      if(okey){
+        grad.addColorStop(0, '#fffdf2');
+        grad.addColorStop(0.55, '#fef3c7');
+        grad.addColorStop(1, '#f3d27a');
+      } else if(tile.fake){
+        grad.addColorStop(0, '#fcfaff');
+        grad.addColorStop(1, '#e8d8fa');
+      } else {
+        grad.addColorStop(0, '#fffef9');
+        grad.addColorStop(0.6, '#f6eee0');
+        grad.addColorStop(1, '#e7d7ba');
+      }
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 160, 224);
+      ctx.fillRect(0, 0, 256, 360);
 
-      // Subtle border
-      ctx.strokeStyle = isOkey(tile) ? '#f59e0b' : '#d6c7a8';
-      ctx.lineWidth = isOkey(tile) ? 12 : 6;
-      ctx.strokeRect(6, 6, 148, 212);
+      // Ceramic bevel frame
+      ctx.strokeStyle = okey ? '#d97706' : (tile.fake ? '#9333ea' : '#d2c09e');
+      ctx.lineWidth = okey ? 14 : 8;
+      ctx.strokeRect(8, 8, 240, 344);
+
+      // Subtle inner top specular highlight
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(16, 16, 224, 328);
 
       if(tile.fake){
-        ctx.fillStyle = '#7c3aed';
-        ctx.font = 'bold 68px Fredoka, sans-serif';
+        ctx.fillStyle = '#7e22ce';
+        ctx.font = 'bold 112px Fredoka, sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('★', 80, 96);
-        ctx.font = 'bold 22px Plus Jakarta Sans, sans-serif';
-        ctx.fillText('SAHTE', 80, 168);
+        ctx.fillText('✦', 128, 148);
+        ctx.font = '800 34px Plus Jakarta Sans, sans-serif';
+        ctx.fillText('SAHTE', 128, 258);
       } else {
         ctx.fillStyle = COLOR_HEX[tile.color];
-        ctx.font = 'bold 92px Fredoka, sans-serif';
+        ctx.font = 'bold 148px Fredoka, sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(String(tile.num), 80, 96);
+        ctx.fillText(String(tile.num), 128, 145);
 
-        // Classic okey dot under the number
+        // Indented dimple dot under number
+        const dx = 128, dy = 264, dr = 22;
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(80, 168, 16, 0, Math.PI*2);
+        ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+        const dg = ctx.createRadialGradient(dx - 6, dy - 6, 3, dx, dy, dr);
+        dg.addColorStop(0, COLOR_HEX[tile.color]);
+        dg.addColorStop(1, '#09090b');
+        ctx.fillStyle = dg;
         ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        ctx.stroke();
+        ctx.restore();
 
-        if(isOkey(tile)){
-          ctx.fillStyle = '#f59e0b';
-          ctx.font = 'bold 22px Plus Jakarta Sans, sans-serif';
-          ctx.fillText('★ OKEY', 80, 200);
+        if(okey){
+          ctx.fillStyle = '#b45309';
+          ctx.font = '800 30px Plus Jakarta Sans, sans-serif';
+          ctx.fillText('★ OKEY ★', 128, 320);
         }
       }
     }
+
     const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
     tex.anisotropy = 4;
     texCache.set(key, tex);
     return tex;
   }
 
-  function isOkey(t){
-    return t && !t.fake && okeyTile && t.color === okeyTile.color && t.num === okeyTile.num;
-  }
-
-  // --- Three.js Scene ---
+  // =========================================================================
+  // 4. THREE.JS KAHVEHANE 3D SCENE (ACESFilmic, sRGB, Warm Pendant SpotLight)
+  // =========================================================================
   let scene, camera, renderer;
-  let rackSlotMeshes = [];   // 26 clickable slot hitboxes
-  let rackTileMeshes = [];   // 26 3D tile meshes on player's wooden ıstaka
-  let centerStackMesh, indicatorMesh, discardMeshes = [];
+  let sharedTileGeo, sharedSideMat, sharedBackMat;
+  let centerGroup, centerStackLayers = [], centerGlowRing;
+  let indicatorMesh;
+  let discardGroups = [], discardTopMeshes = [], discardGlowRings = [];
+  let oppRackGlows = [];
   let raycaster = null; // THREE yüklendikten sonra init3D içinde oluşturulur (CDN yedeği gecikirse çökmesin)
+  const camPosTarget = new THREE.Vector3(0, 10.5, 10.2);
+  const camLookTarget = new THREE.Vector3(0, 0.2, -1.2);
+  const camLookCurrent = new THREE.Vector3(0, 0.2, -1.2);
 
-  const TILE_W = 0.72, TILE_H = 1.02, TILE_D = 0.24;
-
-  function init3D(){
-    raycaster = new THREE.Raycaster();
-    scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b1610);
-
-    camera = new THREE.PerspectiveCamera(44, 1, 0.1, 100);
-    renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-    // Warm Kahvehane Lighting
-    scene.add(new THREE.AmbientLight(0xfffbeb, 0.72));
-    const sun = new THREE.DirectionalLight(0xfff5d6, 0.9);
-    sun.position.set(4, 18, 8);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    scene.add(sun);
-
-    const fill = new THREE.PointLight(0x34d399, 0.3, 30);
-    fill.position.set(-8, 8, -4);
-    scene.add(fill);
-
-    // 3D Green Baize Table
-    const tableFelt = new THREE.Mesh(
-      new THREE.BoxGeometry(18, 0.5, 16),
-      new THREE.MeshStandardMaterial({color:0x115e38, roughness:0.88})
-    );
-    tableFelt.position.set(0, -0.25, -1.5);
-    tableFelt.receiveShadow = true;
-    scene.add(tableFelt);
-
-    // Walnut Wooden Table Rim
-    const woodDark = new THREE.MeshStandardMaterial({color:0x4a2511, roughness:0.45, metalness:0.08});
-    const woodRack = new THREE.MeshStandardMaterial({color:0x8c4f24, roughness:0.38, metalness:0.06});
-    const woodLip  = new THREE.MeshStandardMaterial({color:0x693715, roughness:0.42});
-
-    const rimCoords = [
-      [0, 0.15, -9.8, 19.2, 0.8, 0.8],
-      [0, 0.15,  6.8, 19.2, 0.8, 0.8],
-      [-9.3, 0.15, -1.5, 0.8, 0.8, 16.2],
-      [ 9.3, 0.15, -1.5, 0.8, 0.8, 16.2]
-    ];
-    rimCoords.forEach(([x,y,z,w,h,d]) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), woodDark);
-      m.position.set(x, y, z);
-      m.receiveShadow = true;
-      scene.add(m);
-    });
-
-    // --- 3 OPPONENT 3D WOODEN ISTAKAS (with face-down ivory tiles!) ---
-    function buildOpponentRack(x, z, rotY){
-      const g = new THREE.Group();
-      const base = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.55, 0.9), woodRack);
-      base.position.y = 0.28; base.castShadow = true;
-      g.add(base);
-      const backMat = new THREE.MeshStandardMaterial({color:0xf3ead6, roughness:0.3});
-      const tileGeo = new THREE.BoxGeometry(0.54, 0.82, 0.18);
-      for(let i = 0; i < 12; i++){
-        const t = new THREE.Mesh(tileGeo, backMat);
-        t.position.set(-3.4 + i * 0.62, 0.82, 0);
-        t.castShadow = true;
-        g.add(t);
-      }
-      g.position.set(x, 0, z);
-      g.rotation.y = rotY;
-      scene.add(g);
-    }
-    buildOpponentRack(0, -7.8, 0);              // Top (Kemal Abi)
-    buildOpponentRack(-7.2, -2.0, Math.PI/2);   // Left (Ayşe)
-    buildOpponentRack( 7.2, -2.0, -Math.PI/2);  // Right (Tarık)
-
-    // --- PLAYER'S HERO 3D AHŞAP ISTAKA (2-Row Wooden Tile Rack!) ---
-    const playerRack = new THREE.Group();
-    playerRack.position.set(0, 0, 4.15);
-
-    // Main sloped wooden body
-    const rackBack = new THREE.Mesh(new THREE.BoxGeometry(10.8, 2.25, 0.26), woodRack);
-    rackBack.position.set(0, 1.15, -0.58);
-    rackBack.rotation.x = -0.32;
-    rackBack.castShadow = true; rackBack.receiveShadow = true;
-    playerRack.add(rackBack);
-
-    // Lower shelf & upper shelf ledges
-    const shelfBot = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.22, 0.72), woodLip);
-    shelfBot.position.set(0, 0.22, 0.05);
-    shelfBot.castShadow = true; shelfBot.receiveShadow = true;
-    playerRack.add(shelfBot);
-
-    const lipBot = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.24, 0.12), woodDark);
-    lipBot.position.set(0, 0.34, 0.38);
-    playerRack.add(lipBot);
-
-    const shelfTop = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.22, 0.68), woodLip);
-    shelfTop.position.set(0, 1.32, -0.32);
-    shelfTop.castShadow = true; shelfTop.receiveShadow = true;
-    playerRack.add(shelfTop);
-
-    const lipTop = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.22, 0.12), woodDark);
-    lipTop.position.set(0, 1.42, 0.0);
-    playerRack.add(lipTop);
-
-    // Side wooden end-caps
-    for(const sx of [-5.48, 5.48]){
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.24, 2.35, 1.25), woodDark);
-      cap.position.set(sx, 1.15, -0.15);
-      cap.castShadow = true;
-      playerRack.add(cap);
-    }
-    scene.add(playerRack);
-
-    // 26 Interactive 3D Slots on the Player's Istaka (Row 0 = top 0..12, Row 1 = bottom 13..25)
-    const slotGeo = new THREE.BoxGeometry(TILE_W * 0.96, TILE_H * 0.96, 0.28);
-    const slotMat = new THREE.MeshBasicMaterial({color:0xfbbf24, transparent:true, opacity:0.0});
-    for(let i = 0; i < RACK_SLOTS; i++){
-      const row = Math.floor(i / 13);
-      const col = i % 13;
-      const x = (col - 6) * 0.79;
-      const y = row === 0 ? 1.88 : 0.78;
-      const z = 4.15 + (row === 0 ? -0.32 : 0.06);
-
-      const hit = new THREE.Mesh(slotGeo, slotMat.clone());
-      hit.position.set(x, y, z);
-      hit.rotation.x = -0.32;
-      hit.userData = {type:'slot', idx:i};
-      scene.add(hit);
-      rackSlotMeshes.push(hit);
-
-      // Placeholder tile mesh (updated dynamically)
-      const tMesh = create3DTileMesh(null);
-      tMesh.position.set(x, y, z);
-      tMesh.rotation.x = -0.32;
-      tMesh.visible = false;
-      tMesh.userData = {type:'slot', idx:i};
-      scene.add(tMesh);
-      rackTileMeshes.push(tMesh);
-    }
-
-    // Center Stack (Yerden Çek) + Gösterge Tile
-    centerStackMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(1.1, 0.9, 1.4),
-      new THREE.MeshStandardMaterial({color:0xf1e7d0, roughness:0.35})
-    );
-    centerStackMesh.position.set(-1.1, 0.45, -1.6);
-    centerStackMesh.castShadow = true;
-    centerStackMesh.userData = {type:'center'};
-    scene.add(centerStackMesh);
-
-    indicatorMesh = create3DTileMesh(null);
-    indicatorMesh.position.set(1.1, 0.16, -1.6);
-    indicatorMesh.rotation.x = -Math.PI/2;
-    scene.add(indicatorMesh);
-
-    // 4 Corner Discard Tiles (0=player right, 1=top-right, 2=top-left, 3=player left)
-    const dCoords = [
-      [ 4.6, 0.15,  1.2], // 0: player throws here
-      [ 4.6, 0.15, -4.6], // 1: Tarık
-      [-4.6, 0.15, -4.6], // 2: Kemal Abi
-      [-4.6, 0.15,  1.2]  // 3: Ayşe (player can draw from here!)
-    ];
-    dCoords.forEach(([x,y,z], idx) => {
-      const m = create3DTileMesh(null);
-      m.position.set(x, y, z);
-      m.rotation.x = -Math.PI/2;
-      m.visible = false;
-      m.userData = {type:'discard', seat:idx};
-      scene.add(m);
-      discardMeshes.push(m);
-    });
-
-    resize();
-    window.addEventListener('resize', resize);
-  }
+  const TILE_W = 0.88, TILE_H = 1.24, TILE_D = 0.24;
 
   function create3DTileMesh(tile){
-    const sideMat = new THREE.MeshStandardMaterial({color:0xeadcc2, roughness:0.35});
-    const frontMat = new THREE.MeshStandardMaterial({map:getTileTexture(tile), roughness:0.25});
-    const backMat = new THREE.MeshStandardMaterial({map:getTileTexture(null), roughness:0.35});
-    const geo = new THREE.BoxGeometry(TILE_W, TILE_H, TILE_D);
-    const mesh = new THREE.Mesh(geo, [sideMat, sideMat, sideMat, sideMat, frontMat, backMat]);
+    const frontMat = new THREE.MeshStandardMaterial({
+      map: getTileTexture(tile),
+      roughness: 0.24,
+      metalness: 0.04
+    });
+    const mesh = new THREE.Mesh(sharedTileGeo, [
+      sharedSideMat, sharedSideMat, sharedSideMat, sharedSideMat, frontMat, sharedBackMat
+    ]);
     mesh.castShadow = true;
+    mesh.receiveShadow = true;
     return mesh;
   }
 
@@ -747,47 +1044,275 @@ var OkeyLogic = (function(){
     mesh.material[4].needsUpdate = true;
   }
 
+  function init3D(){
+    raycaster = new THREE.Raycaster();
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1510);
+    scene.fog = new THREE.FogExp2(0x0b1510, 0.018);
+
+    camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    // Shared Tile Resources (zero per-frame allocations)
+    sharedTileGeo = new THREE.BoxGeometry(TILE_W, TILE_H, TILE_D);
+    sharedSideMat = new THREE.MeshStandardMaterial({color:0xe7d8bc, roughness:0.32, metalness:0.03});
+    sharedBackMat = new THREE.MeshStandardMaterial({map:getTileTexture(null), roughness:0.32});
+
+    // Warm Kahvehane Pendant Lamp Lighting
+    const hemi = new THREE.HemisphereLight(0xfff4d9, 0x102a1c, 0.65);
+    scene.add(hemi);
+
+    const pendant = new THREE.SpotLight(0xffe6bd, 2.25, 42, Math.PI / 3.1, 0.62, 1.15);
+    pendant.position.set(0.6, 15.5, 1.2);
+    pendant.target.position.set(0, 0, -1.2);
+    pendant.castShadow = true;
+    pendant.shadow.mapSize.set(1024, 1024);
+    pendant.shadow.bias = -0.0006;
+    scene.add(pendant);
+    scene.add(pendant.target);
+
+    const warmFill = new THREE.PointLight(0xffcb80, 0.55, 26);
+    warmFill.position.set(-7.5, 6.5, 5.5);
+    scene.add(warmFill);
+
+    const coolRim = new THREE.PointLight(0x6ee7b7, 0.22, 24);
+    coolRim.position.set(8.5, 5.5, -7.5);
+    scene.add(coolRim);
+
+    // Procedural Textures
+    const feltTex = createFeltTexture();
+    const walnutDarkTex = createWoodTexture('#4a2410', '#3a1b0b', '#261106');
+    const walnutRackTex = createWoodTexture('#7f451e', '#653515', '#49240d');
+
+    const feltMat = new THREE.MeshStandardMaterial({map: feltTex, roughness: 0.92, metalness: 0.0});
+    const woodDarkMat = new THREE.MeshStandardMaterial({map: walnutDarkTex, roughness: 0.42, metalness: 0.08});
+    const woodRackMat = new THREE.MeshStandardMaterial({map: walnutRackTex, roughness: 0.36, metalness: 0.06});
+    const brassMat = new THREE.MeshStandardMaterial({color: 0xd9a84e, roughness: 0.28, metalness: 0.82});
+
+    // Emerald Baize Felt Table
+    const tableFelt = new THREE.Mesh(new THREE.BoxGeometry(17.6, 0.5, 14.8), feltMat);
+    tableFelt.position.set(0, -0.25, -1.4);
+    tableFelt.receiveShadow = true;
+    scene.add(tableFelt);
+
+    // Polished Walnut Frame & Brass Corner Inlays
+    const rimSpecs = [
+      [0, 0.16, -9.15, 19.2, 0.82, 0.95],
+      [0, 0.16,  6.35, 19.2, 0.82, 0.95],
+      [-9.15, 0.16, -1.4, 0.95, 0.82, 16.4],
+      [ 9.15, 0.16, -1.4, 0.95, 0.82, 16.4]
+    ];
+    rimSpecs.forEach(([x,y,z,w,h,d]) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), woodDarkMat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      scene.add(m);
+    });
+
+    const cornerGeo = new THREE.BoxGeometry(1.06, 0.86, 1.06);
+    [[-9.15,-9.15],[9.15,-9.15],[-9.15,6.35],[9.15,6.35]].forEach(([x,z]) => {
+      const cap = new THREE.Mesh(cornerGeo, brassMat);
+      cap.position.set(x, 0.17, z);
+      scene.add(cap);
+    });
+
+    // Authentic Kahvehane Turkish Tea Glass (İnce Belli Çay) on right walnut rim!
+    const teaGroup = new THREE.Group();
+    const saucer = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.62, 0.44, 0.07, 24),
+      new THREE.MeshStandardMaterial({color:0xf8fafc, roughness:0.2, metalness:0.08})
+    );
+    saucer.position.y = 0.04; saucer.castShadow = true;
+    teaGroup.add(saucer);
+    const teaLiquid = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.24, 0.72, 20),
+      new THREE.MeshStandardMaterial({color:0x8a1c0c, roughness:0.15, metalness:0.1, transparent:true, opacity:0.88})
+    );
+    teaLiquid.position.y = 0.44; teaLiquid.castShadow = true;
+    teaGroup.add(teaLiquid);
+    const glassRim = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.29, 0.24, 20, 1, true),
+      new THREE.MeshStandardMaterial({color:0xffffff, roughness:0.1, transparent:true, opacity:0.35, side:THREE.DoubleSide})
+    );
+    glassRim.position.y = 0.86;
+    teaGroup.add(glassRim);
+    teaGroup.position.set(7.4, 0.56, 4.9);
+    scene.add(teaGroup);
+
+    // --- 3 OPPONENT 3D WOODEN ISTAKAS (with spaced ivory ceramic tiles) ---
+    const oppTileGeo = new THREE.BoxGeometry(0.52, 0.84, 0.18);
+    const oppTileMat = new THREE.MeshStandardMaterial({color:0xf2e8d2, roughness:0.28});
+
+    function buildOpponentRack(x, z, rotY){
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.52, 1.05), woodRackMat);
+      base.position.y = 0.26; base.castShadow = true; base.receiveShadow = true;
+      g.add(base);
+
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.12, 0.14), brassMat);
+      rail.position.set(0, 0.54, 0.42);
+      g.add(rail);
+
+      for(let i = 0; i < 12; i++){
+        const t = new THREE.Mesh(oppTileGeo, oppTileMat);
+        // Clear visual gap between opponent tiles too!
+        const gapOffset = i >= 6 ? 0.28 : 0;
+        t.position.set(-3.85 + i * 0.67 + gapOffset, 0.86, 0.04);
+        t.rotation.x = 0.14;
+        t.castShadow = true;
+        g.add(t);
+      }
+
+      const glow = new THREE.Mesh(
+        new THREE.PlaneGeometry(9.8, 1.7),
+        new THREE.MeshBasicMaterial({color:0xfbbf24, transparent:true, opacity:0.0, depthWrite:false})
+      );
+      glow.rotation.x = -Math.PI / 2;
+      glow.position.y = 0.02;
+      g.add(glow);
+      oppRackGlows.push(glow);
+
+      g.position.set(x, 0, z);
+      g.rotation.y = rotY;
+      scene.add(g);
+    }
+    buildOpponentRack( 7.3, -1.5, -Math.PI/2); // 1: Right (Tarık)
+    buildOpponentRack( 0.0, -7.5, 0);          // 2: Top (Kemal Abi)
+    buildOpponentRack(-7.3, -1.5,  Math.PI/2); // 3: Left (Ayşe)
+
+    // --- CENTER DRAW STACK (Layered realistic ceramic tiles) ---
+    centerGroup = new THREE.Group();
+    centerGroup.position.set(-1.35, 0, -1.5);
+    const layerGeo = new THREE.BoxGeometry(1.18, 0.16, 1.56);
+    const layerMat = new THREE.MeshStandardMaterial({color:0xf3ead6, roughness:0.28});
+    for(let i = 0; i < 6; i++){
+      const layer = new THREE.Mesh(layerGeo, layerMat);
+      layer.position.set((i % 2 === 0 ? 0.015 : -0.015), 0.08 + i * 0.165, 0);
+      layer.castShadow = true; layer.receiveShadow = true;
+      layer.userData = {type:'center'};
+      centerGroup.add(layer);
+      centerStackLayers.push(layer);
+    }
+    centerGlowRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.95, 1.2, 32),
+      new THREE.MeshBasicMaterial({color:0x4ade80, transparent:true, opacity:0.0, side:THREE.DoubleSide, depthWrite:false})
+    );
+    centerGlowRing.rotation.x = -Math.PI / 2;
+    centerGlowRing.position.y = 0.02;
+    centerGroup.add(centerGlowRing);
+    scene.add(centerGroup);
+
+    // Gösterge (Indicator) Tile on a small brass pedestal
+    const indStand = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.08, 1.52), brassMat);
+    indStand.position.set(1.35, 0.04, -1.5);
+    indStand.receiveShadow = true;
+    scene.add(indStand);
+
+    indicatorMesh = create3DTileMesh(null);
+    indicatorMesh.position.set(1.35, 0.21, -1.5);
+    indicatorMesh.rotation.x = -Math.PI / 2;
+    scene.add(indicatorMesh);
+
+    // --- 4 CORNER DISCARD PILES ---
+    const dCoords = [
+      [ 4.6, 0,  2.4], // 0: player discards here (right)
+      [ 4.6, 0, -5.0], // 1: Tarık
+      [-4.6, 0, -5.0], // 2: Kemal Abi
+      [-4.6, 0,  2.4]  // 3: Ayşe (left — player draws here)
+    ];
+    const padGeo = new THREE.PlaneGeometry(1.35, 1.75);
+    const padMat = new THREE.MeshBasicMaterial({color:0x062617, transparent:true, opacity:0.42});
+
+    dCoords.forEach(([x, y, z], seat) => {
+      const grp = new THREE.Group();
+      grp.position.set(x, y, z);
+
+      const pad = new THREE.Mesh(padGeo, padMat);
+      pad.rotation.x = -Math.PI / 2;
+      pad.position.y = 0.015;
+      pad.userData = {type:'discard', seat};
+      grp.add(pad);
+
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.88, 1.08, 32),
+        new THREE.MeshBasicMaterial({
+          color: seat === 3 ? 0xfbbf24 : 0xf87171,
+          transparent:true, opacity:0.0, side:THREE.DoubleSide, depthWrite:false
+        })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.025;
+      grp.add(ring);
+      discardGlowRings.push(ring);
+
+      // Subtle under-tile for stacked realism
+      const under = new THREE.Mesh(sharedTileGeo, sharedSideMat);
+      under.position.set(0.05, 0.12, -0.04);
+      under.rotation.x = -Math.PI / 2;
+      under.rotation.z = 0.08;
+      under.visible = false;
+      grp.add(under);
+
+      const top = create3DTileMesh(null);
+      top.position.set(0, 0.14, 0);
+      top.rotation.x = -Math.PI / 2;
+      top.visible = false;
+      top.userData = {type:'discard', seat};
+      grp.add(top);
+
+      grp.userData = {under};
+      scene.add(grp);
+      discardGroups.push(grp);
+      discardTopMeshes.push(top);
+    });
+
+    resize();
+    camera.position.copy(camPosTarget);
+    camera.lookAt(camLookTarget);
+    window.addEventListener('resize', resize);
+  }
+
   function resize(){
     const w = stage.clientWidth || window.innerWidth;
-    const h = stage.clientHeight || (window.innerHeight - 110);
+    const h = stage.clientHeight || Math.max(240, window.innerHeight - 280);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const portrait = h > w;
-    // ESKİ HATA: sabit kamera konumu dikey telefonda ıstakanın iki ucunu ve atma alanlarını ekran dışında bırakıyordu.
-    // Artık kamera, önemli noktaların (ıstaka köşeleri, atma alanları, orta deste) tamamı görünene kadar otomatik uzaklaşır.
-    camera.fov = portrait ? 50 : 40;
-    const target = camAngle === 0 ? new THREE.Vector3(0, 0.6, 0.6) : new THREE.Vector3(0, 0, -1.2);
-    const dir = camAngle === 0 ? new THREE.Vector3(0, 0.80, 0.60).normalize() : new THREE.Vector3(0, 0.93, 0.36).normalize();
-    const pts = [[-5.5,0.1,4.6],[5.5,0.1,4.6],[-5.5,2.45,3.7],[5.5,2.45,3.7],[-4.6,0.1,1.2],[4.6,0.1,1.2],[0,0.2,-2.6]];
-    if (camAngle === 1) pts.push([-7.6,0.5,-2],[7.6,0.5,-2],[0,0.9,-8.2],[-4.6,0.1,-4.6],[4.6,0.1,-4.6]);
-    const v = new THREE.Vector3();
-    const fits = d => {
-      camera.position.copy(target).addScaledVector(dir, d);
-      camera.lookAt(target); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-      return pts.every(p => { v.set(p[0], p[1], p[2]).project(camera); return Math.abs(v.x) <= 0.95 && Math.abs(v.y) <= 0.92 && v.z < 1; });
-    };
-    let lo = 4, hi = 80;
-    for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (fits(mid)) hi = mid; else lo = mid; }
-    fits(hi);
-    positionTags();
-  }
-  // Rakip isim etiketleri artık sabit CSS konumunda değil, rakibin 3D ıstakasının ekrandaki gerçek konumunda
-  const TAG_POS = { opp1: [7.2, 1.3, -2.0], opp2: [0, 1.3, -7.8], opp3: [-7.2, 1.3, -2.0] };
-  function positionTags(){
-    if (!camera) return;
-    const w = stage.clientWidth, h = stage.clientHeight, v = new THREE.Vector3();
-    Object.keys(TAG_POS).forEach(id => {
-      const el = document.getElementById(id); const p = TAG_POS[id];
-      v.set(p[0], p[1], p[2]).project(camera);
-      let x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h;
-      const ew = el.offsetWidth || 90;
-      x = Math.max(ew / 2 + 6, Math.min(w - ew / 2 - 6, x)); y = Math.max(16, Math.min(h * 0.55, y));
-      el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = 'auto'; el.style.transform = 'translate(-50%,-50%)';
-    });
+    if(camAngle === 0){
+      camPosTarget.set(0, portrait ? 12.2 : 9.4, portrait ? 11.4 : 8.8);
+      camLookTarget.set(0, 0.0, -1.2);
+    } else {
+      camPosTarget.set(0, portrait ? 17.5 : 14.5, portrait ? 5.2 : 3.8);
+      camLookTarget.set(0, 0.0, -1.5);
+    }
+    camera.updateProjectionMatrix();
+    // Dar/dikey ekranda atma alanları kadraj dışına taşmasın: hepsi görünene kadar kamera geri çekilir
+    const probe = camera.clone(), v = new THREE.Vector3();
+    const off = camPosTarget.clone().sub(camLookTarget);
+    for(let k = 1; k <= 2; k += 0.04){
+      camPosTarget.copy(camLookTarget).addScaledVector(off, k);
+      probe.position.copy(camPosTarget);
+      probe.lookAt(camLookTarget);
+      probe.updateMatrixWorld();
+      if([[5.3, 3.3], [5.3, -5.9]].every(([x, z]) => {
+        v.set(x, 0, z).project(probe);
+        return Math.abs(v.x) <= 0.97 && Math.abs(v.y) <= 0.97;
+      })) break;
+    }
   }
 
-  // --- Okey Deck & Deal ---
+  // =========================================================================
+  // 5. OKEY DECK, DEAL & HAND VALIDATION
+  // =========================================================================
   function startNewGame(){
+    clearTimeout(botTimer);
     deck = [];
     let uid = 1;
     for(let copy = 0; copy < 2; copy++){
@@ -800,81 +1325,450 @@ var OkeyLogic = (function(){
     deck.push({id: uid++, color: 'fake', num: 0, fake: true});
     deck.push({id: uid++, color: 'fake', num: 0, fake: true});
 
-    // Shuffle
     for(let i = deck.length - 1; i > 0; i--){
       const j = Math.floor(Math.random() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
     }
 
-    // Pick Indicator (non-fake)
     const indIdx = deck.findIndex(t => !t.fake);
     indicator = deck.splice(indIdx, 1)[0];
     okeyTile = {color: indicator.color, num: indicator.num === 13 ? 1 : indicator.num + 1};
 
-    // Deal 15 to player, 14 to each bot
-    rack = new Array(RACK_SLOTS).fill(null);
+    // Deal 15 tiles neatly onto the 2-row x 13-slot ıstaka (with breathing room!)
+    rackSlots = new Array(RACK_SLOTS).fill(null);
     for(let i = 0; i < 15; i++){
       const slot = i < 8 ? (2 + i) : (15 + (i - 8));
-      rack[slot] = deck.pop();
+      rackSlots[slot] = deck.pop();
     }
+
     bots = [[], [], []];
     for(let b = 0; b < 3; b++){
       for(let i = 0; i < 14; i++) bots[b].push(deck.pop());
     }
     discards = [[], [], [], []];
     turn = 0;
-    phase = 'discard'; // Player has 15 tiles, discards 1st
+    phase = 'discard';
     selectedSlot = -1;
+    lastDrawnSlot = -1;
     gameOver = false;
 
     setTileMeshFace(indicatorMesh, indicator);
-    sync3D();
-    updateUI();
-    showToast(`OKEY: ${COLOR_TR[okeyTile.color]} ${okeyTile.num}! 15 taşın var, 1 taş seçip at.`, 3500);
+    syncAll();
+    showToast(`OKEY: ${COLOR_TR[okeyTile.color]} ${okeyTile.num}! 15 taşın var — istediğin gibi diz, 1 taş at.`, 3600);
   }
 
-  // --- Sync 3D Rack & Discards ---
-  function sync3D(){
-    for(let i = 0; i < RACK_SLOTS; i++){
-      const t = rack[i];
-      const mesh = rackTileMeshes[i];
-      const slot = rackSlotMeshes[i];
-      const row = Math.floor(i / 13);
-      const baseY = row === 0 ? 1.88 : 0.78;
-      const baseZ = 4.15 + (row === 0 ? -0.32 : 0.06);
+  function checkValidGroup(group){
+    if(group.length < 3) return false;
+    let jokers = 0;
+    const regulars = [];
+    for(const t of group){
+      if(isOkey(t)) jokers++;
+      else if(t.fake) regulars.push({color: okeyTile.color, num: okeyTile.num});
+      else regulars.push(t);
+    }
+    if(regulars.length === 0) return true;
 
-      if(t){
-        mesh.visible = true;
-        setTileMeshFace(mesh, t);
-        const sel = (i === selectedSlot);
-        mesh.position.y = baseY + (sel ? 0.36 : 0);
-        mesh.position.z = baseZ + (sel ? 0.22 : 0);
-        slot.material.opacity = sel ? 0.3 : 0;
-      } else {
-        mesh.visible = false;
-        slot.material.opacity = (selectedSlot !== -1) ? 0.16 : 0;
+    // 1. Set (same number, distinct colors, length 3-4)
+    if(group.length <= 4){
+      const n0 = regulars[0].num;
+      const cols = new Set(regulars.map(r => r.color));
+      if(regulars.every(r => r.num === n0) && cols.size === regulars.length) return true;
+    }
+
+    // 2. Run (same color, consecutive numbers, allowing 12-13-1 wrap)
+    const c0 = regulars[0].color;
+    if(regulars.every(r => r.color === c0)){
+      const nums = regulars.map(r => r.num).sort((a, b) => a - b);
+      if(new Set(nums).size === nums.length){
+        if(nums[nums.length - 1] - nums[0] + 1 <= group.length) return true;
+        if(nums.includes(1) && nums.includes(13)){
+          const wrapped = nums.map(n => n === 1 ? 14 : n).sort((a, b) => a - b);
+          if(wrapped[wrapped.length - 1] - wrapped[0] + 1 <= group.length) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  // Returns Set of slot indices belonging to currently valid separated groups on the rack
+  function getValidSlotHighlights(){
+    const valid = new Set();
+    for(let row = 0; row < 2; row++){
+      let runIdx = [];
+      for(let col = 0; col < 13; col++){
+        const idx = row * 13 + col;
+        if(rackSlots[idx]){
+          runIdx.push(idx);
+        } else {
+          if(runIdx.length >= 3 && checkValidGroup(runIdx.map(i => rackSlots[i]))){
+            runIdx.forEach(i => valid.add(i));
+          }
+          runIdx = [];
+        }
+      }
+      if(runIdx.length >= 3 && checkValidGroup(runIdx.map(i => rackSlots[i]))){
+        runIdx.forEach(i => valid.add(i));
+      }
+    }
+    return valid;
+  }
+
+  // =========================================================================
+  // 6. SMART AUTO-SORT WITH REAL EMPTY GAP SLOTS BETWEEN GROUPS
+  // =========================================================================
+  function sortRack(mode){
+    const tiles = rackSlots.filter(Boolean);
+    const groups = [];
+    let pool = [...tiles];
+
+    const eff = t => t.fake ? {color: okeyTile.color, num: okeyTile.num} : t;
+
+    if(mode === 'run'){
+      // Extract valid runs per color first, leaving empty gaps between them
+      for(const col of COLORS){
+        const colTiles = pool.filter(t => !isOkey(t) && eff(t).color === col)
+          .sort((a, b) => eff(a).num - eff(b).num);
+        const usedIds = new Set();
+        let cur = [];
+        for(const t of colTiles){
+          const n = eff(t).num;
+          if(cur.length === 0){
+            cur.push(t);
+          } else {
+            const prevN = eff(cur[cur.length - 1]).num;
+            if(n === prevN + 1){
+              cur.push(t);
+            } else if(n === prevN){
+              continue; // duplicate stays for loose/second run
+            } else {
+              if(cur.length >= 3){
+                groups.push(cur);
+                cur.forEach(x => usedIds.add(x.id));
+              }
+              cur = [t];
+            }
+          }
+        }
+        if(cur.length >= 3){
+          groups.push(cur);
+          cur.forEach(x => usedIds.add(x.id));
+        }
+        pool = pool.filter(t => !usedIds.has(t.id));
+      }
+      // Sort remaining loose tiles by color then number
+      pool.sort((a, b) => {
+        if(isOkey(a) !== isOkey(b)) return isOkey(a) ? 1 : -1;
+        const ea = eff(a), eb = eff(b);
+        if(ea.color !== eb.color) return COLORS.indexOf(ea.color) - COLORS.indexOf(eb.color);
+        return ea.num - eb.num;
+      });
+    } else {
+      // Extract valid sets (same number, distinct colors, length 3-4)
+      for(let num = 1; num <= 13; num++){
+        const matching = pool.filter(t => !isOkey(t) && eff(t).num === num);
+        const byCol = [];
+        const seen = new Set();
+        for(const t of matching){
+          const c = eff(t).color;
+          if(!seen.has(c)){ seen.add(c); byCol.push(t); }
+        }
+        if(byCol.length >= 3){
+          groups.push(byCol);
+          const ids = new Set(byCol.map(x => x.id));
+          pool = pool.filter(t => !ids.has(t.id));
+        }
+      }
+      // Sort remaining loose tiles by number then color
+      pool.sort((a, b) => {
+        if(isOkey(a) !== isOkey(b)) return isOkey(a) ? 1 : -1;
+        const ea = eff(a), eb = eff(b);
+        if(ea.num !== eb.num) return ea.num - eb.num;
+        return COLORS.indexOf(ea.color) - COLORS.indexOf(eb.color);
+      });
+    }
+
+    // Place groups on 2x13 rack with 1 empty gap slot between every group!
+    const nextRack = new Array(RACK_SLOTS).fill(null);
+    let row = 0, col = 0;
+
+    function placeChunk(chunk){
+      if(col > 0 && col + chunk.length > 13){
+        if(row === 0){ row = 1; col = 0; }
+      }
+      for(const t of chunk){
+        if(col >= 13){
+          if(row === 0){ row = 1; col = 0; }
+          else break;
+        }
+        nextRack[row * 13 + col] = t;
+        col++;
+      }
+      // Insert real empty gap slot after each group
+      if(col < 13) col++;
+    }
+
+    groups.forEach(g => placeChunk(g));
+
+    // Place remaining loose tiles after a gap (or on row 1)
+    if(pool.length){
+      if(groups.length > 0 && row === 0 && col + pool.length > 13){
+        row = 1; col = 0;
+      }
+      for(const t of pool){
+        let placed = false;
+        while(row < 2){
+          if(col < 13 && !nextRack[row * 13 + col]){
+            nextRack[row * 13 + col] = t;
+            col++;
+            placed = true;
+            break;
+          }
+          col++;
+          if(col >= 13){ row++; col = 0; }
+        }
+        if(!placed){
+          const free = nextRack.findIndex(x => x === null);
+          if(free !== -1) nextRack[free] = t;
+        }
       }
     }
 
-    // Center deck height scales with remaining tiles
-    centerStackMesh.visible = deck.length > 0;
-    centerStackMesh.scale.y = Math.max(0.2, deck.length / 50);
+    rackSlots = nextRack;
+    selectedSlot = -1;
+    lastDrawnSlot = -1;
+    sfx('rack');
+    syncAll();
+    showToast(mode === 'run' ? 'Seriler boşluklarla ayrıldı!' : 'Perler boşluklarla ayrıldı!', 1800);
+  }
+
+  // =========================================================================
+  // 7. PLAYER ACTIONS & BOT AI
+  // =========================================================================
+  function findSmartEmptySlot(){
+    // Prefer an empty slot at the right end of row 1 (with gap if possible) so formed groups stay intact
+    for(let i = 25; i >= 13; i--){
+      if(!rackSlots[i] && (i === 13 || !rackSlots[i - 1])) return i;
+    }
+    for(let i = 25; i >= 0; i--){
+      if(!rackSlots[i]) return i;
+    }
+    return -1;
+  }
+
+  function addTileToRack(tile){
+    const idx = findSmartEmptySlot();
+    if(idx !== -1){
+      rackSlots[idx] = tile;
+      selectedSlot = idx;
+      lastDrawnSlot = idx;
+    }
+  }
+
+  function drawFromCenter(){
+    if(turn !== 0 || phase !== 'draw' || deck.length === 0 || gameOver) return;
+    addTileToRack(deck.pop());
+    phase = 'discard';
+    sfx('draw');
+    syncAll();
+    showToast('Yerden taş çektin! İstediğin yuvaya taşı veya 1 taş at.');
+  }
+
+  function drawFromLeft(){
+    if(turn !== 0 || phase !== 'draw' || discards[3].length === 0 || gameOver) return;
+    addTileToRack(discards[3].pop());
+    phase = 'discard';
+    sfx('draw');
+    syncAll();
+    showToast('Soldaki taşı aldın! Şimdi 1 taş at.');
+  }
+
+  function discardSlot(idx){
+    if(turn !== 0 || phase !== 'discard' || idx < 0 || !rackSlots[idx] || gameOver) return;
+    const t = rackSlots[idx];
+    rackSlots[idx] = null;
+    discards[0].push(t);
+    selectedSlot = -1;
+    lastDrawnSlot = -1;
+    sfx('clack');
+    turn = 1;
+    phase = 'wait';
+    syncAll();
+    botTimer = setTimeout(runBotTurn, 620);
+  }
+
+  function discardSelected(){
+    discardSlot(selectedSlot);
+  }
+
+  function tryFinish(){
+    if(turn !== 0 || phase !== 'discard' || gameOver) return;
+    const count = rackSlots.filter(Boolean).length;
+    if(count !== 15){
+      showToast('Bitirmek için ıstakada 15 taş olmalı (1 tanesi dışarı atılır).');
+      return;
+    }
+
+    const dropIdx = (selectedSlot !== -1 && rackSlots[selectedSlot])
+      ? selectedSlot
+      : rackSlots.findIndex(Boolean);
+    const temp = rackSlots.map((t, i) => i === dropIdx ? null : t);
+
+    const groups = [];
+    for(let row = 0; row < 2; row++){
+      let cur = [];
+      for(let col = 0; col < 13; col++){
+        const t = temp[row * 13 + col];
+        if(t) cur.push(t);
+        else if(cur.length){ groups.push(cur); cur = []; }
+      }
+      if(cur.length) groups.push(cur);
+    }
+
+    const isPairs = groups.length === 7 && groups.every(g => g.length === 2 && (
+      isOkey(g[0]) || isOkey(g[1]) || (g[0].color === g[1].color && g[0].num === g[1].num)
+    ));
+
+    if(isPairs || (groups.length >= 3 && groups.every(checkValidGroup))){
+      gameOver = true;
+      sfx('win');
+      document.getElementById('winTitle').textContent = isPairs ? '🏆 ÇİFT OKEY!' : '🏆 OKEY BİTİRDİN!';
+      document.getElementById('winSub').textContent = 'Ahşap ıstakada kusursuz per dizilimiyle eli kazandın!';
+      document.getElementById('winModal').classList.add('open');
+      try{
+        window.parent.postMessage({
+          type: 'bv_finish',
+          game: 'okey3d',
+          title: '3D Okey',
+          win: true,
+          score: isPairs ? 450 : 350
+        }, '*');
+      }catch(e){}
+    } else {
+      showToast('Perler arasında boş yuva bırak! Her grup en az 3 taşlı seri veya per olmalı.', 3200);
+    }
+  }
+
+  function runBotTurn(){
+    if(gameOver) return;
+    const bIdx = turn - 1;
+    const hand = bots[bIdx];
+    const prevPile = discards[turn - 1];
+
+    if(deck.length === 0){
+      gameOver = true;
+      document.getElementById('winTitle').textContent = '🤝 Taşlar Bitti!';
+      document.getElementById('winSub').textContent = 'Ortada taş kalmadı — el berabere bitti.';
+      document.getElementById('winModal').classList.add('open');
+      try{
+        window.parent.postMessage({
+          type: 'bv_finish',
+          game: 'okey3d',
+          title: '3D Okey',
+          score: 60,
+          win: false
+        }, '*');
+      }catch(e){}
+      return;
+    }
+
+    const takePrev = prevPile.length > 0 && Math.random() < 0.25;
+    hand.push(takePrev ? prevPile.pop() : deck.pop());
+
+    let dropIdx = hand.findIndex(t => !isOkey(t) && !t.fake);
+    if(dropIdx === -1) dropIdx = 0;
+    const dropped = hand.splice(dropIdx, 1)[0];
+    discards[turn].push(dropped);
+    sfx('clack');
+
+    if(turn === 3){
+      turn = 0;
+      phase = 'draw';
+      syncAll();
+      showToast(`Ayşe ${dropped.fake ? 'Sahte Okey' : COLOR_TR[dropped.color] + ' ' + dropped.num} attı. Sıra sende!`);
+    } else {
+      turn++;
+      syncAll();
+      botTimer = setTimeout(runBotTurn, 620);
+    }
+  }
+
+  // =========================================================================
+  // 8. RENDERING: 2x13 INTERACTIVE ISTAKA + 3D TABLE SYNC
+  // =========================================================================
+  function buildTileHTML(t){
+    if(t.fake){
+      return `<div class="tile is-fake"><div class="tile-emblem">✦</div><div class="tile-sub">SAHTE</div></div>`;
+    }
+    const okey = isOkey(t);
+    return `<div class="tile c-${t.color}${okey ? ' is-okey' : ''}">` +
+      (okey ? `<span class="tile-okey-star">★</span>` : '') +
+      `<div class="tile-num">${t.num}</div>` +
+      `<div class="tile-dot"></div>` +
+    `</div>`;
+  }
+
+  // Build 26 fixed slot DOM nodes once
+  const slotEls = [];
+  function initRackDOM(){
+    rackRow0.innerHTML = '';
+    rackRow1.innerHTML = '';
+    slotEls.length = 0;
+    for(let i = 0; i < RACK_SLOTS; i++){
+      const el = document.createElement('div');
+      el.className = 'slot empty';
+      el.dataset.idx = String(i);
+      (i < 13 ? rackRow0 : rackRow1).appendChild(el);
+      slotEls.push(el);
+    }
+  }
+
+  function renderRack(){
+    const validSet = getValidSlotHighlights();
+    istakaEl.classList.toggle('picking', selectedSlot !== -1);
+
+    for(let i = 0; i < RACK_SLOTS; i++){
+      const el = slotEls[i];
+      const t = rackSlots[i];
+      el.className = 'slot' +
+        (t ? '' : ' empty') +
+        (i === selectedSlot ? ' selected' : '') +
+        (i === lastDrawnSlot ? ' just-drawn' : '') +
+        (validSet.has(i) ? ' valid-grp' : '');
+      el.innerHTML = t ? buildTileHTML(t) : '';
+    }
+  }
+
+  function sync3D(){
+    // Center stack visible layers proportional to deck size
+    const visLayers = deck.length === 0 ? 0 : Math.max(1, Math.ceil((deck.length / 50) * centerStackLayers.length));
+    centerStackLayers.forEach((m, i) => { m.visible = i < visLayers; });
 
     // Corner discard piles
     for(let s = 0; s < 4; s++){
       const pile = discards[s];
-      const m = discardMeshes[s];
+      const top = discardTopMeshes[s];
+      const under = discardGroups[s].userData.under;
       if(pile.length > 0){
-        m.visible = true;
-        setTileMeshFace(m, pile[pile.length - 1]);
+        top.visible = true;
+        top.position.y = pile.length > 1 ? 0.25 : 0.14;
+        setTileMeshFace(top, pile[pile.length - 1]);
+        under.visible = pile.length > 1;
       } else {
-        m.visible = false;
+        top.visible = false;
+        under.visible = false;
       }
     }
+
+    // Active opponent subtle glow on 3D table
+    oppRackGlows.forEach((g, i) => {
+      g.material.opacity = (turn === i + 1 && !gameOver) ? 0.24 : 0.0;
+    });
   }
 
   function updateUI(){
-    document.getElementById('okeyPill').textContent = `★ OKEY: ${COLOR_TR[okeyTile.color]} ${okeyTile.num}`;
+    if(okeyTile){
+      document.getElementById('okeyPill').textContent = `★ OKEY: ${COLOR_TR[okeyTile.color]} ${okeyTile.num}`;
+    }
     document.getElementById('deckPill').textContent = `🧱 ${deck.length} Taş`;
     const names = ['Sen', 'Tarık', 'Kemal Abi', 'Ayşe'];
     document.getElementById('turnPill').textContent = `Sıra: ${names[turn]}`;
@@ -887,188 +1781,168 @@ var OkeyLogic = (function(){
     const canDiscard = (turn === 0 && phase === 'discard' && !gameOver);
     document.getElementById('btnDrawCenter').disabled = !canDraw || deck.length === 0;
     document.getElementById('btnDrawLeft').disabled = !canDraw || discards[3].length === 0;
-    document.getElementById('btnDiscard').disabled = !canDiscard || selectedSlot === -1 || !rack[selectedSlot];
+    document.getElementById('btnDiscard').disabled = !canDiscard || selectedSlot === -1 || !rackSlots[selectedSlot];
     document.getElementById('btnFinish').disabled = !canDiscard;
   }
 
-  // --- Player Actions ---
-  function addTileToRack(tile){
-    const empty = rack.findIndex(x => x === null);
-    if(empty !== -1){
-      rack[empty] = tile;
-      selectedSlot = empty;
+  function syncAll(){
+    renderRack();
+    sync3D();
+    updateUI();
+  }
+
+  // =========================================================================
+  // 9. FREE DRAG-AND-DROP + TAP-TO-PICK ON 2x13 ISTAKA + DRAG UP TO DISCARD
+  // =========================================================================
+  let drag = null;
+  let hoveredSlotIdx = -1;
+
+  function clearHover(){
+    if(hoveredSlotIdx !== -1 && slotEls[hoveredSlotIdx]){
+      slotEls[hoveredSlotIdx].classList.remove('drop-hover');
     }
+    hoveredSlotIdx = -1;
+    discardZoneEl.classList.remove('hot');
   }
 
-  function drawFromCenter(){
-    if(turn !== 0 || phase !== 'draw' || deck.length === 0 || gameOver) return;
-    addTileToRack(deck.pop());
-    phase = 'discard';
-    sfx('draw');
-    sync3D(); updateUI();
-    showToast('Yerden taş çektin! Şimdi 1 taş seçip at.');
-  }
-
-  function drawFromLeft(){
-    if(turn !== 0 || phase !== 'draw' || discards[3].length === 0 || gameOver) return;
-    addTileToRack(discards[3].pop());
-    phase = 'discard';
-    sfx('draw');
-    sync3D(); updateUI();
-    showToast('Soldaki taşı aldın! Şimdi 1 taş seçip at.');
-  }
-
-  function discardSelected(){
-    if(turn !== 0 || phase !== 'discard' || selectedSlot === -1 || !rack[selectedSlot] || gameOver) return;
-    const t = rack[selectedSlot];
-    rack[selectedSlot] = null;
-    discards[0].push(t);
-    selectedSlot = -1;
-    sfx('clack');
-    turn = 1;
-    phase = 'wait';
-    sync3D(); updateUI();
-    setTimeout(runBotTurn, 650);
-  }
-
-  // --- Smart Sorting on 3D Istaka ---
-  function sortRack(mode){
-    const tiles = rack.filter(Boolean);
-    if(mode === 'run'){
-      tiles.sort((a, b) => {
-        if(a.fake !== b.fake) return a.fake ? 1 : -1;
-        if(a.color !== b.color) return COLORS.indexOf(a.color) - COLORS.indexOf(b.color);
-        return a.num - b.num;
-      });
-    } else {
-      tiles.sort((a, b) => {
-        if(a.fake !== b.fake) return a.fake ? 1 : -1;
-        if(a.num !== b.num) return a.num - b.num;
-        return COLORS.indexOf(a.color) - COLORS.indexOf(b.color);
-      });
-    }
-    rack = new Array(RACK_SLOTS).fill(null);
-    tiles.forEach((t, i) => {
-      const slot = i < 10 ? (1 + i) : (14 + (i - 10));
-      rack[slot] = t;
-    });
-    selectedSlot = -1;
-    sfx('clack');
-    sync3D(); updateUI();
-  }
-
-  // --- Real Okey Hand Validator (Checks groups of runs/sets on the 2-row ıstaka!) ---
-  function checkValidGroup(group){
-    if(group.length < 3) return false;
-    let jokers = 0;
-    const regulars = [];
-    for(const t of group){
-      if(isOkey(t)) jokers++;
-      else if(t.fake) regulars.push({color: okeyTile.color, num: okeyTile.num});
-      else regulars.push(t);
-    }
-    if(regulars.length === 0) return true;
-
-    // 1. Check Set (Same number, all distinct colors, length 3 or 4)
-    if(group.length <= 4){
-      const n0 = regulars[0].num;
-      const cols = new Set(regulars.map(r => r.color));
-      if(regulars.every(r => r.num === n0) && cols.size === regulars.length) return true;
-    }
-
-    // 2. Check Run (Same color, consecutive numbers, allowing 12-13-1 wrap)
-    const c0 = regulars[0].color;
-    if(regulars.every(r => r.color === c0)){
-      const nums = regulars.map(r => r.num).sort((a, b) => a - b);
-      // No duplicates
-      if(new Set(nums).size === nums.length){
-        const span = nums[nums.length - 1] - nums[0] + 1;
-        if(span <= group.length) return true;
-        // Check 12-13-1 wrap
-        if(nums.includes(1) && nums.includes(13)){
-          const wrapped = nums.map(n => n === 1 ? 14 : n).sort((a,b) => a - b);
-          if(wrapped[wrapped.length - 1] - wrapped[0] + 1 <= group.length) return true;
-        }
+  function hitSlotAt(clientX, clientY){
+    for(let i = 0; i < slotEls.length; i++){
+      const r = slotEls[i].getBoundingClientRect();
+      if(clientX >= r.left - 3 && clientX <= r.right + 3 && clientY >= r.top - 5 && clientY <= r.bottom + 5){
+        return i;
       }
     }
-    return false;
+    return -1;
   }
 
-  function tryFinish(){
-    if(turn !== 0 || phase !== 'discard') return;
-    const count = rack.filter(Boolean).length;
-    if(count !== 15){ showToast('Bitirmek için ıstakada 15 taş olmalı (1 tanesi dışarı atılır).'); return; }
-
-    // Exclude selected tile as the winning discard (or last tile if none selected)
-    const dropIdx = selectedSlot !== -1 && rack[selectedSlot] ? selectedSlot : rack.findIndex(Boolean);
-    const temp = rack.map((t, i) => i === dropIdx ? null : t);
-
-    // Extract contiguous groups separated by empty slots on each row
-    const groups = [];
-    for(let row = 0; row < 2; row++){
-      let cur = [];
-      for(let col = 0; col < 13; col++){
-        const t = temp[row * 13 + col];
-        if(t) cur.push(t);
-        else if(cur.length){ groups.push(cur); cur = []; }
-      }
-      if(cur.length) groups.push(cur);
-    }
-
-    // Check 7 pairs (Çifte bitme)
-    const isPairs = groups.length === 7 && groups.every(g => g.length === 2 && (
-      isOkey(g[0]) || isOkey(g[1]) || (g[0].color === g[1].color && g[0].num === g[1].num)
-    ));
-
-    if(isPairs || (groups.length >= 3 && groups.every(checkValidGroup))){
-      gameOver = true;
-      sfx('win');
-      document.getElementById('winTitle').textContent = isPairs ? '🏆 ÇİFT OKEY!' : '🏆 OKEY BİTİRDİN!';
-      document.getElementById('winSub').textContent = '3D ıstakada kusursuz per dizilimiyle eli kazandın!';
-      document.getElementById('winModal').classList.add('open'); try{window.parent.postMessage({type:'bv_finish',game:'3D Okey',win:true,score:isPairs?450:350},'*');}catch(e){}
-    } else {
-      showToast('Perler arasında boşluk bırak! Her grup en az 3 taşlı seri veya per olmalı.', 3200);
-    }
-  }
-
-  // --- Bot AI Turns ---
-  function runBotTurn(){
+  istakaEl.addEventListener('pointerdown', e => {
     if(gameOver) return;
-    const bIdx = turn - 1;
-    const hand = bots[bIdx];
-    const prevPile = discards[turn - 1];
+    const slotEl = e.target.closest('.slot');
+    if(!slotEl) return;
+    const idx = Number(slotEl.dataset.idx);
+    const tile = rackSlots[idx];
 
-    // Draw from center or previous discard
-    if(deck.length === 0){
-      gameOver = true;
-      document.getElementById('winTitle').textContent = '🤝 Taşlar Bitti!';
-      document.getElementById('winSub').textContent = 'Ortada taş kalmadı — el berabere bitti.';
-      document.getElementById('winModal').classList.add('open');
+    if(!tile){
+      // Tapped an EMPTY slot -> if a tile is already selected, move it here immediately!
+      if(selectedSlot !== -1 && rackSlots[selectedSlot]){
+        rackSlots[idx] = rackSlots[selectedSlot];
+        rackSlots[selectedSlot] = null;
+        selectedSlot = -1;
+        lastDrawnSlot = -1;
+        sfx('rack');
+        syncAll();
+      }
       return;
     }
-    const takePrev = prevPile.length > 0 && Math.random() < 0.25;
-    hand.push(takePrev ? prevPile.pop() : deck.pop());
 
-    // Discard a random non-okey tile
-    let dropIdx = hand.findIndex(t => !isOkey(t) && !t.fake);
-    if(dropIdx === -1) dropIdx = 0;
-    const dropped = hand.splice(dropIdx, 1)[0];
-    discards[turn].push(dropped);
-    sfx('clack');
+    e.preventDefault();
+    drag = {
+      fromIdx: idx,
+      startX: e.clientX,
+      startY: e.clientY,
+      active: false,
+      pointerId: e.pointerId
+    };
+  });
 
-    if(turn === 3){
-      turn = 0;
-      phase = 'draw';
-      sync3D(); updateUI();
-      showToast(`Ayşe ${dropped.fake ? 'Sahte Okey' : COLOR_TR[dropped.color]+' '+dropped.num} attı. Sıra sende!`);
+  window.addEventListener('pointermove', e => {
+    if(!drag || e.pointerId !== drag.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    const dy = e.clientY - drag.startY;
+
+    if(!drag.active){
+      if(Math.hypot(dx, dy) < 7) return;
+      drag.active = true;
+      const t = rackSlots[drag.fromIdx];
+      if(!t){ drag = null; return; }
+
+      dragGhostEl.innerHTML = buildTileHTML(t);
+      const srcRect = slotEls[drag.fromIdx].getBoundingClientRect();
+      dragGhostEl.style.width = Math.max(42, srcRect.width) + 'px';
+      dragGhostEl.style.height = Math.max(58, srcRect.height) + 'px';
+      dragGhostEl.classList.add('show');
+      slotEls[drag.fromIdx].classList.add('drag-src');
+      istakaEl.classList.add('dragging');
+      if(turn === 0 && phase === 'discard' && !gameOver){
+        discardZoneEl.classList.add('show');
+      }
+    }
+
+    dragGhostEl.style.left = e.clientX + 'px';
+    dragGhostEl.style.top = e.clientY + 'px';
+
+    clearHover();
+    const canDiscard = (turn === 0 && phase === 'discard' && !gameOver);
+    const rackRect = istakaEl.getBoundingClientRect();
+
+    if(canDiscard && e.clientY < rackRect.top - 16){
+      discardZoneEl.classList.add('hot');
     } else {
-      turn++;
-      sync3D(); updateUI();
-      setTimeout(runBotTurn, 650);
+      const hit = hitSlotAt(e.clientX, e.clientY);
+      if(hit !== -1 && hit !== drag.fromIdx){
+        hoveredSlotIdx = hit;
+        slotEls[hit].classList.add('drop-hover');
+      }
+    }
+  }, {passive: false});
+
+  function endDrag(e){
+    if(!drag || e.pointerId !== drag.pointerId) return;
+    const d = drag;
+    drag = null;
+
+    if(d.active){
+      dragGhostEl.classList.remove('show');
+      slotEls[d.fromIdx].classList.remove('drag-src');
+      istakaEl.classList.remove('dragging');
+      discardZoneEl.classList.remove('show');
+
+      const canDiscard = (turn === 0 && phase === 'discard' && !gameOver);
+      const rackRect = istakaEl.getBoundingClientRect();
+      const dropAbove = canDiscard && e.clientY < rackRect.top - 16;
+      const targetIdx = dropAbove ? -1 : hitSlotAt(e.clientX, e.clientY);
+
+      clearHover();
+
+      if(dropAbove){
+        discardSlot(d.fromIdx);
+      } else if(targetIdx !== -1 && targetIdx !== d.fromIdx){
+        // Move to empty slot OR swap two tiles directly!
+        const tmp = rackSlots[targetIdx];
+        rackSlots[targetIdx] = rackSlots[d.fromIdx];
+        rackSlots[d.fromIdx] = tmp;
+        selectedSlot = -1;
+        lastDrawnSlot = -1;
+        sfx('rack');
+        syncAll();
+      }
+    } else {
+      // Quick tap: select, deselect, or swap with previously selected tile
+      const idx = d.fromIdx;
+      if(selectedSlot === -1){
+        selectedSlot = idx;
+        lastDrawnSlot = -1;
+        sfx('pick');
+      } else if(selectedSlot === idx){
+        selectedSlot = -1;
+      } else {
+        const tmp = rackSlots[idx];
+        rackSlots[idx] = rackSlots[selectedSlot];
+        rackSlots[selectedSlot] = tmp;
+        selectedSlot = -1;
+        lastDrawnSlot = -1;
+        sfx('rack');
+      }
+      syncAll();
     }
   }
 
-  // --- 3D Raycast Touch Interaction on Istaka & Table ---
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  // =========================================================================
+  // 10. 3D TABLE RAYCAST INTERACTION (Tap Center Stack or Discard Piles)
+  // =========================================================================
   canvas.addEventListener('pointerdown', e => {
     if(gameOver) return;
     const rect = canvas.getBoundingClientRect();
@@ -1078,39 +1952,27 @@ var OkeyLogic = (function(){
     );
     raycaster.setFromCamera(ndc, camera);
 
-    const targets = [...rackSlotMeshes, centerStackMesh, discardMeshes[3], discardMeshes[0]];
+    const targets = [
+      ...centerStackLayers,
+      discardTopMeshes[3], discardGroups[3].children[0],
+      discardTopMeshes[0], discardGroups[0].children[0]
+    ];
     const hits = raycaster.intersectObjects(targets, false);
     if(!hits.length) return;
-    const data = hits[0].object.userData;
 
+    const data = hits[0].object.userData;
     if(data.type === 'center'){
       drawFromCenter();
     } else if(data.type === 'discard' && data.seat === 3){
       drawFromLeft();
     } else if(data.type === 'discard' && data.seat === 0){
       discardSelected();
-    } else if(data.type === 'slot'){
-      const idx = data.idx;
-      if(selectedSlot === -1){
-        if(rack[idx]){
-          selectedSlot = idx;
-          sfx('clack');
-        }
-      } else if(selectedSlot === idx){
-        selectedSlot = -1;
-      } else {
-        // Swap or move tile on 3D ıstaka!
-        const tmp = rack[idx];
-        rack[idx] = rack[selectedSlot];
-        rack[selectedSlot] = tmp;
-        selectedSlot = -1;
-        sfx('clack');
-      }
-      sync3D(); updateUI();
     }
   });
 
-  // --- Wire Buttons ---
+  // =========================================================================
+  // 11. BUTTONS & ANIMATION LOOP
+  // =========================================================================
   document.getElementById('btnDrawCenter').addEventListener('click', drawFromCenter);
   document.getElementById('btnDrawLeft').addEventListener('click', drawFromLeft);
   document.getElementById('btnDiscard').addEventListener('click', discardSelected);
@@ -1119,7 +1981,8 @@ var OkeyLogic = (function(){
   document.getElementById('btnFinish').addEventListener('click', tryFinish);
   document.getElementById('btnCam').addEventListener('click', () => { camAngle = 1 - camAngle; resize(); });
   document.getElementById('btnSound').addEventListener('click', e => {
-    soundOn = !soundOn; e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
+    soundOn = !soundOn;
+    e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
   });
   document.getElementById('btnPlay').addEventListener('click', () => {
     document.getElementById('startModal').classList.remove('open');
@@ -1130,17 +1993,47 @@ var OkeyLogic = (function(){
     startNewGame();
   });
 
-  // --- Animate ---
-  function animate(){
-    requestAnimationFrame(animate);
+  let animId = 0;
+  function animate(now){
+    animId = requestAnimationFrame(animate);
+    const t = (now || 0) * 0.003;
+
+    // Smooth camera angle transition
+    camera.position.lerp(camPosTarget, 0.08);
+    camLookCurrent.lerp(camLookTarget, 0.08);
+    camera.lookAt(camLookCurrent);
+
+    // Subtle table guidance glows for draw/discard turns
+    const canDraw = (turn === 0 && phase === 'draw' && !gameOver);
+    const canDiscard = (turn === 0 && phase === 'discard' && !gameOver);
+    const pulse = 0.25 + 0.22 * Math.sin(t * 2.2);
+
+    if(centerGlowRing){
+      centerGlowRing.material.opacity = (canDraw && deck.length > 0) ? pulse : 0.0;
+    }
+    if(discardGlowRings[3]){
+      discardGlowRings[3].material.opacity = (canDraw && discards[3].length > 0) ? pulse : 0.0;
+    }
+    if(discardGlowRings[0]){
+      discardGlowRings[0].material.opacity = (canDiscard && selectedSlot !== -1) ? pulse : 0.0;
+    }
+
     renderer.render(scene, camera);
   }
 
+  window.addEventListener('beforeunload', () => {
+    cancelAnimationFrame(animId);
+    texCache.forEach(tex => tex.dispose());
+    if(sharedTileGeo) sharedTileGeo.dispose();
+    if(renderer) renderer.dispose();
+  });
+
   function boot(){
     if(typeof THREE === 'undefined'){ setTimeout(boot, 120); return; }
+    initRackDOM();
     init3D();
     startNewGame();
-    animate();
+    animate(0);
   }
   boot();
 })();

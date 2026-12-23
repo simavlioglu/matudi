@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>3D Spiral Zıplama — Babavance</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#090818;font-family:'Segoe UI',system-ui,sans-serif;color:#fff;touch-action:none}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .hud{position:fixed;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;z-index:10}
+  .back-btn{pointer-events:auto;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.18);color:#fff;padding:7px 12px;border-radius:10px;font-weight:700;font-size:13px;text-decoration:none}
+  .pills{display:flex;gap:8px;align-items:center}
+  .pill{background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.15);padding:6px 12px;border-radius:10px;font-weight:800;font-size:13px}
+  .banner{position:fixed;top:24%;left:50%;transform:translateX(-50%);font-size:clamp(24px,6vw,44px);font-weight:900;color:#fb923c;text-shadow:0 4px 20px rgba(0,0,0,.85);opacity:0;transition:opacity .2s;pointer-events:none;z-index:14}
+  .banner.show{opacity:1}
+  .overlay{position:fixed;inset:0;background:rgba(9,8,24,.88);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:30;padding:18px}
+  .overlay.hide{display:none}
+  .card{background:linear-gradient(160deg,#1a1438,#0d0a1f);border:1px solid rgba(168,85,247,.35);border-radius:22px;padding:24px;max-width:410px;width:100%;text-align:center}
+  .card h1{font-size:26px;font-weight:900;margin-bottom:8px;background:linear-gradient(90deg,#c084fc,#f43f5e,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .card p{font-size:14px;color:#cbd5e1;line-height:1.5;margin-bottom:18px}
+  .start-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#a855f7,#ec4899);color:#fff;font-size:16px;font-weight:900;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud">
+  <a class="back-btn" href="index.html">← Lobi</a>
+  <div class="pills">
+    <div class="pill" id="lvlPill">KULE 1</div>
+    <div class="pill" style="color:#fbbf24" id="scorePill">0 PUAN</div>
+  </div>
+</div>
+
+<div class="banner" id="banner">🔥 ATEŞ TOPU!</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <h1 id="ovTitle">🌀 3D SPİRAL ZIPLAMA</h1>
+    <p id="ovDesc">Kuleyi sağa sola çevirerek zıplayan topu boşluklardan aşağı indir! Kırmızı tehlikeli dilimlere değme; 3 katı aralıksız geçersen ATEŞ TOPU açılır ve altındaki katı parçalar!</p>
+    <button class="start-btn" id="startBtn">KULEYE ATLA</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if(typeof THREE==='undefined'){
+  document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+}
+</script>
+<script>
+(function(){
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let actx = null;
+  function unlockAudio(){
+    try{
+      if(!actx) actx = new AudioCtx();
+      if(actx.state==='suspended') actx.resume();
+    }catch(e){}
+  }
+  window.addEventListener('pointerdown', unlockAudio, {passive:true});
+  window.addEventListener('click', unlockAudio, {passive:true});
+  function sfx(type){
+    try{
+      if(!actx) actx = new AudioCtx();
+      if(actx.state==='suspended') actx.resume();
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.connect(g); g.connect(actx.destination);
+      if(type==='bounce'){
+        o.type='sine'; o.frequency.setValueAtTime(320,now); o.frequency.exponentialRampToValueAtTime(520,now+0.07);
+        g.gain.setValueAtTime(0.22,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.08);
+        o.start(now); o.stop(now+0.09);
+      } else if(type==='pass'){
+        o.type='triangle'; o.frequency.setValueAtTime(640,now); o.frequency.exponentialRampToValueAtTime(980,now+0.1);
+        g.gain.setValueAtTime(0.24,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.11);
+        o.start(now); o.stop(now+0.12);
+      } else if(type==='smash'){
+        o.type='sawtooth'; o.frequency.setValueAtTime(240,now); o.frequency.exponentialRampToValueAtTime(65,now+0.2);
+        g.gain.setValueAtTime(0.35,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.22);
+        o.start(now); o.stop(now+0.24);
+      }
+    }catch(e){}
+  }
+
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x090818);
+  scene.fog = new THREE.FogExp2(0x090818, 0.025);
+
+  const camera = new THREE.PerspectiveCamera(52, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.set(0, 6.5, 11.5);
+
+  scene.add(new THREE.HemisphereLight(0xf3e8ff, 0x1e1b4b, 0.85));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.35);
+  dl.position.set(6, 15, 10);
+  scene.add(dl);
+
+  const tower = new THREE.Group();
+  scene.add(tower);
+
+  const FLOORS = 22;
+  const GAP_Y = 3.0;
+  const SEGMENTS = 12;
+  const SEG_ANG = (Math.PI * 2) / SEGMENTS;
+
+  const pillar = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.15, 1.15, FLOORS * GAP_Y + 12, 20),
+    new THREE.MeshStandardMaterial({color:0x1e1b4b, roughness:0.35, metalness:0.6})
+  );
+  pillar.position.y = -(FLOORS * GAP_Y)/2;
+  tower.add(pillar);
+
+  const safeMat = new THREE.MeshStandardMaterial({color:0x38bdf8, emissive:0x0c4a6e, emissiveIntensity:0.35, roughness:0.25, metalness:0.4});
+  const hazardMat = new THREE.MeshStandardMaterial({color:0xef4444, emissive:0x991b1b, emissiveIntensity:0.6, roughness:0.2, metalness:0.3});
+  const winMat = new THREE.MeshStandardMaterial({color:0x22c55e, emissive:0x15803d, emissiveIntensity:0.6, roughness:0.2});
+  const segGeo = new THREE.CylinderGeometry(3.2, 3.2, 0.42, 6, 1, false, 0, SEG_ANG * 0.94);
+
+  const ballMat = new THREE.MeshStandardMaterial({color:0xfef08a, emissive:0xf59e0b, emissiveIntensity:0.55, roughness:0.15});
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.45, 18, 16), ballMat);
+  ball.position.set(0, 2, 2.35);
+  scene.add(ball);
+
+  let floorsData = [], state = 'menu', level = 1, score = 0;
+  let ballY = 2.0, ballVy = 0, combo = 0, camY = 5.5;
+  let dragging = false, lastX = 0;
+
+  const lvlPill = document.getElementById('lvlPill');
+  const scorePill = document.getElementById('scorePill');
+  const banner = document.getElementById('banner');
+  const overlay = document.getElementById('overlay');
+
+  function showBanner(t){
+    banner.textContent = t; banner.classList.add('show');
+    setTimeout(()=>banner.classList.remove('show'), 800);
+  }
+  function updateHUD(){
+    lvlPill.textContent = 'KULE ' + level;
+    scorePill.textContent = score + ' PUAN';
+  }
+
+  function buildTower(lvl){
+    floorsData.forEach(f=>tower.remove(f.grp));
+    floorsData = [];
+    tower.rotation.y = 0;
+    for(let i=0;i<FLOORS;i++){
+      const grp = new THREE.Group();
+      const y = -i * GAP_Y;
+      grp.position.y = y;
+      const isBottom = (i === FLOORS - 1);
+      const segs = [];
+      const gapStart = Math.floor(Math.random()*SEGMENTS);
+      const gapLen = isBottom ? 0 : 2;
+      const hazCount = isBottom ? 0 : Math.min(3, 1 + Math.floor((lvl+i)/8));
+      for(let s=0;s<SEGMENTS;s++){
+        let type = 'safe';
+        if(isBottom) type = 'win';
+        else if((s - gapStart + SEGMENTS) % SEGMENTS < gapLen) type = 'gap';
+        else if(i > 0 && Math.random() < hazCount/10) type = 'hazard';
+        segs.push(type);
+        if(type !== 'gap'){
+          const m = new THREE.Mesh(segGeo, type==='win'?winMat:(type==='hazard'?hazardMat:safeMat));
+          m.rotation.y = s * SEG_ANG;
+          grp.add(m);
+        }
+      }
+      tower.add(grp);
+      floorsData.push({ grp, y, segs, passed:false, isBottom });
+    }
+    ballY = 2.2; ballVy = 0; combo = 0; camY = 5.2;
+    updateHUD();
+  }
+
+  function startGame(){
+    level = 1; score = 0;
+    buildTower(1);
+    state = 'play';
+    overlay.classList.add('hide');
+  }
+
+  function endGame(won){
+    state = 'end';
+    try{
+      if(window.parent !== window){
+        window.parent.postMessage({ type:'bv_finish', game:'helix3d', title:'3D Spiral Zıplama', score, win: won || score >= 250 }, '*');
+      }
+    }catch(e){}
+    document.getElementById('ovTitle').textContent = won ? '🏆 KULE TAMAMLANDI!' : '💥 KIRMIZI DİLİME ÇARPTIN!';
+    document.getElementById('ovDesc').textContent = `Kule ${level} • Toplam skorun: ${score} puan.`;
+    document.getElementById('startBtn').textContent = 'TEKRAR OYNA';
+    overlay.classList.remove('hide');
+  }
+
+  window.addEventListener('pointerdown', e=>{
+    if(state!=='play' || e.target.closest('a,button')) return;
+    dragging = true; lastX = e.clientX;
+  });
+  window.addEventListener('pointermove', e=>{
+    if(!dragging || state!=='play') return;
+    const dx = e.clientX - lastX; lastX = e.clientX;
+    tower.rotation.y += dx * 0.011;
+  });
+  window.addEventListener('pointerup', ()=>{ dragging = false; });
+  window.addEventListener('pointercancel', ()=>{ dragging = false; });
+
+  const keys = {};
+  window.addEventListener('keydown', e=>{ keys[e.key.toLowerCase()] = true; });
+  window.addEventListener('keyup', e=>{ keys[e.key.toLowerCase()] = false; });
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let last = performance.now();
+  function loop(now){
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.035, (now - last)/1000);
+    last = now;
+
+    if(state === 'play'){
+      if(keys['a']||keys['arrowleft']) tower.rotation.y -= 3.2*dt;
+      if(keys['d']||keys['arrowright']) tower.rotation.y += 3.2*dt;
+
+      ballVy -= 24 * dt;
+      ballY += ballVy * dt;
+
+      // Determine which segment is at ball's world angle (z+ -> angle 0 in Three.js cylinder)
+      let relAng = (-tower.rotation.y) % (Math.PI*2);
+      if(relAng < 0) relAng += Math.PI*2;
+      const segIdx = Math.floor(relAng / SEG_ANG) % SEGMENTS;
+
+      for(const f of floorsData){
+        if(f.isBottom && ballY <= f.y + 0.45){
+          score += 200;
+          level++;
+          sfx('pass');
+          showBanner(`🎉 KULE ${level}!`);
+          buildTower(level);
+          break;
+        }
+        if(!f.passed && ballY < f.y - 0.5){
+          f.passed = true;
+          combo++;
+          score += 20 * combo;
+          sfx('pass');
+          if(combo === 3) showBanner('🔥 ATEŞ TOPU AKTİF!');
+          tower.remove(f.grp);
+          updateHUD();
+        }
+        if(!f.passed && ballVy < 0 && ballY - 0.45 <= f.y + 0.22 && ballY >= f.y - 0.4){
+          const t = f.segs[segIdx];
+          if(t !== 'gap'){
+            if(f.isBottom){
+              score += 200;
+              level++;
+              sfx('pass');
+              showBanner(`🎉 KULE ${level}!`);
+              buildTower(level);
+              break;
+            } else if(combo >= 3){
+              // Smash entire floor!
+              f.passed = true;
+              tower.remove(f.grp);
+              score += 80;
+              combo = 0;
+              ballVy = 9.8;
+              sfx('smash');
+              updateHUD();
+            } else if(t === 'hazard'){
+              sfx('smash');
+              endGame(false);
+              break;
+            } else {
+              ballY = f.y + 0.67;
+              ballVy = 9.8;
+              combo = 0;
+              sfx('bounce');
+            }
+          }
+        }
+      }
+
+      ballMat.emissive.setHex(combo >= 3 ? 0xf97316 : 0xf59e0b);
+      ball.position.y = ballY;
+      camY += (Math.min(camY, ballY + 4.2) - camY) * Math.min(1, 7*dt);
+      camera.position.set(0, camY + 1.5, 11.2);
+      camera.lookAt(0, camY - 2.0, 0);
+    }
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

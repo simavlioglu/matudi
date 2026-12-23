@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>3D Neon Blok Kırıcı — Babavance</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#070a18;font-family:'Segoe UI',system-ui,sans-serif;color:#fff;touch-action:none}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .hud{position:fixed;top:0;left:0;right:0;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;z-index:10}
+  .back-btn{pointer-events:auto;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.18);color:#fff;padding:7px 12px;border-radius:10px;font-weight:700;font-size:13px;text-decoration:none}
+  .pills{display:flex;gap:8px;align-items:center}
+  .pill{background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.15);padding:6px 12px;border-radius:10px;font-weight:800;font-size:13px}
+  .banner{position:fixed;top:26%;left:50%;transform:translateX(-50%);font-size:clamp(22px,5vw,42px);font-weight:900;color:#fbbf24;text-shadow:0 4px 18px rgba(0,0,0,.8);opacity:0;transition:opacity .25s;pointer-events:none;z-index:14}
+  .banner.show{opacity:1}
+  .overlay{position:fixed;inset:0;background:rgba(7,10,24,.88);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:30;padding:18px}
+  .overlay.hide{display:none}
+  .card{background:linear-gradient(160deg,#151c38,#0a0e1f);border:1px solid rgba(244,63,94,.3);border-radius:22px;padding:24px;max-width:410px;width:100%;text-align:center}
+  .card h1{font-size:26px;font-weight:900;margin-bottom:8px;background:linear-gradient(90deg,#f43f5e,#f59e0b,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .card p{font-size:14px;color:#cbd5e1;line-height:1.5;margin-bottom:18px}
+  .start-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#f43f5e,#6366f1);color:#fff;font-size:16px;font-weight:900;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud">
+  <a class="back-btn" href="index.html">← Lobi</a>
+  <div class="pills">
+    <div class="pill" id="lvlPill">BÖLÜM 1/6</div>
+    <div class="pill" style="color:#fbbf24" id="scorePill">0 PUAN</div>
+    <div class="pill" id="livesPill">❤️❤️❤️</div>
+  </div>
+</div>
+
+<div class="banner" id="banner">BÖLÜM 1</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <h1 id="ovTitle">🧱 3D NEON BLOK KIRICI</h1>
+    <p id="ovDesc">6 özel 3D bölüm, çoklu top (3x), geniş raket ve ateş topu güçlendirmeleri! Parmağını veya fareni sağa sola kaydırarak tüm neon blokları parçala.</p>
+    <button class="start-btn" id="startBtn">BAŞLA</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if(typeof THREE==='undefined'){
+  document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+}
+</script>
+<script>
+(function(){
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let actx = null;
+  function sfx(type){
+    try{
+      if(!actx) actx = new AudioCtx();
+      if(actx.state==='suspended') actx.resume();
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.connect(g); g.connect(actx.destination);
+      if(type==='hit'){
+        o.type='triangle'; o.frequency.setValueAtTime(420,now); o.frequency.exponentialRampToValueAtTime(680,now+0.06);
+        g.gain.setValueAtTime(0.22,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.07);
+        o.start(now); o.stop(now+0.08);
+      } else if(type==='brick'){
+        o.type='sine'; o.frequency.setValueAtTime(600+Math.random()*260,now); o.frequency.exponentialRampToValueAtTime(220,now+0.09);
+        g.gain.setValueAtTime(0.24,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.1);
+        o.start(now); o.stop(now+0.11);
+      } else if(type==='pow'){
+        o.type='sine'; o.frequency.setValueAtTime(520,now); o.frequency.exponentialRampToValueAtTime(1180,now+0.18);
+        g.gain.setValueAtTime(0.28,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.2);
+        o.start(now); o.stop(now+0.21);
+      }
+    }catch(e){}
+  }
+
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070a18);
+
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.set(0, 18.5, 16.5);
+  camera.lookAt(0, 0, 1.5);
+
+  scene.add(new THREE.AmbientLight(0x94a3b8, 0.85));
+  const dl = new THREE.DirectionalLight(0xffffff, 1.35);
+  dl.position.set(8, 22, 12);
+  scene.add(dl);
+
+  const W = 13, H = 19;
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(W, H),
+    new THREE.MeshStandardMaterial({color:0x0f172a, roughness:0.75})
+  );
+  floor.rotation.x = -Math.PI/2;
+  scene.add(floor);
+
+  const wallMat = new THREE.MeshStandardMaterial({color:0x6366f1, emissive:0x312e81, roughness:0.3, metalness:0.6});
+  [[-W/2-0.25,0,0.5,H],[W/2+0.25,0,0.5,H],[0,-H/2-0.25,W+1,0.5]].forEach(w=>{
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w[2], 0.8, w[3]), wallMat);
+    m.position.set(w[0], 0.4, w[1]);
+    scene.add(m);
+  });
+
+  // Paddle
+  let padW = 3.2;
+  const padMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 0.55, 0.7),
+    new THREE.MeshStandardMaterial({color:0x38bdf8, emissive:0x0284c7, emissiveIntensity:0.5, roughness:0.2, metalness:0.6})
+  );
+  padMesh.scale.x = padW;
+  padMesh.position.set(0, 0.35, 7.8);
+  scene.add(padMesh);
+
+  const brickGeo = new THREE.BoxGeometry(1.42, 0.62, 0.72);
+  const ballGeo = new THREE.SphereGeometry(0.32, 14, 14);
+  const powGeo = new THREE.OctahedronGeometry(0.36, 0);
+  const sparkGeo = new THREE.BoxGeometry(0.2,0.2,0.2);
+
+  const ROW_COLS = [0xf43f5e, 0xf97316, 0xfbbf24, 0x22c55e, 0x38bdf8, 0xa855f7];
+
+  let bricks = [], balls = [], pows = [], sparks = [];
+  let state = 'menu', level = 1, score = 0, lives = 3, fireTimer = 0, wideTimer = 0;
+  let targetPadX = 0;
+  const keys = {};
+
+  const lvlPill = document.getElementById('lvlPill');
+  const scorePill = document.getElementById('scorePill');
+  const livesPill = document.getElementById('livesPill');
+  const banner = document.getElementById('banner');
+  const overlay = document.getElementById('overlay');
+
+  function showBanner(t){
+    banner.textContent = t;
+    banner.classList.add('show');
+    setTimeout(()=>banner.classList.remove('show'), 1000);
+  }
+
+  function updateHUD(){
+    lvlPill.textContent = `BÖLÜM ${level}/6`;
+    scorePill.textContent = score + ' PUAN';
+    livesPill.textContent = lives > 0 ? '❤️'.repeat(lives) : '💀';
+  }
+
+  function spawnBall(x=0, z=6.6, vx=4.5, vz=-9.2){
+    const mat = new THREE.MeshStandardMaterial({color:0xffffff, emissive:0x38bdf8, emissiveIntensity:0.7});
+    const m = new THREE.Mesh(ballGeo, mat);
+    m.position.set(x, 0.38, z);
+    scene.add(m);
+    balls.push({mesh:m, mat, vx, vz});
+  }
+
+  function spawnSparks(pos, color){
+    const mat = new THREE.MeshBasicMaterial({color});
+    for(let i=0;i<8;i++){
+      const m = new THREE.Mesh(sparkGeo, mat);
+      m.position.copy(pos);
+      scene.add(m);
+      sparks.push({mesh:m, mat, vx:(Math.random()-0.5)*9, vy:Math.random()*5+2, vz:(Math.random()-0.5)*9, life:0.42});
+    }
+  }
+
+  function buildLevel(lvl){
+    bricks.forEach(b=>{ scene.remove(b.mesh); b.mat.dispose(); }); bricks=[];
+    balls.forEach(b=>{ scene.remove(b.mesh); b.mat.dispose(); }); balls=[];
+    pows.forEach(p=>{ scene.remove(p.mesh); p.mat.dispose(); }); pows=[];
+    level = lvl;
+    const rows = Math.min(6, 3 + lvl);
+    for(let r=0;r<rows;r++){
+      for(let c=0;c<7;c++){
+        // Pattern variety per level
+        if(lvl===2 && (r+c)%2===1) continue;
+        if(lvl===4 && c===3 && r>0 && r<rows-1) continue;
+        if(lvl===5 && Math.abs(c-3) > r+1) continue;
+        const hp = (lvl >= 3 && r===0) ? 2 : 1;
+        const col = ROW_COLS[r % ROW_COLS.length];
+        const mat = new THREE.MeshStandardMaterial({
+          color:col, emissive:col, emissiveIntensity: hp>1 ? 0.55 : 0.25, roughness:0.25, metalness:0.5
+        });
+        const m = new THREE.Mesh(brickGeo, mat);
+        m.position.set((c - 3)*1.66, 0.36, -7.2 + r*1.02);
+        scene.add(m);
+        bricks.push({mesh:m, mat, hp, col});
+      }
+    }
+    spawnBall(padMesh.position.x, 6.6, (Math.random()-0.5)*6, -(9.5 + lvl*0.55));
+    updateHUD();
+    showBanner(`BÖLÜM ${lvl}!`);
+  }
+
+  function startGame(){
+    score = 0; lives = 3; fireTimer = 0; wideTimer = 0; padW = 3.2; padMesh.scale.x = padW;
+    state = 'play';
+    overlay.classList.add('hide');
+    buildLevel(1);
+  }
+
+  function endGame(won){
+    state = 'end';
+    const finalScore = score + (won ? 400 : 0);
+    try{
+      window.parent.postMessage({ type:'bv_finish', game:'blokkir', title:'3D Blok Kırıcı', score:finalScore, win:won }, '*');
+    }catch(e){}
+    document.getElementById('ovTitle').textContent = won ? '🏆 TÜM BÖLÜMLER BİTTİ!' : '💥 OYUN BİTTİ!';
+    document.getElementById('ovDesc').textContent = `Bölüm ${level}/6 • Toplam skorun: ${finalScore} puan.`;
+    document.getElementById('startBtn').textContent = 'TEKRAR OYNA';
+    overlay.classList.remove('hide');
+  }
+
+  function setPadFromClientX(cx){
+    const pct = (cx / window.innerWidth) * 2 - 1;
+    targetPadX = Math.max(-W/2 + padW/2 + 0.2, Math.min(W/2 - padW/2 - 0.2, pct * (W/2)));
+  }
+
+  window.addEventListener('pointermove', e=>{ if(state==='play') setPadFromClientX(e.clientX); });
+  window.addEventListener('pointerdown', e=>{ if(state==='play') setPadFromClientX(e.clientX); });
+  window.addEventListener('keydown', e=>{ keys[e.key.toLowerCase()] = true; });
+  window.addEventListener('keyup', e=>{ keys[e.key.toLowerCase()] = false; });
+  document.getElementById('startBtn').addEventListener('click', startGame);
+
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let last = performance.now();
+  function loop(now){
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.04, (now - last)/1000);
+    last = now;
+
+    if(state === 'play'){
+      if(keys['a']||keys['arrowleft']) targetPadX -= 14*dt;
+      if(keys['d']||keys['arrowright']) targetPadX += 14*dt;
+      targetPadX = Math.max(-W/2 + padW/2 + 0.2, Math.min(W/2 - padW/2 - 0.2, targetPadX));
+      padMesh.position.x += (targetPadX - padMesh.position.x) * Math.min(1, 18*dt);
+
+      if(wideTimer > 0){ wideTimer -= dt; padW = 4.6; } else padW = 3.2;
+      padMesh.scale.x += (padW - padMesh.scale.x)*8*dt;
+      if(fireTimer > 0) fireTimer -= dt;
+
+      // Balls
+      for(let i=balls.length-1;i>=0;i--){
+        const b = balls[i];
+        b.mat.emissive.setHex(fireTimer > 0 ? 0xf97316 : 0x38bdf8);
+        b.mesh.position.x += b.vx * dt;
+        b.mesh.position.z += b.vz * dt;
+
+        if(b.mesh.position.x < -W/2+0.35){ b.mesh.position.x = -W/2+0.35; b.vx = Math.abs(b.vx); sfx('hit'); }
+        if(b.mesh.position.x > W/2-0.35){ b.mesh.position.x = W/2-0.35; b.vx = -Math.abs(b.vx); sfx('hit'); }
+        if(b.mesh.position.z < -H/2+0.35){ b.mesh.position.z = -H/2+0.35; b.vz = Math.abs(b.vz); sfx('hit'); }
+
+        // Paddle bounce
+        if(b.vz > 0 && Math.abs(b.mesh.position.z - padMesh.position.z) < 0.65 && Math.abs(b.mesh.position.x - padMesh.position.x) < padW/2 + 0.35){
+          b.vz = -Math.abs(b.vz);
+          const off = (b.mesh.position.x - padMesh.position.x) / (padW/2);
+          b.vx = off * 9.5;
+          sfx('hit');
+        }
+
+        // Bricks collision
+        for(let j=bricks.length-1;j>=0;j--){
+          const br = bricks[j];
+          if(Math.abs(b.mesh.position.x - br.mesh.position.x) < 0.96 && Math.abs(b.mesh.position.z - br.mesh.position.z) < 0.62){
+            if(fireTimer <= 0) b.vz = -b.vz;
+            br.hp -= fireTimer > 0 ? 2 : 1;
+            sfx('brick');
+            if(br.hp <= 0){
+              spawnSparks(br.mesh.position, br.col);
+              score += 20;
+              if(Math.random() < 0.22){
+                const types = ['multi','wide','fire'];
+                const t = types[Math.floor(Math.random()*3)];
+                const col = t==='multi'?0x38bdf8:(t==='wide'?0x22c55e:0xf97316);
+                const pm = new THREE.MeshStandardMaterial({color:col, emissive:col, emissiveIntensity:0.7});
+                const pmesh = new THREE.Mesh(powGeo, pm);
+                pmesh.position.copy(br.mesh.position);
+                scene.add(pmesh);
+                pows.push({mesh:pmesh, mat:pm, type:t});
+              }
+              scene.remove(br.mesh); br.mat.dispose();
+              bricks.splice(j,1);
+              updateHUD();
+            } else {
+              br.mat.emissiveIntensity = 0.1;
+            }
+            break;
+          }
+        }
+
+        if(b.mesh.position.z > H/2 + 0.5){
+          scene.remove(b.mesh); b.mat.dispose();
+          balls.splice(i,1);
+        }
+      }
+
+      if(balls.length === 0){
+        lives--;
+        updateHUD();
+        if(lives <= 0) endGame(false);
+        else spawnBall(padMesh.position.x, 6.6, (Math.random()-0.5)*5, -(9.5 + level*0.55));
+      }
+
+      // Powerups
+      for(let i=pows.length-1;i>=0;i--){
+        const p = pows[i];
+        p.mesh.position.z += 5.5*dt;
+        p.mesh.rotation.y += 4*dt;
+        if(Math.abs(p.mesh.position.z - padMesh.position.z) < 0.8 && Math.abs(p.mesh.position.x - padMesh.position.x) < padW/2 + 0.4){
+          sfx('pow');
+          if(p.type==='multi' && balls.length < 5){
+            const ref = balls[0] || {mesh:{position:{x:padMesh.position.x,z:6.6}}, vz:-9.5};
+            spawnBall(ref.mesh.position.x, ref.mesh.position.z, -5.5, ref.vz);
+            spawnBall(ref.mesh.position.x, ref.mesh.position.z, 5.5, ref.vz);
+            showBanner('⚡ 3x ÇOKLU TOP!');
+          } else if(p.type==='wide'){
+            wideTimer = 10; showBanner('🛡️ GENİŞ RAKET!');
+          } else if(p.type==='fire'){
+            fireTimer = 7; showBanner('🔥 ATEŞ TOPU!');
+          }
+          scene.remove(p.mesh); p.mat.dispose(); pows.splice(i,1);
+        } else if(p.mesh.position.z > H/2 + 1){
+          scene.remove(p.mesh); p.mat.dispose(); pows.splice(i,1);
+        }
+      }
+
+      if(bricks.length === 0 && state === 'play'){
+        if(level < 6) buildLevel(level + 1);
+        else endGame(true);
+      }
+    }
+
+    for(let i=sparks.length-1;i>=0;i--){
+      const s = sparks[i];
+      s.life -= dt; s.vy -= 18*dt;
+      s.mesh.position.x += s.vx*dt; s.mesh.position.y += s.vy*dt; s.mesh.position.z += s.vz*dt;
+      s.mesh.scale.setScalar(Math.max(0.01, s.life*2.2));
+      if(s.life <= 0){ scene.remove(s.mesh); s.mat.dispose(); sparks.splice(i,1); }
+    }
+
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>3D Renk Patlaması — Babavance</title>
+<style>
+  :root{
+    --bg:#090817;--panel:rgba(15,14,34,.88);--line:rgba(255,255,255,.12);
+    --red:#ef4444;--blue:#3b82f6;--green:#10b981;--yellow:#f59e0b;--wild:#8b5cf6;
+    --text:#f8fafc;--muted:#94a3b8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  #c3d{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+
+  .hud-top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 8px;pointer-events:none}
+  .hud-top>*{pointer-events:auto}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--panel);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;color:var(--text);text-decoration:none;cursor:pointer;transition:.14s}
+  .pill:active{transform:scale(.95)}
+  .col-dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff}
+
+  /* Bot Seats */
+  .seats{position:fixed;inset:0;pointer-events:none;z-index:15}
+  .seat{position:absolute;transform:translate(-50%,-50%);background:rgba(13,12,30,.86);backdrop-filter:blur(10px);border:1.5px solid var(--line);border-radius:14px;padding:6px 11px;min-width:96px;text-align:center;transition:.2s}
+  .seat.active{border-color:#fde68a;box-shadow:0 0 22px rgba(251,191,36,.5);transform:translate(-50%,-50%) scale(1.06)}
+  .seat .sn{font-size:11px;font-weight:800}
+  .seat .sc{font-size:13px;font-weight:900;color:#fde68a;margin-top:2px}
+  #seat1{top:38%;left:13%}
+  #seat2{top:14%;left:50%}
+  #seat3{top:38%;left:87%}
+  @media(max-width:600px){ #seat1{top:32%;left:16%} #seat3{top:32%;left:84%} }
+
+  /* Center Banner */
+  .banner{position:fixed;top:24%;left:50%;transform:translate(-50%,-50%) scale(.9);z-index:25;background:rgba(15,14,34,.94);border:1.5px solid rgba(251,191,36,.6);border-radius:16px;padding:9px 18px;font-size:14px;font-weight:900;opacity:0;pointer-events:none;transition:.22s;text-align:center;max-width:86vw}
+  .banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+  /* Bottom Hand & Action Bar */
+  .bot-hud{position:fixed;bottom:0;left:0;right:0;z-index:22;padding:8px 10px max(12px,env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(9,8,23,.94) 30%,rgba(9,8,23,.99));display:flex;flex-direction:column;align-items:center;gap:8px}
+  .bot-actions{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:520px}
+  .abtn{border:none;border-radius:12px;padding:9px 15px;font-size:12.5px;font-weight:900;color:#fff;cursor:pointer;transition:.14s;display:inline-flex;align-items:center;gap:5px}
+  .abtn:active{transform:scale(.95)}
+  .abtn:disabled{opacity:.38;cursor:not-allowed}
+  .abtn-draw{background:linear-gradient(135deg,#38bdf8,#0284c7)}
+  .abtn-last{background:linear-gradient(135deg,#f43f5e,#e11d48);box-shadow:0 0 18px rgba(244,63,94,.55);animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+  .hand-scroll{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;max-width:100%;padding:10px 12px 4px;scrollbar-width:none}
+  .hand-scroll::-webkit-scrollbar{display:none}
+  .pcard{flex:0 0 auto;width:60px;height:88px;border-radius:12px;border:2.5px solid rgba(255,255,255,.88);display:flex;flex-direction:column;justify-content:space-between;padding:5px 6px;color:#fff;font-weight:900;cursor:pointer;transition:.18s;position:relative;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+  .pcard.r{background:linear-gradient(145deg,#ef4444,#b91c1c)}
+  .pcard.b{background:linear-gradient(145deg,#3b82f6,#1d4ed8)}
+  .pcard.g{background:linear-gradient(145deg,#10b981,#047857)}
+  .pcard.y{background:linear-gradient(145deg,#f59e0b,#b45309)}
+  .pcard.w{background:linear-gradient(145deg,#ec4899,#6366f1)}
+  .pcard.playable{transform:translateY(-10px);box-shadow:0 12px 24px rgba(251,191,36,.45);border-color:#fef08a}
+  .pcard.dim{opacity:.45;cursor:not-allowed;filter:saturate(.5)}
+  .pcard .tl{font-size:13px;line-height:1}
+  .pcard .mid{font-size:24px;align-self:center;line-height:1;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+  .pcard .br{font-size:12px;align-self:flex-end;line-height:1}
+
+  /* Wild Color Picker Modal */
+  .modal-bg{position:fixed;inset:0;z-index:40;background:rgba(6,5,16,.84);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal-bg.hide{display:none}
+  .modal{width:100%;max-width:390px;background:linear-gradient(160deg,#181538,#0d0c20);border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+  .modal h1{font-size:24px;font-weight:900;margin-bottom:8px;background:linear-gradient(90deg,#f472b6,#fde68a,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .modal p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px}
+  .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .cbtn{border:none;border-radius:14px;padding:16px;font-size:15px;font-weight:900;color:#fff;cursor:pointer;transition:.15s}
+  .cbtn:active{transform:scale(.95)}
+  .btn-main{width:100%;border:none;border-radius:14px;padding:13px;font-size:15px;font-weight:900;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#111;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c3d"></canvas>
+
+<div class="hud-top">
+  <a class="pill" href="index.html">← Lobi</a>
+  <div style="display:flex;gap:6px;align-items:center">
+    <div class="pill"><span class="col-dot" id="colDot"></span><span id="colTxt">Renk</span></div>
+    <div class="pill" id="dirBadge">↻ Saat Yönü</div>
+  </div>
+  <div style="display:flex;gap:6px">
+    <button class="pill" id="btnCam">🎥</button>
+    <button class="pill" id="btnSfx">🔊</button>
+  </div>
+</div>
+
+<div class="seats">
+  <div class="seat" id="seat1"><div class="sn">Arda</div><div class="sc" id="sc1">7 kart</div></div>
+  <div class="seat" id="seat2"><div class="sn">Selin</div><div class="sc" id="sc2">7 kart</div></div>
+  <div class="seat" id="seat3"><div class="sn">Mert</div><div class="sc" id="sc3">7 kart</div></div>
+</div>
+
+<div class="banner" id="banner">Renk Patlaması!</div>
+
+<div class="bot-hud">
+  <div class="bot-actions">
+    <button class="abtn abtn-draw" id="btnDraw">🃏 Kart Çek</button>
+    <button class="abtn abtn-last" id="btnLast" style="display:none">🔥 SON KART! (+50)</button>
+    <div class="pill" style="font-size:11px">Elinde: <span id="myCount">7</span></div>
+  </div>
+  <div class="hand-scroll" id="myHand"></div>
+</div>
+
+<!-- Wild Color Picker -->
+<div class="modal-bg hide" id="colorModal">
+  <div class="modal">
+    <h1 style="font-size:20px">🌈 Yeni Renk Seç</h1>
+    <div class="cgrid">
+      <button class="cbtn" style="background:linear-gradient(135deg,#ef4444,#b91c1c)" data-col="r">🔴 Kırmızı</button>
+      <button class="cbtn" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)" data-col="b">🔵 Mavi</button>
+      <button class="cbtn" style="background:linear-gradient(135deg,#10b981,#047857)" data-col="g">🟢 Yeşil</button>
+      <button class="cbtn" style="background:linear-gradient(135deg,#f59e0b,#b45309)" data-col="y">🟡 Sarı</button>
+    </div>
+  </div>
+</div>
+
+<!-- Start Modal -->
+<div class="modal-bg" id="startModal">
+  <div class="modal">
+    <div style="font-size:48px;margin-bottom:6px">🎨</div>
+    <h1>3D Renk Patlaması</h1>
+    <p>3D neon parti masasında Arda, Selin ve Mert'e karşı yarış! Aynı renk veya sembolü at, +2 ve +4 kartlarıyla rakipleri şaşırt, elindeki kartları ilk sen bitir!</p>
+    <button class="btn-main" id="btnStart">Masaya Katıl ve Başla</button>
+  </div>
+</div>
+
+<!-- End Modal -->
+<div class="modal-bg hide" id="endModal">
+  <div class="modal">
+    <div style="font-size:48px;margin-bottom:6px" id="endIco">🏆</div>
+    <h1 id="endTitle">Kazandın!</h1>
+    <p id="endDesc">Elindeki tüm kartları bitirdin.</p>
+    <button class="btn-main" id="btnAgain">Tekrar Oyna</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if(typeof THREE==='undefined'){
+  document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+}
+</script>
+<script>
+(function(){
+'use strict';
+
+/* ===== AUDIO ===== */
+let actx=null, sfxOn=true;
+function ensureAudio(){
+  if(!actx) try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  if(actx && actx.state==='suspended') actx.resume().catch(()=>{});
+}
+function beep(f,d,t='triangle',v=.11,dl=0){
+  if(!sfxOn) return;
+  ensureAudio(); if(!actx) return;
+  const now=actx.currentTime+dl;
+  const o=actx.createOscillator(), g=actx.createGain();
+  o.type=t; o.frequency.setValueAtTime(f,now);
+  g.gain.setValueAtTime(.001,now);
+  g.gain.exponentialRampToValueAtTime(v,now+.01);
+  g.gain.exponentialRampToValueAtTime(.001,now+d);
+  o.connect(g); g.connect(actx.destination);
+  o.start(now); o.stop(now+d+.02);
+}
+function sfxPlay(){ beep(540,.08,'sine',.1); beep(780,.06,'triangle',.07,.02); }
+function sfxSpecial(){ beep(660,.1,'triangle',.12); beep(990,.12,'sine',.11,.05); }
+function sfxDraw(){ beep(340,.08,'sine',.08); }
+function sfxWin(){ [523,659,784,1046].forEach((f,i)=>beep(f,.18,'triangle',.13,i*.07)); }
+
+/* ===== COLORS & DECK ===== */
+const COLS=['r','b','g','y'];
+const COL_INFO={
+  r:{name:'Kırmızı', hex:0xef4444, css:'#ef4444'},
+  b:{name:'Mavi',    hex:0x3b82f6, css:'#3b82f6'},
+  g:{name:'Yeşil',   hex:0x10b981, css:'#10b981'},
+  y:{name:'Sarı',    hex:0xf59e0b, css:'#f59e0b'},
+  w:{name:'Özel',    hex:0x8b5cf6, css:'#8b5cf6'}
+};
+const VAL_SYM={skip:'⊘', rev:'🔄', p2:'+2', wild:'🌈', p4:'+4'};
+
+function makeDeck(){
+  const d=[];
+  for(const c of COLS){
+    for(let n=0;n<=9;n++){
+      d.push({c,v:String(n)});
+      if(n>0) d.push({c,v:String(n)});
+    }
+    ['skip','rev','p2'].forEach(sp=>{ d.push({c,v:sp}); d.push({c,v:sp}); });
+  }
+  for(let i=0;i<4;i++){ d.push({c:'w',v:'wild'}); d.push({c:'w',v:'p4'}); }
+  for(let i=d.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [d[i],d[j]]=[d[j],d[i]];
+  }
+  return d;
+}
+
+/* ===== THREE.JS 3D SCENE ===== */
+let scene, camera, renderer, ringMat, pileGroup, fxGroup;
+let camIdx=0;
+const CAMS=[
+  {pos:[0,8.2,9.2], look:[0,0.2,-0.3]},
+  {pos:[0,12.2,4.4], look:[0,0,-0.2]},
+  {pos:[6.5,7.2,7.8], look:[0,0.2,-0.2]}
+];
+const camTarget=new THREE.Vector3(...CAMS[0].pos);
+const lookTarget=new THREE.Vector3(...CAMS[0].look);
+const curLook=new THREE.Vector3(...CAMS[0].look);
+const anims=[], particles=[], texCache={};
+let targetAuraColor=new THREE.Color(0x8b5cf6);
+
+function getCardTex(card){
+  const k=card.c+'_'+card.v;
+  if(texCache[k]) return texCache[k];
+  const cv=document.createElement('canvas'); cv.width=180; cv.height=256;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,180,256);
+  const bg=COL_INFO[card.c].css;
+  ctx.fillStyle=bg; ctx.fillRect(10,10,160,236);
+  // Center white oval
+  ctx.save(); ctx.translate(90,128); ctx.rotate(-0.35);
+  ctx.fillStyle='rgba(255,255,255,.22)';
+  ctx.beginPath(); ctx.ellipse(0,0,66,46,0,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+  const lbl=VAL_SYM[card.v]||card.v;
+  ctx.fillStyle='#ffffff';
+  ctx.font='900 32px system-ui,sans-serif'; ctx.textAlign='left'; ctx.textBaseline='top';
+  ctx.fillText(lbl,20,18);
+  ctx.font='900 72px system-ui,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(lbl,90,132);
+  const t=new THREE.CanvasTexture(cv);
+  texCache[k]=t;
+  return t;
+}
+
+function init3D(){
+  const canvas=document.getElementById('c3d');
+  scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x090817);
+  scene.fog=new THREE.FogExp2(0x090817,0.032);
+
+  camera=new THREE.PerspectiveCamera(45,window.innerWidth/window.innerHeight,0.1,80);
+  camera.position.copy(camTarget);
+
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+
+  scene.add(new THREE.AmbientLight(0xd8d4ff,0.75));
+  const dl=new THREE.DirectionalLight(0xffffff,1.25); dl.position.set(4,12,6); scene.add(dl);
+
+  // Round party table
+  const table=new THREE.Mesh(
+    new THREE.CylinderGeometry(5.2,5.4,0.4,48),
+    new THREE.MeshStandardMaterial({color:0x171535,roughness:.55,metalness:.2})
+  );
+  table.position.y=-0.2;
+  scene.add(table);
+
+  // Glowing active-color neon ring
+  ringMat=new THREE.MeshStandardMaterial({color:0x8b5cf6,emissive:0x8b5cf6,emissiveIntensity:.85,roughness:.25});
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(4.95,0.14,16,64),ringMat);
+  ring.rotation.x=Math.PI/2; ring.position.y=0.05;
+  scene.add(ring);
+
+  // Draw deck stack on the left of center
+  const deckMesh=new THREE.Mesh(
+    new THREE.BoxGeometry(1.05,0.42,1.48),
+    new THREE.MeshStandardMaterial({color:0x312e81,roughness:.4,metalness:.3})
+  );
+  deckMesh.position.set(-1.55,0.22,0);
+  scene.add(deckMesh);
+
+  pileGroup=new THREE.Group(); scene.add(pileGroup);
+  fxGroup=new THREE.Group(); scene.add(fxGroup);
+
+  window.addEventListener('resize',()=>{
+    camera.aspect=window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+  });
+  animate();
+}
+
+const SEAT_3D=[
+  [0,0.4,3.8],   // Player
+  [-4.2,0.4,0],  // Arda
+  [0,0.4,-3.8],  // Selin
+  [4.2,0.4,0]    // Mert
+];
+
+function throwCard3D(card, fromSeat){
+  // Keep max 16 meshes in discard pile
+  if(pileGroup.children.length>16) pileGroup.remove(pileGroup.children[0]);
+  const geo=new THREE.BoxGeometry(1.12,0.03,1.58);
+  const side=new THREE.MeshStandardMaterial({color:0xf1f5f9});
+  const top=new THREE.MeshStandardMaterial({map:getCardTex(card),roughness:.32});
+  const m=new THREE.Mesh(geo,[side,side,top,side,side,side]);
+  const sp=SEAT_3D[fromSeat]||[0,0.4,3.8];
+  m.position.set(sp[0],sp[1],sp[2]);
+  pileGroup.add(m);
+
+  const stackY=0.06 + pileGroup.children.length*0.025;
+  const toPos=new THREE.Vector3(0.45+(Math.random()-.5)*0.22, stackY, (Math.random()-.5)*0.22);
+  const toRotY=(Math.random()-.5)*0.65;
+  anims.push({m, from:m.position.clone(), to:toPos, rotY:toRotY, t:0});
+}
+
+function burstColor(hex){
+  const geo=new THREE.BoxGeometry(0.14,0.14,0.14);
+  for(let i=0;i<30;i++){
+    const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:hex}));
+    m.position.set(0.45,0.4,0);
+    fxGroup.add(m);
+    const a=Math.random()*Math.PI*2, sp=2+Math.random()*3.8;
+    particles.push({m,vx:Math.cos(a)*sp,vy:3+Math.random()*3.5,vz:Math.sin(a)*sp,life:1.1});
+  }
+}
+
+let lastT=performance.now();
+function animate(){
+  requestAnimationFrame(animate);
+  const now=performance.now();
+  const dt=Math.min(0.05,(now-lastT)/1000); lastT=now;
+
+  camera.position.lerp(camTarget,1-Math.exp(-5*dt));
+  curLook.lerp(lookTarget,1-Math.exp(-5*dt));
+  camera.lookAt(curLook);
+
+  if(ringMat){
+    ringMat.color.lerp(targetAuraColor, 1-Math.exp(-6*dt));
+    ringMat.emissive.lerp(targetAuraColor, 1-Math.exp(-6*dt));
+  }
+
+  for(let i=anims.length-1;i>=0;i--){
+    const a=anims[i];
+    a.t+=dt/0.34;
+    const u=Math.min(1,a.t), e=1-Math.pow(1-u,3);
+    a.m.position.lerpVectors(a.from,a.to,e);
+    a.m.position.y += Math.sin(u*Math.PI)*1.3;
+    a.m.rotation.y = a.rotY*e;
+    if(u>=1) anims.splice(i,1);
+  }
+  for(let i=particles.length-1;i>=0;i--){
+    const p=particles[i];
+    p.life-=dt; p.vy-=9*dt;
+    p.m.position.x+=p.vx*dt; p.m.position.y+=p.vy*dt; p.m.position.z+=p.vz*dt;
+    p.m.rotation.x+=4*dt; p.m.scale.setScalar(Math.max(0.01,p.life));
+    if(p.life<=0){ fxGroup.remove(p.m); particles.splice(i,1); }
+  }
+  renderer.render(scene,camera);
+}
+
+/* ===== GAME ENGINE ===== */
+let st={
+  deck:[], discard:[], hands:[[],[],[],[]],
+  names:['Sen','Arda','Selin','Mert'],
+  turn:0, dir:1, activeColor:'r', topCard:null,
+  running:false, pendingWildIdx:-1, bonusScore:0, lastShouted:false
+};
+
+let banT=null;
+function banner(msg,ms=1600){
+  const el=document.getElementById('banner');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(banT); banT=setTimeout(()=>el.classList.remove('show'),ms);
+}
+
+function drawOne(){
+  if(st.deck.length===0){
+    const keep=st.discard.pop();
+    st.deck=st.discard.sort(()=>Math.random()-.5);
+    st.discard=[keep];
+    if(st.deck.length===0) st.deck=makeDeck();
+  }
+  return st.deck.pop();
+}
+
+function canPlay(card){
+  if(card.c==='w') return true;
+  if(card.c===st.activeColor) return true;
+  if(st.topCard && card.v===st.topCard.v) return true;
+  return false;
+}
+
+function startGame(){
+  st.deck=makeDeck();
+  st.discard=[];
+  st.hands=[[],[],[],[]];
+  st.turn=0; st.dir=1; st.running=true; st.bonusScore=0; st.lastShouted=false;
+  while(pileGroup.children.length) pileGroup.remove(pileGroup.children[0]);
+
+  for(let r=0;r<7;r++) for(let p=0;p<4;p++) st.hands[p].push(drawOne());
+
+  // First discard must be a number card
+  let first=drawOne();
+  while(first.c==='w' || VAL_SYM[first.v]){ st.deck.unshift(first); first=drawOne(); }
+  st.discard.push(first);
+  st.topCard=first;
+  st.activeColor=first.c;
+  targetAuraColor.setHex(COL_INFO[first.c].hex);
+  throwCard3D(first, 0);
+
+  document.getElementById('startModal').classList.add('hide');
+  document.getElementById('endModal').classList.add('hide');
+  banner('🎨 Oyun Başladı! Sıra Sende!',1500);
+  renderUI();
+}
+
+function playCard(pid, cardIdx, chosenCol){
+  if(!st.running) return;
+  const hand=st.hands[pid];
+  const card=hand.splice(cardIdx,1)[0];
+  st.discard.push(card);
+  st.topCard=card;
+  const newCol = card.c==='w' ? (chosenCol||'r') : card.c;
+  st.activeColor=newCol;
+  targetAuraColor.setHex(COL_INFO[newCol].hex);
+  throwCard3D(card, pid);
+
+  if(VAL_SYM[card.v]){ sfxSpecial(); burstColor(COL_INFO[newCol].hex); }
+  else sfxPlay();
+
+  // Check win
+  if(hand.length===0){
+    endGame(pid); return;
+  }
+
+  let step=1;
+  if(card.v==='rev'){
+    st.dir*=-1;
+    banner(`🔄 ${st.names[pid]} yönü değiştirdi!`);
+  } else if(card.v==='skip'){
+    const skipped=(pid+st.dir+4)%4;
+    banner(`⊘ ${st.names[skipped]} sırasını kaybetti!`);
+    step=2;
+  } else if(card.v==='p2'){
+    const victim=(pid+st.dir+4)%4;
+    st.hands[victim].push(drawOne(),drawOne());
+    banner(`⚡ ${st.names[victim]} +2 kart çekti!`);
+    step=2;
+  } else if(card.v==='p4'){
+    const victim=(pid+st.dir+4)%4;
+    for(let i=0;i<4;i++) st.hands[victim].push(drawOne());
+    banner(`🔥 ${st.names[victim]} +4 kart çekti • Renk: ${COL_INFO[newCol].name}!`);
+    step=2;
+  } else if(card.v==='wild'){
+    banner(`🌈 ${st.names[pid]} rengi ${COL_INFO[newCol].name} yaptı!`);
+  }
+
+  st.turn=(pid + st.dir*step + 8)%4;
+  renderUI();
+  if(st.turn!==0) setTimeout(()=>botTurn(st.turn), 820);
+}
+
+function botTurn(pid){
+  if(!st.running || st.turn!==pid) return;
+  const hand=st.hands[pid];
+  const playable=[];
+  hand.forEach((c,i)=>{ if(canPlay(c)) playable.push({c,i}); });
+
+  if(playable.length>0){
+    // Prefer non-wild first, then action cards
+    playable.sort((a,b)=>(a.c.c==='w'?1:0)-(b.c.c==='w'?1:0));
+    const pick=playable[0];
+    let chosenCol='r';
+    if(pick.c.c==='w'){
+      const cnt={r:0,b:0,g:0,y:0};
+      hand.forEach(x=>{ if(x.c!=='w') cnt[x.c]++; });
+      chosenCol=COLS.sort((a,b)=>cnt[b]-cnt[a])[0];
+    }
+    playCard(pid, pick.i, chosenCol);
+  } else {
+    hand.push(drawOne());
+    sfxDraw();
+    banner(`${st.names[pid]} kart çekti`,1000);
+    st.turn=(pid+st.dir+4)%4;
+    renderUI();
+    if(st.turn!==0) setTimeout(()=>botTurn(st.turn), 760);
+  }
+}
+
+function endGame(winnerId){
+  st.running=false;
+  const won=(winnerId===0);
+  const remainOthers=st.hands.slice(1).reduce((s,h)=>s+h.length,0);
+  const score = won ? (250 + remainOthers*20 + st.bonusScore) : Math.max(40, 120 - st.hands[0].length*10 + st.bonusScore);
+
+  document.getElementById('endIco').textContent = won ? '🏆' : '🎨';
+  document.getElementById('endTitle').textContent = won ? 'Masa Şampiyonu Oldun!' : `${st.names[winnerId]} Kazandı!`;
+  document.getElementById('endDesc').textContent = won
+    ? `Harika hamleler! Toplam ${score} puan kazandın.`
+    : `Elinde ${st.hands[0].length} kart kaldı. Bir sonraki elde rövanşı al!`;
+  document.getElementById('endModal').classList.remove('hide');
+
+  if(won){ sfxWin(); burstColor(0xfbbf24); }
+  try{
+    window.parent.postMessage({
+      type:'bv_finish',
+      game:'renkpatlama',
+      title:'3D Renk Patlaması',
+      score,
+      win:won
+    },'*');
+  }catch(e){}
+}
+
+/* ===== UI RENDER ===== */
+function renderUI(){
+  const ci=COL_INFO[st.activeColor];
+  document.getElementById('colDot').style.background=ci.css;
+  document.getElementById('colTxt').textContent=ci.name;
+  document.getElementById('dirBadge').textContent = st.dir===1 ? '↻ Saat Yönü' : '↺ Ters Yön';
+  document.getElementById('myCount').textContent=st.hands[0].length;
+
+  for(let p=1;p<=3;p++){
+    const s=document.getElementById('seat'+p);
+    s.classList.toggle('active', st.running && st.turn===p);
+    document.getElementById('sc'+p).textContent=st.hands[p].length+' kart';
+  }
+
+  const myTurn=st.running && st.turn===0;
+  document.getElementById('btnDraw').disabled=!myTurn;
+
+  const btnLast=document.getElementById('btnLast');
+  btnLast.style.display = (st.running && st.hands[0].length<=2 && !st.lastShouted) ? 'inline-flex' : 'none';
+
+  const mh=document.getElementById('myHand');
+  mh.innerHTML='';
+  st.hands[0].forEach((c,i)=>{
+    const ok=myTurn && canPlay(c);
+    const lbl=VAL_SYM[c.v]||c.v;
+    const el=document.createElement('div');
+    el.className=`pcard ${c.c} ${ok?'playable':(myTurn?'dim':'')}`;
+    el.innerHTML=`<span class="tl">${lbl}</span><span class="mid">${lbl}</span><span class="br">${lbl}</span>`;
+    if(ok){
+      el.onclick=()=>{
+        if(c.c==='w'){
+          st.pendingWildIdx=i;
+          document.getElementById('colorModal').classList.remove('hide');
+        } else {
+          playCard(0, i, c.c);
+        }
+      };
+    }
+    mh.appendChild(el);
+  });
+}
+
+document.querySelectorAll('#colorModal .cbtn').forEach(b=>{
+  b.onclick=()=>{
+    const col=b.dataset.col;
+    document.getElementById('colorModal').classList.add('hide');
+    if(st.pendingWildIdx>=0){
+      const idx=st.pendingWildIdx; st.pendingWildIdx=-1;
+      playCard(0, idx, col);
+    }
+  };
+});
+
+document.getElementById('btnDraw').onclick=()=>{
+  if(!st.running || st.turn!==0) return;
+  st.hands[0].push(drawOne());
+  sfxDraw();
+  st.turn=(0+st.dir+4)%4;
+  renderUI();
+  setTimeout(()=>botTurn(st.turn), 760);
+};
+document.getElementById('btnLast').onclick=()=>{
+  st.lastShouted=true; st.bonusScore+=50;
+  sfxSpecial(); burstColor(0xf43f5e);
+  banner('🔥 SON KART! (+50 Bonus Puan)',1600);
+  renderUI();
+};
+document.getElementById('btnStart').onclick=()=>{ ensureAudio(); startGame(); };
+document.getElementById('btnAgain').onclick=()=>{ ensureAudio(); startGame(); };
+document.getElementById('btnCam').onclick=()=>{
+  camIdx=(camIdx+1)%CAMS.length;
+  camTarget.set(...CAMS[camIdx].pos);
+  lookTarget.set(...CAMS[camIdx].look);
+};
+document.getElementById('btnSfx').onclick=()=>{
+  sfxOn=!sfxOn;
+  document.getElementById('btnSfx').textContent=sfxOn?'🔊':'🔇';
+};
+
+init3D();
+})();
+</script>
+</body>
+</html>

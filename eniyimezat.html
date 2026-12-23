@@ -982,7 +982,7 @@ function render(st) {
       rb.appendChild(buildBoardCard(p, st.slots, extra, idx === 0 ? "lead" : ""));
     });
     $("#btnAgain").classList.toggle("hide", !(soloMode || Net.isHost()));
-    if (!confettiDone) { confettiDone = true; launchConfetti(); }
+    if (!confettiDone) { confettiDone = true; launchConfetti(); try{window.parent.postMessage({type:"bv_finish",game:"eniyimezat",title:"Büyük Draft Mezatı",score:180,win:true},"*");}catch(_){} }
   }
 }
 

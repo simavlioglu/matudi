@@ -426,6 +426,25 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
     if(ms > 0) toastTimer = setTimeout(() => toastEl.classList.add('hide'), ms);
   }
 
+  // --- Babavance Cosmetics (bv_cosmetics) ---
+  let bvCos = {};
+  try{ bvCos = JSON.parse(localStorage.getItem('bv_cosmetics') || '{}') || {}; }catch(e){}
+  const TABLE_THEMES = {
+    emerald:  { felt:0x0f766e, cushion:0x115e59, line:0x5eead4, wood:0x5c2d16, bg:0x0b1222, rim:0x38bdf8 },
+    cyber:    { felt:0x1e1b4b, cushion:0x312e81, line:0x38bdf8, wood:0x0f172a, bg:0x070a18, rim:0x06b6d4 },
+    royal:    { felt:0x7f1d1d, cushion:0x5c1414, line:0xfde68a, wood:0x451a03, bg:0x16090e, rim:0xf59e0b },
+    midnight: { felt:0x0f172a, cushion:0x1e293b, line:0x818cf8, wood:0x1e1b4b, bg:0x050814, rim:0xa78bfa }
+  };
+  const TRAIL_THEMES = {
+    default: { tip:0x38bdf8, butt:0x1e293b, aim:0xffffff, target:0xfbbf24, ghost:0xffffff },
+    gold:    { tip:0xfbbf24, butt:0x78350f, aim:0xfde68a, target:0xf59e0b, ghost:0xfbbf24 },
+    plasma:  { tip:0xc084fc, butt:0x3b0764, aim:0xe879f9, target:0x38bdf8, ghost:0xc084fc },
+    emerald: { tip:0x34d399, butt:0x064e3b, aim:0x6ee7b7, target:0x10b981, ghost:0x34d399 },
+    crimson: { tip:0xfb7185, butt:0x4c0519, aim:0xfda4af, target:0xf43f5e, ghost:0xfb7185 }
+  };
+  const activeTable = TABLE_THEMES[bvCos.table] || TABLE_THEMES.emerald;
+  const activeTrail = TRAIL_THEMES[bvCos.trail] || TRAIL_THEMES.default;
+
   // --- Three.js Setup ---
   let scene, camera, renderer, cueMesh, aimLine, ghostRing, targetLine, tableGroup;
   const raycaster = new THREE.Raycaster();
@@ -462,16 +481,20 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
     }
     const tex = new THREE.CanvasTexture(c);
     tex.anisotropy = 4;
+    tex.encoding = THREE.sRGBEncoding;
     return tex;
   }
 
   function init3D(){
     scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0b1222);
+    scene.background = new THREE.Color(activeTable.bg);
 
     camera = new THREE.PerspectiveCamera(42, 1, 0.1, 120);
     renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -487,23 +510,23 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
     dir.shadow.camera.top = 10; dir.shadow.camera.bottom = -10;
     scene.add(dir);
 
-    const rim = new THREE.PointLight(0x38bdf8, 0.35, 35);
+    const rim = new THREE.PointLight(activeTable.rim, 0.42, 35);
     rim.position.set(-10, 10, -8);
     scene.add(rim);
 
     tableGroup = new THREE.Group();
     scene.add(tableGroup);
 
-    // Tournament Blue-Teal Felt (iconic mobile 8 Top Bilardo look!)
+    // Tournament Felt (live bv_cosmetics table theme)
     const feltGeo = new THREE.BoxGeometry(TW + 0.6, 0.4, TH + 0.6);
-    const feltMat = new THREE.MeshStandardMaterial({color:0x0f766e, roughness:0.82, metalness:0.05});
+    const feltMat = new THREE.MeshStandardMaterial({color:activeTable.felt, roughness:0.82, metalness:0.05});
     const felt = new THREE.Mesh(feltGeo, feltMat);
     felt.position.y = -0.2;
     felt.receiveShadow = true;
     tableGroup.add(felt);
 
     // Baulk line & Center spot
-    const lineMat = new THREE.MeshBasicMaterial({color:0x5eead4, transparent:true, opacity:0.28});
+    const lineMat = new THREE.MeshBasicMaterial({color:activeTable.line, transparent:true, opacity:0.3});
     const baulk = new THREE.Mesh(new THREE.PlaneGeometry(0.05, TH - 0.4), lineMat);
     baulk.rotation.x = -Math.PI/2;
     baulk.position.set(-HALF_W * 0.5, 0.01, 0);
@@ -515,8 +538,8 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
     tableGroup.add(spot);
 
     // Cushion Inner Bumpers
-    const cushMat = new THREE.MeshStandardMaterial({color:0x115e59, roughness:0.75});
-    const woodMat = new THREE.MeshStandardMaterial({color:0x5c2d16, roughness:0.42, metalness:0.12});
+    const cushMat = new THREE.MeshStandardMaterial({color:activeTable.cushion, roughness:0.75});
+    const woodMat = new THREE.MeshStandardMaterial({color:activeTable.wood, roughness:0.42, metalness:0.12});
     const railH = 0.68, railW = 1.05;
 
     // Top & Bottom wood rails (split around middle pocket)
@@ -583,7 +606,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
 
     const butt = new THREE.Mesh(
       new THREE.CylinderGeometry(0.14, 0.17, 4.0, 14),
-      new THREE.MeshStandardMaterial({color:0x1e293b, roughness:0.3, metalness:0.2})
+      new THREE.MeshStandardMaterial({color:activeTrail.butt, roughness:0.3, metalness:0.25})
     );
     butt.rotation.z = Math.PI/2;
     butt.position.x = -11.5;
@@ -591,7 +614,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
 
     const tip = new THREE.Mesh(
       new THREE.CylinderGeometry(0.075, 0.075, 0.18, 12),
-      new THREE.MeshBasicMaterial({color:0x38bdf8})
+      new THREE.MeshBasicMaterial({color:activeTrail.tip})
     );
     tip.rotation.z = Math.PI/2;
     tip.position.x = -0.45;
@@ -600,23 +623,25 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
     cueMesh = cueGroup;
     scene.add(cueMesh);
 
-    // Dotted Aim Line
-    const aimGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(1,0,0)]);
-    const aimMat = new THREE.LineDashedMaterial({color:0xffffff, dashSize:0.32, gapSize:0.2, transparent:true, opacity:0.9});
+    // Dotted Aim Line (pre-allocated BufferAttribute, zero per-frame GPU churn)
+    const aimGeo = new THREE.BufferGeometry();
+    aimGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+    const aimMat = new THREE.LineDashedMaterial({color:activeTrail.aim, dashSize:0.32, gapSize:0.2, transparent:true, opacity:0.9});
     aimLine = new THREE.Line(aimGeo, aimMat);
     scene.add(aimLine);
 
     // Ghost Ball Ring
     const gGeo = new THREE.RingGeometry(R * 0.85, R * 1.05, 28);
-    const gMat = new THREE.MeshBasicMaterial({color:0xffffff, side:THREE.DoubleSide, transparent:true, opacity:0.85});
+    const gMat = new THREE.MeshBasicMaterial({color:activeTrail.ghost, side:THREE.DoubleSide, transparent:true, opacity:0.85});
     ghostRing = new THREE.Mesh(gGeo, gMat);
     ghostRing.rotation.x = -Math.PI/2;
     ghostRing.position.y = 0.04;
     scene.add(ghostRing);
 
-    // Target Ball Deflection Line
-    const tGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(1,0,0)]);
-    const tMat = new THREE.LineBasicMaterial({color:0xfbbf24, transparent:true, opacity:0.95});
+    // Target Ball Deflection Line (pre-allocated BufferAttribute)
+    const tGeo = new THREE.BufferGeometry();
+    tGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+    const tMat = new THREE.LineBasicMaterial({color:activeTrail.target, transparent:true, opacity:0.95});
     targetLine = new THREE.Line(tGeo, tMat);
     scene.add(targetLine);
 
@@ -768,10 +793,10 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
     const gz = cue.z + dirZ * bestT;
     ghostRing.position.set(gx, 0.05, gz);
 
-    aimLine.geometry.setFromPoints([
-      new THREE.Vector3(cue.x, R*0.4, cue.z),
-      new THREE.Vector3(gx, R*0.4, gz)
-    ]);
+    const aimPos = aimLine.geometry.attributes.position;
+    aimPos.setXYZ(0, cue.x, R*0.4, cue.z);
+    aimPos.setXYZ(1, gx, R*0.4, gz);
+    aimPos.needsUpdate = true;
     aimLine.computeLineDistances();
 
     if(hitBall){
@@ -780,19 +805,19 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
       const len = Math.hypot(nx, nz) || 1;
       const ux = nx / len, uz = nz / len;
       targetLine.visible = true;
-      targetLine.geometry.setFromPoints([
-        new THREE.Vector3(hitBall.x, R*0.4, hitBall.z),
-        new THREE.Vector3(hitBall.x + ux * 3.8, R*0.4, hitBall.z + uz * 3.8)
-      ]);
+      const tPos = targetLine.geometry.attributes.position;
+      tPos.setXYZ(0, hitBall.x, R*0.4, hitBall.z);
+      tPos.setXYZ(1, hitBall.x + ux * 3.8, R*0.4, hitBall.z + uz * 3.8);
+      tPos.needsUpdate = true;
       // Color ghost ring red if wrong ball group
       const myGrp = groups[turn];
       const wrong = myGrp && (
         (myGrp === 'solid' && hitBall.num >= 9) ||
         (myGrp === 'stripe' && hitBall.num >= 1 && hitBall.num <= 7)
       );
-      ghostRing.material.color.setHex(wrong ? 0xef4444 : 0xffffff);
+      ghostRing.material.color.setHex(wrong ? 0xef4444 : activeTrail.ghost);
     } else {
-      ghostRing.material.color.setHex(0xffffff);
+      ghostRing.material.color.setHex(activeTrail.ghost);
     }
   }
 
@@ -854,10 +879,10 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
           continue;
         }
 
-        // Cushion bounces (skip near pocket mouths)
-        const nearMidPocket = Math.abs(b.x) < POCKET_R * 1.15;
-        const nearCornerX = Math.abs(Math.abs(b.x) - HALF_W) < POCKET_R * 1.1;
-        const nearCornerZ = Math.abs(Math.abs(b.z) - HALF_H) < POCKET_R * 1.1;
+        // Cushion bounces (skip only inside actual pocket mouths)
+        const nearMidPocket = Math.abs(b.x) < POCKET_R * 0.72;
+        const nearCornerX = Math.abs(Math.abs(b.x) - HALF_W) < POCKET_R * 0.72;
+        const nearCornerZ = Math.abs(Math.abs(b.z) - HALF_H) < POCKET_R * 0.72;
 
         if(b.x < minX && !nearCornerZ){
           b.x = minX; b.vx = -b.vx * 0.82;
@@ -877,6 +902,11 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
           if(b.num === 0 && b.spinX) { b.vx += b.spinX * 0.08; b.spinX *= 0.4; }
           sfx('rail', Math.hypot(b.vx, b.vz));
         }
+        // Hard safety clamp so no ball can ever escape table bounds
+        if(b.x < -HALF_W){ b.x = minX; b.vx = Math.abs(b.vx) * 0.7; }
+        else if(b.x > HALF_W){ b.x = maxX; b.vx = -Math.abs(b.vx) * 0.7; }
+        if(b.z < -HALF_H){ b.z = minZ; b.vz = Math.abs(b.vz) * 0.7; }
+        else if(b.z > HALF_H){ b.z = maxZ; b.vz = -Math.abs(b.vz) * 0.7; }
       }
 
       // Ball-to-Ball Collisions
@@ -1026,10 +1056,11 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
     cue.active = true;
     cue.vx = 0; cue.vz = 0;
     cue.x = -HALF_W * 0.52; cue.z = 0;
-    // avoid overlap
-    while(balls.some(b => b.num !== 0 && b.active && Math.hypot(b.x - cue.x, b.z - cue.z) < R * 2.2)){
+    // avoid overlap (guarded against infinite loop)
+    let tries = 0;
+    while(balls.some(b => b.num !== 0 && b.active && Math.hypot(b.x - cue.x, b.z - cue.z) < R * 2.2) && tries++ < 80){
       cue.z += 0.8;
-      if(cue.z > HALF_H - 1) cue.z = -HALF_H + 1;
+      if(cue.z > HALF_H - 1){ cue.z = -HALF_H + 1; cue.x = Math.min(HALF_W - 1, cue.x + 0.8); }
     }
     cue.mesh.position.set(cue.x, R, cue.z);
     cue.mesh.visible = true;
@@ -1171,6 +1202,9 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
       }
     }
   });
+  canvas.addEventListener('pointercancel', e => {
+    if(e.pointerId === aimingPointer) aimingPointer = null;
+  });
 
   function placeCueAt(x, z){
     const cue = getCue();
@@ -1219,6 +1253,11 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
       updatePowerUI(0);
       showToast('Vuruş iptal edildi', 1200);
     }
+  });
+  powerDock.addEventListener('pointercancel', e => {
+    if(e.pointerId !== powerPtr) return;
+    powerPtr = null;
+    updatePowerUI(0);
   });
 
   // --- Fine Aim Buttons ---

@@ -14,9 +14,9 @@ window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.
   --ink:#f8fafc; --muted:#94a3b8;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:#040c09;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
-#canvasWrap{position:fixed;inset:0;z-index:1}
-canvas{display:block;width:100%;height:100%}
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:#040c09;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);touch-action:none}
+#canvasWrap{position:fixed;inset:0;z-index:1;touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
 
 /* Floating Top HUD */
 .hud-top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:linear-gradient(180deg,rgba(4,12,9,.88) 0%,rgba(4,12,9,0) 100%);pointer-events:none}
@@ -242,6 +242,21 @@ const chipMeshes = [];
 const anims = [];
 const cardTexCache = {};
 let backTex = null;
+function clearCards3D(){
+  // Kart geometri/malzeme/dokuları paylaşımlı ve kalıcı (en çok 52 yüz); burada dispose edilmez
+  cardMeshes.forEach(m => scene.remove(m));
+  for(let i = anims.length - 1; i >= 0; i--){
+    if(cardMeshes.includes(anims[i].mesh)) anims.splice(i, 1);
+  }
+  cardMeshes.length = 0;
+}
+function clearChips3D(){
+  chipMeshes.forEach(m => scene.remove(m));
+  for(let i = anims.length - 1; i >= 0; i--){
+    if(chipMeshes.includes(anims[i].mesh)) anims.splice(i, 1);
+  }
+  chipMeshes.length = 0;
+}
 
 // --- Masa yerleşim sabitleri (dünya koordinatı). Kartlar, jetonlar ve kadife üzerindeki
 // çizimler HEP bu değerlerden hesaplanır; sabit sayı tekrarı yok.
@@ -323,6 +338,7 @@ function makeFeltTexture(){
   });
   const tex = new THREE.CanvasTexture(c);
   tex.anisotropy = 4;
+  tex.encoding = THREE.sRGBEncoding;
   return tex;
 }
 
@@ -345,6 +361,7 @@ function makeCardBackTex(){
   x.fillStyle = '#fde047'; x.font = '900 42px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText('B', 128, 182);
   backTex = new THREE.CanvasTexture(c);
+  backTex.encoding = THREE.sRGBEncoding;
   return backTex;
 }
 
@@ -373,6 +390,7 @@ function makeCardFaceTex(rank, suit){
   }
   const tex = new THREE.CanvasTexture(c);
   tex.anisotropy = 4;
+  tex.encoding = THREE.sRGBEncoding;
   cardTexCache[key] = tex;
   return tex;
 }
@@ -389,20 +407,23 @@ function init3D(){
   renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   document.getElementById('canvasWrap').appendChild(renderer.domElement);
 
-  // Casino Spotlight + Warm Ambience
-  scene.add(new THREE.AmbientLight(0xd9f99d, 0.45));
-  const spot = new THREE.SpotLight(0xfffbeb, 1.35, 30, Math.PI/3, 0.45, 1);
+  // Table Spotlight + Warm Ambience
+  scene.add(new THREE.AmbientLight(0xf1f5e8, 0.62));
+  const spot = new THREE.SpotLight(0xfffbeb, 1.55, 32, Math.PI/2.8, 0.45, 1);
   spot.position.set(0, 11, 2.5);
   spot.castShadow = true;
   spot.shadow.mapSize.set(1024, 1024);
   scene.add(spot);
-  const rim = new THREE.PointLight(0x38bdf8, 0.45, 18);
+  const rim = new THREE.PointLight(0x38bdf8, 0.55, 20);
   rim.position.set(-5, 4, -4); scene.add(rim);
-  const warm = new THREE.PointLight(0xfbbf24, 0.5, 18);
+  const warm = new THREE.PointLight(0xfbbf24, 0.65, 20);
   warm.position.set(5, 4, -3); scene.add(warm);
 
   // Table Felt Surface
@@ -455,6 +476,118 @@ function init3D(){
   activeRing.rotation.x = -Math.PI/2; activeRing.position.set(0, 0.006, PLAYER_Z); activeRing.visible = false;
   scene.add(activeRing);
 
+  // === CUTE SMART 3D HUMAN DEALER MASCOT ===
+  const dRoot = new THREE.Group();
+  dRoot.position.set(0, 0.05, -4.35);
+  const skinMat = new THREE.MeshStandardMaterial({color:0xfcd5b5, roughness:0.65});
+  const vestMat = new THREE.MeshStandardMaterial({color:0x1e293b, roughness:0.55, metalness:0.1});
+  const shirtMat = new THREE.MeshStandardMaterial({color:0xf8fafc, roughness:0.6});
+  const bowMat = new THREE.MeshStandardMaterial({color:0xdc2626, roughness:0.35});
+  const hairMat = new THREE.MeshStandardMaterial({color:0x3f2314, roughness:0.7});
+  const glassMat = new THREE.MeshStandardMaterial({color:0x0f172a, roughness:0.25, metalness:0.85});
+  const eyeWMat = new THREE.MeshBasicMaterial({color:0xffffff});
+  const eyeBMat = new THREE.MeshBasicMaterial({color:0x0f172a});
+  const blushMat = new THREE.MeshBasicMaterial({color:0xfca5a5, transparent:true, opacity:0.6});
+
+  const dTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 1.45, 20), vestMat);
+  dTorso.position.y = 0.72; dTorso.castShadow = true; dRoot.add(dTorso);
+  const dShirt = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.9, 0.56), shirtMat);
+  dShirt.position.set(0, 0.95, 0.25); dRoot.add(dShirt);
+  // Cute bow-tie
+  const bowL = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.24, 4), bowMat);
+  bowL.rotation.z = -Math.PI/2; bowL.position.set(-0.14, 1.32, 0.55);
+  const bowR = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.24, 4), bowMat);
+  bowR.rotation.z = Math.PI/2; bowR.position.set(0.14, 1.32, 0.55);
+  const bowC = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), bowMat);
+  bowC.position.set(0, 1.32, 0.56);
+  dRoot.add(bowL, bowR, bowC);
+
+  const dHeadGrp = new THREE.Group();
+  dHeadGrp.position.set(0, 1.92, 0);
+  const dHead = new THREE.Mesh(new THREE.SphereGeometry(0.54, 24, 20), skinMat);
+  dHead.castShadow = true; dHeadGrp.add(dHead);
+  const dHair = new THREE.Mesh(new THREE.SphereGeometry(0.56, 20, 14, 0, Math.PI*2, 0, Math.PI*0.58), hairMat);
+  dHair.position.y = 0.06; dHeadGrp.add(dHair);
+  // Cute visor cap rim
+  const dCapRim = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.07, 20, 1, false, -0.9, 1.8), new THREE.MeshStandardMaterial({color:0x059669, roughness:0.3, transparent:true, opacity:0.85}));
+  dCapRim.position.set(0, 0.28, 0.12); dCapRim.rotation.x = 0.2; dHeadGrp.add(dCapRim);
+  // Smart round glasses + blinking cute eyes
+  const dEyeL = new THREE.Group(); dEyeL.position.set(-0.19, 0.02, 0.48);
+  const dEyeR = new THREE.Group(); dEyeR.position.set(0.19, 0.02, 0.48);
+  [dEyeL, dEyeR].forEach(eg => {
+    eg.add(new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), eyeWMat));
+    const pup = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 10), eyeBMat);
+    pup.position.z = 0.07; eg.add(pup);
+    const gl = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.022, 8, 20), glassMat);
+    gl.position.z = 0.06; eg.add(gl);
+    dHeadGrp.add(eg);
+  });
+  const glBridge = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.025, 0.025), glassMat);
+  glBridge.position.set(0, 0.02, 0.54); dHeadGrp.add(glBridge);
+  [-0.31, 0.31].forEach(bx => {
+    const bl = new THREE.Mesh(new THREE.CircleGeometry(0.09, 12), blushMat);
+    bl.position.set(bx, -0.1, 0.46); bl.lookAt(bx*2, -0.1, 2); dHeadGrp.add(bl);
+  });
+  // Smile
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.02, 6, 12, Math.PI), new THREE.MeshBasicMaterial({color:0x7c2d12}));
+  smile.position.set(0, -0.12, 0.49); smile.rotation.z = Math.PI; dHeadGrp.add(smile);
+  dRoot.add(dHeadGrp);
+
+  // Cute waving arms
+  const dArmL = new THREE.Group(); dArmL.position.set(-0.74, 1.28, 0.08);
+  const dArmR = new THREE.Group(); dArmR.position.set(0.74, 1.28, 0.08);
+  [dArmL, dArmR].forEach(arm => {
+    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.72, 12), shirtMat);
+    sleeve.position.y = -0.34; arm.add(sleeve);
+    const hand = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), skinMat);
+    hand.position.y = -0.72; arm.add(hand);
+    dRoot.add(arm);
+  });
+  scene.add(dRoot);
+  window._bjDealer = { root: dRoot, head: dHeadGrp, eyeL: dEyeL, eyeR: dEyeR, armL: dArmL, armR: dArmR };
+
+  // === CUTE 3D LUCKY CAT MASCOT ===
+  const cRoot = new THREE.Group();
+  cRoot.position.set(-3.45, 0.08, -1.6);
+  cRoot.rotation.y = 0.55;
+  const catFur = new THREE.MeshStandardMaterial({color:0xfefce8, roughness:0.55});
+  const catPink = new THREE.MeshStandardMaterial({color:0xfb7185, roughness:0.45});
+  const catGold = new THREE.MeshStandardMaterial({color:0xfbbf24, roughness:0.25, metalness:0.75});
+  const cBody = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 16), catFur);
+  cBody.scale.set(1, 1.12, 0.92); cBody.position.y = 0.45; cBody.castShadow = true; cRoot.add(cBody);
+  const cHead = new THREE.Mesh(new THREE.SphereGeometry(0.39, 20, 16), catFur);
+  cHead.position.y = 1.08; cHead.castShadow = true; cRoot.add(cHead);
+  [-0.24, 0.24].forEach(ex => {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.28, 4), catFur);
+    ear.position.set(ex, 1.44, 0); ear.rotation.z = ex < 0 ? 0.26 : -0.26; cRoot.add(ear);
+    const ein = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.16, 4), catPink);
+    ein.position.set(ex, 1.42, 0.05); ein.rotation.z = ex < 0 ? 0.26 : -0.26; cRoot.add(ein);
+  });
+  [-0.14, 0.14].forEach(ex => {
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), eyeBMat);
+    e.position.set(ex, 1.1, 0.34); cRoot.add(e);
+    const shine = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), eyeWMat);
+    shine.position.set(ex+0.02, 1.125, 0.4); cRoot.add(shine);
+  });
+  const cNose = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), catPink);
+  cNose.position.set(0, 1.0, 0.37); cRoot.add(cNose);
+  // Gold collar bell
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.045, 8, 20), bowMat);
+  collar.rotation.x = Math.PI/2; collar.position.y = 0.8; cRoot.add(collar);
+  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), catGold);
+  bell.position.set(0, 0.72, 0.33); cRoot.add(bell);
+  // Waving paw & tail
+  const cPaw = new THREE.Group(); cPaw.position.set(0.36, 0.72, 0.18);
+  const pMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.1, 0.42, 12), catFur);
+  pMesh.position.y = 0.22; cPaw.add(pMesh); cRoot.add(cPaw);
+  const cTail = new THREE.Group(); cTail.position.set(0, 0.22, -0.38);
+  const tMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.56, 10), catFur);
+  tMesh.position.y = 0.25; tMesh.rotation.x = -0.35; cTail.add(tMesh); cRoot.add(cTail);
+  scene.add(cRoot);
+  window._bjCat = { root: cRoot, paw: cPaw, tail: cTail };
+  window._bjMood = 'idle';
+  window._bjMoodTimer = 0;
+
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
@@ -475,6 +608,51 @@ function init3D(){
     camera.lookAt(curLook);
     if(activeRing.visible){ activeRing.material.opacity = 0.45 + Math.sin(now/220)*0.3; }
     positionBadges();
+
+    // Animate Cute Dealer & Lucky Cat Mascots!
+    const tSec = now * 0.001;
+    if(window._bjMoodTimer > 0){
+      window._bjMoodTimer -= dt;
+      if(window._bjMoodTimer <= 0) window._bjMood = 'idle';
+    }
+    const mood = window._bjMood || 'idle';
+    if(window._bjDealer){
+      const D = window._bjDealer;
+      const blink = (Math.sin(tSec * 1.45) > 0.985) ? 0.12 : 1.0;
+      D.eyeL.scale.y = blink; D.eyeR.scale.y = blink;
+      if(mood === 'win'){
+        D.root.position.y = 0.05 + Math.abs(Math.sin(tSec * 9.5)) * 0.28;
+        D.head.rotation.y = Math.sin(tSec * 6) * 0.2;
+        D.head.rotation.x = -0.1;
+        D.armL.rotation.x = -2.4 + Math.sin(tSec * 10) * 0.35;
+        D.armR.rotation.x = -2.4 - Math.sin(tSec * 10) * 0.35;
+      } else if(mood === 'deal'){
+        D.root.position.y = 0.05;
+        D.head.rotation.x = 0.16 + Math.sin(tSec * 8) * 0.08;
+        D.head.rotation.y = Math.sin(tSec * 4) * 0.14;
+        D.armL.rotation.x = -0.7 + Math.sin(tSec * 10) * 0.2;
+        D.armR.rotation.x = -1.1 + Math.cos(tSec * 10) * 0.3;
+      } else if(mood === 'lose'){
+        D.root.position.y = 0.05;
+        D.head.rotation.y = Math.sin(tSec * 6) * 0.22;
+        D.head.rotation.x = 0.12;
+        D.armL.rotation.x = -0.35;
+        D.armR.rotation.x = -0.35;
+      } else {
+        D.root.position.y = 0.05 + Math.sin(tSec * 2.1) * 0.03;
+        D.head.rotation.y = Math.sin(tSec * 0.8) * 0.16;
+        D.head.rotation.x = Math.sin(tSec * 1.3) * 0.05;
+        D.armL.rotation.x = -0.45 + Math.sin(tSec * 2) * 0.08;
+        D.armR.rotation.x = -0.45 - Math.sin(tSec * 2) * 0.08;
+      }
+    }
+    if(window._bjCat){
+      const C = window._bjCat;
+      const wSpd = mood === 'win' ? 11 : 3.2;
+      C.paw.rotation.x = -0.3 + Math.sin(tSec * wSpd) * (mood === 'win' ? 0.55 : 0.35);
+      C.tail.rotation.z = Math.sin(tSec * (mood === 'win' ? 9 : 2.8)) * 0.38;
+      C.root.position.y = mood === 'win' ? 0.08 + Math.abs(Math.sin(tSec * 8)) * 0.22 : 0.08;
+    }
 
     for(let i=anims.length-1; i>=0; i--){
       const a = anims[i];
@@ -574,7 +752,7 @@ function animateCardTo(mesh, toVec, rotY=0, faceDown=false, dur=0.42){
   mesh.userData.faceDown = faceDown;
   anims.push({
     kind:'move', mesh, from:mesh.position.clone(), to:toVec.clone(), arc:0.55,
-    rx0:mesh.rotation.x, rx1:0, ry0:mesh.rotation.y, ry1:rotY,
+    rx0:mesh.rotation.x, rx1:faceDown ? 0 : 0.06, ry0:mesh.rotation.y, ry1:rotY,
     rz0:mesh.rotation.z, rz1:faceDown ? Math.PI : 0, t:0, dur
   });
 }
@@ -595,7 +773,8 @@ function chipMats(val){
   x.beginPath(); x.arc(64,64,36,0,Math.PI*2); x.stroke(); x.setLineDash([]);
   x.fillStyle = val === 500 ? '#111827' : '#fff'; x.font = '900 30px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.fillText(String(val), 64, 66);
-  const top = new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c), roughness:0.35, metalness:0.1});
+  const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+  const top = new THREE.MeshStandardMaterial({map:tex, roughness:0.35, metalness:0.1});
   const side = new THREE.MeshStandardMaterial({color:new THREE.Color(col), roughness:0.35, metalness:0.2});
   return (chipMatCache[val] = [side, top, top]);
 }
@@ -642,8 +821,8 @@ const TRAY_POS = new THREE.Vector3(0, 0.3, -3.2);
 const PLAYER_GAIN_POS = new THREE.Vector3(0, 1.4, 5.2);
 
 function clearTable3D(){
-  cardMeshes.forEach(m => scene.remove(m)); cardMeshes.length = 0;
-  chipMeshes.forEach(m => scene.remove(m)); chipMeshes.length = 0;
+  clearCards3D();
+  clearChips3D();
   anims.length = 0;
 }
 
@@ -673,7 +852,7 @@ function saveBank(){
   try{ localStorage.setItem('bv_bj3d_bank', String(bank + (phase === 'bet' ? curBet : 0))); }catch(_){}
   document.getElementById('bankVal').textContent = bank.toLocaleString('tr-TR');
   document.getElementById('betVal').textContent = curBet.toLocaleString('tr-TR');
-  document.getElementById('btnDeal').disabled = curBet <= 0;
+  document.getElementById('btnDeal').disabled = !(phase === 'bet' && (curBet > 0 || bank >= 25));
   const sp = document.getElementById('streakPill');
   if(streak >= 2){ sp.style.display = 'inline-flex'; sp.textContent = `🔥 ${streak} Seri`; }
   else sp.style.display = 'none';
@@ -829,16 +1008,23 @@ function dealToBot(side){
 }
 
 function startDeal(){
-  if(curBet <= 0 || phase !== 'bet') return;
+  if(phase !== 'bet' || busy) return;
   if(mode !== selMode){ mode = selMode; applyCamPreset(); }
+  if(curBet <= 0){
+    // Bahis koymadan "Dağıt"a basılırsa son bahis otomatik konur (gerçek tutar kadar çiple)
+    const auto = Math.min(bank, lastBet || 100);
+    if(auto < 25) return;
+    bank -= auto; curBet = auto;
+    sfxChip(); addChipStack(auto, 'p0', 0, BET_Z);
+  }
+  window._bjMood = 'deal'; window._bjMoodTimer = 1.6;
   lastBet = curBet;
   phase = 'play'; holeHidden = true; insBet = 0; busy = true; insPending = false;
   dealerHand = []; dealerMeshes = [];
   playerHands = [[]]; playerHandMeshes = [[]]; handBets = [curBet]; activeHandIdx = 0;
   botLHand = []; botRHand = [];
   // Eski kartları temizle, bahis jetonları masada kalsın
-  cardMeshes.forEach(m => scene.remove(m)); cardMeshes.length = 0;
-  for(let i=anims.length-1;i>=0;i--) if(!chipMeshes.includes(anims[i].mesh)) anims.splice(i,1);
+  clearCards3D();
   saveBank();
 
   document.getElementById('betControls').style.display = 'none';
@@ -1075,10 +1261,10 @@ function settleHands(){
   handsPlayed++;
   const sub = notes.length ? ' · ' + notes.join(' · ') : '';
 
-  if(anyBJ){ streak++; sfxBJ(); confetti(60); showBanner('👑 21! SÜPER EL!', `+${net.toLocaleString('tr-TR')} Sanal Çip (3:2)`, 2300); }
-  else if(net > 0){ streak++; sfxWin(); confetti(28); showBanner('🏆 KAZANDIN!', `+${net.toLocaleString('tr-TR')} Sanal Çip${sub}`, 2000); }
-  else if(net === 0){ showBanner(insBet > 0 && dEv.bj ? '🛡️ SİGORTA KURTARDI' : anyWin ? '🤝 ÖDEŞTİN' : '🤝 BERABERE', insBet > 0 && dEv.bj ? 'Krupiye 21 yaptı, sigorta 2:1 ödedi' : `Puanın iade edildi${sub}`, 1900); }
-  else { streak = 0; sfxLose(); showBanner(dEv.bj ? '🔥 KRUPİYE 21!' : '💥 KRUPİYE KAZANDI', `${net.toLocaleString('tr-TR')} Sanal Çip${sub}`, 1800); }
+  if(anyBJ){ streak++; sfxBJ(); window._bjMood = 'win'; window._bjMoodTimer = 2.6; confetti(60); showBanner('👑 21! SÜPER EL!', `+${net.toLocaleString('tr-TR')} Sanal Çip (3:2)`, 2300); }
+  else if(net > 0){ streak++; sfxWin(); window._bjMood = 'win'; window._bjMoodTimer = 2.2; confetti(28); showBanner('🏆 KAZANDIN!', `+${net.toLocaleString('tr-TR')} Sanal Çip${sub}`, 2000); }
+  else if(net === 0){ window._bjMood = 'idle'; showBanner(insBet > 0 && dEv.bj ? '🛡️ SİGORTA KURTARDI' : anyWin ? '🤝 ÖDEŞTİN' : '🤝 BERABERE', insBet > 0 && dEv.bj ? 'Krupiye 21 yaptı, sigorta 2:1 ödedi' : `Puanın iade edildi${sub}`, 1900); }
+  else { streak = 0; sfxLose(); window._bjMood = 'lose'; window._bjMoodTimer = 2.0; showBanner(dEv.bj ? '🔥 KRUPİYE 21!' : '💥 KRUPİYE KAZANDI', `${net.toLocaleString('tr-TR')} Sanal Çip${sub}`, 1800); }
 
   // Notify Babavance hub for BB Coin & Leaderboard every 3 hands or on Blackjack!
   if(anyBJ || handsPlayed % 3 === 0){
@@ -1098,6 +1284,7 @@ function settleHands(){
     playerHands = [[]]; playerHandMeshes = [[]]; handBets = [0]; activeHandIdx = 0;
     dealerHand = []; dealerMeshes = [];
     document.getElementById('betControls').style.display = 'flex';
+    saveBank();
     updateScoreBadges();
     saveBank();
   }, 2300);
@@ -1180,7 +1367,12 @@ document.querySelectorAll('.mcard').forEach(b => {
     document.querySelectorAll('.mcard').forEach(x => x.classList.toggle('on', x === b));
   };
 });
-document.getElementById('btnStartGame').onclick = closeMenu;
+function startFromMenu(){
+  closeMenu();
+  // Menüden masaya oturunca varsayılan bahis hazır gelir
+  if(phase === 'bet' && curBet === 0 && bank >= 25) placeChip(bank >= 100 ? 100 : 25);
+}
+document.getElementById('btnStartGame').onclick = startFromMenu;
 
 // === Klavye kısayolları ===
 document.addEventListener('keydown', e => {
@@ -1195,7 +1387,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if(helpOpen){ return; }
-  if(menuOpen){ if(k === 'enter' || k === ' '){ e.preventDefault(); closeMenu(); } return; }
+  if(menuOpen){ if(k === 'enter' || k === ' '){ e.preventDefault(); startFromMenu(); } return; }
   if(e.repeat) return;
   if(k === '?' || k === 'f1'){ e.preventDefault(); document.getElementById('helpOv').classList.remove('hide'); return; }
   if(k === 'v'){ cycleCam(); return; }

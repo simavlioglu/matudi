@@ -348,7 +348,7 @@ if (typeof module !== "undefined") module.exports = { pickFuseMs, pickTask, pick
 const Snd = (() => {
   let ctx = null, muted = false;
   try { muted = localStorage.getItem("bomba_muted") === "1"; } catch(e){}
-  function ac(){ if (!ctx) { try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return ctx; }
+  function ac(){ if (!ctx) { try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if (ctx && ctx.state === "suspended") ctx.resume(); return ctx; }
   function tone(freq, dur, type, vol){
     if (muted) return; const c = ac(); if (!c) return;
     const o = c.createOscillator(), g = c.createGain();
@@ -571,7 +571,7 @@ function render(){
   app.appendChild(back);
 
   if (screen === "closed") return renderClosed();
-  if (screen === "lobby") return renderLobby();
+  if (screen === "lobby" || screen === "joinform") return renderLobby();
   renderRoom();
 }
 
@@ -982,7 +982,7 @@ function renderBoom(s){
 }
 
 function renderScores(s){
-  if (prevPhaseForSound !== "scores"){ Snd.win(); prevPhaseForSound="scores"; confettiBurst(); }
+  if (prevPhaseForSound !== "scores"){ Snd.win(); prevPhaseForSound="scores"; confettiBurst(); try{window.parent.postMessage({type:"bv_finish",game:"bomba",title:"3D Bomba",score:150,win:true},"*");}catch(_){} }
   const banner = document.createElement("div"); banner.className="card center";
   banner.innerHTML = `<h2>🏆 Oyun Bitti!</h2><p>En uzun hayatta kalanlar kazandı.</p>`;
   app.appendChild(banner);

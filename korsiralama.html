@@ -256,7 +256,7 @@ Net.on("action", (fromId, act) => {
     S.boards[fromId] = act.board;
     if (S.players.filter(p => !p.bot).every(p => !!S.boards[p.id])) {
       fillBotBoards(S);
-      S.phase = "reveal";
+      S.phase = "reveal"; if(!window.__bvSent){window.__bvSent=true;try{window.parent.postMessage({type:"bv_finish",game:"korsiralama",title:"Kör Sıralama",score:120,win:true},"*");}catch(_){}}
       Snd.done();
     }
     Net.publish(S);

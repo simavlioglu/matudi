@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=2" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=2,viewport-fit=cover" />
 <title>3D Denge Kulesi — Ahşap Kule</title>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
@@ -159,7 +159,7 @@ input[type=text]:focus{border-color:var(--gold);}
       <li><b>Kamerayı döndür:</b> Parmağınla veya fareyle sürükleyerek 3D kuleye her açıdan bak.</li>
       <li>Sıra sendeyken üstteki en son kat hariç istediğin bir bloğa dokunup çek. Çekilen blok otomatik üste eklenir.</li>
       <li>Bir katın tek kalan orta bloğunu veya her iki yan bloğunu çekersen <b>kule 3D olarak yıkılır!</b></li>
-      <li>Kuleyi yıkan kişi rastgele bir <b>Türk Discord / Sosyal Medya Cezası</b> çeker!</li>
+      <li>Kuleyi yıkan kişi rastgele bir <b>Eğlenceli Parti Görevi</b> çeker!</li>
     </ul>
     <button class="btn" id="btnCloseRules">Anladım, Başlayalım</button>
   </div>
@@ -362,6 +362,7 @@ function computeStability(layers) {
 }
 
 function makeGameState(players) {
+  window.__bvSent = false;
   return {
     phase: "play",
     players: players.map(p => ({ id: p.id, name: p.name, bot: !!p.bot, pulls: 0 })),
@@ -713,7 +714,7 @@ function render() {
     app.innerHTML = `
       <div class="card">
         <h1>🧱 3D Denge Kulesi</h1>
-        <p>Ahşap blokları 3D kuleden sırayla çek, dengeyi bozma! Kuleyi yıkan kişi rastgele <b>Türk Discord / Sosyal Medya Cezası</b> çeker.</p>
+        <p>Ahşap blokları 3D kuleden sırayla çek, dengeyi bozma! Kuleyi yıkan kişi rastgele bir <b>eğlenceli doğaçlama görevi</b> çeker.</p>
         <div class="field">
           <label>Oyuncu Adın</label>
           <input type="text" id="inpName" maxlength="16" placeholder="Örn: Tahasonn" value="${esc(myName)}" />
@@ -854,8 +855,8 @@ function render() {
 
   const dareSlot = document.getElementById("dareSlot");
   const btnAgain = document.getElementById("btnAgain");
-  if (S.phase === "collapsed") {
-    dareSlot.innerHTML = `<div class="dare-card"><div class="dare-title">🔥 KULEYİ YIKANIN CEZASI</div><div class="dare-txt">${esc(S.dare)}</div></div>`;
+  if (S.phase === "collapsed") { if(!window.__bvSent){window.__bvSent=true;try{window.parent.postMessage({type:"bv_finish",game:"kule3d",title:"3D Denge Kulesi",score:Math.max(60,(S.totalPulls||1)*25),win:true},"*");}catch(_){}}
+    dareSlot.innerHTML = `<div class="dare-card"><div class="dare-title">🔥 KULEYİ YIKANIN GÖREVİ</div><div class="dare-txt">${esc(S.dare)}</div></div>`;
     btnAgain.style.display = (soloMode || Net.isHost()) ? "inline-block" : "none";
   } else {
     dareSlot.innerHTML = "";

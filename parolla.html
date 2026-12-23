@@ -111,9 +111,16 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#162447,#0
   max-height:190px;overflow-y:auto;text-align:left;background:#0b1120;border-radius:14px;
   padding:8px 10px;margin-bottom:14px;font-size:11.5px;display:flex;flex-direction:column;gap:5px;
 }
+
+
+#stage3d{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.app{position:relative;z-index:2}
+html,body{background:#060a18 !important}
+
 </style>
 </head>
 <body>
+<canvas id="stage3d"></canvas>
 <div class="app">
   <div class="top">
     <a class="ibtn" href="index.html" title="Ana Sayfa">←</a>
@@ -160,6 +167,10 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#162447,#0
       <button class="pack-btn" data-pack="1">
         <div style="font-size:24px">🎬</div>
         <div><b>Set 2: Türkiye & Popüler Kültür</b><span>Yeşilçam, yemekler, şehirler & müzik</span></div>
+      </button>
+      <button class="pack-btn" data-pack="2">
+        <div style="font-size:24px">🔬</div>
+        <div><b>Set 3: Bilim, Spor & Teknoloji</b><span>Uzay, fizik, yazılım & olimpiyatlar</span></div>
       </button>
     </div>
   </div>
@@ -245,6 +256,39 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#162447,#0
         {l:'V', q:'Türkiye’nin en büyük gölüne ve kedisine adını veren doğu ilimiz?', a:['van']},
         {l:'Y', q:'Türk sinemasının 1950-1980 arası altın çağına verilen isim?', a:['yeşilçam','yesilcam']},
         {l:'Z', q:'Ege mutfağının temel taşı, kahvaltıların vazgeçilmez meyvesi?', a:['zeytin']}
+      ]
+    }
+  ,
+    {
+      name:'Bilim, Spor & Teknoloji',
+      qs:[
+        {l:'A', q:'Uzaya giden eğitimli görevli?', a:['astronot']},
+        {l:'B', q:'Bilgisayarların verileri sakladığı temel birim (8 bit)?', a:['bayt','byte']},
+        {l:'C', q:'Oda sıcaklığında sıvı hâlde bulunan, termometrelerde kullanılan gümüş renkli metal element?', a:['civa','cıva']},
+        {l:'Ç', q:'Bilgisayarların beyni sayılan mikro işlemci parçası?', a:['çip','cip']},
+        {l:'D', q:'Genetik şifremizi taşıyan çift sarmallı molekül?', a:['dna']},
+        {l:'E', q:'Atomun çevresinde dönen eksi yüklü parçacık?', a:['elektron']},
+        {l:'F', q:'Dünyanın en popüler 11 kişilik takım sporu?', a:['futbol']},
+        {l:'G', q:'Milyarlarca yıldızdan oluşan dev uzay sistemi?', a:['galaksi']},
+        {l:'H', q:'Canlıların en küçük yapı taşı?', a:['hücre','hucre']},
+        {l:'I', q:'Saniyede 300.000 km hızla yayılan elektromanyetik dalga?', a:['ışık','isik']},
+        {l:'İ', q:'Dünyayı birbirine bağlayan küresel bilgisayar ağı?', a:['internet']},
+        {l:'K', q:'Satrançta düz ve yatay giden köşe taşı?', a:['kale']},
+        {l:'L', q:'Tek renkli ve çok yoğun odaklanmış ışık demeti?', a:['lazer']},
+        {l:'M', q:'Güneş sistemindeki "Kızıl Gezegen"?', a:['mars']},
+        {l:'N', q:'Atom çekirdeğindeki yüksüz parçacık?', a:['nötron','notron']},
+        {l:'O', q:'Dört yılda bir düzenlenen en büyük uluslararası spor organizasyonu?', a:['olimpiyat','olimpiyatlar']},
+        {l:'Ö', q:'Bir deneyde temel alınan sabit karşılaştırma değeri?', a:['ölçüt','olcut']},
+        {l:'P', q:'Dairenin çevresinin çapına oranı (3,14...)?', a:['pi']},
+        {l:'R', q:'Kendi başına veya programla görev yapan akıllı makine?', a:['robot']},
+        {l:'S', q:'Etrafında belirgin buz ve kaya halkaları bulunan gezegen?', a:['satürn','saturn']},
+        {l:'Ş', q:'Turnuvada birinci olan sporcu veya takım?', a:['şampiyon','sampiyon']},
+        {l:'T', q:'Uzak gök cisimlerini gözlemlemeye yarayan optik araç?', a:['teleskop']},
+        {l:'U', q:'Bir gezegenin yörüngesinde dönen doğal veya yapay cisim?', a:['uydu']},
+        {l:'Ü', q:'Üç kenarı ve üç iç açısı bulunan çokgen?', a:['üçgen','ucgen']},
+        {l:'V', q:'Altışar kişilik iki takımla file üzerinden oynanan salon sporu?', a:['voleybol']},
+        {l:'Y', q:'Bilgisayar ve telefonların çalışmasını sağlayan kod bütünü?', a:['yazılım','yazilim']},
+        {l:'Z', q:'Yüksek hızlı dijital yakınlaştırma işlemi?', a:['zum','zoom']}
       ]
     }
   ];
@@ -447,6 +491,53 @@ html,body{min-height:100%;background:radial-gradient(circle at 50% 0%,#162447,#0
     b.addEventListener('click', () => startPack(Number(b.dataset.pack)));
   });
 })();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>if(typeof THREE==='undefined'){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');}</script>
+<script>
+
+(function(){
+  try{
+    const c = document.getElementById('stage3d');
+    const r = new THREE.WebGLRenderer({canvas:c, antialias:true, alpha:true});
+    r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    r.setSize(window.innerWidth, window.innerHeight);
+    r.outputEncoding = THREE.sRGBEncoding;
+    r.toneMapping = THREE.ACESFilmicToneMapping;
+    const sc = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 80);
+    cam.position.set(0, 5.5, 13); cam.lookAt(0, 0, 0);
+    sc.add(new THREE.AmbientLight(0x38bdf8, 0.7));
+    const dl = new THREE.DirectionalLight(0xfbbf24, 1.4); dl.position.set(6, 12, 8); sc.add(dl);
+
+    const wheel = new THREE.Group();
+    const nodeGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.5, 14);
+    for(let i=0;i<27;i++){
+      const ang = (i/27)*Math.PI*2;
+      const col = i%3===0 ? 0xf59e0b : 0x3b82f6;
+      const m = new THREE.Mesh(nodeGeo, new THREE.MeshStandardMaterial({color:col, emissive:col, emissiveIntensity:0.45, roughness:0.25, metalness:0.6}));
+      m.position.set(Math.cos(ang)*5.4, 0, Math.sin(ang)*5.4);
+      wheel.add(m);
+    }
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(5.4, 0.08, 12, 64), new THREE.MeshBasicMaterial({color:0x38bdf8, transparent:true, opacity:0.45}));
+    ring.rotation.x = Math.PI/2; wheel.add(ring);
+    sc.add(wheel);
+
+    window.addEventListener('resize', ()=>{
+      cam.aspect = window.innerWidth/window.innerHeight; cam.updateProjectionMatrix();
+      r.setPixelRatio(Math.min(window.devicePixelRatio, 2)); r.setSize(window.innerWidth, window.innerHeight);
+    });
+    function anim(now){
+      requestAnimationFrame(anim);
+      const t = now*0.001;
+      wheel.rotation.y = t*0.22;
+      wheel.rotation.x = Math.sin(t*0.4)*0.12;
+      r.render(sc, cam);
+    }
+    requestAnimationFrame(anim);
+  }catch(e){}
+})();
+
 </script>
 </body>
 </html>

@@ -1,5 +1,6 @@
-const CACHE = "babavance-v7";
-const SHELL = ["./", "./index.html", "./manifest.json"];
+const CACHE = "babavance-v42";
+const SHELL = ["./", "./index.html", "./manifest.json", "./bv-sdk.js", "./bv-menu.css"];
+const ALLOWED_CDNS = ["cdnjs.cloudflare.com", "cdn.jsdelivr.net"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -15,11 +16,13 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
-  if (url.origin !== location.origin) return;
+  const isSameOrigin = url.origin === location.origin;
+  const isAllowedCdn = ALLOWED_CDNS.includes(url.hostname);
+  if (!isSameOrigin && !isAllowedCdn) return;
   e.respondWith(
     fetch(e.request)
       .then(res => {
-        if (res && res.status === 200) {
+        if (res && (res.status === 200 || res.type === "opaque")) {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
         }

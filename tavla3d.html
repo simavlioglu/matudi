@@ -568,7 +568,7 @@ if (typeof module !== "undefined") module.exports = {
 const Snd = (() => {
   let ctx = null, muted = false;
   try { muted = localStorage.getItem("tavla_muted") === "1"; } catch(e){}
-  function ac(){ if (!ctx) { try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return ctx; }
+  function ac(){ if (!ctx) { try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if (ctx && ctx.state === "suspended") ctx.resume(); return ctx; }
   function tone(freq, dur, type, vol){
     if (muted) return; const c = ac(); if (!c) return;
     const o = c.createOscillator(), g = c.createGain();
@@ -1345,7 +1345,8 @@ function renderWinModal(g, s, isSolo, myPlayer){
   if (finishPostedKey !== key && myPlayer) {
     finishPostedKey = key;
     const win = g.winner === myPlayer;
-    try { if (window.parent !== window) window.parent.postMessage({ type:"bv_finish", game:"3D Tavla", win, score: win ? (g.winType === "normal" ? 300 : 420) : 120 }, "*"); } catch(_){}
+    const pts = win ? (g.winType === "backgammon" ? 300 : (g.winType === "gammon" ? 200 : 120)) : 40;
+    try { if (window.parent !== window) window.parent.postMessage({ type:"bv_finish", game:"tavla", title:"3D Tavla", score: pts, win }, "*"); } catch(_){}
   }
   const again = document.createElement("button"); again.className="btn"; again.style.marginTop="12px"; again.id = "btnAgain";
   again.innerHTML = "Tekrar Oyna 🔄 <span class='kbd'>R</span>";

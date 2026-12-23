@@ -1,382 +1,547 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Bilgi Merdiveni — Babavance</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>3D Bilgi Merdiveni — Babavance</title>
 <style>
-:root{
-  --bg:#060919; --bg2:#0d1433; --card:#111a42; --line:rgba(255,255,255,.14);
-  --gold:#fbbf24; --gold2:#f59e0b; --cyan:#38bdf8; --ok:#22c55e; --bad:#ef4444;
-  --ink:#f8fafc; --muted:#94a3b8;
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 50% 0%,#1a2560 0%,#060919 72%);color:var(--ink);overflow-x:hidden}
-.wrap{max-width:980px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:12px 14px 20px;gap:12px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.back{background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff;padding:7px 12px;border-radius:12px;font-weight:800;font-size:12.5px;text-decoration:none;cursor:pointer}
-.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;letter-spacing:.2px}
-.brand span{background:linear-gradient(135deg,#fde047,#f59e0b);-webkit-background-clip:text;color:transparent}
-.pill{background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.4);color:#fde68a;padding:6px 11px;border-radius:999px;font-weight:900;font-size:12.5px}
-.main{display:grid;grid-template-columns:1fr 240px;gap:14px;flex:1;align-items:start}
-@media(max-width:780px){.main{grid-template-columns:1fr}}
-.stage{background:rgba(13,20,51,.85);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 18px 44px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:14px}
-.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.qmeta{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--cyan)}
-.qbadge{background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.35);padding:4px 10px;border-radius:999px}
-.timer{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
-.timer.low{color:#fca5a5;border-color:rgba(239,68,68,.55);background:rgba(239,68,68,.15);animation:pulse .7s infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-.lifelines{display:flex;gap:8px;flex-wrap:wrap}
-.ll{flex:1;min-width:92px;background:linear-gradient(180deg,#1e2b6b,#131b47);border:1.5px solid rgba(56,189,248,.45);color:#e0f2fe;padding:9px 10px;border-radius:14px;font-weight:800;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:.15s}
-.ll:hover:not(:disabled){transform:translateY(-1px);border-color:var(--gold);color:#fef08a}
-.ll:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(1)}
-.qbox{background:linear-gradient(180deg,#162259,#0c1336);border:2px solid rgba(251,191,36,.45);border-radius:20px;padding:22px 18px;text-align:center;min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:8px;box-shadow:inset 0 0 28px rgba(56,189,248,.12)}
-.qcat{font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--gold)}
-.qtxt{font-size:18px;font-weight:800;line-height:1.4;color:#fff}
-@media(max-width:520px){.qtxt{font-size:16px}}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media(max-width:540px){.opts{grid-template-columns:1fr}}
-.opt{background:linear-gradient(180deg,#172357,#0f173d);border:1.5px solid rgba(148,163,184,.35);border-radius:16px;padding:13px 14px;color:#fff;font-size:14.5px;font-weight:700;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;transition:.16s}
-.opt:hover:not(:disabled){border-color:var(--gold);background:linear-gradient(180deg,#22337a,#162254);transform:translateY(-1px)}
-.opt .ltr{width:28px;height:28px;border-radius:9px;background:rgba(251,191,36,.18);border:1px solid rgba(251,191,36,.5);color:var(--gold);display:grid;place-items:center;font-weight:900;font-size:13px;flex-shrink:0}
-.opt.lock{border-color:#fbbf24;background:linear-gradient(180deg,#b45309,#78350f);box-shadow:0 0 18px rgba(251,191,36,.4)}
-.opt.ok{border-color:#22c55e;background:linear-gradient(180deg,#15803d,#14532d);box-shadow:0 0 22px rgba(34,197,94,.45)}
-.opt.bad{border-color:#ef4444;background:linear-gradient(180deg,#b91c1c,#7f1d1d)}
-.opt.elim{opacity:.16;pointer-events:none;transform:scale(.97)}
-.helper-box{display:none;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);border-radius:16px;padding:12px 14px;font-size:13px;line-height:1.45}
-.helper-box.show{display:block}
-.aud-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;align-items:end;height:86px}
-.aud-col{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
-.aud-fill{width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#38bdf8,#2563eb);transition:height .5s ease}
-.aud-pct{font-size:11px;font-weight:900;color:#bae6fd}
-.aud-lbl{font-size:11px;font-weight:800;color:var(--gold)}
-.foot-acts{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--line)}
-.btn-walk{background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.45);color:#fde68a;padding:9px 14px;border-radius:12px;font-weight:800;font-size:12.5px;cursor:pointer}
-.btn-walk:disabled{opacity:.35;cursor:not-allowed}
-.ladder{background:rgba(13,20,51,.85);border:1px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column-reverse;gap:4px}
-.step{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:800;color:var(--muted)}
-.step.safe{color:#fef08a}
-.step.done{color:#86efac;background:rgba(34,197,94,.12)}
-.step.cur{background:linear-gradient(90deg,#f59e0b,#d97706);color:#0f172a;box-shadow:0 4px 14px rgba(245,158,11,.35)}
-.overlay{position:fixed;inset:0;background:rgba(4,6,18,.86);backdrop-filter:blur(8px);display:none;place-items:center;padding:16px;z-index:50}
-.overlay.show{display:grid}
-.card-end{background:linear-gradient(180deg,#152052,#0b112e);border:1.5px solid rgba(251,191,36,.45);border-radius:24px;padding:24px 20px;max-width:400px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.6)}
-.card-end h2{font-size:22px;font-weight:900;margin-bottom:6px}
-.big-prize{font-size:30px;font-weight:900;background:linear-gradient(135deg,#fde047,#f59e0b);-webkit-background-clip:text;color:transparent;margin:10px 0}
-.sub-end{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px}
-.btn-go{width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#0f172a;font-weight:900;font-size:15px;cursor:pointer}
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;min-height:100%;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#050816;font-family:'Segoe UI',system-ui,sans-serif;color:#fff}
+  #bg3d{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:none}
+  .wrap{position:relative;z-index:10;width:100%;min-height:100dvh;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));max-width:820px;margin:0 auto}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .back-btn{background:rgba(15,23,42,.75);border:1px solid rgba(255,255,255,.18);color:#fff;padding:7px 12px;border-radius:10px;font-weight:700;font-size:13px;text-decoration:none;backdrop-filter:blur(8px)}
+  .prize-pill{background:linear-gradient(135deg,rgba(245,158,11,.25),rgba(15,23,42,.85));border:1px solid rgba(251,191,36,.5);padding:7px 14px;border-radius:999px;font-weight:900;font-size:14px;color:#fbbf24;backdrop-filter:blur(8px)}
+  .jokers{display:flex;gap:8px}
+  .jbtn{background:rgba(15,23,42,.82);border:1px solid rgba(56,189,248,.45);color:#e0f2fe;padding:7px 11px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;backdrop-filter:blur(8px);transition:all .15s}
+  .jbtn:hover:not(:disabled){background:rgba(56,189,248,.25)}
+  .jbtn:disabled{opacity:.32;cursor:not-allowed;text-decoration:line-through}
+  .ladder-strip{display:flex;gap:4px;overflow-x:auto;padding:6px 0;justify-content:center;scrollbar-width:none}
+  .step{padding:4px 8px;border-radius:8px;font-size:11px;font-weight:800;background:rgba(15,23,42,.65);border:1px solid rgba(255,255,255,.1);color:#94a3b8;white-space:nowrap}
+  .step.cur{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border-color:#fef08a;transform:scale(1.06)}
+  .step.done{background:rgba(16,185,129,.25);border-color:rgba(52,211,153,.5);color:#6ee7b7}
+  .stage-bottom{display:flex;flex-direction:column;gap:12px}
+  .hint-box{background:rgba(14,165,233,.18);border:1px solid rgba(56,189,248,.5);border-radius:14px;padding:10px 14px;font-size:13px;color:#e0f2fe;text-align:center;display:none;backdrop-filter:blur(10px)}
+  .hint-box.show{display:block}
+  .q-card{background:linear-gradient(165deg,rgba(15,23,42,.88),rgba(9,13,28,.92));border:1px solid rgba(99,102,241,.45);border-radius:18px;padding:18px 20px;text-align:center;backdrop-filter:blur(12px);box-shadow:0 12px 36px rgba(0,0,0,.55)}
+  .q-meta{font-size:12px;font-weight:800;color:#38bdf8;letter-spacing:.6px;margin-bottom:6px;text-transform:uppercase}
+  .q-text{font-size:clamp(16px,3.2vw,22px);font-weight:800;line-height:1.4;color:#f8fafc}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:560px){.opts{grid-template-columns:1fr;gap:8px}.q-card{padding:14px 14px}.opt{padding:11px 13px;font-size:14px}}
+  @media(max-height:700px){.stage-bottom{gap:8px}.q-card{padding:12px 14px}.opt{padding:10px 12px;font-size:14px}}
+  .opt{background:rgba(15,23,42,.86);border:1px solid rgba(148,163,184,.3);border-radius:14px;padding:13px 15px;color:#f8fafc;font-size:15px;font-weight:700;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .15s;backdrop-filter:blur(10px)}
+  .opt:hover:not(:disabled){border-color:#38bdf8;background:rgba(30,41,59,.92);transform:translateY(-1px)}
+  .opt .ltr{width:28px;height:28px;border-radius:8px;background:rgba(56,189,248,.2);color:#38bdf8;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
+  .opt.locked{background:rgba(245,158,11,.28);border-color:#fbbf24}
+  .opt.ok{background:rgba(16,185,129,.35);border-color:#34d399;box-shadow:0 0 22px rgba(16,185,129,.45)}
+  .opt.bad{background:rgba(239,68,68,.35);border-color:#f87171}
+  .opt.elim{opacity:.18;pointer-events:none}
+  .overlay{position:fixed;inset:0;background:rgba(5,8,22,.88);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:30;padding:18px}
+  .overlay.hide{display:none}
+  .card{background:linear-gradient(160deg,#131b38,#090d1f);border:1px solid rgba(251,191,36,.35);border-radius:22px;padding:24px;max-width:420px;width:100%;text-align:center}
+  .card h1{font-size:26px;font-weight:900;margin-bottom:8px;background:linear-gradient(90deg,#fbbf24,#38bdf8,#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .card p{font-size:14px;color:#cbd5e1;line-height:1.5;margin-bottom:18px}
+  .start-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#f59e0b,#6366f1);color:#fff;font-size:16px;font-weight:900;cursor:pointer}
+  .daily-btn{margin-top:10px;background:linear-gradient(135deg,#0ea5e9,#8b5cf6);box-shadow:0 6px 20px rgba(14,165,233,.32)}
+  .theme-badge{display:inline-block;margin-bottom:12px;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:800;background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.4);color:#bae6fd}
 </style>
 </head>
 <body>
+<canvas id="bg3d"></canvas>
+
 <div class="wrap">
-  <div class="top">
-    <a class="back" href="index.html">← Babavance</a>
-    <div class="brand">💎 <span>BİLGİ MERDİVENİ</span></div>
-    <div class="pill" id="safePill">🛡️ Baraj: 0 🪙</div>
-  </div>
-
-  <div class="main">
-    <div class="stage">
-      <div class="hud">
-        <div class="qmeta">
-          <span class="qbadge" id="qNum">SORU 1 / 12</span>
-          <span id="qVal" style="color:#fde047">500 Puan</span>
-        </div>
-        <div class="timer" id="timerBox">⏱️ <span id="tVal">30</span>s</div>
-      </div>
-
-      <div class="lifelines">
-        <button class="ll" id="ll50" type="button">✂️ 50:50</button>
-        <button class="ll" id="llAud" type="button">👥 Seyirci</button>
-        <button class="ll" id="llCall" type="button">📞 Discord Ara</button>
-      </div>
-
-      <div class="qbox">
-        <div class="qcat" id="qCat">GENEL KÜLTÜR</div>
-        <div class="qtxt" id="qTxt">Yükleniyor...</div>
-      </div>
-
-      <div class="helper-box" id="helperBox"></div>
-
-      <div class="opts" id="optsGrid"></div>
-
-      <div class="foot-acts">
-        <span style="font-size:12px;color:var(--muted)" id="statusMsg">Doğru cevabı seç!</span>
-        <button class="btn-walk" id="btnWalk" type="button" disabled>💰 Çekil & Puanı Al</button>
+  <div>
+    <div class="top">
+      <a class="back-btn" href="index.html">← Lobi</a>
+      <div class="prize-pill" id="prizePill">💎 0 PUAN</div>
+      <div class="jokers">
+        <button class="jbtn" id="j50">50:50</button>
+        <button class="jbtn" id="jAud">👥 Seyirci</button>
+        <button class="jbtn" id="jTip">💡 İpucu</button>
       </div>
     </div>
+    <div class="ladder-strip" id="ladder"></div>
+  </div>
 
-    <div class="ladder" id="ladder"></div>
+  <div class="stage-bottom">
+    <div class="hint-box" id="hintBox"></div>
+    <div class="q-card">
+      <div class="q-meta" id="qMeta">SORU 1 / 12 • 1.000 PUAN</div>
+      <div class="q-text" id="qText">Stüdyo ışıkları açılıyor...</div>
+    </div>
+    <div class="opts" id="optsBox"></div>
   </div>
 </div>
 
-<div class="overlay show" id="startOv">
-  <div class="card-end">
-    <div style="font-size:44px;margin-bottom:6px">💎</div>
-    <h2>Bilgi Merdiveni</h2>
-    <p class="sub-end">12 soruluk efsane bilgi & Türk internet kültürü merdiveni! 3 joker hakkın var: <b>50:50</b>, <b>Seyirci</b> ve <b>Discord Arkadaşını Ara</b>. 2. ve 7. sorular barajdır.</p>
-    <button class="btn-go" id="btnStart" type="button">🎬 Yarışmaya Başla</button>
+<div class="overlay" id="overlay">
+  <div class="card">
+    <h1 id="ovTitle">💎 3D BİLGİ MERDİVENİ</h1>
+    <div class="theme-badge" id="themeBadge">🎬 Stüdyo: Kraliyet Mavisi</div>
+    <p id="ovDesc">Canlı 3D TV stüdyosunda 12 soruluk bilgi zirvesine tırman! 84 soruluk havuz, 3 joker hakkı ve 1.000.000 sanal puan seni bekliyor.</p>
+    <button class="start-btn" id="startBtn">STÜDYOYA GİR</button>
+    <button class="start-btn daily-btn" id="dailyBtn">⚔️ GÜNÜN BİLGİ MARATONU</button>
   </div>
 </div>
 
-<div class="overlay" id="endOv">
-  <div class="card-end">
-    <div style="font-size:44px;margin-bottom:4px" id="endEm">🏆</div>
-    <h2 id="endTitle">Tebrikler!</h2>
-    <div class="big-prize" id="endPrize">0 Puan</div>
-    <p class="sub-end" id="endDesc"></p>
-    <button class="btn-go" id="btnReplay" type="button">🔄 Tekrar Yarış</button>
-  </div>
-</div>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const PRIZES = [500, 1000, 2000, 3000, 5000, 7500, 15000, 30000, 60000, 125000, 250000, 1000000];
-const SAFE_IDXS = [1, 6]; // Q2 (1.000) & Q7 (15.000)
-
-const BANK = {
-  easy: [
-    {cat:"TÜRK KÜLTÜRÜ", q:"Kahvehanede okey oynarken masadaki gösterge taşının bir üstüne ne ad verilir?", o:["Sahte Okey","Okey","Çifte","Per"], a:1},
-    {cat:"İNTERNET & MEME", q:"'Gibi' dizisinde Yılmaz'ın sürekli laf soktuğu ve 'İlkkan!' diye seslendiği arkadaşı kimdir?", o:["Ersoy","İlkkan","Kuki","Eraslan"], a:1},
-    {cat:"COĞRAFYA", q:"Türkiye'nin yüzölçümü bakımından en büyük ili hangisidir?", o:["Ankara","Sivas","Konya","Erzurum"], a:2},
-    {cat:"POP KÜLTÜR", q:"2003 Eurovision Şarkı Yarışması'nda Türkiye'ye birincilik getiren sanatçı kimdir?", o:["Tarkan","maNga","Sertab Erener","Hadise"], a:2},
-    {cat:"TEKNOLOJİ", q:"Discord'da bir sesli kanalda sesini tamamen kapatıp kimseyi de duymamak için hangi buton kullanılır?", o:["Sustur (Mute)","Sağırlaştır (Deafen)","Yayın Aç","Ayrıl"], a:1},
-    {cat:"YEMEK", q:"İskender kebap hangi ilimizle özdeşleşmiştir?", o:["Gaziantep","Bursa","Adana","Hatay"], a:1},
-    {cat:"SPOR", q:"Futbolda bir oyuncunun aynı maçta 3 gol atmasına ne denir?", o:["Röveşata","Hat-trick","Panenka","Asist"], a:1},
-    {cat:"İNTERNET", q:"Sosyal medyada gerçekçi olmayan aşırı iyimser hayaller kuranlar için 2025-2026'da popülerleşen argo kelime nedir?", o:["Delulu","NPC","AFK","GG"], a:0},
-    {cat:"GÜNLÜK YAŞAM", q:"Türk çayının geleneksel olarak servis edildiği cam bardağa ne ad verilir?", o:["Kupa","İnce belli","Fincan","Kadeh"], a:1},
-    {cat:"MÜZİK", q:"'Gülpembe' ve 'Dağlar Dağlar' gibi ölümsüz şarkıların sahibi sanatçı kimdir?", o:["Cem Karaca","Barış Manço","Erkin Koray","Neşet Ertaş"], a:1},
-    {cat:"OYUN", q:"Dünyanın en büyük okyanusu hangisidir?", o:["Atlas Okyanusu","Büyük (Pasifik) Okyanus","Hint Okyanusu","Arktik Okyanus"], a:1},
-    {cat:"BİLİM", q:"Güneş Sistemi'nde Dünya'ya en yakın gezegen (ortalama olarak değil, komşu yörünge olarak en sıcak) hangisidir?", o:["Mars","Venüs","Jüpiter","Satürn"], a:1}
-  ],
-  med: [
-    {cat:"TARİH", q:"İstanbul'un fethinde Osmanlı donanmasının gemileri hangi semtten Haliç'e karadan yürütülmüştür?", o:["Beşiktaş - Kasımpaşa","Kadıköy - Üsküdar","Bakırköy - Eminönü","Sarıyer - Tarabya"], a:0},
-    {cat:"SİNEMA", q:"'Hababam Sınıfı' romanının yazarı kimdir?", o:["Aziz Nesin","Rıfat Ilgaz","Orhan Kemal","Yaşar Kemal"], a:1},
-    {cat:"BİLİM", q:"Periyodik tabloda 'Au' sembolü hangi elementi temsil eder?", o:["Gümüş","Bakır","Altın","Alüminyum"], a:2},
-    {cat:"OYUN & E-SPOR", q:"Türkiye'nin ilk yerli otomobil markası hangisidir?", o:["Anadol","Togg","Devrim","Kartal"], a:1},
-    {cat:"COĞRAFYA", q:"Türkiye'nin en uzun nehri olan Kızılırmak hangi denize dökülür?", o:["Ege Denizi","Akdeniz","Karadeniz","Marmara Denizi"], a:2},
-    {cat:"MÜZİK", q:"maNga grubu 2010 Eurovision'da hangi şarkıyla ikinci olmuştur?", o:["Bir Kadın Çizeceksin","We Could Be The Same","Cevapsız Sorular","Dursun Zaman"], a:1},
-    {cat:"TEKNOLOJİ", q:"HTTP durum kodlarından '404' ne anlama gelir?", o:["Sunucu Çöktü","Yetkisiz Erişim","Sayfa Bulunamadı","Başarılı İstek"], a:2},
-    {cat:"GENEL KÜLTÜR", q:"Standart bir satranç tahtasında toplam kaç kare bulunur?", o:["48","56","64","72"], a:2},
-    {cat:"SPOR", q:"NBA tarihinde en çok sayı atan oyuncu (tüm zamanlar lideri) kimdir?", o:["Michael Jordan","Kobe Bryant","LeBron James","Kareem Abdul-Jabbar"], a:2},
-    {cat:"TÜRKÇE", q:"Aşağıdaki kelimelerden hangisinin yazımı TDK'ye göre DOĞRUDUR?", o:["Herkez","Yalnız","Yanlız","Şarz"], a:1},
-    {cat:"BİLİM", q:"İnsan vücudundaki en büyük iç organ hangisidir?", o:["Kalp","Mide","Karaciğer","Böbrek"], a:2},
-    {cat:"SİNEMA", q:"Christopher Nolan'ın yönettiği 'Inception' (Başlangıç) filminde rüyadan uyanmak için kullanılan dönen nesne nedir?", o:["Kum saati","Topaç (Totem)","Pusula","Zar"], a:1}
-  ],
-  hard: [
-    {cat:"BİLİM", q:"Işık boşlukta saniyede yaklaşık kaç kilometre yol alır?", o:["150.000 km","300.000 km","450.000 km","1.000.000 km"], a:1},
-    {cat:"TARİH", q:"Nobel Kimya Ödülü'nü 2015 yılında DNA onarımı çalışmalarıyla kazanan Türk bilim insanı kimdir?", o:["Oktay Sinanoğlu","Aziz Sancar","Cahit Arf","Gazi Yaşargil"], a:1},
-    {cat:"COĞRAFYA", q:"Dünya üzerinde hem Asya hem Avrupa kıtasında toprağı bulunan ve başkenti bu iki kıtada olmayan ülke hangisidir?", o:["Kazakistan","Türkiye","Rusya","Hepsi"], a:3},
-    {cat:"EDEBİYAT", q:"'Tutunamayanlar' romanıyla Türk edebiyatında postmodernizmin öncülerinden sayılan yazar kimdir?", o:["Yusuf Atılgan","Oğuz Atay","Ahmet Hamdi Tanpınar","Sabahattin Ali"], a:1},
-    {cat:"MATEMATİK", q:"Euler özdeşliği olan e^(i·π) + 1 işleminin sonucu kaçtır?", o:["-1","0","1","2"], a:1},
-    {cat:"TEKNOLOJİ", q:"İlk ticari web tarayıcılarından biri olup 1993'te web'i popülerleştiren tarayıcı hangisidir?", o:["Mosaic","Safari","Opera","Edge"], a:0},
-    {cat:"MÜZİK & SANAT", q:"'Yıldızlı Gece' (The Starry Night) tablosunu 1889'da yapan ressam kimdir?", o:["Claude Monet","Pablo Picasso","Vincent van Gogh","Salvador Dalí"], a:2},
-    {cat:"TARİH", q:"Göbeklitepe arkeolojik alanı Türkiye'nin hangi ilinde bulunmaktadır?", o:["Mardin","Şanlıurfa","Adıyaman","Diyarbakır"], a:1},
-    {cat:"BİLİM", q:"Ses dalgaları aşağıdaki ortamlardan hangisinde yayılamaz?", o:["Çelik","Su","Hava","Uzay boşluğu"], a:3},
-    {cat:"GENEL KÜLTÜR", q:"Olimpiyat bayrağındaki 5 halka sırasıyla hangi renklerden oluşur?", o:["Mavi, Sarı, Siyah, Yeşil, Kırmızı","Mavi, Beyaz, Siyah, Yeşil, Kırmızı","Mor, Sarı, Siyah, Yeşil, Kırmızı","Mavi, Sarı, Turuncu, Yeşil, Kırmızı"], a:0},
-    {cat:"UZAY", q:"Ay'a ilk ayak basan insan olan Neil Armstrong bunu hangi yıl gerçekleştirmiştir?", o:["1965","1967","1969","1971"], a:2},
-    {cat:"FELSEFE", q:"'Düşünüyorum, öyleyse varım' (Cogito, ergo sum) sözü hangi filozofa aittir?", o:["Platon","René Descartes","Immanuel Kant","Friedrich Nietzsche"], a:1}
-  ]
-};
-
-let AC = null;
-function beep(freq, dur, type='sine', vol=.08){
-  try{
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const o = AC.createOscillator(), g = AC.createGain();
-    o.type = type; o.frequency.value = freq;
-    g.gain.setValueAtTime(vol, AC.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + dur);
-    o.connect(g); g.connect(AC.destination);
-    o.start(); o.stop(AC.currentTime + dur);
-  }catch(_){}
+if(typeof THREE==='undefined'){
+  document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
 }
-
-let deck = [], idx = 0, locked = false, timer = null, timeLeft = 30;
-let used50 = false, usedAud = false, usedCall = false, elimSet = new Set();
-
-function shuffle(arr){
-  const a = arr.slice();
-  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
-  return a;
-}
-
-function buildLadder(){
-  const el = document.getElementById('ladder');
-  el.innerHTML = '';
-  PRIZES.forEach((p, i) => {
-    const d = document.createElement('div');
-    d.className = 'step' + (SAFE_IDXS.includes(i) ? ' safe' : '') + (i < idx ? ' done' : '') + (i === idx ? ' cur' : '');
-    d.innerHTML = `<span>${i+1}${SAFE_IDXS.includes(i)?' 🛡️':''}</span><span>${p.toLocaleString('tr-TR')}</span>`;
-    el.appendChild(d);
-  });
-  const safeVal = idx > 6 ? PRIZES[6] : (idx > 1 ? PRIZES[1] : 0);
-  document.getElementById('safePill').textContent = `🛡️ Baraj: ${safeVal.toLocaleString('tr-TR')}`;
-}
-
-function startGame(){
-  deck = [...shuffle(BANK.easy).slice(0,4), ...shuffle(BANK.med).slice(0,4), ...shuffle(BANK.hard).slice(0,4)];
-  idx = 0; locked = false; used50 = usedAud = usedCall = false;
-  ['ll50','llAud','llCall'].forEach(id => document.getElementById(id).disabled = false);
-  document.getElementById('startOv').classList.remove('show');
-  document.getElementById('endOv').classList.remove('show');
-  renderQ();
-}
-
-function renderQ(){
-  clearInterval(timer);
-  elimSet.clear();
-  locked = false;
-  const q = deck[idx];
-  buildLadder();
-  document.getElementById('qNum').textContent = `SORU ${idx+1} / 12`;
-  document.getElementById('qVal').textContent = `${PRIZES[idx].toLocaleString('tr-TR')} Puan`;
-  document.getElementById('qCat').textContent = q.cat;
-  document.getElementById('qTxt').textContent = q.q;
-  document.getElementById('statusMsg').textContent = idx >= 7 ? 'Süre sınırı yok, iyi düşün!' : 'Doğru cevabı seç!';
-  const hb = document.getElementById('helperBox');
-  hb.classList.remove('show'); hb.innerHTML = '';
-  document.getElementById('btnWalk').disabled = idx === 0;
-  document.getElementById('btnWalk').textContent = idx > 0 ? `💰 Çekil (${PRIZES[idx-1].toLocaleString('tr-TR')})` : '💰 Çekil & Puanı Al';
-
-  const grid = document.getElementById('optsGrid');
-  grid.innerHTML = '';
-  const letters = ['A','B','C','D'];
-  q.o.forEach((txt, i) => {
-    const b = document.createElement('button');
-    b.className = 'opt'; b.type = 'button'; b.dataset.i = i;
-    b.innerHTML = `<span class="ltr">${letters[i]}</span><span></span>`;
-    b.querySelector('span:last-child').textContent = txt;
-    b.onclick = () => pickAnswer(i, b);
-    grid.appendChild(b);
-  });
-
-  const tb = document.getElementById('timerBox');
-  if(idx < 7){
-    timeLeft = idx < 4 ? 30 : 45;
-    document.getElementById('tVal').textContent = timeLeft;
-    tb.style.visibility = 'visible'; tb.classList.remove('low');
-    timer = setInterval(() => {
-      timeLeft--;
-      document.getElementById('tVal').textContent = timeLeft;
-      if(timeLeft <= 7){ tb.classList.add('low'); beep(660, .06, 'triangle', .04); }
-      if(timeLeft <= 0){ clearInterval(timer); finishGame(false, 'Süre doldu!'); }
-    }, 1000);
-  } else {
-    tb.style.visibility = 'hidden';
+</script>
+<script>
+(function(){
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let actx = null;
+  function sfx(type){
+    try{
+      if(!actx) actx = new AudioCtx();
+      if(actx.state==='suspended') actx.resume();
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.connect(g); g.connect(actx.destination);
+      if(type==='lock'){
+        o.type='sine'; o.frequency.setValueAtTime(320,now); o.frequency.exponentialRampToValueAtTime(480,now+0.15);
+        g.gain.setValueAtTime(0.2,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.18);
+        o.start(now); o.stop(now+0.2);
+      } else if(type==='ok'){
+        o.type='triangle'; o.frequency.setValueAtTime(523,now); o.frequency.setValueAtTime(659,now+0.09); o.frequency.setValueAtTime(784,now+0.18);
+        g.gain.setValueAtTime(0.28,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.42);
+        o.start(now); o.stop(now+0.44);
+      } else if(type==='bad'){
+        o.type='sawtooth'; o.frequency.setValueAtTime(190,now); o.frequency.exponentialRampToValueAtTime(70,now+0.42);
+        g.gain.setValueAtTime(0.28,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.45);
+        o.start(now); o.stop(now+0.46);
+      }
+    }catch(e){}
   }
-}
 
-function pickAnswer(choice, btn){
-  if(locked || elimSet.has(choice)) return;
-  locked = true;
-  clearInterval(timer);
-  const q = deck[idx];
-  btn.classList.add('lock');
-  document.getElementById('statusMsg').textContent = 'Son kararın... Kontrol ediliyor...';
-  beep(440, .14, 'sine', .07);
+  // === 3D BROADCAST STUDIO SCENE ===
+  const canvas = document.getElementById('bg3d');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
 
-  setTimeout(() => {
-    const all = [...document.querySelectorAll('.opt')];
-    if(choice === q.a){
-      btn.classList.remove('lock'); btn.classList.add('ok');
-      beep(587, .12, 'triangle', .09); setTimeout(()=>beep(880, .2, 'triangle', .09), 120);
-      document.getElementById('statusMsg').textContent = `✅ Doğru! ${PRIZES[idx].toLocaleString('tr-TR')} puan cepte!`;
-      setTimeout(() => {
-        idx++;
-        if(idx >= 12) finishGame(true, '🎉 İNANILMAZ! 12/12 yaparak Bilgi Merdiveni şampiyonu oldun!');
-        else renderQ();
-      }, 1050);
-    } else {
-      btn.classList.remove('lock'); btn.classList.add('bad');
-      if(all[q.a]) all[q.a].classList.add('ok');
-      beep(200, .35, 'sawtooth', .08);
-      document.getElementById('statusMsg').textContent = `❌ Yanlış! Doğru cevap: ${['A','B','C','D'][q.a]}`;
-      setTimeout(() => finishGame(false, `Doğru cevap "${q.o[q.a]}" olacaktı.`), 1300);
-    }
-  }, 650);
-}
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x050816);
+  scene.fog = new THREE.FogExp2(0x050816, 0.04);
 
-function finishGame(wonAll, reason, walked=false){
-  clearInterval(timer);
-  locked = true;
-  let finalPts = 0;
-  if(wonAll) finalPts = PRIZES[11];
-  else if(walked) finalPts = idx > 0 ? PRIZES[idx-1] : 0;
-  else finalPts = idx > 6 ? PRIZES[6] : (idx > 1 ? PRIZES[1] : 0);
+  const camera = new THREE.PerspectiveCamera(52, window.innerWidth/window.innerHeight, 0.1, 80);
+  camera.position.set(0, 4.2, 11.5);
+  camera.lookAt(0, 1.5, 0);
 
-  const winFlag = wonAll || walked || idx >= 4;
-  const bbScore = Math.min(500, Math.max(60, Math.round(60 + idx * 36)));
+  const ambLight = new THREE.AmbientLight(0x3b82f6, 0.6);
+  scene.add(ambLight);
+  const moodLight = new THREE.PointLight(0x38bdf8, 2.8, 30);
+  moodLight.position.set(0, 6, 3);
+  scene.add(moodLight);
 
-  document.getElementById('endEm').textContent = wonAll ? '👑' : (walked ? '💰' : (finalPts > 0 ? '👏' : '😅'));
-  document.getElementById('endTitle').textContent = wonAll ? 'ZİRVEYE ULAŞTIN!' : (walked ? 'Akıllıca Çekildin!' : 'Yarışma Bitti');
-  document.getElementById('endPrize').textContent = `${finalPts.toLocaleString('tr-TR')} Puan`;
-  document.getElementById('endDesc').textContent = `${reason} (${idx}/12 soru tamamlandı)`;
-  document.getElementById('endOv').classList.add('show');
+  // Studio circular glossy floor + glowing rings
+  const floor = new THREE.Mesh(
+    new THREE.CylinderGeometry(11, 11, 0.4, 48),
+    new THREE.MeshStandardMaterial({color:0x0f172a, roughness:0.25, metalness:0.7})
+  );
+  floor.position.y = -0.2;
+  scene.add(floor);
 
-  try{
-    if(window.parent && window.parent !== window){
-      window.parent.postMessage({type:'bv_finish', game:'Bilgi Merdiveni', score:bbScore, win:winFlag}, '*');
-    }
-  }catch(_){}
-}
-
-// Lifelines
-document.getElementById('ll50').onclick = function(){
-  if(used50 || locked) return;
-  used50 = true; this.disabled = true;
-  const q = deck[idx];
-  const wrongs = shuffle([0,1,2,3].filter(i => i !== q.a)).slice(0,2);
-  const all = document.querySelectorAll('.opt');
-  wrongs.forEach(w => { elimSet.add(w); if(all[w]) all[w].classList.add('elim'); });
-  beep(720, .1, 'sine', .06);
-};
-
-document.getElementById('llAud').onclick = function(){
-  if(usedAud || locked) return;
-  usedAud = true; this.disabled = true;
-  const q = deck[idx];
-  const pcts = [0,0,0,0];
-  const active = [0,1,2,3].filter(i => !elimSet.has(i));
-  let rem = 100;
-  const mainPct = Math.max(46, Math.min(78, 74 - idx * 2 + Math.floor(Math.random()*12)));
-  pcts[q.a] = mainPct; rem -= mainPct;
-  const others = active.filter(i => i !== q.a);
-  others.forEach((o, k) => {
-    const v = k === others.length - 1 ? rem : Math.floor(Math.random() * (rem + 1));
-    pcts[o] = v; rem -= v;
+  const rings = [];
+  [2.6, 5.2, 8.2].forEach((r, i)=>{
+    const mat = new THREE.MeshBasicMaterial({color: i===0?0xfbbf24:0x38bdf8, side:THREE.DoubleSide, transparent:true, opacity:0.65});
+    const m = new THREE.Mesh(new THREE.RingGeometry(r, r+0.14, 48), mat);
+    m.rotation.x = -Math.PI/2;
+    m.position.y = 0.03;
+    scene.add(m);
+    rings.push(m);
   });
-  const hb = document.getElementById('helperBox');
-  const letters = ['A','B','C','D'];
-  hb.innerHTML = `<b>👥 Seyirci Oylaması Sonucu:</b><div class="aud-bars">${
-    [0,1,2,3].map(i => `<div class="aud-col"><div class="aud-pct">%${pcts[i]}</div><div class="aud-fill" style="height:${Math.max(4, pcts[i])}%"></div><div class="aud-lbl">${letters[i]}</div></div>`).join('')
-  }</div>`;
-  hb.classList.add('show');
-  beep(520, .12, 'triangle', .06);
-};
 
-document.getElementById('llCall').onclick = function(){
-  if(usedCall || locked) return;
-  usedCall = true; this.disabled = true;
-  const q = deck[idx];
-  const letters = ['A','B','C','D'];
-  const sure = Math.random() < (idx < 8 ? 0.85 : 0.68);
-  const active = [0,1,2,3].filter(i => !elimSet.has(i));
-  const guess = sure ? q.a : active[Math.floor(Math.random()*active.length)];
-  const friends = ['Kaan (Discord #genel)', 'Merve (Gece 03:00 Tayfa)', 'Emre (Bilgi Küpü)', 'Selin (Trivia Uzmanı)'];
-  const fr = friends[Math.floor(Math.random()*friends.length)];
-  const hb = document.getElementById('helperBox');
-  hb.innerHTML = `<b>📞 ${fr} bağlandı:</b><br>"Kanka mikrofondan zor duydum ama bence <b>${letters[guess]} (${q.o[guess]})</b> şıkkı! ${sure ? 'Yüzde 90 eminim bas gitsin!' : 'Çok emin değilim ama içimden o geçiyor.'}"`;
-  hb.classList.add('show');
-  beep(620, .14, 'sine', .06);
-};
+  // Floating centerpiece crystal hologram
+  const crystal = new THREE.Mesh(
+    new THREE.OctahedronGeometry(1.15, 0),
+    new THREE.MeshStandardMaterial({color:0x38bdf8, emissive:0x1d4ed8, emissiveIntensity:0.8, roughness:0.15, metalness:0.85, wireframe:false})
+  );
+  crystal.position.set(0, 3.2, -1);
+  scene.add(crystal);
 
-document.getElementById('btnWalk').onclick = () => {
-  if(locked || idx === 0) return;
-  finishGame(false, 'Risk almayıp puanını garantiye aldın!', true);
-};
-document.getElementById('btnStart').onclick = startGame;
-document.getElementById('btnReplay').onclick = startGame;
+  const outerCage = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.75, 0),
+    new THREE.MeshBasicMaterial({color:0xfbbf24, wireframe:true, transparent:true, opacity:0.35})
+  );
+  outerCage.position.copy(crystal.position);
+  scene.add(outerCage);
+
+  // Sweeping volumetric spotlight cones
+  const cones = [];
+  [-5, 5, -2.5, 2.5].forEach((x, i)=>{
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(2.2, 12, 16, 1, true),
+      new THREE.MeshBasicMaterial({color: i%2===0?0x38bdf8:0x6366f1, transparent:true, opacity:0.09, side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending})
+    );
+    cone.position.set(x, 6, -3);
+    scene.add(cone);
+    cones.push(cone);
+  });
+
+  const STUDIO_THEMES = [
+    { name:'Kraliyet Mavisi', bg:0x050816, amb:0x3b82f6, think:0x38bdf8, ring0:0xfbbf24, ring1:0x38bdf8, cage:0xfbbf24, coneAlt:0x6366f1 },
+    { name:'Altın Gala', bg:0x140d04, amb:0xd97706, think:0xfbbf24, ring0:0xfef08a, ring1:0xf59e0b, cage:0x38bdf8, coneAlt:0xea580c },
+    { name:'Mor Galaksi', bg:0x0f061c, amb:0x9333ea, think:0xc084fc, ring0:0xf472b6, ring1:0xa855f7, cage:0x38bdf8, coneAlt:0xec4899 },
+    { name:'Zümrüt Arena', bg:0x041410, amb:0x059669, think:0x34d399, ring0:0xfbbf24, ring1:0x10b981, cage:0xfbbf24, coneAlt:0x06b6d4 }
+  ];
+  let themeIdx = 0;
+  try { themeIdx = Number(localStorage.getItem('bv_milyoner_theme') || 0) % STUDIO_THEMES.length; } catch(e) {}
+  let activeTheme = STUDIO_THEMES[themeIdx];
+  let studioMood = 'think'; // think, lock, ok, bad
+
+  function applyStudioTheme(idx){
+    themeIdx = ((idx % STUDIO_THEMES.length) + STUDIO_THEMES.length) % STUDIO_THEMES.length;
+    activeTheme = STUDIO_THEMES[themeIdx];
+    scene.background.setHex(activeTheme.bg);
+    scene.fog.color.setHex(activeTheme.bg);
+    ambLight.color.setHex(activeTheme.amb);
+    crystal.material.color.setHex(activeTheme.think);
+    outerCage.material.color.setHex(activeTheme.cage);
+    rings.forEach((m, i)=> m.material.color.setHex(i===0 ? activeTheme.ring0 : activeTheme.ring1));
+    const tb = document.getElementById('themeBadge');
+    if(tb) tb.textContent = '🎬 Stüdyo: ' + activeTheme.name;
+    setMood('think');
+  }
+
+  function setMood(m){
+    studioMood = m;
+    const col = m==='ok'?0x10b981 : m==='bad'?0xef4444 : m==='lock'?0xf59e0b : activeTheme.think;
+    moodLight.color.setHex(col);
+    crystal.material.emissive.setHex(col);
+    cones.forEach((c, i)=>c.material.color.setHex(m==='think' && i%2===1 ? activeTheme.coneAlt : col));
+  }
+  applyStudioTheme(themeIdx);
+
+  // === RICH 84-QUESTION TURKISH TRIVIA BANK (Easy / Med / Hard) ===
+  const BANK = {
+    easy: [
+      {q:'Türkiye\'nin başkenti neresidir?', o:['İstanbul','Ankara','İzmir','Bursa'], a:1},
+      {q:'Bir yılda kaç hafta vardır?', o:['48','50','52','54'], a:2},
+      {q:'Güneş Sistemi\'nin en büyük gezegeni hangisidir?', o:['Satürn','Mars','Jüpiter','Neptün'], a:2},
+      {q:'İstiklal Marşı\'mızın şairi kimdir?', o:['Yahya Kemal','Mehmet Akif Ersoy','Namık Kemal','Ziya Gökalp'], a:1},
+      {q:'Suyun kimyasal formülü nedir?', o:['CO2','H2O','O2','NaCl'], a:1},
+      {q:'Futbolda bir takım sahaya kaç oyuncuyla çıkar?', o:['9','10','11','12'], a:2},
+      {q:'İstanbul Boğazı hangi iki denizi birbirine bağlar?', o:['Ege-Akdeniz','Karadeniz-Marmara','Marmara-Ege','Karadeniz-Akdeniz'], a:1},
+      {q:'Mona Lisa tablosu hangi ressama aittir?', o:['Picasso','Van Gogh','Leonardo da Vinci','Michelangelo'], a:2},
+      {q:'Bir üçgenin iç açıları toplamı kaç derecedir?', o:['90','180','270','360'], a:1},
+      {q:'Türkiye\'nin en büyük gölü hangisidir?', o:['Tuz Gölü','Van Gölü','Beyşehir Gölü','Eğirdir Gölü'], a:1},
+      {q:'Satranç tahtasında toplam kaç kare vardır?', o:['48','56','64','72'], a:2},
+      {q:'"Kızıl Gezegen" olarak bilinen gezegen hangisidir?', o:['Venüs','Mars','Merkür','Jüpiter'], a:1},
+      {q:'İnsan vücudundaki en büyük organ hangisidir?', o:['Karaciğer','Beyin','Deri','Akciğer'], a:2},
+      {q:'Hangi mevsimde gündüzler en uzundur?', o:['İlkbahar','Yaz','Sonbahar','Kış'], a:1},
+      {q:'Olimpiyat bayrağında kaç halka bulunur?', o:['4','5','6','7'], a:1},
+      {q:'Pamukkale Travertenleri hangi ilimizdedir?', o:['Muğla','Antalya','Denizli','Aydın'], a:2},
+      {q:'Türkiye\'nin en yüksek dağı hangisidir?', o:['Erciyes','Ağrı Dağı','Kaçkar','Uludağ'], a:1},
+      {q:'Bir haftada kaç saat vardır?', o:['144','160','168','172'], a:2},
+      {q:'Güneş\'e en yakın gezegen hangisidir?', o:['Venüs','Merkür','Mars','Dünya'], a:1},
+      {q:'İtalya\'nın başkenti hangi şehirdir?', o:['Milano','Venedik','Roma','Napoli'], a:2},
+      {q:'Atatürk\'ün anıt mezarı olan Anıtkabir hangi ilimizdedir?', o:['İstanbul','İzmir','Ankara','Samsun'], a:2},
+      {q:'Bitkilerin güneş ışığıyla besin üretmesine ne ad verilir?', o:['Solunum','Fotosentez','Buharlaşma','Mayalanma'], a:1},
+      {q:'Basketbolda bir takım sahaya kaç oyuncuyla çıkar?', o:['5','6','7','8'], a:0},
+      {q:'Gökkuşağında geleneksel olarak kaç renk sayılır?', o:['5','6','7','8'], a:2},
+      {q:'Dünyanın en büyük okyanusu hangisidir?', o:['Atlas Okyanusu','Hint Okyanusu','Büyük (Pasifik) Okyanus','Arktik Okyanusu'], a:2},
+      {q:'Türkiye Cumhuriyeti hangi yılda ilan edilmiştir?', o:['1919','1920','1922','1923'], a:3},
+      {q:'Kış uykusuna yatan hayvan aşağıdakilerden hangisidir?', o:['At','Ayı','Kartal','Yunus'], a:1},
+      {q:'Pisa Kulesi hangi ülkede bulunur?', o:['Fransa','İspanya','İtalya','Yunanistan'], a:2}
+    ],
+    med: [
+      {q:'"Kürk Mantolu Madonna" romanının yazarı kimdir?', o:['Yaşar Kemal','Sabahattin Ali','Orhan Kemal','Oğuz Atay'], a:1},
+      {q:'Dünyanın en uzun nehri olarak kabul edilen nehir hangisidir?', o:['Nil','Tuna','Fırat','Volga'], a:0},
+      {q:'Periyodik tabloda "Au" sembolü hangi elementi gösterir?', o:['Gümüş','Altın','Bakır','Alüminyum'], a:1},
+      {q:'İstanbul kaç yılında fethedilmiştir?', o:['1453','1461','1444','1481'], a:0},
+      {q:'Türkiye\'nin yüzölçümü bakımından en büyük ili hangisidir?', o:['Ankara','Sivas','Konya','Erzurum'], a:2},
+      {q:'İlk modern Olimpiyat Oyunları 1896\'da hangi şehirde yapıldı?', o:['Paris','Londra','Atina','Roma'], a:2},
+      {q:'Nobel Edebiyat Ödülü\'nü kazanan ilk Türk yazar kimdir?', o:['Yaşar Kemal','Orhan Pamuk','Aziz Nesin','Elif Şafak'], a:1},
+      {q:'Işık hızı saniyede yaklaşık kaç kilometredir?', o:['100.000','300.000','500.000','1.000.000'], a:1},
+      {q:'Mimar Sinan\'ın "ustalık eserim" dediği cami hangisidir?', o:['Süleymaniye','Selimiye','Şehzade','Mihrimah'], a:1},
+      {q:'Japonya\'nın başkenti neresidir?', o:['Osaka','Kyoto','Tokyo','Yokohama'], a:2},
+      {q:'DNA\'nın çift sarmal yapısını keşfeden ikili kimdir?', o:['Curie-Einstein','Watson-Crick','Tesla-Edison','Darwin-Mendel'], a:1},
+      {q:'Aspendos Antik Tiyatrosu hangi ilimizdedir?', o:['İzmir','Antalya','Mersin','Çanakkale'], a:1},
+      {q:'Bir byte kaç bitten oluşur?', o:['4','8','16','32'], a:1},
+      {q:'"Tutunamayanlar" romanının yazarı kimdir?', o:['Oğuz Atay','Ahmet Hamdi Tanpınar','Yusuf Atılgan','Peyami Safa'], a:0},
+      {q:'Avrupa ile Asya\'yı deniz altından bağlayan demiryolu tüneli hangisidir?', o:['Avrasya','Marmaray','Osmangazi','Yavuz Sultan'], a:1},
+      {q:'Hangi gezegen kendi ekseni etrafında yan yatmış şekilde döner?', o:['Neptün','Satürn','Uranüs','Venüs'], a:2},
+      {q:'Periyodik tabloda "Fe" sembolü hangi elementi temsil eder?', o:['Flor','Demir','Fosfor','Gümüş'], a:1},
+      {q:'"Suç ve Ceza" romanının yazarı kimdir?', o:['Tolstoy','Dostoyevski','Çehov','Gogol'], a:1},
+      {q:'Türkiye\'nin en uzun nehri hangisidir?', o:['Fırat','Kızılırmak','Sakarya','Yeşilırmak'], a:1},
+      {q:'Ay\'a ayak basan ilk insan kimdir?', o:['Yuri Gagarin','Buzz Aldrin','Neil Armstrong','Michael Collins'], a:2},
+      {q:'Efes Antik Kenti hangi ilimizin sınırları içindedir?', o:['Aydın','İzmir','Muğla','Antalya'], a:1},
+      {q:'Telefonun mucidi olarak bilinen bilim insanı kimdir?', o:['Thomas Edison','Alexander Graham Bell','Nikola Tesla','Guglielmo Marconi'], a:1},
+      {q:'Avustralya\'nın başkenti neresidir?', o:['Sidney','Melbourne','Canberra','Perth'], a:2},
+      {q:'"Yıldızlı Gece" tablosu hangi ünlü ressama aittir?', o:['Claude Monet','Vincent van Gogh','Salvador Dalí','Pablo Picasso'], a:1},
+      {q:'İnsan kalbinde toplam kaç odacık bulunur?', o:['2','3','4','6'], a:2},
+      {q:'Malazgirt Meydan Muharebesi hangi yılda yapılmıştır?', o:['1071','1176','1299','1402'], a:0},
+      {q:'"Çalıkuşu" romanının yazarı kimdir?', o:['Halide Edib Adıvar','Reşat Nuri Güntekin','Yakup Kadri Karaosmanoğlu','Peyami Safa'], a:1},
+      {q:'Atmosferde en yüksek oranda bulunan gaz hangisidir?', o:['Oksijen','Karbondioksit','Azot','Argon'], a:2}
+    ],
+    hard: [
+      {q:'Göbeklitepe hangi ilimizin sınırları içinde yer alır?', o:['Mardin','Şanlıurfa','Gaziantep','Adıyaman'], a:1},
+      {q:'İlk Türk matbaasını kuran İbrahim Müteferrika\'nın bastığı ilk kitap hangisidir?', o:['Vankulu Lügati','Cihannüma','Seyahatname','Divan-ı Hikmet'], a:0},
+      {q:'Dünyada en fazla saat dilimine (denizaşırı topraklar dahil) sahip ülke hangisidir?', o:['Rusya','ABD','Fransa','Avustralya'], a:2},
+      {q:'Nobel Kimya Ödülü\'nü 2015 yılında kazanan Türk bilim insanı kimdir?', o:['Cahit Arf','Aziz Sancar','Oktay Sinanoğlu','Gazi Yaşargil'], a:1},
+      {q:'"Pi" sayısının virgülden sonraki ilk 4 basamağı hangisidir?', o:['1415','1416','1425','1514'], a:0},
+      {q:'Tarihte bilinen ilk yazılı barış antlaşması hangisidir?', o:['Lozan','Kadeş','Vestfalya','Tilsit'], a:1},
+      {q:'İnsan vücudundaki en sert doku hangisidir?', o:['Uyluk kemiği','Diş minesi','Kafatası','Kıkırdak'], a:1},
+      {q:'Güneş Sistemi\'ndeki en yüksek dağ (Olympus Mons) hangi gezegendedir?', o:['Venüs','Merkür','Mars','Jüpiter'], a:2},
+      {q:'Osmanlı\'da ilk denizaltı olan "Abdülhamid" hangi padişah döneminde suya indirildi?', o:['II. Mahmut','Abdülmecid','II. Abdülhamid','Abdülaziz'], a:2},
+      {q:'Dünyanın en derin noktası olan Mariana Çukuru hangi okyanustadır?', o:['Atlas','Hint','Büyük (Pasifik)','Arktik'], a:2},
+      {q:'İlk kâğıt para (banknot) tarihte ilk kez hangi medeniyette kullanıldı?', o:['Roma','Çin','Mısır','Lidya'], a:1},
+      {q:'Türkiye\'nin ilk yerli yüksek çözünürlüklü yer gözlem uydusu hangisidir?', o:['RASAT','Göktürk-2','İMECE','Türksat 6A'], a:0},
+      {q:'"Divanü Lûgati\'t-Türk" adlı eserin yazarı kimdir?', o:['Yusuf Has Hacib','Kaşgarlı Mahmud','Ali Şir Nevai','Edip Ahmed'], a:1},
+      {q:'Satrançta "Rok" hamlesinde aynı anda hangi iki taş hareket eder?', o:['Vezir ve Kale','Şah ve Kale','Şah ve Fil','At ve Kale'], a:1},
+      {q:'Bir okyanus akıntısı olan "Gulf Stream" hangi kıtanın iklimini ılımanlaştırır?', o:['Asya','Avrupa','Avustralya','Güney Amerika'], a:1},
+      {q:'"İnce Memed" serisinin yazarı kimdir?', o:['Kemal Tahir','Orhan Kemal','Yaşar Kemal','Fakir Baykurt'], a:2},
+      {q:'"Saatleri Ayarlama Enstitüsü" romanının yazarı kimdir?', o:['Ahmet Hamdi Tanpınar','Oğuz Atay','Yusuf Atılgan','Sait Faik Abasıyanık'], a:0},
+      {q:'Nobel Ödülü\'nü iki farklı bilim dalında (Fizik ve Kimya) kazanan tek bilim insanı kimdir?', o:['Albert Einstein','Marie Curie','Linus Pauling','Max Planck'], a:1},
+      {q:'Hattuşa antik kenti hangi uygarlığın başkentiydi?', o:['Frigya','Urartu','Hitit','Lidya'], a:2},
+      {q:'Periyodik tabloda atom numarası 1 olan element hangisidir?', o:['Helyum','Hidrojen','Lityum','Karbon'], a:1},
+      {q:'Kendi adını taşıyan "Arf Değişmezi" ile tanınan Türk matematikçi kimdir?', o:['Cahit Arf','Ali Nesin','Kerim Erim','Salih Zeki'], a:0},
+      {q:'Dünyanın kutup dışı en kurak çölü olan Atacama Çölü hangi kıtadadır?', o:['Afrika','Asya','Güney Amerika','Avustralya'], a:2},
+      {q:'"Seyahatname" adlı 10 ciltlik ünlü eserin yazarı kimdir?', o:['Piri Reis','Katip Çelebi','Evliya Çelebi','Seydi Ali Reis'], a:2},
+      {q:'Satürn\'ün en büyük uydusunun adı nedir?', o:['Europa','Ganymede','Titan','Phobos'], a:2},
+      {q:'Osmanlı Devleti\'nde Lale Devri hangi antlaşma ile başlamıştır?', o:['Karlofça','Pasarofça','Küçük Kaynarca','Bükreş'], a:1},
+      {q:'Ses dalgaları aşağıdakilerden hangisinde yayılmaz?', o:['Çelik','Su','Hava','Boşluk (Uzay)'], a:3},
+      {q:'"Kitab-ı Bahriye" adlı denizcilik eserini yazan Osmanlı denizcisi kimdir?', o:['Barbaros Hayreddin Paşa','Piri Reis','Turgut Reis','Kılıç Ali Paşa'], a:1},
+      {q:'İnsan DNA\'sında kaç çift kromozom bulunur?', o:['21','22','23','24'], a:2}
+    ]
+  };
+
+  const PRIZES = [1000, 2000, 3000, 5000, 10000, 20000, 40000, 75000, 150000, 300000, 500000, 1000000];
+  let qList = [], step = 0, earned = 0, locked = false, isDailyMode = false, dailyDateStr = '';
+
+  const ladderEl = document.getElementById('ladder');
+  const prizePill = document.getElementById('prizePill');
+  const qMeta = document.getElementById('qMeta');
+  const qText = document.getElementById('qText');
+  const optsBox = document.getElementById('optsBox');
+  const hintBox = document.getElementById('hintBox');
+  const overlay = document.getElementById('overlay');
+  const j50 = document.getElementById('j50'), jAud = document.getElementById('jAud'), jTip = document.getElementById('jTip');
+
+  function shuffle(arr, rng = Math.random){
+    const a = arr.slice();
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function getTodayStr(){
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function makeSeededRng(str){
+    let h = 2166136261 >>> 0;
+    for(let i=0;i<str.length;i++){
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return function(){
+      h += 0x6D2B79F5;
+      let t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function loadSeenSet(){
+    try{
+      const raw = localStorage.getItem('bv_milyoner_seen');
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr : []);
+    }catch(e){ return new Set(); }
+  }
+
+  function saveSeenSet(set){
+    try{ localStorage.setItem('bv_milyoner_seen', JSON.stringify(Array.from(set))); }catch(e){}
+  }
+
+  function drawNonRepeating(tier, count, seenSet){
+    const items = BANK[tier].map((q, idx)=> ({ q, id:`${tier}_${idx}` }));
+    const unseen = shuffle(items.filter(it=>!seenSet.has(it.id)));
+    const seen = shuffle(items.filter(it=>seenSet.has(it.id)));
+    let picked = unseen.slice(0, count);
+    if(picked.length < count){
+      // Pool exhausted for this tier — reset this tier's history after topping up
+      items.forEach(it=>seenSet.delete(it.id));
+      const need = count - picked.length;
+      picked = picked.concat(seen.slice(0, need));
+    }
+    picked.forEach(it=>seenSet.add(it.id));
+    return picked.map(it=>it.q);
+  }
+
+  function renderLadder(){
+    ladderEl.innerHTML = PRIZES.map((p,i)=>{
+      const cls = i < step ? 'step done' : (i === step ? 'step cur' : 'step');
+      return `<div class="${cls}">${i+1}. ${(p>=1000000?'1M':(p/1000)+'K')}</div>`;
+    }).join('');
+  }
+
+  function loadQuestion(){
+    locked = false;
+    setMood('think');
+    hintBox.classList.remove('show');
+    const cur = qList[step];
+    const modeTag = isDailyMode ? `⚔️ GÜNÜN MARATONU (${dailyDateStr}) • ` : '';
+    qMeta.textContent = `${modeTag}SORU ${step+1} / 12 • ${PRIZES[step].toLocaleString('tr-TR')} PUAN`;
+    qText.textContent = cur.q;
+    prizePill.textContent = `💎 ${earned.toLocaleString('tr-TR')} PUAN`;
+    renderLadder();
+    const ltrs = ['A','B','C','D'];
+    optsBox.innerHTML = '';
+    cur.o.forEach((txt, idx)=>{
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.innerHTML = `<span class="ltr">${ltrs[idx]}</span><span>${txt}</span>`;
+      b.addEventListener('click', ()=>choose(idx, b));
+      optsBox.appendChild(b);
+    });
+  }
+
+  function choose(idx, btn){
+    if(locked) return;
+    locked = true;
+    const cur = qList[step];
+    btn.classList.add('locked');
+    setMood('lock');
+    sfx('lock');
+    const btns = Array.from(optsBox.querySelectorAll('.opt'));
+    setTimeout(()=>{
+      if(idx === cur.a){
+        btn.classList.remove('locked'); btn.classList.add('ok');
+        setMood('ok'); sfx('ok');
+        earned = PRIZES[step];
+        step++;
+        if(step >= 12) setTimeout(()=>finish(true), 950);
+        else setTimeout(loadQuestion, 950);
+      } else {
+        btn.classList.remove('locked'); btn.classList.add('bad');
+        btns[cur.a].classList.add('ok');
+        setMood('bad'); sfx('bad');
+        setTimeout(()=>finish(false), 1150);
+      }
+    }, 650);
+  }
+
+  j50.addEventListener('click', ()=>{
+    if(locked) return;
+    j50.disabled = true;
+    const cur = qList[step];
+    const wrong = [0,1,2,3].filter(i=>i!==cur.a).sort(()=>Math.random()-0.5).slice(0,2);
+    const btns = optsBox.querySelectorAll('.opt');
+    wrong.forEach(i=>btns[i].classList.add('elim'));
+  });
+
+  jAud.addEventListener('click', ()=>{
+    if(locked) return;
+    jAud.disabled = true;
+    const cur = qList[step];
+    const ltrs = ['A','B','C','D'];
+    const main = 58 + Math.floor(Math.random()*22);
+    let rem = 100 - main;
+    const vals = [0,0,0,0];
+    vals[cur.a] = main;
+    [0,1,2,3].filter(i=>i!==cur.a).forEach((idx, k)=>{
+      const v = k===2 ? rem : Math.floor(Math.random()*rem);
+      vals[idx] = v; rem -= v;
+    });
+    hintBox.textContent = `👥 Seyirci Oylaması: ${ltrs.map((l,i)=>l+' %'+vals[i]).join(' • ')}`;
+    hintBox.classList.add('show');
+  });
+
+  jTip.addEventListener('click', ()=>{
+    if(locked) return;
+    jTip.disabled = true;
+    const cur = qList[step];
+    const ltrs = ['A','B','C','D'];
+    hintBox.textContent = `💡 Uzman İpucu: Doğru cevabın "${ltrs[cur.a]}" şıkkı olduğuna neredeyse eminim!`;
+    hintBox.classList.add('show');
+  });
+
+  let matchCount = 0;
+  function startGame(daily = false){
+    isDailyMode = Boolean(daily);
+    if(matchCount > 0){
+      applyStudioTheme(themeIdx + 1);
+      try{ localStorage.setItem('bv_milyoner_theme', String(themeIdx)); }catch(e){}
+    }
+    matchCount++;
+
+    if(isDailyMode){
+      dailyDateStr = getTodayStr();
+      const rng = makeSeededRng('bv-milyoner-' + dailyDateStr);
+      qList = [
+        ...shuffle(BANK.easy, rng).slice(0,4),
+        ...shuffle(BANK.med, rng).slice(0,4),
+        ...shuffle(BANK.hard, rng).slice(0,4)
+      ];
+    } else {
+      const seenSet = loadSeenSet();
+      qList = [
+        ...drawNonRepeating('easy', 4, seenSet),
+        ...drawNonRepeating('med', 4, seenSet),
+        ...drawNonRepeating('hard', 4, seenSet)
+      ];
+      saveSeenSet(seenSet);
+    }
+
+    step = 0; earned = 0;
+    j50.disabled = false; jAud.disabled = false; jTip.disabled = false;
+    overlay.classList.add('hide');
+    loadQuestion();
+  }
+
+  function finish(won){
+    const score = Math.round(earned / 200) + step * 40;
+    try{
+      if(window.parent !== window){
+        window.parent.postMessage({ type:'bv_finish', game:'milyoner', title:'3D Bilgi Merdiveni', score, win: won || step >= 6 }, '*');
+      }
+    }catch(e){}
+    document.getElementById('ovTitle').textContent = won
+      ? (isDailyMode ? '⚔️ GÜNÜN MARATONU ŞAMPİYONU!' : '🏆 1.000.000 PUAN ŞAMPİYONU!')
+      : (isDailyMode ? '⚔️ GÜNÜN MARATONU BİTTİ' : '💎 YARIŞMA SONA ERDİ');
+    document.getElementById('ovDesc').textContent = `${step}/12 soru doğru • Kazanılan Sanal Puan: ${earned.toLocaleString('tr-TR')}`;
+    document.getElementById('startBtn').textContent = 'YENİDEN YARIŞ';
+    document.getElementById('dailyBtn').textContent = '⚔️ GÜNÜN BİLGİ MARATONU';
+    overlay.classList.remove('hide');
+  }
+
+  document.getElementById('startBtn').addEventListener('click', ()=>startGame(false));
+  document.getElementById('dailyBtn').addEventListener('click', ()=>startGame(true));
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  function loop(now){
+    requestAnimationFrame(loop);
+    const t = now * 0.001;
+    crystal.rotation.y = t * 0.9;
+    crystal.rotation.x = Math.sin(t*0.7)*0.25;
+    crystal.position.y = 3.2 + Math.sin(t*1.6)*0.22;
+    outerCage.rotation.y = -t * 0.5;
+    outerCage.position.y = crystal.position.y;
+    cones.forEach((c, i)=>{
+      c.rotation.z = Math.sin(t*0.7 + i*1.4) * 0.32;
+    });
+    camera.position.x = Math.sin(t*0.25) * 1.4;
+    camera.lookAt(0, 1.8, 0);
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>

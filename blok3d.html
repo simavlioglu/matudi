@@ -6,35 +6,76 @@
 <title>3D Kule Diz — Babavance</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';document.head.appendChild(s);"></script>
 <style>
-:root{--bg:#131024; --txt:#fff; --gold:#ffcf40;}
+:root{
+  --bg:#131024; --txt:#fff; --gold:#ffcf40; --accent:#ff6b9d;
+  --glass:rgba(16,14,32,.56); --line:rgba(255,255,255,.16);
+}
 *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; user-select:none;}
-html,body{height:100%; background:var(--bg); color:#fff; font-family:'Segoe UI',system-ui,-apple-system,sans-serif; overflow:hidden;}
+html,body{height:100%; background:var(--bg); color:#fff; font-family:'Segoe UI',system-ui,-apple-system,sans-serif; overflow:hidden; touch-action:none;}
 
 .topbar{
   position:fixed; top:0; left:0; right:0; z-index:30;
   padding:calc(10px + env(safe-area-inset-top)) 14px 8px;
-  display:flex; align-items:center; justify-content:space-between;
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
 }
-.back{text-decoration:none; color:#fff; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.15); padding:7px 12px; border-radius:12px; font-size:13px; font-weight:700; backdrop-filter:blur(8px);}
-.best{background:rgba(255,255,255,.12); padding:7px 12px; border-radius:12px; font-size:12.5px; font-weight:800; color:var(--gold);}
+.top-right{display:flex; align-items:center; gap:7px;}
+.back{
+  text-decoration:none; color:#fff; background:var(--glass); border:1px solid var(--line);
+  padding:7px 13px; border-radius:12px; font-size:13px; font-weight:800; backdrop-filter:blur(10px);
+}
+.theme-pill{
+  background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(10px);
+  padding:6px 11px; border-radius:999px; font-size:11.5px; font-weight:800; color:#e2e8f0;
+  white-space:nowrap;
+}
+.best{
+  background:var(--glass); border:1px solid rgba(255,207,64,.38); backdrop-filter:blur(10px);
+  padding:7px 12px; border-radius:12px; font-size:12.5px; font-weight:900; color:var(--gold);
+}
+.ibtn{
+  width:34px; height:34px; border-radius:11px; border:1px solid var(--line);
+  background:var(--glass); color:#fff; font-size:15px; cursor:pointer; backdrop-filter:blur(10px);
+}
 
+.score-wrap{
+  position:fixed; top:calc(58px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+  z-index:20; text-align:center; pointer-events:none;
+}
 .score-big{
-  position:fixed; top:calc(64px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
-  z-index:20; font-size:64px; font-weight:900; line-height:1;
-  text-shadow:0 8px 24px rgba(0,0,0,.45); pointer-events:none;
+  font-size:68px; font-weight:900; line-height:1; letter-spacing:-2px;
+  text-shadow:0 10px 28px rgba(0,0,0,.48);
+  transition:transform .14s cubic-bezier(.2,1.6,.4,1);
 }
+.score-big.pop{transform:scale(1.18);}
+.combo-dots{
+  display:flex; justify-content:center; gap:6px; margin-top:8px; height:10px;
+}
+.cdot{
+  width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.22);
+  border:1px solid rgba(255,255,255,.25); transition:all .2s ease;
+}
+.cdot.on{
+  background:var(--gold); border-color:#fff; box-shadow:0 0 10px var(--gold); transform:scale(1.25);
+}
+
 .sub-msg{
-  position:fixed; top:calc(136px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
-  z-index:20; font-size:15px; font-weight:800; color:var(--gold);
-  opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap;
+  position:fixed; top:calc(148px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%) scale(.9);
+  z-index:22; font-size:15px; font-weight:900; color:#1a1004;
+  background:linear-gradient(135deg,#ffe066,#ff9f1c);
+  padding:6px 16px; border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.35);
+  opacity:0; transition:opacity .18s, transform .22s cubic-bezier(.2,1.5,.4,1); pointer-events:none; white-space:nowrap;
 }
-.sub-msg.show{opacity:1;}
+.sub-msg.show{opacity:1; transform:translateX(-50%) scale(1);}
+.sub-msg.super{background:linear-gradient(135deg,#00f5d4,#ffcf40); color:#071915;}
 
 .tap-hint{
   position:fixed; bottom:calc(28px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
-  z-index:20; background:rgba(255,255,255,.14); backdrop-filter:blur(8px);
-  padding:10px 20px; border-radius:999px; font-size:13.5px; font-weight:800; pointer-events:none;
+  z-index:20; background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(10px);
+  padding:11px 22px; border-radius:999px; font-size:13.5px; font-weight:800; pointer-events:none;
+  white-space:nowrap; box-shadow:0 10px 26px rgba(0,0,0,.3);
 }
+.tap-hint.pulse{animation:hpulse 1.6s ease-in-out infinite;}
+@keyframes hpulse{0%,100%{transform:translateX(-50%) scale(1);}50%{transform:translateX(-50%) scale(1.05);}}
 
 #canvas3d{position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none;}
 </style>
@@ -43,72 +84,329 @@ html,body{height:100%; background:var(--bg); color:#fff; font-family:'Segoe UI',
 
 <div class="topbar">
   <a class="back" href="index.html">← Oyunlar</a>
-  <div class="best" id="bestTxt">Rekor: 0</div>
+  <div class="theme-pill" id="themePill">🌅 Gün Batımı</div>
+  <div class="top-right">
+    <div class="best" id="bestTxt">Rekor: 0</div>
+    <button class="ibtn" id="btnMute" type="button" aria-label="Sesi aç/kapat">🔊</button>
+  </div>
 </div>
 
-<div class="score-big" id="scoreBig">0</div>
+<div class="score-wrap">
+  <div class="score-big" id="scoreBig">0</div>
+  <div class="combo-dots" id="comboDots" title="5x Tam Hiza = Blok Genişler!">
+    <span class="cdot"></span><span class="cdot"></span><span class="cdot"></span><span class="cdot"></span><span class="cdot"></span>
+  </div>
+</div>
 <div class="sub-msg" id="subMsg">✨ TAM HİZA!</div>
-<div class="tap-hint" id="tapHint">Başlamak için ekrana dokun!</div>
+<div class="tap-hint pulse" id="tapHint">Başlamak için dokun veya Boşluk'a bas!</div>
 <canvas id="canvas3d"></canvas>
 
 <script>
-let actx = null;
-function playNote(step) {
+/* ===== AUDIO ===== */
+let muted = false, actx = null;
+function ensureAudio() {
+  if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); }
+  if (actx && actx.state === "suspended") actx.resume();
+  return actx;
+}
+function playNote(step, perfect = false, widen = false) {
+  if (muted) return;
   try {
-    if (!actx) { const C = window.AudioContext || window.webkitAudioContext; if (C) actx = new C(); }
-    if (!actx) return;
-    const freq = 260 * Math.pow(1.06, step % 24);
-    const o = actx.createOscillator(), g = actx.createGain();
-    o.type = "sine"; o.frequency.setValueAtTime(freq, actx.currentTime);
-    g.gain.setValueAtTime(0.28, actx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.16);
-    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.17);
+    const ctx = ensureAudio(); if (!ctx) return;
+    const now = ctx.currentTime;
+    const scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+    const semi = scale[step % scale.length] + Math.floor(step / scale.length) * 2;
+    const freq = 261.63 * Math.pow(2, (semi % 28) / 12);
+
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = perfect ? "triangle" : "sine";
+    o.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(perfect ? 0.28 : 0.22, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + (perfect ? 0.28 : 0.16));
+    o.connect(g); g.connect(ctx.destination);
+    o.start(now); o.stop(now + 0.3);
+
+    if (perfect) {
+      const o2 = ctx.createOscillator(), g2 = ctx.createGain();
+      o2.type = "sine"; o2.frequency.setValueAtTime(freq * 1.5, now + 0.03);
+      g2.gain.setValueAtTime(0.18, now + 0.03);
+      g2.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      o2.connect(g2); g2.connect(ctx.destination);
+      o2.start(now + 0.03); o2.stop(now + 0.36);
+    }
+    if (widen) {
+      [1.25, 1.5, 2].forEach((m, i) => {
+        const ow = ctx.createOscillator(), gw = ctx.createGain();
+        ow.type = "triangle"; ow.frequency.setValueAtTime(freq * m, now + i * 0.055);
+        gw.gain.setValueAtTime(0.2, now + i * 0.055);
+        gw.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.35);
+        ow.connect(gw); gw.connect(ctx.destination);
+        ow.start(now + i * 0.055); ow.stop(now + i * 0.055 + 0.37);
+      });
+    }
+  } catch(e) {}
+}
+function playThud(fail = false) {
+  if (muted) return;
+  try {
+    const ctx = ensureAudio(); if (!ctx) return;
+    const now = ctx.currentTime;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = "sawtooth";
+    o.frequency.setValueAtTime(fail ? 155 : 210, now);
+    o.frequency.exponentialRampToValueAtTime(fail ? 48 : 85, now + (fail ? 0.32 : 0.12));
+    g.gain.setValueAtTime(fail ? 0.24 : 0.12, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + (fail ? 0.34 : 0.14));
+    o.connect(g); g.connect(ctx.destination);
+    o.start(now); o.stop(now + 0.36);
   } catch(e) {}
 }
 
-const canvas = document.getElementById("canvas3d");
-const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x131024);
+/* ===== 4 ROTATING PALETTES ===== */
+const THEMES = [
+  {
+    name: "🌅 Gün Batımı", bg: 0x1b1028, fog: 0x241333, hemiSky: 0xffb38a, hemiGnd: 0x261238,
+    sun: 0xffe0b2, rim: 0xff5c8a, ped: 0x2a183b, hueStart: 345, hueStep: 11, sat: 0.82, lit: 0.60,
+    metal: 0.12, rough: 0.28, ring: 0xffcf40
+  },
+  {
+    name: "⚡ Neon Siber", bg: 0x070b1a, fog: 0x0b122b, hemiSky: 0x67e8f9, hemiGnd: 0x1e1038,
+    sun: 0xe0f2fe, rim: 0xf43f5e, ped: 0x111a36, hueStart: 185, hueStep: 14, sat: 0.90, lit: 0.56,
+    metal: 0.32, rough: 0.20, ring: 0x00f5d4
+  },
+  {
+    name: "💎 Zümrüt Kristal", bg: 0x071a18, fog: 0x0a2622, hemiSky: 0x99f6e4, hemiGnd: 0x08201d,
+    sun: 0xecfdf5, rim: 0x34d399, ped: 0x0e2f2b, hueStart: 148, hueStep: 9, sat: 0.72, lit: 0.52,
+    metal: 0.24, rough: 0.18, ring: 0x5eead4
+  },
+  {
+    name: "👑 Altın Saray", bg: 0x1a1216, fog: 0x24181e, hemiSky: 0xfde68a, hemiGnd: 0x26151c,
+    sun: 0xfffbeb, rim: 0xf59e0b, ped: 0x2d1f24, hueStart: 32, hueStep: 8, sat: 0.78, lit: 0.58,
+    metal: 0.42, rough: 0.24, ring: 0xfef08a
+  }
+];
+let themeIdx = 0;
+try { themeIdx = Number(localStorage.getItem("bv_blok3d_theme") || 0) % THEMES.length; } catch(e) {}
+let curTheme = THEMES[themeIdx];
 
-const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 60);
-scene.add(new THREE.AmbientLight(0xffffff, 0.68));
-const dl = new THREE.DirectionalLight(0xffffff, 0.85);
-dl.position.set(5, 10, 6); scene.add(dl);
+/* ===== THREE.JS SETUP ===== */
+const canvas = document.getElementById("canvas3d");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 90);
+camera.position.set(5.4, 5.4, 5.4);
+
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0x222233, 0.72);
+scene.add(hemiLight);
+
+const dl = new THREE.DirectionalLight(0xffffff, 1.15);
+dl.position.set(6, 12, 7);
+dl.castShadow = true;
+dl.shadow.mapSize.set(1024, 1024);
+dl.shadow.camera.near = 1;
+dl.shadow.camera.far = 32;
+const sc = 5.5;
+dl.shadow.camera.left = -sc; dl.shadow.camera.right = sc;
+dl.shadow.camera.top = sc; dl.shadow.camera.bottom = -sc;
+dl.shadow.bias = -0.0005;
+scene.add(dl);
+scene.add(dl.target);
+
+const rimLight = new THREE.DirectionalLight(0xff5c8a, 0.48);
+rimLight.position.set(-7, 6, -6);
+scene.add(rimLight);
+
+// Ambient floating dust motes
+const dustCount = 70;
+const dustGeo = new THREE.BufferGeometry();
+const dustPos = new Float32Array(dustCount * 3);
+for (let i = 0; i < dustCount; i++) {
+  dustPos[i*3] = (Math.random() - 0.5) * 16;
+  dustPos[i*3+1] = Math.random() * 18 - 2;
+  dustPos[i*3+2] = (Math.random() - 0.5) * 16;
+}
+dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+const dustMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.08, transparent: true, opacity: 0.45 });
+const dustPts = new THREE.Points(dustGeo, dustMat);
+scene.add(dustPts);
+
+// Pedestal under tower
+const pedMat = new THREE.MeshStandardMaterial({ color: 0x2a183b, roughness: 0.55, metalness: 0.25 });
+const pedestal = new THREE.Mesh(new THREE.BoxGeometry(2.55, 6.0, 2.55), pedMat);
+pedestal.position.y = -3.21;
+pedestal.receiveShadow = true;
+scene.add(pedestal);
 
 const stackGroup = new THREE.Group();
-scene.add(stackGroup);
+const debrisGroup = new THREE.Group();
+const fxGroup = new THREE.Group();
+scene.add(stackGroup, debrisGroup, fxGroup);
 
+function applyTheme(idx) {
+  themeIdx = ((idx % THEMES.length) + THEMES.length) % THEMES.length;
+  curTheme = THEMES[themeIdx];
+  scene.background = new THREE.Color(curTheme.bg);
+  scene.fog = new THREE.FogExp2(curTheme.fog, 0.028);
+  hemiLight.color.setHex(curTheme.hemiSky);
+  hemiLight.groundColor.setHex(curTheme.hemiGnd);
+  dl.color.setHex(curTheme.sun);
+  rimLight.color.setHex(curTheme.rim);
+  pedMat.color.setHex(curTheme.ped);
+  dustMat.color.setHex(curTheme.ring);
+  document.getElementById("themePill").textContent = curTheme.name;
+}
+applyTheme(themeIdx);
+
+/* ===== GAME STATE ===== */
 const BOX_H = 0.42;
-let stack = [], active = null, playing = false, dead = false, score = 0, combo = 0, best = 0;
+const BASE_SIZE = 2.4;
+const MAX_SIZE = 2.75;
+let stack = [], debris = [], rings = [], particles = [];
+let active = null, playing = false, dead = false, score = 0, combo = 0, best = 0;
+let shakeAmt = 0, msgTimer = null, camTargetY = 0;
+
 try { best = Number(localStorage.getItem("bv_stack_best") || 0); } catch(e) {}
 document.getElementById("bestTxt").textContent = "Rekor: " + best;
 
-function hslColor(i) {
+const sharedPartGeo = new THREE.BoxGeometry(0.09, 0.09, 0.09);
+
+function disposeMesh(m) {
+  if (!m) return;
+  if (m.geometry && m.geometry !== sharedPartGeo) m.geometry.dispose();
+  if (m.material) {
+    if (Array.isArray(m.material)) m.material.forEach(mt => mt.dispose());
+    else m.material.dispose();
+  }
+}
+function clearGroup(g) {
+  while (g.children.length) {
+    const c = g.children[0];
+    g.remove(c);
+    disposeMesh(c);
+  }
+}
+
+function slabColor(i) {
   const c = new THREE.Color();
-  c.setHSL(((i * 14 + 210) % 360) / 360, 0.78, 0.62);
+  const h = ((curTheme.hueStart + i * curTheme.hueStep) % 360) / 360;
+  c.setHSL(h, curTheme.sat, curTheme.lit);
   return c;
 }
 
 function makeSlab(w, d, y, col) {
   const m = new THREE.Mesh(
     new THREE.BoxGeometry(w, BOX_H, d),
-    new THREE.MeshStandardMaterial({ color:col, roughness:0.3, metalness:0.08 })
+    new THREE.MeshStandardMaterial({
+      color: col, roughness: curTheme.rough, metalness: curTheme.metal
+    })
   );
   m.position.y = y;
+  m.castShadow = true;
+  m.receiveShadow = true;
   return m;
 }
 
-function resetGame() {
-  while (stackGroup.children.length) stackGroup.remove(stackGroup.children[0]);
-  stack = []; score = 0; combo = 0; dead = false; playing = true;
+function spawnFallingPiece(w, d, x, y, z, col, dirAxis, dirSign) {
+  const m = makeSlab(w, d, y, col);
+  m.position.set(x, y, z);
+  debrisGroup.add(m);
+  debris.push({
+    mesh: m,
+    vx: dirAxis === "x" ? dirSign * (1.2 + Math.random() * 0.8) : (Math.random() - 0.5) * 0.4,
+    vy: 0.6 + Math.random() * 0.6,
+    vz: dirAxis === "z" ? dirSign * (1.2 + Math.random() * 0.8) : (Math.random() - 0.5) * 0.4,
+    rx: dirAxis === "z" ? dirSign * (2.6 + Math.random() * 1.6) : (Math.random() - 0.5) * 1.2,
+    ry: (Math.random() - 0.5) * 1.8,
+    rz: dirAxis === "x" ? -dirSign * (2.6 + Math.random() * 1.6) : (Math.random() - 0.5) * 1.2
+  });
+}
+
+function spawnPerfectFX(x, y, z, w, d, isWiden) {
+  // Shockwave ring
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: isWiden ? 0x00f5d4 : curTheme.ring,
+    transparent: true, opacity: 0.9, side: THREE.DoubleSide
+  });
+  const rad = Math.max(w, d) * 0.62;
+  const ringGeo = new THREE.RingGeometry(rad * 0.84, rad, 36);
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(x, y - BOX_H * 0.46, z);
+  fxGroup.add(ring);
+  rings.push({ mesh: ring, life: 0, maxLife: isWiden ? 0.65 : 0.45, maxScale: isWiden ? 2.6 : 1.9 });
+
+  // Spark particles
+  const count = isWiden ? 28 : 16;
+  for (let i = 0; i < count; i++) {
+    const ang = (i / count) * Math.PI * 2 + Math.random() * 0.25;
+    const spd = (isWiden ? 3.2 : 2.1) + Math.random() * 1.6;
+    const pm = new THREE.Mesh(
+      sharedPartGeo,
+      new THREE.MeshBasicMaterial({ color: isWiden ? (i % 2 ? 0xffcf40 : 0x00f5d4) : curTheme.ring, transparent: true, opacity: 1 })
+    );
+    pm.position.set(x + Math.cos(ang) * (w * 0.4), y, z + Math.sin(ang) * (d * 0.4));
+    fxGroup.add(pm);
+    particles.push({
+      mesh: pm,
+      vx: Math.cos(ang) * spd,
+      vy: 1.6 + Math.random() * 2.2,
+      vz: Math.sin(ang) * spd,
+      life: 0, maxLife: 0.55 + Math.random() * 0.25
+    });
+  }
+}
+
+function updateComboDots() {
+  const dots = document.getElementById("comboDots").children;
+  const filled = combo % 5;
+  for (let i = 0; i < 5; i++) {
+    dots[i].classList.toggle("on", i < filled);
+  }
+}
+
+function showMsg(txt, isSuper = false) {
+  const el = document.getElementById("subMsg");
+  el.textContent = txt;
+  el.classList.toggle("super", isSuper);
+  el.classList.add("show");
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => el.classList.remove("show"), isSuper ? 1250 : 850);
+}
+
+function popScore() {
+  const el = document.getElementById("scoreBig");
+  el.textContent = score;
+  el.classList.remove("pop");
+  void el.offsetWidth;
+  el.classList.add("pop");
+  setTimeout(() => el.classList.remove("pop"), 140);
+}
+
+function resetGame(rotateTheme = false) {
+  if (rotateTheme) {
+    applyTheme(themeIdx + 1);
+    try { localStorage.setItem("bv_blok3d_theme", String(themeIdx)); } catch(e) {}
+  }
+  clearGroup(stackGroup);
+  clearGroup(debrisGroup);
+  clearGroup(fxGroup);
+  stack = []; debris = []; rings = []; particles = [];
+  score = 0; combo = 0; dead = false; playing = true; shakeAmt = 0;
   document.getElementById("scoreBig").textContent = "0";
   document.getElementById("tapHint").textContent = "Tam üstüne gelince dokun!";
+  document.getElementById("tapHint").classList.remove("pulse");
+  updateComboDots();
 
-  const base = makeSlab(2.4, 2.4, 0, hslColor(0));
+  const base = makeSlab(BASE_SIZE, BASE_SIZE, 0, slabColor(0));
   stackGroup.add(base);
-  stack.push({ x:0, z:0, w:2.4, d:2.4, mesh:base });
+  stack.push({ x: 0, z: 0, w: BASE_SIZE, d: BASE_SIZE, mesh: base });
   spawnNext();
 }
 
@@ -116,24 +414,54 @@ function spawnNext() {
   const top = stack[stack.length - 1];
   const axis = stack.length % 2 === 1 ? "x" : "z";
   const y = stack.length * BOX_H;
-  const mesh = makeSlab(top.w, top.d, y, hslColor(stack.length));
-  mesh.position.x = axis === "x" ? -3.4 : top.x;
-  mesh.position.z = axis === "z" ? -3.4 : top.z;
+  const col = slabColor(stack.length);
+  const mesh = makeSlab(top.w, top.d, y, col);
+  const startSide = stack.length % 4 < 2 ? -1 : 1;
+  mesh.position.x = axis === "x" ? startSide * 3.5 : top.x;
+  mesh.position.z = axis === "z" ? startSide * 3.5 : top.z;
   stackGroup.add(mesh);
   active = {
-    axis, dir:1, spd: 3.1 + Math.min(3.5, stack.length * 0.1),
-    w:top.w, d:top.d, x:mesh.position.x, z:mesh.position.z, y, mesh
+    axis, dir: -startSide, spd: 3.15 + Math.min(3.6, stack.length * 0.095),
+    w: top.w, d: top.d, x: mesh.position.x, z: mesh.position.z, y, col, mesh
   };
 }
 
-function showMsg(txt) {
-  const el = document.getElementById("subMsg");
-  el.textContent = txt; el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 850);
+function triggerGameOver() {
+  dead = true; playing = false;
+  if (active) {
+    // Tumble the missed slab off with real physics!
+    const ax = active.axis;
+    const top = stack[stack.length - 1];
+    const sign = Math.sign(active[ax] - top[ax]) || active.dir || 1;
+    spawnFallingPiece(active.w, active.d, active.x, active.y, active.z, active.col, ax, sign);
+    stackGroup.remove(active.mesh);
+    disposeMesh(active.mesh);
+    active = null;
+  }
+  shakeAmt = 0.24;
+  playThud(true);
+  if (score > best) {
+    best = score;
+    try { localStorage.setItem("bv_stack_best", String(best)); } catch(e) {}
+  }
+  document.getElementById("bestTxt").textContent = "Rekor: " + best;
+  document.getElementById("tapHint").textContent = "Yıkıldı! Yeni tema ile tekrar başlamak için dokun";
+  document.getElementById("tapHint").classList.add("pulse");
+  if (navigator.vibrate) navigator.vibrate([35, 25, 45]);
+  try {
+    if (window.parent !== window) {
+      window.parent.postMessage({
+        type: "bv_finish",
+        game: "blok3d",
+        score: Math.min(360, Math.max(80, (score || 5) * 14)),
+        win: Boolean((score || 0) >= 10)
+      }, "*");
+    }
+  } catch(_) {}
 }
 
 function placeSlab() {
-  if (!playing || dead) { resetGame(); return; }
+  if (!playing) { resetGame(dead); return; }
   if (!active) return;
 
   const top = stack[stack.length - 1];
@@ -142,50 +470,89 @@ function placeSlab() {
   const size = ax === "x" ? active.w : active.d;
 
   // Perfect snap tolerance
-  if (Math.abs(delta) < 0.12) {
+  if (Math.abs(delta) < 0.13) {
     active[ax] = top[ax];
-    active.mesh.position[ax] = top[ax];
     combo++;
     score++;
-    playNote(score + 4);
-    showMsg(combo >= 3 ? ("🔥 " + combo + "x MÜKEMMEL!") : "✨ TAM HİZA!");
-    stack.push({ x:active.x, z:active.z, w:active.w, d:active.d, mesh:active.mesh });
+
+    let widened = false;
+    let finalW = active.w, finalD = active.d;
+    if (combo > 0 && combo % 5 === 0) {
+      widened = true;
+      finalW = Math.min(MAX_SIZE, active.w + 0.24);
+      finalD = Math.min(MAX_SIZE, active.d + 0.24);
+      stackGroup.remove(active.mesh);
+      disposeMesh(active.mesh);
+      const wideMesh = makeSlab(finalW, finalD, active.y, active.col);
+      wideMesh.position.set(active.x, active.y, active.z);
+      stackGroup.add(wideMesh);
+      active.mesh = wideMesh;
+    } else {
+      active.mesh.position[ax] = top[ax];
+    }
+
+    playNote(score + 3, true, widened);
+    spawnPerfectFX(active.x, active.y, active.z, finalW, finalD, widened);
+    if (widened) {
+      showMsg("🌟 " + combo + "x KOMBO! BLOK GENİŞLEDİ!", true);
+      if (navigator.vibrate) navigator.vibrate([15, 20, 25]);
+    } else {
+      showMsg(combo >= 2 ? ("🔥 " + combo + "x MÜKEMMEL!") : "✨ TAM HİZA!", false);
+      if (navigator.vibrate) navigator.vibrate(10);
+    }
+    stack.push({ x: active.x, z: active.z, w: finalW, d: finalD, mesh: active.mesh });
   } else {
     const overlap = size - Math.abs(delta);
-    if (overlap <= 0.05) {
-      // Missed completely -> Game Over
-      dead = true; playing = false;
-      stackGroup.remove(active.mesh);
-      active = null;
-      if (score > best) { best = score; try { localStorage.setItem("bv_stack_best", String(best)); } catch(e) {} }
-      document.getElementById("bestTxt").textContent = "Rekor: " + best;
-      document.getElementById("tapHint").textContent = "Yıkıldı! Tekrar başlamak için dokun";
-  try{ if(window.parent!==window) window.parent.postMessage({type:"bv_finish", game:"3D Kule Diz", score:Math.min(340, Math.max(80, (score||5)*14)), win:(score||0)>=10}, "*"); }catch(_){}
-      if (navigator.vibrate) navigator.vibrate(40);
+    if (overlap <= 0.06) {
+      triggerGameOver();
       return;
     }
     combo = 0;
     score++;
-    playNote(score);
+    playNote(score, false, false);
+    playThud(false);
+    shakeAmt = 0.07;
+
     const newW = ax === "x" ? overlap : active.w;
     const newD = ax === "z" ? overlap : active.d;
     const newX = ax === "x" ? top.x + delta / 2 : active.x;
     const newZ = ax === "z" ? top.z + delta / 2 : active.z;
 
+    // Sliced overhanging piece with real falling physics!
+    const cutSize = Math.abs(delta);
+    const cutSign = Math.sign(delta);
+    const cutW = ax === "x" ? cutSize : active.w;
+    const cutD = ax === "z" ? cutSize : active.d;
+    const cutX = ax === "x" ? newX + cutSign * (overlap / 2 + cutSize / 2) : active.x;
+    const cutZ = ax === "z" ? newZ + cutSign * (overlap / 2 + cutSize / 2) : active.z;
+    spawnFallingPiece(cutW, cutD, cutX, active.y, cutZ, active.col, ax, cutSign);
+
     stackGroup.remove(active.mesh);
-    const trimmed = makeSlab(newW, newD, active.y, hslColor(stack.length));
-    trimmed.position.x = newX; trimmed.position.z = newZ;
+    disposeMesh(active.mesh);
+
+    const trimmed = makeSlab(newW, newD, active.y, active.col);
+    trimmed.position.set(newX, active.y, newZ);
     stackGroup.add(trimmed);
-    stack.push({ x:newX, z:newZ, w:newW, d:newD, mesh:trimmed });
+    stack.push({ x: newX, z: newZ, w: newW, d: newD, mesh: trimmed });
+    if (navigator.vibrate) navigator.vibrate(8);
   }
 
-  document.getElementById("scoreBig").textContent = score;
-  if (navigator.vibrate) navigator.vibrate(8);
+  updateComboDots();
+  popScore();
   spawnNext();
 }
 
 canvas.addEventListener("pointerdown", e => { e.preventDefault(); placeSlab(); });
-window.addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); placeSlab(); } });
+window.addEventListener("keydown", e => {
+  if (e.code === "Space" || e.code === "ArrowDown" || e.code === "Enter") {
+    e.preventDefault(); placeSlab();
+  }
+});
+document.getElementById("btnMute").onclick = e => {
+  e.stopPropagation();
+  muted = !muted;
+  document.getElementById("btnMute").textContent = muted ? "🔇" : "🔊";
+};
 
 function onResize() {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -196,11 +563,12 @@ window.addEventListener("resize", onResize);
 onResize();
 
 // Initial static preview tower
-const basePreview = makeSlab(2.4, 2.4, 0, hslColor(0));
+const basePreview = makeSlab(BASE_SIZE, BASE_SIZE, 0, slabColor(0));
 stackGroup.add(basePreview);
-stack.push({ x:0, z:0, w:2.4, d:2.4, mesh:basePreview });
+stack.push({ x: 0, z: 0, w: BASE_SIZE, d: BASE_SIZE, mesh: basePreview });
 
 let lastT = performance.now();
+const camGoal = new THREE.Vector3();
 function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.04, (now - lastT) / 1000);
@@ -208,14 +576,89 @@ function loop(now) {
 
   if (playing && active) {
     active[active.axis] += active.dir * active.spd * dt;
-    if (active[active.axis] > 3.2) active.dir = -1;
-    if (active[active.axis] < -3.2) active.dir = 1;
+    if (active[active.axis] > 3.45) { active[active.axis] = 3.45; active.dir = -1; }
+    if (active[active.axis] < -3.45) { active[active.axis] = -3.45; active.dir = 1; }
     active.mesh.position[active.axis] = active[active.axis];
   }
 
-  const targetY = Math.max(0, (stack.length - 1) * BOX_H);
-  camera.position.lerp(new THREE.Vector3(5.2, targetY + 5.2, 5.2), 0.08);
-  camera.lookAt(0, targetY, 0);
+  // Falling debris physics
+  for (let i = debris.length - 1; i >= 0; i--) {
+    const p = debris[i];
+    p.vy -= 18.5 * dt;
+    p.mesh.position.x += p.vx * dt;
+    p.mesh.position.y += p.vy * dt;
+    p.mesh.position.z += p.vz * dt;
+    p.mesh.rotation.x += p.rx * dt;
+    p.mesh.rotation.y += p.ry * dt;
+    p.mesh.rotation.z += p.rz * dt;
+    if (p.mesh.position.y < camTargetY - 14) {
+      debrisGroup.remove(p.mesh);
+      disposeMesh(p.mesh);
+      debris.splice(i, 1);
+    }
+  }
+
+  // Shockwave rings
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const r = rings[i];
+    r.life += dt;
+    const t = r.life / r.maxLife;
+    if (t >= 1) {
+      fxGroup.remove(r.mesh);
+      disposeMesh(r.mesh);
+      rings.splice(i, 1);
+    } else {
+      const s = 1 + (r.maxScale - 1) * (1 - Math.pow(1 - t, 3));
+      r.mesh.scale.set(s, s, 1);
+      r.mesh.material.opacity = (1 - t) * 0.9;
+    }
+  }
+
+  // Spark particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.life += dt;
+    const t = p.life / p.maxLife;
+    if (t >= 1) {
+      fxGroup.remove(p.mesh);
+      disposeMesh(p.mesh);
+      particles.splice(i, 1);
+    } else {
+      p.vy -= 9.5 * dt;
+      p.mesh.position.x += p.vx * dt;
+      p.mesh.position.y += p.vy * dt;
+      p.mesh.position.z += p.vz * dt;
+      p.mesh.rotation.x += 5 * dt;
+      p.mesh.rotation.y += 4 * dt;
+      const scP = 1 - t;
+      p.mesh.scale.setScalar(scP);
+      p.mesh.material.opacity = scP;
+    }
+  }
+
+  // Dust float
+  dustPts.rotation.y += dt * 0.03;
+  dustPts.position.y = camTargetY;
+
+  // Camera tracking + shake
+  camTargetY = Math.max(0, (stack.length - 1) * BOX_H);
+  const zoomOut = dead ? Math.min(4.2, stack.length * 0.08) : 0;
+  camGoal.set(5.3 + zoomOut, camTargetY + 4.9 + zoomOut * 0.7, 5.3 + zoomOut);
+  camera.position.lerp(camGoal, 0.085);
+
+  if (shakeAmt > 0.002) {
+    camera.position.x += (Math.random() - 0.5) * shakeAmt;
+    camera.position.y += (Math.random() - 0.5) * shakeAmt;
+    shakeAmt *= Math.pow(0.05, dt);
+  } else {
+    shakeAmt = 0;
+  }
+
+  // Keep shadow frustum anchored to top of tower
+  dl.position.set(6, camTargetY + 11, 7);
+  dl.target.position.set(0, camTargetY, 0);
+
+  camera.lookAt(0, camTargetY - (dead ? Math.min(2.2, camTargetY * 0.25) : 0), 0);
   renderer.render(scene, camera);
 }
 requestAnimationFrame(loop);

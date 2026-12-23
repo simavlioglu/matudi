@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>3D Okçuluk Turnuvası — Babavance</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0c192c;font-family:'Segoe UI',system-ui,sans-serif;color:#fff;touch-action:none}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .hud{position:fixed;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;z-index:10;flex-wrap:wrap}
+  .back-btn{pointer-events:auto;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.18);color:#fff;padding:7px 12px;border-radius:10px;font-weight:700;font-size:13px;text-decoration:none}
+  .pills{display:flex;gap:8px;align-items:center}
+  .pill{background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.16);padding:6px 12px;border-radius:10px;font-weight:800;font-size:13px}
+  .reticle{position:fixed;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border:2px solid rgba(251,191,36,.85);border-radius:50%;pointer-events:none;z-index:12;opacity:0;transition:opacity .15s}
+  .reticle::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;background:#ef4444;border-radius:50%}
+  .reticle.show{opacity:1}
+  .banner{position:fixed;top:24%;left:50%;transform:translateX(-50%);font-size:clamp(24px,6vw,44px);font-weight:900;color:#fbbf24;text-shadow:0 4px 20px rgba(0,0,0,.85);opacity:0;transition:opacity .2s;pointer-events:none;z-index:14}
+  .banner.show{opacity:1}
+  .tip{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(15,23,42,.72);padding:7px 14px;border-radius:999px;font-size:12px;font-weight:700;color:#e2e8f0;pointer-events:none;z-index:11;white-space:nowrap}
+  .overlay{position:fixed;inset:0;background:rgba(8,14,28,.88);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:30;padding:18px}
+  .overlay.hide{display:none}
+  .card{background:linear-gradient(160deg,#12243d,#0a1324);border:1px solid rgba(251,191,36,.32);border-radius:22px;padding:24px;max-width:410px;width:100%;text-align:center}
+  .card h1{font-size:26px;font-weight:900;margin-bottom:8px;background:linear-gradient(90deg,#fbbf24,#22c55e,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .card p{font-size:14px;color:#cbd5e1;line-height:1.5;margin-bottom:18px}
+  .start-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#f59e0b,#10b981);color:#fff;font-size:16px;font-weight:900;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="reticle" id="reticle"></div>
+
+<div class="hud">
+  <a class="back-btn" href="index.html">← Lobi</a>
+  <div class="pills">
+    <div class="pill" id="arrowPill">🏹 10 OK</div>
+    <div class="pill" style="color:#38bdf8" id="windPill">💨 RÜZGAR: 0</div>
+    <div class="pill" style="color:#fbbf24" id="scorePill">0 PUAN</div>
+  </div>
+</div>
+
+<div class="banner" id="banner">🎯 TAM 12'DEN!</div>
+<div class="tip">Ekrana basılı tut & nişan al, bırakınca oku fırlat!</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <h1 id="ovTitle">🏹 3D OKÇULUK TURNUVASI</h1>
+    <p id="ovDesc">10 okta en yüksek puanı topla! Ekrana basılı tutarak yayı ger, rüzgar yönünü hesaba kat ve tam sarı merkeze nişan alıp bırak.</p>
+    <button class="start-btn" id="startBtn">YAYI GER</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if(typeof THREE==='undefined'){
+  document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+}
+</script>
+<script>
+(function(){
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let actx = null;
+  function sfx(type){
+    try{
+      if(!actx) actx = new AudioCtx();
+      if(actx.state==='suspended') actx.resume();
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.connect(g); g.connect(actx.destination);
+      if(type==='shoot'){
+        o.type='triangle'; o.frequency.setValueAtTime(280,now); o.frequency.exponentialRampToValueAtTime(110,now+0.12);
+        g.gain.setValueAtTime(0.26,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.13);
+        o.start(now); o.stop(now+0.14);
+      } else if(type==='hit'){
+        o.type='sine'; o.frequency.setValueAtTime(620,now); o.frequency.exponentialRampToValueAtTime(1040,now+0.14);
+        g.gain.setValueAtTime(0.28,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.16);
+        o.start(now); o.stop(now+0.18);
+      } else if(type==='miss'){
+        o.type='sawtooth'; o.frequency.setValueAtTime(140,now); o.frequency.exponentialRampToValueAtTime(55,now+0.16);
+        g.gain.setValueAtTime(0.2,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.18);
+        o.start(now); o.stop(now+0.2);
+      }
+    }catch(e){}
+  }
+
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0c192c);
+  scene.fog = new THREE.Fog(0x0c192c, 22, 65);
+
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.set(0, 2.2, 8);
+
+  scene.add(new THREE.HemisphereLight(0xbae6fd, 0x14532d, 0.9));
+  const dl = new THREE.DirectionalLight(0xfffbeb, 1.4);
+  dl.position.set(8, 16, 10);
+  scene.add(dl);
+
+  // Stadium grass field
+  const grass = new THREE.Mesh(
+    new THREE.PlaneGeometry(80, 90),
+    new THREE.MeshStandardMaterial({color:0x15803d, roughness:0.9})
+  );
+  grass.rotation.x = -Math.PI/2;
+  grass.position.z = -20;
+  scene.add(grass);
+
+  // Procedural 5-Ring Archery Target
+  function makeTargetTex(){
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    const x = c.getContext('2d');
+    const rings = [
+      {r:256, col:'#f8fafc'}, {r:205, col:'#0f172a'}, {r:154, col:'#0ea5e9'},
+      {r:102, col:'#ef4444'}, {r:50, col:'#fbbf24'}
+    ];
+    rings.forEach(rg=>{ x.fillStyle = rg.col; x.beginPath(); x.arc(256,256,rg.r,0,Math.PI*2); x.fill(); });
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+
+  const targetGroup = new THREE.Group();
+  const board = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.1, 2.1, 0.35, 32),
+    [
+      new THREE.MeshStandardMaterial({color:0x78350f}),
+      new THREE.MeshStandardMaterial({map:makeTargetTex(), roughness:0.4}),
+      new THREE.MeshStandardMaterial({color:0x78350f})
+    ]
+  );
+  board.rotation.x = Math.PI/2;
+  board.position.y = 2.4;
+  targetGroup.add(board);
+
+  // Wooden tripod stand
+  const legMat = new THREE.MeshStandardMaterial({color:0x713f12, roughness:0.7});
+  [-0.9, 0.9].forEach(lx=>{
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.8, 8), legMat);
+    leg.position.set(lx, 1.2, -0.2); leg.rotation.z = lx > 0 ? 0.25 : -0.25;
+    targetGroup.add(leg);
+  });
+  targetGroup.position.set(0, 0, -14);
+  scene.add(targetGroup);
+
+  const arrowShaftGeo = new THREE.CylinderGeometry(0.035, 0.035, 2.0, 8);
+  arrowShaftGeo.rotateX(Math.PI/2);
+  const arrowMat = new THREE.MeshStandardMaterial({color:0xfef08a, metalness:0.4, roughness:0.3});
+  const tipGeo = new THREE.ConeGeometry(0.07, 0.22, 8); tipGeo.rotateX(-Math.PI/2);
+  const tipMat = new THREE.MeshStandardMaterial({color:0x94a3b8, metalness:0.8, roughness:0.2});
+
+  let stuckArrows = [], flying = null;
+  let state = 'menu', arrowsLeft = 10, score = 0, wind = 0, targetZ = -14;
+  let aiming = false, aimX = 0, aimY = 2.4;
+
+  const arrowPill = document.getElementById('arrowPill');
+  const windPill = document.getElementById('windPill');
+  const scorePill = document.getElementById('scorePill');
+  const reticle = document.getElementById('reticle');
+  const banner = document.getElementById('banner');
+  const overlay = document.getElementById('overlay');
+
+  function showBanner(t, col='#fbbf24'){
+    banner.textContent = t; banner.style.color = col;
+    banner.classList.add('show');
+    setTimeout(()=>banner.classList.remove('show'), 950);
+  }
+  function nextWind(){
+    wind = Number(((Math.random()-0.5)*3.4).toFixed(1));
+    targetZ = -13 - (10 - arrowsLeft) * 1.1;
+    targetGroup.position.z = targetZ;
+    const dir = wind > 0.2 ? '→' : (wind < -0.2 ? '←' : '•');
+    windPill.textContent = `💨 RÜZGAR: ${dir} ${Math.abs(wind)}`;
+  }
+  function updateHUD(){
+    arrowPill.textContent = `🏹 ${arrowsLeft} OK`;
+    scorePill.textContent = `${score} PUAN`;
+  }
+
+  function makeArrowMesh(){
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(arrowShaftGeo, arrowMat));
+    const tip = new THREE.Mesh(tipGeo, tipMat); tip.position.z = -1.05; g.add(tip);
+    return g;
+  }
+
+  function shoot(){
+    if(flying || arrowsLeft <= 0) return;
+    arrowsLeft--;
+    sfx('shoot');
+    const m = makeArrowMesh();
+    m.position.set(0, 2.0, 6.2);
+    scene.add(m);
+    const dist = 6.2 - targetZ;
+    const flightT = dist / 34;
+    const vx = (aimX / flightT);
+    const vy = ((aimY - 2.0) / flightT) + 0.5 * 6.5 * flightT;
+    flying = { mesh:m, vx, vy, vz:-34 };
+    updateHUD();
+  }
+
+  function startGame(){
+    stuckArrows.forEach(a=>{ if(a.parent) a.parent.remove(a); }); stuckArrows=[];
+    if(flying){ scene.remove(flying.mesh); flying=null; }
+    arrowsLeft = 10; score = 0; aiming = false;
+    state = 'play';
+    overlay.classList.add('hide');
+    nextWind(); updateHUD();
+  }
+
+  function finishGame(){
+    state = 'end';
+    try{
+      if(window.parent !== window){
+        window.parent.postMessage({ type:'bv_finish', game:'okculuk3d', title:'3D Okçuluk Turnuvası', score, win: score >= 60 }, '*');
+      }
+    }catch(e){}
+    document.getElementById('ovTitle').textContent = score >= 80 ? '🏆 ALTIN MADALYA!' : '🏹 TURNUVA BİTTİ!';
+    document.getElementById('ovDesc').textContent = `10 ok sonunda toplam puanın: ${score} / 100!`;
+    document.getElementById('startBtn').textContent = 'TEKRAR OYNA';
+    overlay.classList.remove('hide');
+  }
+
+  window.addEventListener('pointerdown', e=>{
+    if(state!=='play' || flying || e.target.closest('a,button')) return;
+    aiming = true;
+    reticle.classList.add('show');
+    updateAim(e.clientX, e.clientY);
+  });
+  window.addEventListener('pointermove', e=>{
+    if(!aiming || state!=='play') return;
+    updateAim(e.clientX, e.clientY);
+  });
+  function releaseShot(){
+    if(!aiming) return;
+    aiming = false;
+    reticle.classList.remove('show');
+    shoot();
+  }
+  window.addEventListener('pointerup', releaseShot);
+  window.addEventListener('pointercancel', ()=>{ aiming=false; reticle.classList.remove('show'); });
+  document.getElementById('startBtn').addEventListener('click', startGame);
+
+  function updateAim(cx, cy){
+    const nx = (cx / window.innerWidth) * 2 - 1;
+    const ny = -(cy / window.innerHeight) * 2 + 1;
+    aimX = nx * 3.8;
+    aimY = 2.4 + ny * 2.6;
+  }
+
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let last = performance.now();
+  function loop(now){
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.04, (now - last)/1000);
+    last = now;
+
+    if(state === 'play'){
+      const targetFov = aiming ? 36 : 50;
+      camera.fov += (targetFov - camera.fov) * Math.min(1, 8*dt);
+      camera.updateProjectionMatrix();
+      if(aiming){
+        const swayX = Math.sin(now*0.0032)*0.18;
+        const swayY = Math.cos(now*0.0026)*0.15;
+        camera.lookAt(aimX + swayX, aimY + swayY, targetZ);
+      } else if(flying){
+        camera.lookAt(flying.mesh.position.x*0.5, flying.mesh.position.y, flying.mesh.position.z);
+      } else {
+        camera.lookAt(0, 2.4, targetZ);
+      }
+
+      if(flying){
+        flying.vx += wind * 1.4 * dt;
+        flying.vy -= 6.5 * dt;
+        flying.mesh.position.x += flying.vx * dt;
+        flying.mesh.position.y += flying.vy * dt;
+        flying.mesh.position.z += flying.vz * dt;
+
+        if(flying.mesh.position.z <= targetZ + 0.25){
+          const dx = flying.mesh.position.x;
+          const dy = flying.mesh.position.y - 2.4;
+          const dist = Math.hypot(dx, dy);
+          if(dist <= 2.15){
+            const pts = dist <= 0.45 ? 10 : dist <= 0.9 ? 8 : dist <= 1.35 ? 6 : dist <= 1.75 ? 4 : 2;
+            score += pts;
+            sfx('hit');
+            showBanner(pts===10 ? '🎯 TAM 10 PUAN!' : `+${pts} PUAN`, pts>=8 ? '#fbbf24' : '#38bdf8');
+            flying.mesh.position.z = targetZ + 0.25;
+            scene.remove(flying.mesh);
+            flying.mesh.position.sub(targetGroup.position);
+            targetGroup.add(flying.mesh);
+            stuckArrows.push(flying.mesh);
+          } else {
+            sfx('miss');
+            showBanner('ISKA!', '#ef4444');
+            scene.remove(flying.mesh);
+          }
+          flying = null;
+          updateHUD();
+          if(arrowsLeft <= 0) setTimeout(finishGame, 850);
+          else nextWind();
+        }
+      }
+    }
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

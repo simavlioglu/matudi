@@ -1,0 +1,2997 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Süper Garaj — 3D Paket Açma</title>
+<script src="bv-sdk.js"></script>
+<style>
+  :root {
+    --bg: #05070e;
+    --panel: rgba(10, 15, 28, 0.78);
+    --panel-strong: rgba(12, 18, 34, 0.92);
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --gold: #facc15;
+    --siradan: #cbd5e1;
+    --nadir: #38bdf8;
+    --epik: #c084fc;
+    --efsanevi: #facc15;
+    --ikon-1: #38bdf8;
+    --ikon-2: #f472b6;
+    --ikon-3: #facc15;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    touch-action: none;
+  }
+
+  #canvas-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    touch-action: none;
+  }
+
+  #scene-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: grab;
+  }
+  #scene-canvas:active { cursor: grabbing; }
+
+  /* Cinematic Vignette & Flash Overlay */
+  .vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 48%, transparent 45%, rgba(2, 4, 12, 0.78) 100%);
+  }
+
+  #flash-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    pointer-events: none;
+    background: #ffffff;
+    opacity: 0;
+    transition: opacity 0.14s ease-out;
+  }
+
+  /* Top HUD Bar */
+  .top-hud {
+    position: fixed;
+    top: calc(12px + var(--safe-top));
+    left: calc(12px + var(--safe-left));
+    right: calc(12px + var(--safe-right));
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+    flex-wrap: wrap;
+  }
+
+  .hud-btn, .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+  }
+
+  .hud-btn:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255, 255, 255, 0.28);
+    background: rgba(20, 30, 56, 0.88);
+  }
+  .hud-btn:active { transform: scale(0.96); }
+
+  .coin-pill {
+    border-color: rgba(250, 204, 21, 0.35);
+    background: linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(15, 23, 42, 0.85));
+    color: #fde047;
+    font-size: 14px;
+    cursor: default;
+  }
+
+  .coin-pill.bump {
+    animation: coinBump 0.42s ease;
+  }
+  @keyframes coinBump {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.14); box-shadow: 0 0 22px rgba(250, 204, 21, 0.55); }
+    100% { transform: scale(1); }
+  }
+
+  .garage-btn {
+    border-color: rgba(56, 189, 248, 0.38);
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.86));
+  }
+
+  .title-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    text-align: center;
+  }
+  .title-badge .main-title {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #f8fafc, #38bdf8, #facc15);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 2px 14px rgba(56, 189, 248, 0.25);
+  }
+  .title-badge .sub-title {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  /* Walkout Tease Banners (Stage 2 & Stage 3) */
+  #tease-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 18;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    padding: 20px;
+  }
+
+  .tease-box {
+    opacity: 0;
+    transform: scale(1.7);
+    text-align: center;
+    transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    max-width: 92vw;
+  }
+  .tease-box.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .tease-box.exit {
+    opacity: 0;
+    transform: scale(0.75) translateY(-20px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+
+  .tease-kicker {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.75);
+    margin-bottom: 10px;
+  }
+
+  .tease-banner {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 18px 34px;
+    border-radius: 20px;
+    background: rgba(8, 12, 24, 0.82);
+    backdrop-filter: blur(18px);
+    border: 2px solid var(--tease-color, #38bdf8);
+    box-shadow: 0 0 45px var(--tease-glow, rgba(56, 189, 248, 0.55)), inset 0 0 24px rgba(255, 255, 255, 0.08);
+    font-size: clamp(24px, 5vw, 48px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-shadow: 0 0 20px var(--tease-glow, rgba(56, 189, 248, 0.8));
+  }
+
+  .tease-banner.rarity-ikon {
+    border-color: #f472b6;
+    background: linear-gradient(135deg, rgba(14, 22, 42, 0.9), rgba(45, 16, 62, 0.88));
+    box-shadow: 0 0 55px rgba(244, 114, 182, 0.6), 0 0 90px rgba(56, 189, 248, 0.45);
+    animation: ikonPulse 1.2s ease-in-out infinite alternate;
+  }
+  @keyframes ikonPulse {
+    from { border-color: #38bdf8; box-shadow: 0 0 45px rgba(56, 189, 248, 0.65); }
+    to { border-color: #facc15; box-shadow: 0 0 60px rgba(244, 114, 182, 0.75); }
+  }
+
+  /* Skip Walkout Button */
+  #skip-btn {
+    position: fixed;
+    bottom: calc(26px + var(--safe-bottom));
+    right: calc(22px + var(--safe-right));
+    z-index: 22;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.82);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+    transition: transform 0.15s ease, background 0.2s ease;
+  }
+  #skip-btn:hover { background: rgba(30, 41, 59, 0.95); transform: scale(1.04); }
+  #skip-btn:active { transform: scale(0.95); }
+
+  /* Pack Selection Dock (Bottom) */
+  #pack-dock {
+    position: fixed;
+    left: calc(12px + var(--safe-left));
+    right: calc(12px + var(--safe-right));
+    bottom: calc(14px + var(--safe-bottom));
+    z-index: 16;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #pack-dock.hidden {
+    opacity: 0;
+    transform: translateY(40px);
+    pointer-events: none;
+  }
+  #pack-dock.hidden * { pointer-events: none !important; }
+
+  .dock-hint {
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(226, 232, 240, 0.85);
+    background: rgba(8, 12, 24, 0.65);
+    backdrop-filter: blur(8px);
+    padding: 5px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .bonus-mini-btn {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.45);
+  }
+
+  .pack-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: 860px;
+    pointer-events: auto;
+  }
+
+  .pack-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 10px 11px;
+    border-radius: 16px;
+    background: var(--panel);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    text-align: center;
+  }
+
+  .pack-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, var(--pack-accent, rgba(56, 189, 248, 0.22)), transparent 70%);
+    pointer-events: none;
+  }
+
+  .pack-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--pack-border, rgba(255, 255, 255, 0.35));
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 22px var(--pack-accent, rgba(56, 189, 248, 0.25));
+  }
+  .pack-card:active { transform: translateY(-1px) scale(0.98); }
+
+  .pack-card.disabled {
+    opacity: 0.55;
+    filter: grayscale(0.35);
+  }
+
+  .pack-card.daily { --pack-accent: rgba(52, 211, 153, 0.32); --pack-border: #34d399; }
+  .pack-card.standard { --pack-accent: rgba(56, 189, 248, 0.28); --pack-border: #38bdf8; }
+  .pack-card.gold { --pack-accent: rgba(250, 204, 21, 0.32); --pack-border: #facc15; }
+  .pack-card.mega { --pack-accent: rgba(244, 114, 182, 0.35); --pack-border: #e879f9; }
+
+  .pack-icon {
+    font-size: 26px;
+    line-height: 1;
+    margin-bottom: 5px;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+  }
+  .pack-name {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+  }
+  .pack-odds {
+    font-size: 10px;
+    color: var(--muted);
+    margin: 3px 0 8px;
+    line-height: 1.25;
+  }
+  .pack-price {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 12px;
+    font-weight: 900;
+    color: #fde047;
+  }
+  .pack-card.daily .pack-price {
+    background: rgba(16, 185, 129, 0.22);
+    color: #6ee7b7;
+  }
+  .pack-card.mega .pack-price {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(232, 121, 249, 0.28), rgba(250, 204, 21, 0.22));
+    color: #fff;
+  }
+
+  /* Glowing Collector Card (Stage 4 Walkout & Showcase) */
+  #reveal-card-wrap {
+    position: fixed;
+    top: 50%;
+    right: calc(22px + var(--safe-right));
+    transform: translateY(-50%) translateX(125%);
+    z-index: 19;
+    width: min(340px, calc(100vw - 28px));
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+  #reveal-card-wrap.open {
+    transform: translateY(-50%) translateX(0);
+    pointer-events: auto;
+  }
+
+  .collector-card {
+    position: relative;
+    border-radius: 22px;
+    padding: 18px 18px 16px;
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.92), rgba(7, 10, 20, 0.95));
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 2px solid var(--card-color, #38bdf8);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 36px var(--card-glow, rgba(56, 189, 248, 0.35));
+    overflow: hidden;
+  }
+
+  .collector-card::after {
+    content: '';
+    position: absolute;
+    top: -60%;
+    left: -60%;
+    width: 220%;
+    height: 220%;
+    background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.08) 49%, transparent 56%);
+    transform: rotate(15deg);
+    pointer-events: none;
+    animation: cardSheen 4s linear infinite;
+  }
+  @keyframes cardSheen {
+    0% { transform: translateX(-35%) rotate(15deg); }
+    100% { transform: translateX(35%) rotate(15deg); }
+  }
+
+  .collector-card.rarity-ikon {
+    border-color: #f472b6;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.72), 0 0 42px rgba(244, 114, 182, 0.48), 0 0 70px rgba(56, 189, 248, 0.28);
+  }
+
+  .card-top-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .rarity-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--card-color, #38bdf8);
+    border: 1px solid var(--card-color, #38bdf8);
+  }
+  .rarity-tag.rarity-ikon {
+    background: linear-gradient(90deg, #38bdf8, #e879f9, #facc15);
+    color: #090d16;
+    border: none;
+  }
+
+  .ovr-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 58px;
+    padding: 5px 10px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .ovr-num {
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1;
+    color: #fff;
+  }
+  .ovr-lbl {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    color: var(--card-color, #38bdf8);
+    margin-top: 2px;
+  }
+
+  .card-car-name {
+    font-size: 21px;
+    font-weight: 900;
+    line-height: 1.15;
+    margin: 0 0 4px;
+    color: #fff;
+  }
+
+  .card-meta {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .drop-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    width: 100%;
+    justify-content: center;
+  }
+  .drop-status.new-car {
+    background: rgba(34, 197, 94, 0.18);
+    border: 1px solid rgba(74, 222, 128, 0.45);
+    color: #86efac;
+  }
+  .drop-status.dup-car {
+    background: rgba(250, 204, 21, 0.16);
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    color: #fde047;
+  }
+  .drop-status.showcase-car {
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    color: #7dd3fc;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    margin-bottom: 14px;
+  }
+
+  .stat-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .stat-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+  }
+  .stat-lbl { color: var(--muted); }
+  .stat-val { color: #fff; }
+  .stat-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+  .stat-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--card-color, #38bdf8), #ffffff);
+    width: 0%;
+    transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .action-btn {
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .action-btn:hover { background: rgba(255, 255, 255, 0.15); transform: translateY(-1px); }
+  .action-btn:active { transform: scale(0.96); }
+
+  .action-btn.primary {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: rgba(125, 211, 252, 0.45);
+    grid-column: 1 / -1;
+    font-size: 13px;
+    padding: 11px;
+  }
+  .action-btn.equipped {
+    background: rgba(250, 204, 21, 0.2);
+    border-color: rgba(250, 204, 21, 0.55);
+    color: #fde047;
+  }
+
+  /* Collector Garage Modal */
+  #garage-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(3, 6, 14, 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left));
+  }
+  #garage-modal.open { display: flex; }
+
+  .garage-panel {
+    width: 100%;
+    max-width: 920px;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 22px;
+    background: var(--panel-strong);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+    overflow: hidden;
+  }
+
+  .garage-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .garage-title {
+    font-size: 18px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .garage-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    overflow-x: auto;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .filter-chip {
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+  .filter-chip.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: #38bdf8;
+    color: #fff;
+  }
+
+  .garage-grid {
+    padding: 16px 20px 22px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 12px;
+    touch-action: pan-y;
+  }
+
+  .g-section-head {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    margin-top: 6px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border-left: 4px solid var(--sec-color, #38bdf8);
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--sec-color, #fff);
+  }
+  .g-section-head:first-child { margin-top: 0; }
+  .g-section-cnt {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.07);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .g-item {
+    position: relative;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1.5px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+  .g-item.owned:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--item-color, #38bdf8);
+  }
+  .g-item.locked {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .g-item.fav {
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.3);
+    border-color: #facc15;
+  }
+
+  .g-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .g-ovr {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--item-color, #fff);
+  }
+  .g-swatch {
+    width: 24px;
+    height: 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+  .g-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.25;
+  }
+  .g-meta {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .g-foot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 800;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  /* Toast Notification */
+  #toast {
+    position: fixed;
+    top: calc(64px + var(--safe-top));
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    z-index: 40;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgba(12, 18, 34, 0.94);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    white-space: nowrap;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Mobile Responsive Adjustments */
+  @media (max-width: 760px) {
+    .title-badge { display: none; }
+    .pack-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .pack-card { padding: 9px 8px; }
+    .pack-icon { font-size: 21px; margin-bottom: 3px; }
+    .pack-name { font-size: 12px; }
+    .pack-odds { font-size: 9.5px; margin: 2px 0 6px; }
+    #reveal-card-wrap {
+      top: auto;
+      bottom: calc(12px + var(--safe-bottom));
+      right: 50%;
+      transform: translateX(50%) translateY(125%);
+      width: min(370px, calc(100vw - 20px));
+    }
+    #reveal-card-wrap.open {
+      transform: translateX(50%) translateY(0);
+    }
+    .collector-card { padding: 14px; }
+    .card-car-name { font-size: 18px; }
+    .hud-btn, .hud-pill { height: 36px; padding: 0 10px; font-size: 12px; }
+  }
+</style>
+<link rel="stylesheet" href="bv-menu.css">
+</head>
+<body>
+
+<div id="canvas-wrap">
+  <canvas id="scene-canvas"></canvas>
+</div>
+<div class="vignette"></div>
+<div id="flash-overlay"></div>
+
+<!-- Top HUD -->
+<header class="top-hud">
+  <div class="hud-group">
+    <a class="hud-btn" href="index.html" title="Ana Menü">← Portal</a>
+    <button class="hud-btn" id="mute-btn" type="button" title="Ses Aç/Kapat">🔊</button>
+  </div>
+
+  <div class="title-badge">
+    <div class="main-title">Süper Garaj 3D</div>
+    <div class="sub-title">Walkout Paket Açma</div>
+  </div>
+
+  <div class="hud-group">
+    <div class="hud-pill coin-pill" id="coin-pill">🪙 <span id="coin-val">600</span></div>
+    <button class="hud-btn garage-btn" id="garage-open-btn" type="button">🏆 Garajım <span id="garage-count">0/24</span></button>
+  </div>
+</header>
+
+<!-- Walkout Stage 2 & 3 Tease Overlay -->
+<div id="tease-layer">
+  <div class="tease-box" id="tease-box">
+    <div class="tease-kicker" id="tease-kicker">KÖKEN</div>
+    <div class="tease-banner" id="tease-banner">🇮🇹 İTALYAN TASARIM</div>
+  </div>
+</div>
+
+<!-- Skip Button -->
+<button id="skip-btn" type="button">⏩ Hızlı Geç</button>
+
+<!-- Glowing Collector Card -->
+<aside id="reveal-card-wrap" aria-live="polite">
+  <div class="collector-card" id="collector-card">
+    <div class="card-top-row">
+      <span class="rarity-tag" id="card-rarity">İKON</span>
+      <div class="ovr-badge">
+        <span class="ovr-num" id="card-ovr">97</span>
+        <span class="ovr-lbl">OVR</span>
+      </div>
+    </div>
+    <h2 class="card-car-name" id="card-name">Kırmızı Şimşek #95</h2>
+    <div class="card-meta">
+      <span id="card-origin">🇺🇸 KAS GÜCÜ</span>
+      <span>•</span>
+      <span id="card-class">PİST EFSANESİ</span>
+    </div>
+    <div class="drop-status new-car" id="card-status">✨ YENİ ARABA EKLENDİ!</div>
+    <div class="stats-grid" id="card-stats"></div>
+    <div class="card-actions">
+      <button class="action-btn" id="fav-btn" type="button">⭐ Favori Yap</button>
+      <button class="action-btn" id="card-garage-btn" type="button">🏆 Garajım</button>
+      <button class="action-btn primary" id="next-pack-btn" type="button">📦 Yeni Paket Seç</button>
+    </div>
+  </div>
+</aside>
+
+<!-- Pack Selection Dock -->
+<section id="pack-dock">
+  <div class="dock-hint" id="dock-hint">
+    <span>Aracı çevirmek için sürükle · Paket seç ve 3D Walkout'u başlat!</span>
+    <button class="bonus-mini-btn" id="test-bonus-btn" type="button" style="display:none;">⚡ Test Sürüşü (+150 🪙)</button>
+  </div>
+  <div class="pack-grid">
+    <button class="pack-card daily" data-pack="daily" id="pack-daily" type="button">
+      <div class="pack-icon">🎁</div>
+      <div class="pack-name">Günlük Ücretsiz</div>
+      <div class="pack-odds">⚪%34 · 🔵%36 · 🟣%20 · 🟡%8 · 🌈%2</div>
+      <div class="pack-price" id="daily-price-lbl">ÜCRETSİZ</div>
+    </button>
+    <button class="pack-card standard" data-pack="standard" id="pack-standard" type="button">
+      <div class="pack-icon">🥉</div>
+      <div class="pack-name">Standart Paket</div>
+      <div class="pack-odds">⚪%40 · 🔵%35 · 🟣%16 · 🟡%7 · 🌈%2</div>
+      <div class="pack-price">🪙 150</div>
+    </button>
+    <button class="pack-card gold" data-pack="gold" id="pack-gold" type="button">
+      <div class="pack-icon">🥇</div>
+      <div class="pack-name">Altın Süper</div>
+      <div class="pack-odds">🔵%25 · 🟣%42 · 🟡%25 · 🌈%8</div>
+      <div class="pack-price">🪙 400</div>
+    </button>
+    <button class="pack-card mega" data-pack="mega" id="pack-mega" type="button">
+      <div class="pack-icon">💎</div>
+      <div class="pack-name">İkon Mega Paketi</div>
+      <div class="pack-odds">Garantili Epik+ · 🟣%40 · 🟡%40 · 🌈%20</div>
+      <div class="pack-price">🪙 800</div>
+    </button>
+  </div>
+</section>
+
+<!-- Collector Garage Modal -->
+<div id="garage-modal" role="dialog" aria-modal="true" aria-label="Garajım">
+  <div class="garage-panel">
+    <div class="garage-header">
+      <div>
+        <div class="garage-title">🏆 Süper Garaj Koleksiyonu <span id="modal-count" style="color:#38bdf8;">0/24</span></div>
+        <div class="garage-sub">Sahip olduğun araçlara tıkla, 3D sahnede incele ve favori şasini seç!</div>
+      </div>
+      <button class="hud-btn" id="garage-close-btn" type="button">✕ Kapat</button>
+    </div>
+    <div class="filter-bar" id="filter-bar">
+      <button class="filter-chip active" data-filter="all" type="button">Tümü (0/24)</button>
+      <button class="filter-chip" data-filter="siradan" type="button">⚪ Sıradan (0/5)</button>
+      <button class="filter-chip" data-filter="nadir" type="button">🔵 Nadir (0/6)</button>
+      <button class="filter-chip" data-filter="epik" type="button">🟣 Epik (0/5)</button>
+      <button class="filter-chip" data-filter="efsanevi" type="button">🟡 Efsanevi (0/5)</button>
+      <button class="filter-chip" data-filter="ikon" type="button">🌈 İKON (0/3)</button>
+    </div>
+    <div class="garage-grid" id="garage-grid"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Three.js r128 Dual CDN Loader -->
+<script>
+(function loadThreeDualCDN() {
+  function boot() {
+    if (window.THREE && typeof window.__initSuperGaraj === 'function') {
+      window.__initSuperGaraj();
+    }
+  }
+  var primary = document.createElement('script');
+  primary.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+  primary.onload = boot;
+  primary.onerror = function () {
+    var fallback = document.createElement('script');
+    fallback.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+    fallback.onload = boot;
+    fallback.onerror = function () {
+      var el = document.getElementById('toast');
+      if (el) {
+        el.textContent = '3D motoru yüklenemedi. İnternet bağlantını kontrol et.';
+        el.classList.add('show');
+      }
+    };
+    document.head.appendChild(fallback);
+  };
+  document.head.appendChild(primary);
+})();
+</script>
+
+<script>
+window.__initSuperGaraj = function () {
+  'use strict';
+
+  var THREE = window.THREE;
+  if (!THREE) return;
+
+  // ==================== STORAGE KEYS & CONSTANTS ====================
+  var ECO_KEY = 'bv_eco';
+  var GARAGE_KEY = 'bv_supergaraj_owned';
+  var FAV_KEY = 'bv_supergaraj_fav';
+  var DAILY_KEY = 'bv_pack_daily';
+  var TURBO_CAR_KEY = 'bv_turbofutbol_car';
+  var PACK_COUNT_KEY = 'bv_supergaraj_packs';
+
+  var RARITY_ORDER = ['ikon', 'efsanevi', 'epik', 'nadir', 'siradan'];
+
+  var RARITY_META = {
+    siradan: {
+      key: 'siradan',
+      label: 'SIRADAN',
+      icon: '⚪',
+      ovrRange: '70–77 OVR',
+      color: '#cbd5e1',
+      hex: 0xcbd5e1,
+      glow: 'rgba(203, 213, 225, 0.45)',
+      refund: 35,
+      score: 70
+    },
+    nadir: {
+      key: 'nadir',
+      label: 'NADİR',
+      icon: '🔵',
+      ovrRange: '78–84 OVR',
+      color: '#38bdf8',
+      hex: 0x38bdf8,
+      glow: 'rgba(56, 189, 248, 0.52)',
+      refund: 60,
+      score: 130
+    },
+    epik: {
+      key: 'epik',
+      label: 'EPİK',
+      icon: '🟣',
+      ovrRange: '85–90 OVR',
+      color: '#c084fc',
+      hex: 0xc084fc,
+      glow: 'rgba(192, 132, 252, 0.56)',
+      refund: 140,
+      score: 260
+    },
+    efsanevi: {
+      key: 'efsanevi',
+      label: 'EFSANEVİ',
+      icon: '🟡',
+      ovrRange: '91–95 OVR',
+      color: '#facc15',
+      hex: 0xfacc15,
+      glow: 'rgba(250, 204, 21, 0.65)',
+      refund: 280,
+      score: 520
+    },
+    ikon: {
+      key: 'ikon',
+      label: 'İKON',
+      icon: '🌈',
+      ovrRange: '96–99 OVR',
+      color: '#f472b6',
+      hex: 0xf472b6,
+      glow: 'rgba(244, 114, 182, 0.72)',
+      refund: 450,
+      score: 1000
+    }
+  };
+
+  var PACK_DEFS = {
+    daily: {
+      id: 'daily',
+      name: 'GÜNLÜK PAKET',
+      sub: 'ÜCRETSİZ',
+      cost: 0,
+      color: 0x10b981,
+      accent: 0x6ee7b7,
+      odds: { siradan: 34, nadir: 36, epik: 20, efsanevi: 8, ikon: 2 }
+    },
+    standard: {
+      id: 'standard',
+      name: 'STANDART',
+      sub: '150 BB COIN',
+      cost: 150,
+      color: 0x0284c7,
+      accent: 0x38bdf8,
+      odds: { siradan: 40, nadir: 35, epik: 16, efsanevi: 7, ikon: 2 }
+    },
+    gold: {
+      id: 'gold',
+      name: 'ALTIN SÜPER',
+      sub: '400 BB COIN',
+      cost: 400,
+      color: 0xd97706,
+      accent: 0xfde047,
+      odds: { siradan: 0, nadir: 25, epik: 42, efsanevi: 25, ikon: 8 }
+    },
+    mega: {
+      id: 'mega',
+      name: 'İKON MEGA',
+      sub: 'GARANTİLİ EPİK+',
+      cost: 800,
+      color: 0xa21caf,
+      accent: 0xf472b6,
+      odds: { siradan: 0, nadir: 0, epik: 40, efsanevi: 40, ikon: 20 }
+    }
+  };
+
+  // ==================== 24 ORIGINAL COLLECTIBLE SUPER CARS (5-TIER RARITY, ZERO TRADEMARKS) ====================
+  var CARS = [
+    // 🌈 İKON (3 cars, 96–99 OVR)
+    { id: 'gumus_ok_f1', name: 'Gümüş Ok F1', ovr: 99, rarity: 'ikon', body: 'formula', origin: '🇩🇪 OTOBAN', cls: 'F1 PİST', paint: 0xdce6f2, accent: 0x22d3ee, glow: 0x22d3ee, metal: 0.94, rough: 0.14, stats: [99, 98, 93, 99, 96, 99] },
+    { id: 'kirmizi_simsek_95', name: 'Kırmızı Şimşek #95', ovr: 97, rarity: 'ikon', body: 'simsek', origin: '🇺🇸 KAS GÜCÜ', cls: 'PİST EFSANESİ', paint: 0xdc2626, accent: 0xfacc15, glow: 0xf97316, metal: 0.85, rough: 0.18, decal: '95', stats: [98, 97, 96, 95, 96, 99] },
+    { id: 'boga_v12_siber', name: 'Boğa V12 Siber', ovr: 96, rarity: 'ikon', body: 'boga', origin: '🇮🇹 İTALYAN TASARIM', cls: 'HİPER ARABA', paint: 0xf59e0b, accent: 0x111827, glow: 0xfacc15, metal: 0.9, rough: 0.16, stats: [98, 96, 93, 94, 99, 96] },
+
+    // 🟡 EFSANEVİ (5 cars, 91–95 OVR)
+    { id: 'italyan_aygir_gt', name: 'İtalyan Aygır GT', ovr: 95, rarity: 'efsanevi', body: 'aygir', origin: '🇮🇹 İTALYAN TASARIM', cls: 'SÜPER GT', paint: 0xb91c1c, accent: 0xfde047, glow: 0xef4444, metal: 0.88, rough: 0.17, stats: [96, 94, 93, 95, 94, 95] },
+    { id: 'anadolu_sahin_turbo', name: 'Anadolu Şahini Turbo', ovr: 94, rarity: 'efsanevi', body: 'roket', origin: '🇹🇷 ANADOLU EFSANESİ', cls: 'DRİFT EFSANESİ', paint: 0xf8fafc, accent: 0xe11d48, glow: 0xf43f5e, metal: 0.82, rough: 0.2, stats: [93, 96, 99, 92, 93, 97] },
+    { id: 'altin_anka_f1', name: 'Altın Anka F1', ovr: 93, rarity: 'efsanevi', body: 'formula', origin: '🇬🇧 PİST MÜHENDİSİ', cls: 'F1 PİST', paint: 0xca8a04, accent: 0x0f172a, glow: 0xfacc15, metal: 0.93, rough: 0.15, stats: [95, 93, 89, 96, 92, 94] },
+    { id: 'kuzey_yildizi', name: 'Kuzey Yıldızı Hiper', ovr: 92, rarity: 'efsanevi', body: 'boga', origin: '🇸🇪 İSKANDİNAV HIZ', cls: 'HİPER ARABA', paint: 0xe2e8f0, accent: 0xec4899, glow: 0xfacc15, metal: 0.92, rough: 0.14, stats: [94, 92, 90, 93, 94, 92] },
+    { id: 'tokyo_gece_turbo', name: 'Tokyo Gece Turbosu', ovr: 91, rarity: 'efsanevi', body: 'roket', origin: '🇯🇵 TOKYO DRİFT', cls: 'DRİFT EFSANESİ', paint: 0x1d4ed8, accent: 0x38bdf8, glow: 0x06b6d4, metal: 0.88, rough: 0.18, stats: [91, 93, 97, 90, 90, 93] },
+
+    // 🟣 EPİK (5 cars, 85–90 OVR)
+    { id: 'kobra_v8', name: 'Kobra V8 Kas', ovr: 90, rarity: 'epik', body: 'simsek', origin: '🇺🇸 KAS GÜCÜ', cls: 'PİST GÜCÜ', paint: 0x1e40af, accent: 0xf8fafc, glow: 0x60a5fa, metal: 0.84, rough: 0.2, decal: '08', stats: [90, 91, 89, 87, 94, 90] },
+    { id: 'siber_panter_gt', name: 'Siber Panter GT', ovr: 89, rarity: 'epik', body: 'aygir', origin: '🇫🇷 HİPER ATÖLYE', cls: 'SÜPER GT', paint: 0x6d28d9, accent: 0x38bdf8, glow: 0xa855f7, metal: 0.88, rough: 0.18, stats: [91, 89, 88, 90, 88, 89] },
+    { id: 'valkur_karbon', name: 'Valkür Karbon V10', ovr: 88, rarity: 'epik', body: 'boga', origin: '🇩🇪 OTOBAN', cls: 'HİPER ARABA', paint: 0x1e293b, accent: 0x38bdf8, glow: 0x38bdf8, metal: 0.86, rough: 0.2, stats: [90, 88, 86, 89, 90, 87] },
+    { id: 'zumrut_ok_gp', name: 'Zümrüt Ok GP', ovr: 87, rarity: 'epik', body: 'formula', origin: '🇬🇧 PİST MÜHENDİSİ', cls: 'F1 PİST', paint: 0x047857, accent: 0xfde047, glow: 0x34d399, metal: 0.88, rough: 0.17, stats: [89, 87, 83, 91, 85, 87] },
+    { id: 'buzul_ralli', name: 'Buzul Ralli 4x4', ovr: 85, rarity: 'epik', body: 'roket', origin: '🇸🇪 İSKANDİNAV HIZ', cls: 'RALLİ ARENA', paint: 0x0284c7, accent: 0xe0f2fe, glow: 0x38bdf8, metal: 0.8, rough: 0.22, stats: [85, 86, 91, 86, 85, 86] },
+
+    // 🔵 NADİR (6 cars, 78–84 OVR)
+    { id: 'kizil_firtina_gt', name: 'Kızıl Fırtına GT', ovr: 84, rarity: 'nadir', body: 'aygir', origin: '🇮🇹 İTALYAN TASARIM', cls: 'SÜPER GT', paint: 0x9f1239, accent: 0xfbbf24, glow: 0xfb7185, metal: 0.86, rough: 0.19, stats: [85, 84, 83, 85, 83, 84] },
+    { id: 'gece_yarisi_v12', name: 'Gece Yarısı V12', ovr: 83, rarity: 'nadir', body: 'boga', origin: '🇩🇪 OTOBAN', cls: 'HİPER ARABA', paint: 0x312e81, accent: 0xc084fc, glow: 0x818cf8, metal: 0.86, rough: 0.19, stats: [85, 83, 81, 84, 85, 82] },
+    { id: 'samuray_drift', name: 'Samuray Drift Pro', ovr: 82, rarity: 'nadir', body: 'roket', origin: '🇯🇵 TOKYO DRİFT', cls: 'DRİFT EFSANESİ', paint: 0xdb2777, accent: 0xfef08a, glow: 0xf472b6, metal: 0.84, rough: 0.2, stats: [81, 83, 89, 82, 80, 83] },
+    { id: 'col_simsegi_77', name: 'Çöl Şimşeği #77', ovr: 81, rarity: 'nadir', body: 'simsek', origin: '🇺🇸 KAS GÜCÜ', cls: 'PİST GÜCÜ', paint: 0xea580c, accent: 0x18181b, glow: 0xfb923c, metal: 0.82, rough: 0.21, decal: '77', stats: [82, 81, 82, 80, 84, 81] },
+    { id: 'bogaz_ruzgari_gt', name: 'Boğaz Rüzgarı GT', ovr: 80, rarity: 'nadir', body: 'aygir', origin: '🇹🇷 ANADOLU EFSANESİ', cls: 'SÜPER GT', paint: 0x0e7490, accent: 0xf8fafc, glow: 0x22d3ee, metal: 0.83, rough: 0.21, stats: [81, 80, 81, 82, 79, 80] },
+    { id: 'okyanus_gp', name: 'Okyanus GP', ovr: 78, rarity: 'nadir', body: 'formula', origin: '🇫🇷 HİPER ATÖLYE', cls: 'F1 PİST', paint: 0x0369a1, accent: 0xf43f5e, glow: 0x38bdf8, metal: 0.85, rough: 0.2, stats: [81, 78, 75, 83, 77, 79] },
+
+    // ⚪ SIRADAN (5 cars, 70–77 OVR)
+    { id: 'neon_cizgi', name: 'Neon Çizgi Kup', ovr: 77, rarity: 'siradan', body: 'roket', origin: '🇯🇵 TOKYO DRİFT', cls: 'DRİFT ARENA', paint: 0x16a34a, accent: 0x0f172a, glow: 0x4ade80, metal: 0.78, rough: 0.24, stats: [77, 78, 81, 76, 76, 77] },
+    { id: 'mavi_firtina_24', name: 'Mavi Fırtına #24', ovr: 75, rarity: 'siradan', body: 'simsek', origin: '🇺🇸 KAS GÜCÜ', cls: 'PİST GÜCÜ', paint: 0x2563eb, accent: 0xfacc15, glow: 0x3b82f6, metal: 0.78, rough: 0.24, decal: '24', stats: [76, 75, 75, 74, 77, 75] },
+    { id: 'kuvars_v8', name: 'Kuvars V8', ovr: 74, rarity: 'siradan', body: 'boga', origin: '🇩🇪 OTOBAN', cls: 'SÜPER SPOR', paint: 0x64748b, accent: 0x38bdf8, glow: 0x94a3b8, metal: 0.82, rough: 0.23, stats: [76, 74, 73, 74, 75, 73] },
+    { id: 'gunes_batimi_gt', name: 'Güneş Batımı GT', ovr: 72, rarity: 'siradan', body: 'aygir', origin: '🇮🇹 İTALYAN TASARIM', cls: 'SÜPER GT', paint: 0xd97706, accent: 0xfffbeb, glow: 0xf59e0b, metal: 0.78, rough: 0.24, stats: [74, 72, 73, 72, 71, 72] },
+    { id: 'anadolu_kartali', name: 'Anadolu Kartalı Ralli', ovr: 70, rarity: 'siradan', body: 'roket', origin: '🇹🇷 ANADOLU EFSANESİ', cls: 'RALLİ ARENA', paint: 0x475569, accent: 0xef4444, glow: 0xf87171, metal: 0.75, rough: 0.26, stats: [70, 71, 75, 70, 72, 71] }
+  ];
+
+  var STAT_LABELS = ['HIZ', 'TURBO', 'DRİFT', 'KONTROL', 'GÜÇ', 'NİTRO'];
+
+  // ==================== ECONOMY & COLLECTION STATE ====================
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function loadEco() {
+    try {
+      var raw = localStorage.getItem(ECO_KEY);
+      if (raw) {
+        var obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object') {
+          if (typeof obj.coins !== 'number' || !isFinite(obj.coins)) obj.coins = 600;
+          return obj;
+        }
+      }
+    } catch (_) {}
+    var fresh = { coins: 600, pts: 0, owned: [] };
+    saveEco(fresh);
+    return fresh;
+  }
+
+  function saveEco(obj) {
+    try { localStorage.setItem(ECO_KEY, JSON.stringify(obj)); } catch (_) {}
+  }
+
+  function loadOwned() {
+    try {
+      var raw = localStorage.getItem(GARAGE_KEY);
+      if (raw) {
+        var obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object') return obj;
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  function saveOwned() {
+    try { localStorage.setItem(GARAGE_KEY, JSON.stringify(ownedMap)); } catch (_) {}
+  }
+
+  var eco = loadEco();
+  var ownedMap = loadOwned();
+  var favCarId = '';
+  try { favCarId = localStorage.getItem(FAV_KEY) || ''; } catch (_) {}
+  var packsOpenedTotal = 0;
+  try { packsOpenedTotal = parseInt(localStorage.getItem(PACK_COUNT_KEY) || '0', 10) || 0; } catch (_) {}
+  var sessionBestScore = 0;
+  var bonusCooldownUntil = 0;
+
+  function isDailyAvailable() {
+    try { return localStorage.getItem(DAILY_KEY) !== todayISO(); } catch (_) { return true; }
+  }
+
+  function markDailyClaimed() {
+    try { localStorage.setItem(DAILY_KEY, todayISO()); } catch (_) {}
+  }
+
+  function countOwnedUnique() {
+    var c = 0;
+    for (var i = 0; i < CARS.length; i++) {
+      if (ownedMap[CARS[i].id] > 0) c++;
+    }
+    return c;
+  }
+
+  function findCarById(id) {
+    for (var i = 0; i < CARS.length; i++) {
+      if (CARS[i].id === id) return CARS[i];
+    }
+    return CARS[0];
+  }
+
+  function fireBvFinish(score) {
+    var finalScore = Math.max(100, Math.round(Number(score) || 100));
+    if (window.BV_SDK && typeof window.BV_SDK.finish === 'function') {
+      window.BV_SDK.finish('kutuacma', '3D Garaj Paket Açma', finalScore, true);
+      return;
+    }
+    var payload = {
+      type: 'bv_finish',
+      game: 'kutuacma',
+      title: '3D Garaj Paket Açma',
+      score: finalScore,
+      win: true
+    };
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(payload, '*');
+      } else {
+        window.postMessage(payload, '*');
+      }
+    } catch (_) {}
+  }
+
+  // ==================== WEB AUDIO API WALKOUT SFX ====================
+  var audioCtx = null;
+  var isMuted = (window.BV_SDK && typeof window.BV_SDK.isMuted === 'function') ? window.BV_SDK.isMuted() : (function () {
+    try { return localStorage.getItem('bv_sfx_muted') === '1'; } catch (_) { return false; }
+  })();
+
+  function ensureAudio() {
+    if (isMuted) return null;
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(function () {});
+    }
+    return audioCtx;
+  }
+
+  // iOS & mobile audio unlock
+  function unlockAudioOnce() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(function () {});
+    }
+    window.removeEventListener('pointerdown', unlockAudioOnce);
+    window.removeEventListener('touchstart', unlockAudioOnce);
+  }
+  window.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
+  window.addEventListener('touchstart', unlockAudioOnce, { passive: true });
+
+  if (window.BV_SDK && typeof window.BV_SDK.onMuteChange === 'function') {
+    window.BV_SDK.onMuteChange(function (m) {
+      isMuted = !!m;
+      updateMuteBtn();
+    });
+  }
+
+  function playClickSfx() {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(780, now + 0.06);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.08);
+  }
+
+  function playTensionHum(durationSec) {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+    var dur = durationSec || 1.7;
+
+    // Rising sub-bass saw/sine blend
+    var osc1 = ctx.createOscillator();
+    var osc2 = ctx.createOscillator();
+    var filter = ctx.createBiquadFilter();
+    var gain = ctx.createGain();
+
+    osc1.type = 'sawtooth';
+    osc2.type = 'sine';
+    osc1.frequency.setValueAtTime(55, now);
+    osc1.frequency.exponentialRampToValueAtTime(165, now + dur);
+    osc2.frequency.setValueAtTime(110, now);
+    osc2.frequency.exponentialRampToValueAtTime(440, now + dur);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(180, now);
+    filter.frequency.exponentialRampToValueAtTime(2400, now + dur);
+
+    gain.gain.setValueAtTime(0.01, now);
+    gain.gain.linearRampToValueAtTime(0.18, now + dur * 0.85);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur + 0.05);
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + dur + 0.06);
+    osc2.stop(now + dur + 0.06);
+  }
+
+  function playPackExplosion() {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+
+    // Deep sub-boom
+    var sub = ctx.createOscillator();
+    var subGain = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(140, now);
+    sub.frequency.exponentialRampToValueAtTime(32, now + 0.55);
+    subGain.gain.setValueAtTime(0.35, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    sub.connect(subGain);
+    subGain.connect(ctx.destination);
+    sub.start(now);
+    sub.stop(now + 0.62);
+
+    // Filtered noise burst
+    var bufLen = Math.floor(ctx.sampleRate * 0.45);
+    var buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < bufLen; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.8);
+    }
+    var noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    var nf = ctx.createBiquadFilter();
+    nf.type = 'bandpass';
+    nf.frequency.setValueAtTime(900, now);
+    nf.frequency.exponentialRampToValueAtTime(220, now + 0.45);
+    var ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.24, now);
+    ng.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    noise.connect(nf);
+    nf.connect(ng);
+    ng.connect(ctx.destination);
+    noise.start(now);
+  }
+
+  function playTeaseDrum(pitchMult) {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+    var pm = pitchMult || 1;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(150 * pm, now);
+    osc.frequency.exponentialRampToValueAtTime(42 * pm, now + 0.28);
+    gain.gain.setValueAtTime(0.32, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.34);
+  }
+
+  function playRevealFanfare(rarityKey) {
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+
+    var chords = {
+      siradan: [220.0, 277.18, 329.63],
+      nadir: [261.63, 329.63, 392.0, 523.25],
+      epik: [293.66, 369.99, 440.0, 587.33, 739.99],
+      efsanevi: [261.63, 329.63, 392.0, 493.88, 587.33, 783.99],
+      ikon: [261.63, 329.63, 392.0, 493.88, 587.33, 783.99, 1046.5]
+    };
+    var notes = chords[rarityKey] || chords.nadir;
+    var isGrand = rarityKey === 'efsanevi' || rarityKey === 'ikon';
+
+    for (var i = 0; i < notes.length; i++) {
+      var t = now + i * (isGrand ? 0.055 : 0.045);
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = isGrand ? 'sawtooth' : 'triangle';
+
+      var flt = ctx.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(isGrand ? 2600 : 1800, t);
+
+      osc.frequency.setValueAtTime(notes[i], t);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(isGrand ? 0.095 : 0.08, t + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + (isGrand ? 1.45 : 0.85));
+
+      osc.connect(flt);
+      flt.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + (isGrand ? 1.5 : 0.9));
+    }
+
+    if (isGrand) {
+      // Shimmer bell sparkle
+      var sparkles = [1318.5, 1567.98, 2093.0];
+      for (var s = 0; s < sparkles.length; s++) {
+        var st = now + 0.25 + s * 0.09;
+        var so = ctx.createOscillator();
+        var sg = ctx.createGain();
+        so.type = 'sine';
+        so.frequency.setValueAtTime(sparkles[s], st);
+        sg.gain.setValueAtTime(0.06, st);
+        sg.gain.exponentialRampToValueAtTime(0.001, st + 0.65);
+        so.connect(sg);
+        sg.connect(ctx.destination);
+        so.start(st);
+        so.stop(st + 0.7);
+      }
+    }
+  }
+
+  // ==================== THREE.JS SHOWROOM & WALKOUT TUNNEL ====================
+  var canvas = document.getElementById('scene-canvas');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x040711);
+  scene.fog = new THREE.FogExp2(0x040711, 0.036);
+
+  var camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 140);
+  camera.position.set(0, 2.7, 8.6);
+  var camLookTarget = new THREE.Vector3(0, 0.9, 0);
+
+  // Procedural PMREM Studio Reflections
+  (function setupStudioEnv() {
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    var envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x090f1f);
+
+    var stripGeo = new THREE.PlaneGeometry(18, 2.2);
+    var topLight = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+    topLight.position.set(0, 9, 0);
+    topLight.rotation.x = Math.PI / 2;
+    envScene.add(topLight);
+
+    var leftLight = new THREE.Mesh(new THREE.PlaneGeometry(16, 3), new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide }));
+    leftLight.position.set(-10, 4, 2);
+    leftLight.rotation.y = Math.PI / 2;
+    envScene.add(leftLight);
+
+    var rightLight = new THREE.Mesh(new THREE.PlaneGeometry(16, 3), new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide }));
+    rightLight.position.set(10, 4, -2);
+    rightLight.rotation.y = -Math.PI / 2;
+    envScene.add(rightLight);
+
+    var backLight = new THREE.Mesh(new THREE.PlaneGeometry(14, 5), new THREE.MeshBasicMaterial({ color: 0x818cf8, side: THREE.DoubleSide }));
+    backLight.position.set(0, 4, -12);
+    envScene.add(backLight);
+
+    var envRT = pmrem.fromScene(envScene, 0.04);
+    scene.environment = envRT.texture;
+    pmrem.dispose();
+  })();
+
+  // Lighting Setup
+  var hemiLight = new THREE.HemisphereLight(0xcbd5e1, 0x0f172a, 0.65);
+  scene.add(hemiLight);
+
+  var keySpot = new THREE.SpotLight(0xffffff, 3.2, 42, Math.PI * 0.24, 0.45, 1.2);
+  keySpot.position.set(4.5, 11.5, 6.5);
+  keySpot.castShadow = true;
+  keySpot.shadow.mapSize.width = 1024;
+  keySpot.shadow.mapSize.height = 1024;
+  keySpot.shadow.bias = -0.0005;
+  scene.add(keySpot);
+  scene.add(keySpot.target);
+
+  var rimSpotL = new THREE.SpotLight(0x38bdf8, 2.8, 35, Math.PI * 0.28, 0.5, 1.1);
+  rimSpotL.position.set(-7.5, 7.5, -5.5);
+  scene.add(rimSpotL);
+
+  var rimSpotR = new THREE.SpotLight(0xfacc15, 2.4, 35, Math.PI * 0.28, 0.5, 1.1);
+  rimSpotR.position.set(7.5, 7.5, -5.5);
+  scene.add(rimSpotR);
+
+  var themePoint = new THREE.PointLight(0x38bdf8, 2.2, 18);
+  themePoint.position.set(0, 2.6, 1.5);
+  scene.add(themePoint);
+
+  // Glossy Reflective Showroom Floor
+  var floorMat = new THREE.MeshStandardMaterial({
+    color: 0x070c18,
+    metalness: 0.78,
+    roughness: 0.19
+  });
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  // Turntable Pedestal
+  var turntableGroup = new THREE.Group();
+  scene.add(turntableGroup);
+
+  var baseCyl = new THREE.Mesh(
+    new THREE.CylinderGeometry(3.25, 3.55, 0.22, 64),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.85, roughness: 0.22 })
+  );
+  baseCyl.position.y = 0.11;
+  baseCyl.receiveShadow = true;
+  turntableGroup.add(baseCyl);
+
+  var innerPlate = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.95, 2.95, 0.24, 64),
+    new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.92, roughness: 0.12 })
+  );
+  innerPlate.position.y = 0.12;
+  innerPlate.receiveShadow = true;
+  turntableGroup.add(innerPlate);
+
+  var neonRingMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+  var neonRing = new THREE.Mesh(new THREE.TorusGeometry(3.12, 0.055, 16, 80), neonRingMat);
+  neonRing.rotation.x = Math.PI / 2;
+  neonRing.position.y = 0.23;
+  turntableGroup.add(neonRing);
+
+  var outerRingMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 });
+  var outerRing = new THREE.Mesh(new THREE.TorusGeometry(3.85, 0.03, 12, 80), outerRingMat);
+  outerRing.rotation.x = Math.PI / 2;
+  outerRing.position.y = 0.03;
+  turntableGroup.add(outerRing);
+
+  // Neon Stadium Walkout Tunnel Arches
+  var tunnelArches = [];
+  var archMatList = [];
+  for (var a = 0; a < 8; a++) {
+    var archMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: Math.max(0.18, 0.85 - a * 0.08)
+    });
+    archMatList.push(archMat);
+    var arch = new THREE.Mesh(new THREE.TorusGeometry(6.4, 0.09, 12, 64, Math.PI), archMat);
+    arch.position.set(0, 0, -4.5 - a * 4.4);
+    scene.add(arch);
+    tunnelArches.push(arch);
+  }
+
+  // Floor Runway Neon Strips
+  var runwayMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 });
+  var stripL = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 38), runwayMat);
+  stripL.rotation.x = -Math.PI / 2;
+  stripL.position.set(-4.2, 0.02, -17);
+  scene.add(stripL);
+  var stripR = stripL.clone();
+  stripR.position.x = 4.2;
+  scene.add(stripR);
+
+  // Volumetric Floor Spotlights (Translucent Cones)
+  var beamCones = [];
+  var beamConeGeo = new THREE.ConeGeometry(2.6, 11.5, 28, 1, true);
+  var beamPositions = [
+    [-4.6, 5.4, -3.5, 0.34, -0.22],
+    [4.6, 5.4, -3.5, -0.34, -0.22],
+    [0, 5.8, -5.0, 0, -0.32]
+  ];
+  for (var b = 0; b < beamPositions.length; b++) {
+    var bMat = new THREE.MeshBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.08,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    var cone = new THREE.Mesh(beamConeGeo, bMat);
+    cone.position.set(beamPositions[b][0], beamPositions[b][1], beamPositions[b][2]);
+    cone.rotation.z = beamPositions[b][3];
+    cone.rotation.x = beamPositions[b][4];
+    scene.add(cone);
+    beamCones.push(cone);
+  }
+
+  // Shockwave Ring (for Pack Burst)
+  var shockMat = new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  var shockRing = new THREE.Mesh(new THREE.RingGeometry(0.6, 1.0, 48), shockMat);
+  shockRing.position.set(0, 1.8, 0);
+  scene.add(shockRing);
+
+  // ==================== 3D CONFETTI & SPARK PARTICLE SYSTEM ====================
+  var PARTICLE_COUNT = 220;
+  var pPositions = new Float32Array(PARTICLE_COUNT * 3);
+  var pColors = new Float32Array(PARTICLE_COUNT * 3);
+  var pVel = new Float32Array(PARTICLE_COUNT * 3);
+  var pLife = new Float32Array(PARTICLE_COUNT);
+  var pActive = false;
+
+  var pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+  pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+
+  var pMat = new THREE.PointsMaterial({
+    size: 0.22,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.95,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  var particlePoints = new THREE.Points(pGeo, pMat);
+  particlePoints.visible = false;
+  scene.add(particlePoints);
+
+  var paletteScratch = new THREE.Color();
+  function burstParticles(hexColor, rarityKey) {
+    var ikonPalette = [0x38bdf8, 0xf472b6, 0xfacc15, 0xa855f7, 0x22d3ee, 0xffffff];
+    var goldPalette = [0xfacc15, 0xf59e0b, 0xfef08a, 0xffffff, 0xfbbf24];
+    var isIkon = rarityKey === 'ikon';
+    var isGold = rarityKey === 'efsanevi';
+    for (var i = 0; i < PARTICLE_COUNT; i++) {
+      var i3 = i * 3;
+      pPositions[i3] = (Math.random() - 0.5) * 1.4;
+      pPositions[i3 + 1] = 1.4 + Math.random() * 0.9;
+      pPositions[i3 + 2] = (Math.random() - 0.5) * 1.4;
+
+      var ang = Math.random() * Math.PI * 2;
+      var spd = (isIkon ? 3.2 : 2.6) + Math.random() * (isIkon ? 7.6 : 6.5);
+      pVel[i3] = Math.cos(ang) * spd;
+      pVel[i3 + 1] = 3.2 + Math.random() * (isIkon || isGold ? 7.2 : 5.8);
+      pVel[i3 + 2] = Math.sin(ang) * spd;
+      pLife[i] = 1.8 + Math.random() * (isIkon || isGold ? 2.4 : 1.7);
+
+      var cHex = isIkon
+        ? ikonPalette[i % ikonPalette.length]
+        : (isGold ? goldPalette[i % goldPalette.length] : (i % 3 === 0 ? 0xffffff : hexColor));
+      paletteScratch.setHex(cHex);
+      pColors[i3] = paletteScratch.r;
+      pColors[i3 + 1] = paletteScratch.g;
+      pColors[i3 + 2] = paletteScratch.b;
+    }
+    pGeo.attributes.position.needsUpdate = true;
+    pGeo.attributes.color.needsUpdate = true;
+    particlePoints.visible = true;
+    pActive = true;
+  }
+
+  function updateParticles(dt) {
+    if (!pActive) return;
+    var aliveCount = 0;
+    for (var i = 0; i < PARTICLE_COUNT; i++) {
+      if (pLife[i] <= 0) continue;
+      pLife[i] -= dt;
+      if (pLife[i] <= 0) {
+        pPositions[i * 3 + 1] = -99;
+        continue;
+      }
+      aliveCount++;
+      var i3 = i * 3;
+      pVel[i3 + 1] -= 7.2 * dt;
+      pVel[i3] *= (1 - 0.8 * dt);
+      pVel[i3 + 2] *= (1 - 0.8 * dt);
+      pPositions[i3] += pVel[i3] * dt;
+      pPositions[i3 + 1] += pVel[i3 + 1] * dt;
+      pPositions[i3 + 2] += pVel[i3 + 2] * dt;
+      if (pPositions[i3 + 1] < 0.08) {
+        pPositions[i3 + 1] = 0.08;
+        pVel[i3 + 1] *= -0.35;
+      }
+    }
+    pGeo.attributes.position.needsUpdate = true;
+    if (aliveCount === 0) {
+      pActive = false;
+      particlePoints.visible = false;
+    }
+  }
+
+  // ==================== DISPOSAL HELPER (ZERO MEMORY LEAKS) ====================
+  function disposeObject3D(obj) {
+    if (!obj) return;
+    obj.traverse(function (child) {
+      if (child.geometry) {
+        child.geometry.dispose();
+      }
+      if (child.material) {
+        var mats = Array.isArray(child.material) ? child.material : [child.material];
+        for (var i = 0; i < mats.length; i++) {
+          var m = mats[i];
+          if (m.map) m.map.dispose();
+          if (m.emissiveMap) m.emissiveMap.dispose();
+          m.dispose();
+        }
+      }
+    });
+  }
+
+  // ==================== PROCEDURAL 3D METALLIC PACK BOX ====================
+  var activePackMesh = null;
+
+  function makePackTexture(packDef) {
+    var c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 768;
+    var ctx = c.getContext('2d');
+
+    var grad = ctx.createLinearGradient(0, 0, 512, 768);
+    var colStr = '#' + packDef.color.toString(16).padStart(6, '0');
+    var accStr = '#' + packDef.accent.toString(16).padStart(6, '0');
+    grad.addColorStop(0, '#0b1120');
+    grad.addColorStop(0.5, colStr);
+    grad.addColorStop(1, '#070b14');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 768);
+
+    // Metallic diagonal stripes
+    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+    ctx.lineWidth = 18;
+    for (var i = -512; i < 1024; i += 64) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i + 420, 768);
+      ctx.stroke();
+    }
+
+    // Embossed frame
+    ctx.strokeStyle = accStr;
+    ctx.lineWidth = 14;
+    ctx.strokeRect(26, 26, 460, 716);
+
+    // Center shield emblem
+    ctx.fillStyle = 'rgba(6, 10, 22, 0.72)';
+    ctx.beginPath();
+    ctx.moveTo(256, 170);
+    ctx.lineTo(395, 255);
+    ctx.lineTo(360, 495);
+    ctx.lineTo(256, 565);
+    ctx.lineTo(152, 495);
+    ctx.lineTo(117, 255);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = accStr;
+    ctx.stroke();
+
+    // Text
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.font = '900 40px Segoe UI, sans-serif';
+    ctx.fillText('SÜPER GARAJ', 256, 118);
+
+    ctx.fillStyle = accStr;
+    ctx.font = '900 50px Segoe UI, sans-serif';
+    ctx.fillText(packDef.name, 256, 370);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '800 28px Segoe UI, sans-serif';
+    ctx.fillText(packDef.sub, 256, 435);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.font = '700 24px Segoe UI, sans-serif';
+    ctx.fillText('3D WALKOUT', 256, 668);
+
+    var tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function createPackMesh(packDef) {
+    var group = new THREE.Group();
+    var frontTex = makePackTexture(packDef);
+
+    var sideMat = new THREE.MeshStandardMaterial({
+      color: packDef.color,
+      metalness: 0.9,
+      roughness: 0.18,
+      emissive: packDef.accent,
+      emissiveIntensity: 0.22
+    });
+    var faceMat = new THREE.MeshStandardMaterial({
+      map: frontTex,
+      metalness: 0.65,
+      roughness: 0.22,
+      emissive: packDef.accent,
+      emissiveIntensity: 0.12
+    });
+
+    var box = new THREE.Mesh(
+      new THREE.BoxGeometry(1.75, 2.55, 0.56),
+      [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat]
+    );
+    box.castShadow = true;
+    group.add(box);
+
+    // Top & bottom metallic crimp seals
+    var crimpMat = new THREE.MeshStandardMaterial({ color: packDef.accent, metalness: 0.95, roughness: 0.15 });
+    var topCrimp = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.16, 0.22), crimpMat);
+    topCrimp.position.y = 1.34;
+    group.add(topCrimp);
+    var botCrimp = topCrimp.clone();
+    botCrimp.position.y = -1.34;
+    group.add(botCrimp);
+
+    // Glowing energy seams
+    var seamMat = new THREE.MeshBasicMaterial({ color: packDef.accent });
+    var seamGeo = new THREE.BoxGeometry(0.06, 2.6, 0.62);
+    var seamL = new THREE.Mesh(seamGeo, seamMat);
+    seamL.position.x = -0.89;
+    group.add(seamL);
+    var seamR = seamL.clone();
+    seamR.position.x = 0.89;
+    group.add(seamR);
+
+    group.position.set(0, 1.9, 0);
+    return group;
+  }
+
+  // ==================== 5 DISTINCT HIGH-DETAIL 3D SUPERCAR BUILDERS ====================
+  var activeCarMesh = null;
+
+  function makeDecalTexture(car) {
+    var c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 256;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#' + car.paint.toString(16).padStart(6, '0');
+    ctx.fillRect(0, 0, 512, 256);
+
+    // Lightning stripe
+    ctx.fillStyle = '#' + car.accent.toString(16).padStart(6, '0');
+    ctx.beginPath();
+    ctx.moveTo(40, 170);
+    ctx.lineTo(220, 115);
+    ctx.lineTo(195, 148);
+    ctx.lineTo(465, 86);
+    ctx.lineTo(275, 175);
+    ctx.lineTo(298, 142);
+    ctx.closePath();
+    ctx.fill();
+
+    if (car.decal) {
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 10;
+      ctx.font = 'italic 900 105px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeText(car.decal, 256, 155);
+      ctx.fillText(car.decal, 256, 155);
+    }
+
+    var tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  function addWheel(parent, x, y, z, radius, width, accentHex) {
+    var wg = new THREE.Group();
+    wg.position.set(x, y, z);
+
+    var tireMat = new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.78, metalness: 0.1 });
+    var tire = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, width, 24), tireMat);
+    tire.rotation.z = Math.PI / 2;
+    tire.castShadow = true;
+    wg.add(tire);
+
+    var rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.94, roughness: 0.16 });
+    var rim = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.66, radius * 0.66, width + 0.02, 16), rimMat);
+    rim.rotation.z = Math.PI / 2;
+    wg.add(rim);
+
+    var hubMat = new THREE.MeshStandardMaterial({ color: accentHex, metalness: 0.85, roughness: 0.25 });
+    var hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.26, radius * 0.26, width + 0.05, 12), hubMat);
+    hub.rotation.z = Math.PI / 2;
+    wg.add(hub);
+
+    parent.add(wg);
+  }
+
+  function buildCarModel(car) {
+    var g = new THREE.Group();
+
+    var paintMat = new THREE.MeshStandardMaterial({
+      color: car.paint,
+      metalness: car.metal || 0.86,
+      roughness: car.rough || 0.18
+    });
+    var accentMat = new THREE.MeshStandardMaterial({
+      color: car.accent,
+      metalness: 0.82,
+      roughness: 0.22
+    });
+    var carbonMat = new THREE.MeshStandardMaterial({
+      color: 0x0f172a,
+      metalness: 0.45,
+      roughness: 0.35
+    });
+    var glassMat = new THREE.MeshStandardMaterial({
+      color: 0x0b1324,
+      metalness: 0.95,
+      roughness: 0.08
+    });
+    var headMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+    var tailMat = new THREE.MeshBasicMaterial({ color: 0xff1e42 });
+
+    // Underglow Neon Plane
+    var underMat = new THREE.MeshBasicMaterial({
+      color: car.glow,
+      transparent: true,
+      opacity: 0.42,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    var underPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 4.9), underMat);
+    underPlane.rotation.x = -Math.PI / 2;
+    underPlane.position.y = 0.04;
+    g.add(underPlane);
+
+    if (car.body === 'simsek') {
+      // 1. STOCK RACER (#95 Silhouette)
+      var sideDecalMat = new THREE.MeshStandardMaterial({
+        map: makeDecalTexture(car),
+        metalness: 0.82,
+        roughness: 0.18
+      });
+      var chassis = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.56, 4.35), [
+        sideDecalMat, sideDecalMat, paintMat, carbonMat, paintMat, paintMat
+      ]);
+      chassis.position.set(0, 0.52, 0);
+      chassis.castShadow = true;
+      g.add(chassis);
+
+      // Sloped hood nose
+      var nose = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.38, 1.2), paintMat);
+      nose.position.set(0, 0.46, 1.85);
+      nose.rotation.x = 0.16;
+      nose.castShadow = true;
+      g.add(nose);
+
+      // Smooth rounded stock cabin
+      var cabin = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.52, 1.75), paintMat);
+      cabin.position.set(0, 0.98, -0.15);
+      cabin.castShadow = true;
+      g.add(cabin);
+
+      var windshield = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.44, 0.85), glassMat);
+      windshield.position.set(0, 0.94, 0.62);
+      windshield.rotation.x = -0.52;
+      g.add(windshield);
+
+      var rearGlass = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.42, 0.95), glassMat);
+      rearGlass.position.set(0, 0.92, -0.98);
+      rearGlass.rotation.x = 0.46;
+      g.add(rearGlass);
+
+      // Ducktail race spoiler
+      var duckWing = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.12, 0.36), accentMat);
+      duckWing.position.set(0, 0.96, -2.1);
+      duckWing.rotation.x = 0.25;
+      g.add(duckWing);
+
+      // Headlights & Taillights
+      var hlL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.15, 0.08), headMat);
+      hlL.position.set(-0.6, 0.56, 2.42);
+      g.add(hlL);
+      var hlR = hlL.clone();
+      hlR.position.x = 0.6;
+      g.add(hlR);
+
+      var tl = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.14, 0.08), tailMat);
+      tl.position.set(0, 0.62, -2.19);
+      g.add(tl);
+
+      addWheel(g, -0.96, 0.38, 1.38, 0.38, 0.32, car.accent);
+      addWheel(g, 0.96, 0.38, 1.38, 0.38, 0.32, car.accent);
+      addWheel(g, -0.98, 0.4, -1.35, 0.4, 0.36, car.accent);
+      addWheel(g, 0.98, 0.4, -1.35, 0.4, 0.36, car.accent);
+
+    } else if (car.body === 'aygir') {
+      // 2. ITALIAN GT WEDGE
+      var lower = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.42, 4.45), paintMat);
+      lower.position.set(0, 0.44, 0);
+      lower.castShadow = true;
+      g.add(lower);
+
+      var wedgeNose = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.28, 1.45), paintMat);
+      wedgeNose.position.set(0, 0.42, 1.75);
+      wedgeNose.rotation.x = 0.22;
+      g.add(wedgeNose);
+
+      var frontSplitter = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.07, 0.45), carbonMat);
+      frontSplitter.position.set(0, 0.2, 2.32);
+      g.add(frontSplitter);
+
+      // Tear-drop GT Canopy
+      var canopy = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.42, 1.65), glassMat);
+      canopy.position.set(0, 0.82, -0.05);
+      g.add(canopy);
+      var roof = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.1, 1.15), paintMat);
+      roof.position.set(0, 1.04, -0.15);
+      g.add(roof);
+
+      // Sculpted side air intakes
+      var intakeL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.28, 1.15), carbonMat);
+      intakeL.position.set(-1.02, 0.5, -0.45);
+      g.add(intakeL);
+      var intakeR = intakeL.clone();
+      intakeR.position.x = 1.02;
+      g.add(intakeR);
+
+      // Quad round GT taillights
+      var quadOffsets = [-0.72, -0.44, 0.44, 0.72];
+      for (var q = 0; q < quadOffsets.length; q++) {
+        var dot = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 16), tailMat);
+        dot.rotation.x = Math.PI / 2;
+        dot.position.set(quadOffsets[q], 0.54, -2.23);
+        g.add(dot);
+      }
+
+      // Sleek GT Rear Wing
+      var wing = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.08, 0.34), accentMat);
+      wing.position.set(0, 0.92, -2.06);
+      g.add(wing);
+      var strutL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.22), carbonMat);
+      strutL.position.set(-0.58, 0.76, -2.02);
+      g.add(strutL);
+      var strutR = strutL.clone();
+      strutR.position.x = 0.58;
+      g.add(strutR);
+
+      // Headlights
+      var hL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.1, 0.22), headMat);
+      hL.position.set(-0.65, 0.46, 2.26);
+      hL.rotation.x = 0.2;
+      g.add(hL);
+      var hR = hL.clone();
+      hR.position.x = 0.65;
+      g.add(hR);
+
+      addWheel(g, -1.0, 0.37, 1.38, 0.37, 0.32, car.accent);
+      addWheel(g, 1.0, 0.37, 1.38, 0.37, 0.32, car.accent);
+      addWheel(g, -1.02, 0.41, -1.32, 0.41, 0.38, car.accent);
+      addWheel(g, 1.02, 0.41, -1.32, 0.41, 0.38, car.accent);
+
+    } else if (car.body === 'boga') {
+      // 3. ANGULAR V12 HYPERCAR
+      var base = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.4, 4.65), paintMat);
+      base.position.set(0, 0.42, 0);
+      base.castShadow = true;
+      g.add(base);
+
+      // Sharp stealth nose
+      var sharpNose = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.26, 1.5), paintMat);
+      sharpNose.position.set(0, 0.38, 1.85);
+      sharpNose.rotation.x = 0.24;
+      g.add(sharpNose);
+
+      // Faceted fighter-jet cockpit
+      var jetCockpit = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.38, 1.95), glassMat);
+      jetCockpit.position.set(0, 0.78, -0.05);
+      g.add(jetCockpit);
+
+      // Engine deck louvers
+      for (var lv = 0; lv < 4; lv++) {
+        var louver = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.06, 0.16), carbonMat);
+        louver.position.set(0, 0.72 - lv * 0.03, -1.15 - lv * 0.24);
+        g.add(louver);
+      }
+
+      // Massive rear diffuser & towering twin-strut hyper wing
+      var diffuser = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.24, 0.36), carbonMat);
+      diffuser.position.set(0, 0.26, -2.28);
+      g.add(diffuser);
+
+      var hyperWing = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.09, 0.44), accentMat);
+      hyperWing.position.set(0, 1.08, -2.14);
+      hyperWing.rotation.x = 0.1;
+      g.add(hyperWing);
+      var endplateL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.34, 0.5), paintMat);
+      endplateL.position.set(-1.1, 1.02, -2.14);
+      g.add(endplateL);
+      var endplateR = endplateL.clone();
+      endplateR.position.x = 1.1;
+      g.add(endplateR);
+
+      var stL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.46, 0.28), carbonMat);
+      stL.position.set(-0.5, 0.82, -2.08);
+      g.add(stL);
+      var stR = stL.clone();
+      stR.position.x = 0.5;
+      g.add(stR);
+
+      // Y-LED style headlights & neon rear strip
+      var yL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.07, 0.14), headMat);
+      yL.position.set(-0.68, 0.44, 2.45);
+      yL.rotation.y = 0.3;
+      g.add(yL);
+      var yR = yL.clone();
+      yR.position.x = 0.68;
+      yR.rotation.y = -0.3;
+      g.add(yR);
+
+      var rearBar = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.09, 0.08), tailMat);
+      rearBar.position.set(0, 0.56, -2.34);
+      g.add(rearBar);
+
+      addWheel(g, -1.04, 0.38, 1.46, 0.38, 0.34, car.accent);
+      addWheel(g, 1.04, 0.38, 1.46, 0.38, 0.34, car.accent);
+      addWheel(g, -1.06, 0.42, -1.36, 0.42, 0.4, car.accent);
+      addWheel(g, 1.06, 0.42, -1.36, 0.42, 0.4, car.accent);
+
+    } else if (car.body === 'formula') {
+      // 4. FORMULA OPEN-WHEEL GRAND PRIX
+      var monocoque = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.42, 3.6), paintMat);
+      monocoque.position.set(0, 0.46, -0.15);
+      monocoque.castShadow = true;
+      g.add(monocoque);
+
+      // Tapered needle nose cone
+      var noseCone = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.24, 1.55), paintMat);
+      noseCone.position.set(0, 0.38, 2.0);
+      noseCone.rotation.x = 0.08;
+      g.add(noseCone);
+
+      // Wide multi-element front wing
+      var fWing = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.07, 0.48), accentMat);
+      fWing.position.set(0, 0.2, 2.62);
+      g.add(fWing);
+
+      // Sculpted sidepods
+      var podL = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.36, 1.75), paintMat);
+      podL.position.set(-0.62, 0.44, -0.35);
+      g.add(podL);
+      var podR = podL.clone();
+      podR.position.x = 0.62;
+      g.add(podR);
+
+      // Airbox intake & Halo arch
+      var airbox = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.48, 0.85), accentMat);
+      airbox.position.set(0, 0.84, -0.45);
+      g.add(airbox);
+
+      var halo = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.045, 10, 24, Math.PI), carbonMat);
+      halo.rotation.x = Math.PI / 2;
+      halo.position.set(0, 0.78, 0.35);
+      g.add(halo);
+
+      // Tall DRS Rear Wing
+      var rWing = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.1, 0.44), accentMat);
+      rWing.position.set(0, 1.05, -2.02);
+      g.add(rWing);
+      var rPlateL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.56, 0.52), paintMat);
+      rPlateL.position.set(-0.88, 0.84, -2.02);
+      g.add(rPlateL);
+      var rPlateR = rPlateL.clone();
+      rPlateR.position.x = 0.88;
+      g.add(rPlateR);
+
+      // Suspension arms
+      var armF = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.06, 0.12), carbonMat);
+      armF.position.set(0, 0.38, 1.55);
+      g.add(armF);
+      var armR = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.06, 0.14), carbonMat);
+      armR.position.set(0, 0.4, -1.48);
+      g.add(armR);
+
+      // Rain light
+      var rainLight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.08), tailMat);
+      rainLight.position.set(0, 0.46, -2.0);
+      g.add(rainLight);
+
+      addWheel(g, -1.04, 0.38, 1.55, 0.38, 0.36, car.accent);
+      addWheel(g, 1.04, 0.38, 1.55, 0.38, 0.36, car.accent);
+      addWheel(g, -1.08, 0.42, -1.48, 0.42, 0.44, car.accent);
+      addWheel(g, 1.08, 0.42, -1.48, 0.42, 0.44, car.accent);
+
+    } else {
+      // 5. DRIFT COUPE / ARENA ROKET BUGGY
+      var body = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.54, 4.2), paintMat);
+      body.position.set(0, 0.56, 0);
+      body.castShadow = true;
+      g.add(body);
+
+      // Widebody fender flares
+      var flareGeo = new THREE.BoxGeometry(2.14, 0.32, 0.92);
+      var flareF = new THREE.Mesh(flareGeo, accentMat);
+      flareF.position.set(0, 0.46, 1.3);
+      g.add(flareF);
+      var flareR = new THREE.Mesh(flareGeo, accentMat);
+      flareR.position.set(0, 0.48, -1.3);
+      g.add(flareR);
+
+      // Fastback drift cabin
+      var cab = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.52, 1.8), paintMat);
+      cab.position.set(0, 1.02, -0.18);
+      cab.castShadow = true;
+      g.add(cab);
+      var winF = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.44, 0.8), glassMat);
+      winF.position.set(0, 0.98, 0.65);
+      winF.rotation.x = -0.45;
+      g.add(winF);
+
+      // Hood turbo vent
+      var vent = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.1, 0.65), carbonMat);
+      vent.position.set(0, 0.85, 1.25);
+      g.add(vent);
+
+      // Oversized drift wing
+      var dWing = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.08, 0.4), accentMat);
+      dWing.position.set(0, 1.18, -2.0);
+      dWing.rotation.x = 0.14;
+      g.add(dWing);
+      var dsL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.44, 0.24), carbonMat);
+      dsL.position.set(-0.62, 0.96, -1.96);
+      g.add(dsL);
+      var dsR = dsL.clone();
+      dsR.position.x = 0.62;
+      g.add(dsR);
+
+      // Dual glowing turbo nozzles
+      var nozMat = new THREE.MeshBasicMaterial({ color: car.glow });
+      var nozL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.34, 16), nozMat);
+      nozL.rotation.x = Math.PI / 2;
+      nozL.position.set(-0.42, 0.44, -2.18);
+      g.add(nozL);
+      var nozR = nozL.clone();
+      nozR.position.x = 0.42;
+      g.add(nozR);
+
+      // Aggressive headlights & taillights
+      var dhL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.08), headMat);
+      dhL.position.set(-0.62, 0.62, 2.11);
+      g.add(dhL);
+      var dhR = dhL.clone();
+      dhR.position.x = 0.62;
+      g.add(dhR);
+
+      var dtL = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.14, 0.08), tailMat);
+      dtL.position.set(-0.62, 0.68, -2.11);
+      g.add(dtL);
+      var dtR = dtL.clone();
+      dtR.position.x = 0.62;
+      g.add(dtR);
+
+      addWheel(g, -1.04, 0.4, 1.3, 0.4, 0.36, car.accent);
+      addWheel(g, 1.04, 0.4, 1.3, 0.4, 0.36, car.accent);
+      addWheel(g, -1.06, 0.43, -1.3, 0.43, 0.4, car.accent);
+      addWheel(g, 1.06, 0.43, -1.3, 0.43, 0.4, car.accent);
+    }
+
+    g.position.y = 0.24;
+    return g;
+  }
+
+  function setShowroomTheme(hexColor, intensityScale) {
+    var scale = intensityScale || 1;
+    neonRingMat.color.setHex(hexColor);
+    outerRingMat.color.setHex(hexColor);
+    runwayMat.color.setHex(hexColor);
+    themePoint.color.setHex(hexColor);
+    themePoint.intensity = 2.4 * scale;
+    rimSpotL.color.setHex(hexColor);
+    for (var i = 0; i < archMatList.length; i++) {
+      archMatList[i].color.setHex(hexColor);
+    }
+    for (var j = 0; j < beamCones.length; j++) {
+      beamCones[j].material.color.setHex(hexColor);
+      beamCones[j].material.opacity = 0.08 * scale;
+    }
+  }
+
+  function mountCar(car) {
+    if (activeCarMesh) {
+      turntableGroup.remove(activeCarMesh);
+      disposeObject3D(activeCarMesh);
+      activeCarMesh = null;
+    }
+    activeCarMesh = buildCarModel(car);
+    turntableGroup.add(activeCarMesh);
+    var rMeta = RARITY_META[car.rarity] || RARITY_META.nadir;
+    setShowroomTheme(car.rarity === 'ikon' ? 0xf472b6 : rMeta.hex, 1.1);
+  }
+
+  function clearPackMesh() {
+    if (activePackMesh) {
+      scene.remove(activePackMesh);
+      disposeObject3D(activePackMesh);
+      activePackMesh = null;
+    }
+  }
+
+  // ==================== WALKOUT STATE MACHINE ====================
+  // Modes: 'idle' | 'stage1_burst' | 'stage2_origin' | 'stage3_ovr' | 'stage4_reveal'
+  var mode = 'idle';
+  var stageTimer = 0;
+  var currentCar = null;
+  var currentDropIsNew = false;
+  var currentRefund = 0;
+  var camAngle = 0.55;
+  var userYawOffset = 0;
+  var userZoom = 0;
+  var isDragging = false;
+  var lastPointerX = 0;
+
+  // DOM References
+  var coinValEl = document.getElementById('coin-val');
+  var coinPillEl = document.getElementById('coin-pill');
+  var garageCountEl = document.getElementById('garage-count');
+  var modalCountEl = document.getElementById('modal-count');
+  var packDockEl = document.getElementById('pack-dock');
+  var dailyPriceEl = document.getElementById('daily-price-lbl');
+  var dailyPackBtn = document.getElementById('pack-daily');
+  var testBonusBtn = document.getElementById('test-bonus-btn');
+  var teaseBoxEl = document.getElementById('tease-box');
+  var teaseKickerEl = document.getElementById('tease-kicker');
+  var teaseBannerEl = document.getElementById('tease-banner');
+  var flashEl = document.getElementById('flash-overlay');
+  var skipBtnEl = document.getElementById('skip-btn');
+  var revealWrapEl = document.getElementById('reveal-card-wrap');
+  var collectorCardEl = document.getElementById('collector-card');
+  var cardRarityEl = document.getElementById('card-rarity');
+  var cardOvrEl = document.getElementById('card-ovr');
+  var cardNameEl = document.getElementById('card-name');
+  var cardOriginEl = document.getElementById('card-origin');
+  var cardClassEl = document.getElementById('card-class');
+  var cardStatusEl = document.getElementById('card-status');
+  var cardStatsEl = document.getElementById('card-stats');
+  var favBtnEl = document.getElementById('fav-btn');
+  var garageModalEl = document.getElementById('garage-modal');
+  var garageGridEl = document.getElementById('garage-grid');
+  var toastEl = document.getElementById('toast');
+  var muteBtnEl = document.getElementById('mute-btn');
+  var activeGarageFilter = 'all';
+
+  var toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('show');
+    }, 2400);
+  }
+
+  function triggerFlash(colorHex, durationMs) {
+    flashEl.style.background = colorHex || '#ffffff';
+    flashEl.style.opacity = '0.92';
+    setTimeout(function () {
+      flashEl.style.opacity = '0';
+    }, durationMs || 140);
+  }
+
+  function updateMuteBtn() {
+    muteBtnEl.textContent = isMuted ? '🔇' : '🔊';
+  }
+
+  function updateHUD(bumpCoins) {
+    coinValEl.textContent = eco.coins;
+    if (bumpCoins) {
+      coinPillEl.classList.remove('bump');
+      void coinPillEl.offsetWidth;
+      coinPillEl.classList.add('bump');
+    }
+    var ownedCnt = countOwnedUnique();
+    garageCountEl.textContent = ownedCnt + '/' + CARS.length;
+    modalCountEl.textContent = ownedCnt + '/' + CARS.length;
+
+    var dailyFree = isDailyAvailable();
+    if (dailyFree) {
+      dailyPriceEl.textContent = 'ÜCRETSİZ';
+      dailyPackBtn.classList.remove('disabled');
+    } else {
+      dailyPriceEl.textContent = 'YARIN TEKRAR';
+      dailyPackBtn.classList.add('disabled');
+    }
+
+    // Show virtual test-drive bonus button only if player has < 150 coins and daily is already claimed
+    if (eco.coins < 150 && !dailyFree && Date.now() >= bonusCooldownUntil) {
+      testBonusBtn.style.display = 'inline-block';
+    } else {
+      testBonusBtn.style.display = 'none';
+    }
+  }
+
+  // ==================== PACK ROLLING LOGIC ====================
+  function rollCarForPack(packDef) {
+    var r = Math.random() * 100;
+    var acc = 0;
+    var chosenRarity = 'siradan';
+    for (var i = 0; i < RARITY_ORDER.length; i++) {
+      var key = RARITY_ORDER[i];
+      acc += (packDef.odds[key] || 0);
+      if (r < acc) {
+        chosenRarity = key;
+        break;
+      }
+    }
+    var pool = [];
+    for (var j = 0; j < CARS.length; j++) {
+      if (CARS[j].rarity === chosenRarity) pool.push(CARS[j]);
+    }
+    return pool[Math.floor(Math.random() * pool.length)] || CARS[0];
+  }
+
+  function startPackOpening(packId) {
+    if (mode !== 'idle' && mode !== 'stage4_reveal') return;
+    var packDef = PACK_DEFS[packId];
+    if (!packDef) return;
+
+    if (packId === 'daily') {
+      if (!isDailyAvailable()) {
+        showToast('🎁 Günlük ücretsiz paketini bugün aldın! Yarın tekrar gel.');
+        return;
+      }
+      markDailyClaimed();
+    } else {
+      if (eco.coins < packDef.cost) {
+        showToast('🪙 Yetersiz BB Coin! Günlük paket veya diğer oyunlarla BB Coin kazan.');
+        return;
+      }
+      eco.coins -= packDef.cost;
+      saveEco(eco);
+    }
+
+    playClickSfx();
+    var pulled = rollCarForPack(packDef);
+    currentCar = pulled;
+
+    var prevCount = ownedMap[pulled.id] || 0;
+    ownedMap[pulled.id] = prevCount + 1;
+    saveOwned();
+
+    var rMeta = RARITY_META[pulled.rarity];
+    if (prevCount === 0) {
+      currentDropIsNew = true;
+      currentRefund = 0;
+    } else {
+      currentDropIsNew = false;
+      currentRefund = rMeta.refund;
+      eco.coins += currentRefund;
+      saveEco(eco);
+    }
+
+    packsOpenedTotal++;
+    try { localStorage.setItem(PACK_COUNT_KEY, String(packsOpenedTotal)); } catch (_) {}
+    sessionBestScore = Math.max(sessionBestScore, rMeta.score + pulled.ovr * 4);
+
+    if (pulled.rarity === 'efsanevi' || pulled.rarity === 'ikon' || packsOpenedTotal % 3 === 0) {
+      fireBvFinish(sessionBestScore);
+    }
+
+    updateHUD(true);
+
+    // Hide UI & active car, show 3D Pack Box
+    packDockEl.classList.add('hidden');
+    revealWrapEl.classList.remove('open');
+    teaseBoxEl.className = 'tease-box';
+    skipBtnEl.style.display = 'inline-flex';
+
+    if (activeCarMesh) {
+      activeCarMesh.visible = false;
+    }
+    clearPackMesh();
+    activePackMesh = createPackMesh(packDef);
+    scene.add(activePackMesh);
+
+    // Subtle buildup theme color
+    setShowroomTheme(packDef.accent, 0.9);
+    mode = 'stage1_burst';
+    stageTimer = 0;
+    userYawOffset = 0;
+    playTensionHum(1.75);
+  }
+
+  function showTease(kicker, text, rarityKey) {
+    var rMeta = RARITY_META[rarityKey] || RARITY_META.nadir;
+    teaseKickerEl.textContent = kicker;
+    teaseBannerEl.textContent = text;
+    teaseBannerEl.className = 'tease-banner' + (rarityKey === 'ikon' ? ' rarity-ikon' : '');
+    teaseBannerEl.style.setProperty('--tease-color', rMeta.color);
+    teaseBannerEl.style.setProperty('--tease-glow', rMeta.glow);
+
+    teaseBoxEl.className = 'tease-box';
+    void teaseBoxEl.offsetWidth;
+    teaseBoxEl.classList.add('show');
+  }
+
+  function enterStage2Origin() {
+    mode = 'stage2_origin';
+    stageTimer = 0;
+    var rMeta = RARITY_META[currentCar.rarity];
+
+    clearPackMesh();
+    playPackExplosion();
+    triggerFlash(currentCar.rarity === 'ikon' ? '#f5d0fe' : rMeta.color, 180);
+    setShowroomTheme(rMeta.hex, 1.5);
+
+    // Shockwave burst
+    shockRing.scale.set(0.5, 0.5, 0.5);
+    shockMat.color.setHex(rMeta.hex);
+    shockMat.opacity = 0.95;
+
+    burstParticles(rMeta.hex, currentCar.rarity);
+    showTease('KÖKEN', currentCar.origin, currentCar.rarity);
+  }
+
+  function enterStage3Ovr() {
+    mode = 'stage3_ovr';
+    stageTimer = 0;
+    playTeaseDrum(1.15);
+    showTease('SINIF & REYTİNG', currentCar.ovr + ' OVR · ' + currentCar.cls, currentCar.rarity);
+  }
+
+  function enterStage4Reveal(fromShowcase) {
+    mode = 'stage4_reveal';
+    stageTimer = 0;
+    skipBtnEl.style.display = 'none';
+    teaseBoxEl.className = 'tease-box exit';
+    clearPackMesh();
+
+    mountCar(currentCar);
+    activeCarMesh.visible = true;
+    activeCarMesh.scale.set(0.01, 0.01, 0.01);
+
+    var rMeta = RARITY_META[currentCar.rarity];
+    setShowroomTheme(rMeta.hex, currentCar.rarity === 'ikon' ? 1.8 : 1.45);
+
+    if (!fromShowcase) {
+      triggerFlash('#ffffff', 150);
+      burstParticles(rMeta.hex, currentCar.rarity);
+      playRevealFanfare(currentCar.rarity);
+    }
+
+    populateCollectorCard(currentCar, fromShowcase);
+    revealWrapEl.classList.add('open');
+  }
+
+  function populateCollectorCard(car, isShowcase) {
+    var rMeta = RARITY_META[car.rarity];
+    collectorCardEl.className = 'collector-card' + (car.rarity === 'ikon' ? ' rarity-ikon' : '');
+    collectorCardEl.style.setProperty('--card-color', rMeta.color);
+    collectorCardEl.style.setProperty('--card-glow', rMeta.glow);
+
+    cardRarityEl.className = 'rarity-tag' + (car.rarity === 'ikon' ? ' rarity-ikon' : '');
+    cardRarityEl.textContent = rMeta.icon + ' ' + rMeta.label;
+    cardOvrEl.textContent = car.ovr;
+    cardNameEl.textContent = car.name;
+    cardOriginEl.textContent = car.origin;
+    cardClassEl.textContent = car.cls;
+
+    if (isShowcase) {
+      var cnt = ownedMap[car.id] || 1;
+      cardStatusEl.className = 'drop-status showcase-car';
+      cardStatusEl.textContent = '🚘 GARAJ VİTRİNİ · Koleksiyonda x' + cnt;
+    } else if (currentDropIsNew) {
+      cardStatusEl.className = 'drop-status new-car';
+      cardStatusEl.textContent = '✨ YENİ ARABA GARAJA EKLENDİ!';
+    } else {
+      cardStatusEl.className = 'drop-status dup-car';
+      cardStatusEl.textContent = '♻️ TEKRAR ARABA · +' + currentRefund + ' 🪙 BB COIN İADE!';
+    }
+
+    var statsHtml = '';
+    for (var i = 0; i < STAT_LABELS.length; i++) {
+      var val = car.stats[i] || 80;
+      statsHtml +=
+        '<div class="stat-row">' +
+          '<div class="stat-head"><span class="stat-lbl">' + STAT_LABELS[i] + '</span><span class="stat-val">' + val + '</span></div>' +
+          '<div class="stat-bar"><div class="stat-fill" data-w="' + val + '"></div></div>' +
+        '</div>';
+    }
+    cardStatsEl.innerHTML = statsHtml;
+
+    requestAnimationFrame(function () {
+      var fills = cardStatsEl.querySelectorAll('.stat-fill');
+      for (var k = 0; k < fills.length; k++) {
+        fills[k].style.width = fills[k].getAttribute('data-w') + '%';
+      }
+    });
+
+    updateFavButtonState();
+  }
+
+  function updateFavButtonState() {
+    if (!currentCar) return;
+    if (favCarId === currentCar.id) {
+      favBtnEl.classList.add('equipped');
+      favBtnEl.textContent = '★ Favori Seçili';
+    } else {
+      favBtnEl.classList.remove('equipped');
+      favBtnEl.textContent = '⭐ Favori Yap';
+    }
+  }
+
+  function returnToPackDock() {
+    mode = 'idle';
+    revealWrapEl.classList.remove('open');
+    packDockEl.classList.remove('hidden');
+    skipBtnEl.style.display = 'none';
+    teaseBoxEl.className = 'tease-box';
+    updateHUD(false);
+  }
+
+  // ==================== COLLECTOR GARAGE MODAL ====================
+  function getCategoryCounts(rarityKey) {
+    var total = 0;
+    var owned = 0;
+    for (var i = 0; i < CARS.length; i++) {
+      if (rarityKey === 'all' || CARS[i].rarity === rarityKey) {
+        total++;
+        if (ownedMap[CARS[i].id] > 0) owned++;
+      }
+    }
+    return { owned: owned, total: total };
+  }
+
+  function updateFilterTabLabels() {
+    var chips = document.querySelectorAll('#filter-bar .filter-chip');
+    for (var i = 0; i < chips.length; i++) {
+      var f = chips[i].getAttribute('data-filter');
+      var cnt = getCategoryCounts(f);
+      if (f === 'all') {
+        chips[i].textContent = 'Tümü (' + cnt.owned + '/' + cnt.total + ')';
+      } else {
+        var rm = RARITY_META[f];
+        if (rm) {
+          chips[i].textContent = rm.icon + ' ' + rm.label.charAt(0) + rm.label.slice(1).toLowerCase() + ' (' + cnt.owned + '/' + cnt.total + ')';
+          if (f === 'ikon') chips[i].textContent = rm.icon + ' İKON (' + cnt.owned + '/' + cnt.total + ')';
+        }
+      }
+    }
+  }
+
+  function renderCarTile(car) {
+    var cnt = ownedMap[car.id] || 0;
+    var isOwned = cnt > 0;
+    var isFav = favCarId === car.id;
+    var rMeta = RARITY_META[car.rarity];
+    var paintHex = '#' + car.paint.toString(16).padStart(6, '0');
+    var accHex = '#' + car.accent.toString(16).padStart(6, '0');
+
+    return (
+      '<div class="g-item ' + (isOwned ? 'owned' : 'locked') + (isFav ? ' fav' : '') + '" ' +
+        'data-car-id="' + car.id + '" style="--item-color:' + rMeta.color + ';">' +
+        '<div class="g-top">' +
+          '<span class="g-ovr">' + (isOwned ? car.ovr : '??') + '</span>' +
+          '<span class="g-swatch" style="background:linear-gradient(90deg,' + (isOwned ? paintHex : '#1e293b') + ',' + (isOwned ? accHex : '#334155') + ');"></span>' +
+        '</div>' +
+        '<div class="g-name">' + (isOwned ? car.name : '??? Kilitli Araç') + '</div>' +
+        '<div class="g-meta">' + (isOwned ? (car.origin + ' · ' + car.cls) : (rMeta.icon + ' ' + rMeta.label + ' · ' + rMeta.ovrRange)) + '</div>' +
+        '<div class="g-foot">' +
+          '<span style="color:' + rMeta.color + ';">' + rMeta.icon + ' ' + rMeta.label + '</span>' +
+          '<span>' + (isFav ? '★ FAVORİ' : (isOwned ? ('x' + cnt + ' · 3D İncele') : '🔒 Paket Aç')) + '</span>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderGarageGrid() {
+    updateFilterTabLabels();
+    var html = '';
+    var tiersToShow = activeGarageFilter === 'all' ? RARITY_ORDER : [activeGarageFilter];
+
+    for (var t = 0; t < tiersToShow.length; t++) {
+      var tierKey = tiersToShow[t];
+      var rMeta = RARITY_META[tierKey];
+      var cnt = getCategoryCounts(tierKey);
+      html +=
+        '<div class="g-section-head" style="--sec-color:' + rMeta.color + ';">' +
+          '<span>' + rMeta.icon + ' ' + rMeta.label + ' <span style="opacity:0.7;font-size:11px;margin-left:6px;">(' + rMeta.ovrRange + ')</span></span>' +
+          '<span class="g-section-cnt">' + cnt.owned + ' / ' + cnt.total + ' Açıldı</span>' +
+        '</div>';
+
+      for (var i = 0; i < CARS.length; i++) {
+        if (CARS[i].rarity === tierKey) {
+          html += renderCarTile(CARS[i]);
+        }
+      }
+    }
+    garageGridEl.innerHTML = html;
+  }
+
+  function openGarageModal() {
+    playClickSfx();
+    renderGarageGrid();
+    garageModalEl.classList.add('open');
+  }
+
+  function closeGarageModal() {
+    garageModalEl.classList.remove('open');
+  }
+
+  // ==================== EVENT LISTENERS ====================
+  document.querySelectorAll('.pack-card').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      startPackOpening(btn.getAttribute('data-pack'));
+    });
+  });
+
+  skipBtnEl.addEventListener('click', function () {
+    if (mode === 'stage1_burst' || mode === 'stage2_origin' || mode === 'stage3_ovr') {
+      enterStage4Reveal(false);
+    }
+  });
+
+  document.getElementById('next-pack-btn').addEventListener('click', function () {
+    playClickSfx();
+    returnToPackDock();
+  });
+
+  document.getElementById('garage-open-btn').addEventListener('click', openGarageModal);
+  document.getElementById('card-garage-btn').addEventListener('click', openGarageModal);
+  document.getElementById('garage-close-btn').addEventListener('click', function () {
+    playClickSfx();
+    closeGarageModal();
+  });
+  garageModalEl.addEventListener('click', function (e) {
+    if (e.target === garageModalEl) closeGarageModal();
+  });
+
+  document.getElementById('filter-bar').addEventListener('click', function (e) {
+    var chip = e.target.closest('.filter-chip');
+    if (!chip) return;
+    playClickSfx();
+    activeGarageFilter = chip.getAttribute('data-filter') || 'all';
+    document.querySelectorAll('.filter-chip').forEach(function (c) {
+      c.classList.toggle('active', c === chip);
+    });
+    renderGarageGrid();
+  });
+
+  garageGridEl.addEventListener('click', function (e) {
+    var item = e.target.closest('.g-item.owned');
+    if (!item) return;
+    var cid = item.getAttribute('data-car-id');
+    var car = findCarById(cid);
+    if (!car) return;
+    playClickSfx();
+    currentCar = car;
+    closeGarageModal();
+    packDockEl.classList.add('hidden');
+    enterStage4Reveal(true);
+  });
+
+  favBtnEl.addEventListener('click', function () {
+    if (!currentCar) return;
+    playClickSfx();
+    favCarId = currentCar.id;
+    try {
+      localStorage.setItem(FAV_KEY, favCarId);
+      localStorage.setItem(TURBO_CAR_KEY, currentCar.body);
+    } catch (_) {}
+    updateFavButtonState();
+    showToast('⭐ ' + currentCar.name + ' favori seçildi ve Turbo Futbol şasisine eşitlendi!');
+  });
+
+  muteBtnEl.addEventListener('click', function () {
+    isMuted = !isMuted;
+    if (window.BV_SDK && typeof window.BV_SDK.setMuted === 'function') {
+      window.BV_SDK.setMuted(isMuted);
+    } else {
+      try { localStorage.setItem('bv_sfx_muted', isMuted ? '1' : '0'); } catch (_) {}
+    }
+    updateMuteBtn();
+    if (!isMuted) playClickSfx();
+  });
+
+  testBonusBtn.addEventListener('click', function () {
+    if (Date.now() < bonusCooldownUntil) return;
+    playClickSfx();
+    eco.coins += 150;
+    saveEco(eco);
+    bonusCooldownUntil = Date.now() + 30000;
+    updateHUD(true);
+    showToast('⚡ Garaj Test Sürüşü Bonusu: +150 🪙 BB Coin!');
+  });
+
+  // Canvas Pointer Drag to Spin Car
+  canvas.addEventListener('pointerdown', function (e) {
+    isDragging = true;
+    lastPointerX = e.clientX;
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!isDragging) return;
+    var dx = e.clientX - lastPointerX;
+    lastPointerX = e.clientX;
+    userYawOffset += dx * 0.0085;
+  });
+  window.addEventListener('pointerup', function () { isDragging = false; });
+  window.addEventListener('pointercancel', function () { isDragging = false; });
+
+  canvas.addEventListener('wheel', function (e) {
+    userZoom = Math.max(-1.6, Math.min(2.2, userZoom + e.deltaY * 0.002));
+  }, { passive: true });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // ==================== INITIAL SHOWCASE CAR ====================
+  var initialCar = favCarId ? findCarById(favCarId) : CARS[1]; // Kırmızı Şimşek #95 default showcase
+  currentCar = initialCar;
+  mountCar(initialCar);
+  updateMuteBtn();
+  updateHUD(false);
+
+  // ==================== MAIN ANIMATION LOOP ====================
+  var clock = new THREE.Clock();
+  var elapsedTotal = 0;
+  var _tmpCamPos = new THREE.Vector3();
+  var _tmpLookPos = new THREE.Vector3();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    elapsedTotal += dt;
+
+    // Animate neon tunnel arches pulsing forward
+    for (var a = 0; a < tunnelArches.length; a++) {
+      var pulse = 0.55 + 0.45 * Math.sin(elapsedTotal * 3.2 - a * 0.65);
+      archMatList[a].opacity = Math.max(0.14, (0.82 - a * 0.07) * pulse);
+    }
+
+    // Subtle volumetric spotlight sway
+    for (var b = 0; b < beamCones.length; b++) {
+      beamCones[b].rotation.z = beamPositions[b][3] + Math.sin(elapsedTotal * (0.9 + b * 0.25)) * 0.09;
+    }
+
+    // Prismatic rainbow shift when current car is İKON
+    if (currentCar && currentCar.rarity === 'ikon' && (mode === 'stage2_origin' || mode === 'stage3_ovr' || mode === 'stage4_reveal')) {
+      var hue = (elapsedTotal * 0.28) % 1;
+      neonRingMat.color.setHSL(hue, 0.9, 0.62);
+      outerRingMat.color.setHSL((hue + 0.3) % 1, 0.9, 0.6);
+      themePoint.color.setHSL(hue, 0.9, 0.6);
+      for (var k = 0; k < archMatList.length; k++) {
+        archMatList[k].color.setHSL((hue + k * 0.06) % 1, 0.85, 0.6);
+      }
+    }
+
+    // Shockwave expansion decay
+    if (shockMat.opacity > 0.01) {
+      shockRing.scale.multiplyScalar(1 + 7.5 * dt);
+      shockMat.opacity = Math.max(0, shockMat.opacity - 1.9 * dt);
+    }
+
+    updateParticles(dt);
+
+    // State Machine Camera & Animation
+    if (mode === 'idle') {
+      camAngle += dt * 0.24;
+      var rad = 7.4 + userZoom;
+      var ang = camAngle + userYawOffset;
+      _tmpCamPos.set(Math.sin(ang) * rad, 2.35, Math.cos(ang) * rad);
+      _tmpLookPos.set(0, 0.85, 0);
+      camera.position.lerp(_tmpCamPos, 4.5 * dt);
+      camLookTarget.lerp(_tmpLookPos, 5 * dt);
+      camera.lookAt(camLookTarget);
+
+    } else if (mode === 'stage1_burst') {
+      stageTimer += dt;
+      var tNorm = Math.min(1, stageTimer / 1.75);
+      if (activePackMesh) {
+        var shake = tNorm * tNorm * 0.16;
+        activePackMesh.position.x = (Math.random() - 0.5) * shake;
+        activePackMesh.position.y = 1.9 + Math.sin(elapsedTotal * 5) * 0.12 + (Math.random() - 0.5) * shake;
+        activePackMesh.rotation.y += dt * (1.2 + tNorm * 9.5);
+        activePackMesh.rotation.z = Math.sin(elapsedTotal * 26) * 0.06 * tNorm;
+        var sc = 1 + tNorm * 0.22;
+        activePackMesh.scale.set(sc, sc, sc);
+      }
+      _tmpCamPos.set(0, 2.1, 6.2 - tNorm * 1.4);
+      _tmpLookPos.set(0, 1.85, 0);
+      camera.position.lerp(_tmpCamPos, 5 * dt);
+      camLookTarget.lerp(_tmpLookPos, 6 * dt);
+      camera.lookAt(camLookTarget);
+
+      if (stageTimer >= 1.75) {
+        enterStage2Origin();
+      }
+
+    } else if (mode === 'stage2_origin') {
+      stageTimer += dt;
+      _tmpCamPos.set(0, 2.2, 4.4 - stageTimer * 0.9);
+      _tmpLookPos.set(0, 1.6, -12);
+      camera.position.lerp(_tmpCamPos, 4 * dt);
+      camLookTarget.lerp(_tmpLookPos, 4 * dt);
+      camera.lookAt(camLookTarget);
+
+      if (stageTimer >= 1.35) {
+        enterStage3Ovr();
+      }
+
+    } else if (mode === 'stage3_ovr') {
+      stageTimer += dt;
+      _tmpCamPos.set(0, 2.5, 2.2 - stageTimer * 0.5);
+      _tmpLookPos.set(0, 1.3, -16);
+      camera.position.lerp(_tmpCamPos, 4 * dt);
+      camLookTarget.lerp(_tmpLookPos, 4 * dt);
+      camera.lookAt(camLookTarget);
+
+      if (stageTimer >= 1.35) {
+        enterStage4Reveal(false);
+      }
+
+    } else if (mode === 'stage4_reveal') {
+      stageTimer += dt;
+      if (activeCarMesh) {
+        var s = Math.min(1, activeCarMesh.scale.x + dt * 4.5);
+        activeCarMesh.scale.set(s, s, s);
+      }
+      camAngle += dt * 0.36;
+      var isWide = window.innerWidth > 760;
+      var revealRad = (isWide ? 6.8 : 7.8) + userZoom;
+      var rAng = camAngle + userYawOffset;
+      var offsetX = isWide ? 1.15 : 0;
+      _tmpCamPos.set(
+        Math.sin(rAng) * revealRad + offsetX,
+        2.15 + Math.sin(stageTimer * 0.9) * 0.15,
+        Math.cos(rAng) * revealRad
+      );
+      _tmpLookPos.set(offsetX * 0.65, 0.78, 0);
+      camera.position.lerp(_tmpCamPos, 3.6 * dt);
+      camLookTarget.lerp(_tmpLookPos, 4.5 * dt);
+      camera.lookAt(camLookTarget);
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>En İyisi Hangisi? Turnuva</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg1:#1a0b2e; --bg2:#16213e; --bg3:#0f3460;
+  --accent:#ff6b9d; --accent2:#7c3aed; --gold:#ffd166; --green:#2ec4b6; --red:#ef476f;
+  --glass:rgba(255,255,255,.07); --glass-b:rgba(255,255,255,.16);
+  --txt:#f4f1ff; --txt-dim:#b8b0d9;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0; min-height:100vh; color:var(--txt);
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(124,58,237,.35), transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(255,107,157,.25), transparent 45%),
+    linear-gradient(160deg, var(--bg1), var(--bg2) 55%, var(--bg3));
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+.topbar{
+  position:sticky; top:0; z-index:50; display:flex; align-items:center; justify-content:space-between;
+  padding:10px 14px; background:rgba(10,8,25,.55); backdrop-filter:blur(10px); border-bottom:1px solid var(--glass-b);
+}
+.topbar a{color:var(--txt-dim); text-decoration:none; font-size:14px; font-weight:600;}
+.topbar a:hover{color:var(--txt);}
+.topbar .mid{font-weight:800; letter-spacing:.3px; font-size:15px; display:flex; align-items:center; gap:6px;}
+.topbar .btns{display:flex; gap:8px;}
+.iconbtn{
+  background:var(--glass); border:1px solid var(--glass-b); color:var(--txt); border-radius:10px;
+  width:34px; height:34px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:16px;
+}
+.iconbtn:active{transform:scale(.92);}
+.wrap{max-width:720px; margin:0 auto; padding:18px 14px 40px; min-height:calc(100vh - 54px);}
+.screen{display:none; animation:fadeIn .35s ease;}
+.screen.active{display:block;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+
+.logo{text-align:center; margin:18px 0 26px;}
+.logo h1{
+  font-size:clamp(28px,7vw,42px); margin:0; font-weight:900; letter-spacing:.5px;
+  background:linear-gradient(90deg,var(--accent),var(--gold),var(--accent2));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  background-size:200% auto; animation:shine 4s linear infinite;
+}
+@keyframes shine{to{background-position:200% center;}}
+.logo p{color:var(--txt-dim); margin:6px 0 0; font-size:14px;}
+
+.card{
+  background:var(--glass); border:1px solid var(--glass-b); border-radius:18px; padding:18px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35); backdrop-filter:blur(8px); margin-bottom:16px;
+}
+.card h3{margin:0 0 12px; font-size:16px; color:var(--gold); display:flex; align-items:center; gap:8px;}
+label{display:block; font-size:13px; color:var(--txt-dim); margin:10px 0 6px; font-weight:600;}
+input[type=text], textarea, select{
+  width:100%; background:rgba(0,0,0,.28); border:1px solid var(--glass-b); color:var(--txt);
+  border-radius:12px; padding:12px 14px; font-size:15px; outline:none; font-family:inherit;
+}
+textarea{min-height:90px; resize:vertical;}
+input[type=text]:focus, textarea:focus, select:focus{border-color:var(--accent);}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%;
+  padding:14px 18px; border:none; border-radius:14px; font-size:15px; font-weight:800; cursor:pointer;
+  background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; margin-top:10px;
+  box-shadow:0 6px 18px rgba(255,107,157,.3); transition:transform .12s;
+}
+.btn:active{transform:scale(.97);}
+.btn.secondary{background:var(--glass); border:1px solid var(--glass-b); box-shadow:none;}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#f77f00); color:#241400;}
+.btn.green{background:linear-gradient(135deg,var(--green),#06d6a0); color:#032922;}
+.btn.small{width:auto; padding:10px 16px; font-size:13px;}
+.btn:disabled{opacity:.45; cursor:not-allowed;}
+.row{display:flex; gap:10px;}
+.row>*{flex:1;}
+.chips{display:flex; gap:8px; flex-wrap:wrap;}
+.chip{
+  flex:1; min-width:60px; text-align:center; padding:10px 8px; border-radius:12px; cursor:pointer;
+  background:rgba(0,0,0,.25); border:1px solid var(--glass-b); font-weight:700; font-size:14px;
+}
+.chip.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); border-color:transparent;}
+
+.err{background:rgba(239,71,111,.18); border:1px solid var(--red); color:#ffd7e0; padding:10px 14px; border-radius:12px; font-size:13px; margin-top:10px;}
+.hint{font-size:12px; color:var(--txt-dim); margin-top:8px; line-height:1.5;}
+
+.code-box{
+  text-align:center; font-size:38px; font-weight:900; letter-spacing:8px; padding:16px;
+  background:rgba(0,0,0,.3); border-radius:16px; border:1px dashed var(--gold); color:var(--gold); margin:10px 0;
+}
+.players{display:flex; flex-direction:column; gap:8px; margin:10px 0;}
+.player{
+  display:flex; align-items:center; gap:10px; padding:10px 12px; background:rgba(0,0,0,.22);
+  border-radius:12px; border:1px solid var(--glass-b);
+}
+.avatar{
+  width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-weight:800; font-size:14px; color:#fff; flex-shrink:0;
+}
+.player .nm{flex:1; font-weight:600; font-size:14px;}
+.crown{font-size:14px;}
+.voted-badge{font-size:11px; background:var(--green); color:#032922; padding:3px 8px; border-radius:20px; font-weight:800;}
+
+.spinner{width:40px; height:40px; border-radius:50%; border:4px solid rgba(255,255,255,.2); border-top-color:var(--accent); animation:spin 1s linear infinite; margin:20px auto;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* round title screen */
+.roundtitle{
+  min-height:70vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+}
+.roundtitle h2{
+  font-size:clamp(34px,10vw,64px); margin:0; font-weight:900; letter-spacing:1px;
+  color:var(--gold); text-shadow:0 0 30px rgba(255,209,102,.6);
+  animation:popIn .5s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes popIn{from{transform:scale(.3) rotate(-8deg); opacity:0;} to{transform:none; opacity:1;}}
+.roundtitle p{color:var(--txt-dim); margin-top:10px; font-size:15px;}
+
+/* match screen */
+.matchtop{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;}
+.matchtop .badge{background:var(--glass); border:1px solid var(--glass-b); padding:6px 12px; border-radius:20px; font-size:12px; font-weight:800; color:var(--gold);}
+.round-prog{width:100%; height:8px; border-radius:99px; background:rgba(255,255,255,.1); overflow:hidden; margin-bottom:14px;}
+.round-prog .fill{height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg, var(--accent), var(--gold), var(--green)); transition:width .4s cubic-bezier(.34,1.56,.64,1);}
+.vsarea{position:relative; display:flex; flex-direction:column; gap:18px; margin:16px 0;}
+.vsdivider{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#ffd166,#ff6b9d,#7c3aed);
+  display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; color:#1c0b00;
+  border:2px solid rgba(255,255,255,.55);
+  box-shadow:0 0 0 7px rgba(255,209,102,.18), 0 0 28px rgba(255,107,157,.55), 0 8px 20px rgba(0,0,0,.48); z-index:3;
+  animation:vspulse 1.5s ease-in-out infinite;
+  letter-spacing:.4px;
+}
+@keyframes vspulse{0%,100%{transform:translate(-50%,-50%) scale(1) rotate(-3deg);} 50%{transform:translate(-50%,-50%) scale(1.14) rotate(3deg);}}
+.item-card{
+  position:relative; background:linear-gradient(155deg, rgba(255,255,255,.095), rgba(255,255,255,.03));
+  border:2px solid var(--glass-b); border-radius:22px;
+  padding:28px 20px; text-align:center; cursor:pointer; overflow:hidden;
+  animation:slideIn .48s cubic-bezier(.34,1.45,.64,1) both;
+  transition:transform .22s cubic-bezier(.34,1.56,.64,1), border-color .2s, box-shadow .22s, background .22s;
+  min-height:102px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+.item-card.a{animation-name:slideInL; border-left:5px solid #ff6b9d;}
+.item-card.b{animation-name:slideInR; border-left:5px solid #38bdf8;}
+@keyframes slideInL{from{transform:translateX(-110%) rotate(-4deg); opacity:0;} to{transform:none; opacity:1;}}
+@keyframes slideInR{from{transform:translateX(110%) rotate(4deg); opacity:0;} to{transform:none; opacity:1;}}
+.item-card .nm{font-size:20px; font-weight:900; z-index:2; word-break:break-word; letter-spacing:.2px;}
+.item-card .idesc{font-size:12px; color:var(--txt-dim); margin-top:6px; z-index:2; font-weight:500; line-height:1.45; max-width:520px;}
+.item-card .iwatch{margin-top:8px; z-index:2;}
+.iwatch-btn{width:auto; padding:6px 14px; font-size:12px; margin-top:0;}
+.item-card.pickable:hover{border-color:var(--gold); transform:translateY(-4px) scale(1.018); box-shadow:0 16px 34px rgba(124,58,237,.35), 0 0 22px rgba(255,209,102,.22);}
+.item-card.pickable:active{transform:scale(.95);}
+.item-card.disabled{cursor:default; opacity:.85;}
+.item-card.mine-voted{border-color:var(--gold); box-shadow:0 0 0 2px rgba(255,209,102,.4) inset, 0 0 22px rgba(255,209,102,.25);}
+.item-card.winner{border-color:var(--green); box-shadow:0 0 30px rgba(46,196,182,.6); transform:scale(1.02);}
+.item-card.loser{opacity:.38; filter:grayscale(.65); transform:scale(.97);}
+.votebar{height:8px; border-radius:6px; background:rgba(0,0,0,.3); overflow:hidden; margin-top:10px; width:100%;}
+.votebar .fill{height:100%; background:linear-gradient(90deg,var(--accent),var(--gold)); transition:width .4s;}
+.votecount{font-size:12px; color:var(--txt-dim); margin-top:4px;}
+.crownwin{position:absolute; top:-6px; right:-2px; font-size:22px; animation:dropIn .4s;}
+@keyframes dropIn{from{transform:translateY(-20px) scale(.5); opacity:0;} to{transform:none; opacity:1;}}
+
+.votestatus{text-align:center; font-size:13px; color:var(--txt-dim); margin-top:6px;}
+.turncall{text-align:center; font-weight:800; color:var(--gold); margin:10px 0; font-size:14px;}
+
+.bracketwrap{overflow-x:auto; overflow-y:hidden; border-radius:16px; background:rgba(0,0,0,.22); border:1px solid var(--glass-b); padding:12px 8px; margin-top:16px;}
+.bracket{display:flex; flex-direction:row; align-items:stretch; min-height:220px;}
+.bk-round{flex:0 0 150px; display:flex; flex-direction:column; min-height:100%;}
+.bk-slot{flex:1; display:flex; align-items:center; justify-content:center; padding:3px 6px;}
+.bk-box{
+  width:100%; background:rgba(255,255,255,.06); border:1px solid var(--glass-b); border-radius:10px; padding:6px 8px; font-size:11.5px;
+}
+.bk-name{padding:3px 4px; border-radius:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.bk-name.win{color:var(--green); font-weight:800;}
+.bk-name.lose{opacity:.45; text-decoration:line-through;}
+.bk-name.pending{opacity:.6; font-style:italic;}
+.bk-roundlabel{text-align:center; font-size:10px; color:var(--txt-dim); font-weight:700; margin-bottom:6px; text-transform:uppercase; letter-spacing:.4px;}
+
+/* champion */
+.champ{min-height:70vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; position:relative; padding:18px 0;}
+.podium-card{
+  width:100%; max-width:520px; border-radius:26px; padding:26px 20px 22px;
+  background:radial-gradient(circle at 50% 0%, rgba(255,209,102,.28), rgba(255,107,157,.12) 45%, rgba(16,12,38,.82) 78%);
+  border:2px solid rgba(255,209,102,.65);
+  box-shadow:0 22px 55px rgba(0,0,0,.55), 0 0 40px rgba(255,209,102,.18);
+  margin-bottom:14px;
+}
+.podium-base{
+  display:flex; align-items:flex-end; justify-content:center; gap:10px; margin:16px auto 6px; max-width:340px;
+}
+.podium-step{
+  flex:1; border-radius:14px 14px 6px 6px; padding:10px 6px; font-weight:800; font-size:12px;
+  border:1px solid var(--glass-b); background:rgba(255,255,255,.07);
+}
+.podium-step.first{
+  background:linear-gradient(180deg, rgba(255,209,102,.36), rgba(247,127,0,.18));
+  border-color:var(--gold); color:var(--gold); min-height:76px;
+}
+.podium-step.second{min-height:54px; color:#e2e8f0;}
+.trophy{width:110px; height:110px; margin-bottom:8px; animation:trophyPop .7s cubic-bezier(.2,1.6,.3,1); filter:drop-shadow(0 0 18px rgba(255,209,102,.55));}
+@keyframes trophyPop{from{transform:scale(0) rotate(-20deg); opacity:0;} to{transform:none; opacity:1;}}
+.champ h2{font-size:clamp(13px,4vw,15px); color:var(--txt-dim); margin:0; font-weight:800; letter-spacing:1.4px; text-transform:uppercase;}
+.champ .name{font-size:clamp(28px,9vw,44px); font-weight:900; color:var(--gold); margin:8px 0 4px; text-shadow:0 0 30px rgba(255,209,102,.55);}
+.confetti-piece{position:fixed; top:-20px; width:9px; height:14px; z-index:999; pointer-events:none; animation:confettiFall linear forwards;}
+@keyframes confettiFall{to{transform:translateY(110vh) rotate(720deg); opacity:.2;}}
+
+.modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.6); backdrop-filter:blur(3px); z-index:200; display:none; align-items:center; justify-content:center; padding:20px;}
+.modal-bg.active{display:flex;}
+.modal{max-width:480px; width:100%; max-height:80vh; overflow:auto; background:linear-gradient(160deg,#1f1140,#17213e); border:1px solid var(--glass-b); border-radius:20px; padding:22px;}
+.modal h2{margin-top:0; color:var(--gold);}
+.modal ul{padding-left:18px; line-height:1.7; font-size:14px; color:var(--txt-dim);}
+.modal li{margin-bottom:6px;}
+
+.cat-list{display:flex; flex-direction:column; gap:6px; max-height:260px; overflow:auto; margin-top:4px;}
+.cat-item{
+  display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:rgba(0,0,0,.22);
+  border:1px solid var(--glass-b); border-radius:10px; cursor:pointer; font-size:13.5px;
+}
+.cat-item.active{border-color:var(--accent); background:rgba(124,58,237,.25);}
+.cat-item small{color:var(--txt-dim); font-weight:400;}
+
+.center-txt{text-align:center;}
+.share-box{background:rgba(0,0,0,.3); border:1px solid var(--glass-b); border-radius:12px; padding:12px; font-size:12.5px; white-space:pre-wrap; color:var(--txt-dim); margin:12px 0; text-align:left;}
+@media (min-width:600px){ .row.cols3>*{flex:1;} }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html">← Oyunlar</a>
+  <div class="mid">🏆 Turnuva</div>
+  <div class="btns">
+    <div class="iconbtn" id="btnMute" title="Ses">🔊</div>
+    <div class="iconbtn" id="btnRules" title="Kurallar">❓</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- İSİM EKRANI -->
+  <div class="screen active" id="scr-name">
+    <div class="logo"><h1>En İyisi Hangisi?</h1><p>Arkadaşlarınla eleme usulü turnuva oyna</p></div>
+    <div class="card">
+      <h3>👤 Adın ne?</h3>
+      <input type="text" id="inpName" placeholder="İsmini yaz" maxlength="16">
+      <button class="btn" id="btnNameNext">Devam Et →</button>
+      <div class="err" id="errName" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- HOST / JOIN SEÇİMİ -->
+  <div class="screen" id="scr-choice">
+    <div class="logo"><h1>En İyisi Hangisi?</h1></div>
+    <div class="card">
+      <h3>🎮 Nasıl oynamak istersin?</h3>
+      <button class="btn" id="btnGoHost">🏠 Oda Kur (Ev Sahibi Ol)</button>
+      <button class="btn secondary" id="btnGoJoin">🔑 Odaya Katıl</button>
+      <button class="btn secondary" id="btnSolo">🙋 Tek Başıma Dene</button>
+    </div>
+  </div>
+
+  <!-- ODAYA KATIL -->
+  <div class="screen" id="scr-join">
+    <div class="logo"><h1>Odaya Katıl</h1></div>
+    <div class="card">
+      <label>Oda Kodu</label>
+      <input type="text" id="inpJoinCode" placeholder="ör. ABCD" maxlength="6" style="text-transform:uppercase; letter-spacing:4px; text-align:center; font-weight:800;">
+      <button class="btn" id="btnDoJoin">Katıl →</button>
+      <button class="btn secondary" id="btnBackJoin">← Geri</button>
+      <div class="err" id="errJoin" style="display:none"></div>
+      <div id="joinLoading" style="display:none" class="center-txt"><div class="spinner"></div><div class="hint">Bağlanılıyor...</div></div>
+    </div>
+  </div>
+
+  <!-- HOST KURULUM (yükleniyor) -->
+  <div class="screen" id="scr-hostloading">
+    <div class="card center-txt"><div class="spinner"></div><div class="hint">Oda kuruluyor...</div></div>
+  </div>
+
+  <!-- LOBİ / ODA -->
+  <div class="screen" id="scr-room">
+    <div class="logo"><h1>Lobi</h1></div>
+    <div class="card">
+      <h3>📋 Oda Kodu</h3>
+      <div class="code-box" id="roomCode">----</div>
+      <button class="btn secondary small" id="btnCopyLink">🔗 Davet Linkini Kopyala</button>
+      <div class="hint">📱 İpucu: Ev sahibi ekranını açık tutsun, telefon kilitlenmesin.</div>
+    </div>
+    <div class="card">
+      <h3>👥 Oyuncular (<span id="playerCount">1</span>)</h3>
+      <div class="players" id="playerList"></div>
+    </div>
+    <div class="card" id="hostSetupCard">
+      <h3>⚙️ Turnuva Ayarları (Ev Sahibi)</h3>
+      <label>Kategori (<span id="catTotalCount">0</span> Turnuva)</label>
+      <input type="text" id="catSearch" placeholder="🔍 Kategori ara... (ör. Yeşilçam, Tatlı, Dizi, Futbol)" style="margin-bottom:8px; padding:10px 12px; font-size:13.5px;">
+      <div class="cat-list" id="catList"></div>
+      <label>Ya da kendi listeni gir (virgülle ayır, en az seçtiğin boyut kadar)</label>
+      <textarea id="customList" placeholder="Örn: Elma, Armut, Muz, Çilek, ..."></textarea>
+      <label>Boyut</label>
+      <div class="chips" id="sizeChips">
+        <div class="chip" data-v="8">8</div>
+        <div class="chip" data-v="16">16</div>
+        <div class="chip" data-v="32">32</div>
+        <div class="chip active" data-v="64">64</div>
+      </div>
+      <label>Oylama Modu</label>
+      <div class="chips" id="modeChips">
+        <div class="chip active" data-v="group">👥 Grup Oylaması</div>
+        <div class="chip" data-v="single">☝️ Tek Kişi Seçer</div>
+      </div>
+      <div id="chooserSub" style="display:none">
+        <label>Kim Seçecek?</label>
+        <div class="chips" id="chooserChips">
+          <div class="chip active" data-v="host">👑 Sadece Host</div>
+          <div class="chip" data-v="rotate">🔄 Sırayla Herkes</div>
+        </div>
+      </div>
+      <button class="btn gold" id="btnStart">🚀 Turnuvayı Başlat</button>
+      <div class="err" id="errSetup" style="display:none"></div>
+    </div>
+    <div class="card" id="waitCard" style="display:none">
+      <h3>⏳ Ev sahibinin turnuvayı başlatması bekleniyor...</h3>
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <!-- TUR BAŞLIĞI -->
+  <div class="screen" id="scr-roundtitle">
+    <div class="roundtitle">
+      <h2 id="roundTitleText">ÇEYREK FİNAL</h2>
+      <p id="roundTitleSub">8 eşleşme başlıyor...</p>
+    </div>
+  </div>
+
+  <!-- EŞLEŞME / OYLAMA -->
+  <div class="screen" id="scr-match">
+    <div class="matchtop">
+      <div class="badge" id="matchRoundBadge">Çeyrek Final</div>
+      <div class="badge" id="matchNumBadge">Eşleşme 1/4</div>
+    </div>
+    <div class="round-prog"><div class="fill" id="roundProgFill"></div></div>
+    <div class="vsarea" id="vsArea">
+      <div class="item-card a" id="cardA">
+        <div class="nm" id="nameA">-</div>
+        <div class="idesc" id="descA" style="display:none"></div>
+        <div class="iwatch" id="watchA" style="display:none"><button class="btn small gold iwatch-btn" id="btnWatchA">🔍 Golü Ara</button></div>
+      </div>
+      <div class="vsdivider">⚡VS</div>
+      <div class="item-card b" id="cardB">
+        <div class="nm" id="nameB">-</div>
+        <div class="idesc" id="descB" style="display:none"></div>
+        <div class="iwatch" id="watchB" style="display:none"><button class="btn small gold iwatch-btn" id="btnWatchB">🔍 Golü Ara</button></div>
+      </div>
+    </div>
+    <div class="votestatus" id="voteStatus"></div>
+    <div class="turncall" id="turnCall" style="display:none"></div>
+    <div class="card" id="tieCard" style="display:none">
+      <h3>🤝 Berabere!</h3>
+      <div class="row">
+        <button class="btn secondary" id="btnRevote">🔁 Tekrar Oylat</button>
+        <button class="btn gold" id="btnRandomPick">🎲 Rastgele Seç</button>
+      </div>
+    </div>
+    <div class="bracketwrap"><div class="bracket" id="bracketTree"></div></div>
+  </div>
+
+  <!-- ŞAMPİYON -->
+  <div class="screen" id="scr-champion">
+    <div class="champ">
+      <div class="podium-card">
+        <svg class="trophy" viewBox="0 0 100 100">
+          <path d="M30 15 h40 v15 a20 20 0 0 1 -40 0 z" fill="#ffd166" stroke="#f77f00" stroke-width="2"/>
+          <path d="M30 20 h-12 a3 3 0 0 0 -3 3 v2 a14 14 0 0 0 14 14" fill="none" stroke="#f77f00" stroke-width="3"/>
+          <path d="M70 20 h12 a3 3 0 0 1 3 3 v2 a14 14 0 0 1 -14 14" fill="none" stroke="#f77f00" stroke-width="3"/>
+          <rect x="45" y="40" width="10" height="18" fill="#ffd166"/>
+          <rect x="32" y="58" width="36" height="8" rx="2" fill="#f77f00"/>
+          <rect x="26" y="66" width="48" height="8" rx="3" fill="#ffd166"/>
+        </svg>
+        <h2>🏆 Turnuva Şampiyonu</h2>
+        <div class="name" id="champName">-</div>
+        <div class="podium-base" id="podiumBase">
+          <div class="podium-step second">🥈 Finalist<br><span id="runnerUpName">-</span></div>
+          <div class="podium-step first">🥇 1. Şampiyon<br><span id="podiumChampName">-</span></div>
+        </div>
+      </div>
+      <div class="share-box" id="shareText"></div>
+      <div class="row" style="width:100%; max-width:520px;">
+        <button class="btn secondary" id="btnCopyShare">📋 Kopyala</button>
+        <button class="btn gold" id="btnReplay">🔁 Yeni Turnuva</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAĞLANTI KOPTU -->
+  <div class="screen" id="scr-closed">
+    <div class="card center-txt">
+      <h3>😕 Bağlantı Koptu</h3>
+      <p id="closedMsg" class="hint">Ev sahibi ayrıldı.</p>
+      <button class="btn" id="btnBackToLobby">Lobiye Dön</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal-bg" id="rulesModal">
+  <div class="modal">
+    <h2>❓ Nasıl Oynanır?</h2>
+    <ul>
+      <li>Ev sahibi bir kategori seçer (veya kendi listesini yazar) ve boyut seçer: 8, 16, 32 ya da 64 öğe.</li>
+      <li><b>Grup Oylaması</b>: Herkes her eşleşmede bir tarafa oy verir, çoğunluk kazanır. Berabere kalırsa ev sahibi tekrar oylatabilir ya da rastgele seçebilir.</li>
+      <li><b>Tek Kişi Seçer</b>: Ya sadece ev sahibi karar verir, ya da sırayla herkes bir eşleşmeye karar verir.</li>
+      <li>Kazananlar bir üst tura çıkar: Çeyrek Final → Yarı Final → Final → Şampiyon!</li>
+      <li>Aşağıdaki turnuva ağacından tüm eşleşmeleri ve sonuçları her an görebilirsin.</li>
+      <li>Hesap gerekmez. Ev sahibi oda kurar, arkadaşların linke ya da koda tıklayıp katılır.</li>
+      <li>Tek başına da oynanabilir; o zaman tüm seçimleri sen yaparsın.</li>
+    </ul>
+    <button class="btn" id="btnCloseRules">Kapat</button>
+  </div>
+</div>
+
+<script>
+/* ============ NET (net.js - aynen kopyalandı) ============ */
+const Net = (() => {
+  let gid = "oyun", peer = null, hostConn = null, conns = {}, myId = null, hostId = null, roomCode = null;
+  let amHost = false, myName = "", mine = {}, roster = [], state = null, secretObj = null;
+  const L = { update: [], action: [], whisper: [], close: [], topics: {} };
+  const PREFIX = "dcoyun-v1-";
+  const clean = (s, n = 16) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, n);
+  const fire = (arr, ...a) => arr.forEach(fn => { try { fn(...a); } catch (e) { console.error(e); } });
+  const pid = code => PREFIX + gid + "-" + String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+  function init(gameId) { gid = String(gameId || "oyun").toLowerCase().replace(/[^a-z0-9]/g, ""); return typeof Peer !== "undefined"; }
+
+  function makePeer(id) {
+    return new Promise((res, rej) => {
+      if (typeof Peer === "undefined") return rej(new Error("Bağlantı kütüphanesi yüklenemedi. İnternetini kontrol et."));
+      const p = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 });
+      const t = setTimeout(() => { rej(new Error("Sunucuya bağlanılamadı, tekrar dene.")); try { p.destroy(); } catch (e) {} }, 15000);
+      p.on("open", i => { clearTimeout(t); res(p); });
+      p.on("error", e => { clearTimeout(t); rej(e); });
+    });
+  }
+
+  function rosterPublic() { return roster.map(r => ({ peer: r.peer, name: r.name, mine: r.mine || {} })); }
+  function broadcast(msg, except) { Object.entries(conns).forEach(([id, c]) => { if (id !== except && c.open) { try { c.send(msg); } catch (e) {} } }); }
+  function sendRoster() { broadcast({ k: "r", r: rosterPublic() }); fire(L.update); }
+
+  async function host(name, code) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = true;
+    let tries = code ? 1 : 6, last;
+    while (tries-- > 0) {
+      const c = code ? String(code).toUpperCase() : randomCode();
+      try { peer = await makePeer(pid(c)); roomCode = c; break; }
+      catch (e) { last = e; if (e && e.type === "unavailable-id") { if (code) throw new Error("Bu kodla zaten bir oda var."); continue; } throw new Error(e && e.message || "Oda kurulamadı"); }
+    }
+    if (!peer) throw last || new Error("Oda kurulamadı");
+    myId = peer.id; hostId = myId;
+    roster = [{ peer: myId, name: myName, mine }];
+    peer.on("connection", conn => {
+      conn.on("open", () => {
+        conn.on("data", d => onHostData(conn, d));
+      });
+      conn.on("close", () => dropPeer(conn.peer));
+      conn.on("error", () => dropPeer(conn.peer));
+    });
+    peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    fire(L.update);
+    return roomCode;
+  }
+  function dropPeer(id) {
+    if (!conns[id]) return;
+    delete conns[id]; roster = roster.filter(r => r.peer !== id);
+    fire(L.action, id, { t: "_leave" }); sendRoster();
+  }
+  function onHostData(conn, d) {
+    if (!d || typeof d !== "object") return;
+    const id = conn.peer;
+    if (d.k === "hello") {
+      if (roster.length >= 16) { try { conn.send({ k: "full" }); } catch (e) {} setTimeout(() => conn.close(), 300); return; }
+      conns[id] = conn;
+      let nm = clean(d.name) || "Oyuncu"; const base = nm; let i = 2;
+      while (roster.some(r => r.name === nm)) nm = base.slice(0, 13) + " " + (i++);
+      roster = roster.filter(r => r.peer !== id).concat([{ peer: id, name: nm, mine: {} }]);
+      conn.send({ k: "welcome", me: id, host: myId, r: rosterPublic(), s: state });
+      sendRoster(); fire(L.action, id, { t: "_join" });
+      return;
+    }
+    if (!conns[id]) return;
+    if (d.k === "a") fire(L.action, id, d.a || {});
+    else if (d.k === "m") { const r = roster.find(x => x.peer === id); if (r) { r.mine = Object.assign({}, r.mine, d.m || {}); sendRoster(); } }
+  }
+
+  async function join(code, name) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = false;
+    roomCode = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (roomCode.length < 3) throw new Error("Oda kodunu yaz.");
+    peer = await makePeer();
+    myId = peer.id;
+    return new Promise((res, rej) => {
+      let done = false;
+      const t = setTimeout(() => { if (!done) { done = true; rej(new Error("Oda bulunamadı ya da bağlantı kurulamadı.")); leave(); } }, 15000);
+      peer.on("error", e => { if (!done && e && e.type === "peer-unavailable") { done = true; clearTimeout(t); rej(new Error("Bu kodla oda yok.")); leave(); } });
+      const c = peer.connect(pid(roomCode), { reliable: true });
+      hostConn = c;
+      c.on("open", () => c.send({ k: "hello", name: myName }));
+      c.on("data", d => {
+        if (!d || typeof d !== "object") return;
+        if (d.k === "full") { if (!done) { done = true; clearTimeout(t); rej(new Error("Oda dolu.")); } return; }
+        if (d.k === "welcome") { hostId = d.host; roster = d.r || []; state = d.s; if (!done) { done = true; clearTimeout(t); res(true); } fire(L.update); return; }
+        if (d.k === "r") { roster = d.r || []; fire(L.update); }
+        else if (d.k === "s") { state = d.s; fire(L.update); }
+        else if (d.k === "e") { fire(L.topics[d.t] || [], d.d); }
+        else if (d.k === "w") { secretObj = d.w; fire(L.whisper, d.w); fire(L.update); }
+      });
+      c.on("close", () => { if (done) fire(L.close, "Ev sahibiyle bağlantı koptu."); });
+      peer.on("disconnected", () => { try { peer.reconnect(); } catch (e) {} });
+    });
+  }
+
+  function leave() {
+    try { if (hostConn) hostConn.close(); } catch (e) {}
+    Object.values(conns).forEach(c => { try { c.close(); } catch (e) {} });
+    try { if (peer) peer.destroy(); } catch (e) {}
+    peer = null; hostConn = null; conns = {}; roster = []; state = null; secretObj = null; amHost = false; hostId = null; myId = null; mine = {};
+  }
+
+  function publish(s) { if (!amHost) return; state = s; broadcast({ k: "s", s }); fire(L.update); }
+  function emit(topic, data) { if (!amHost) return; broadcast({ k: "e", t: topic, d: data }); fire(L.topics[topic] || [], data); }
+  function act(obj) {
+    if (amHost) { queueMicrotask(() => fire(L.action, myId, obj || {})); return; }
+    if (hostConn && hostConn.open) { try { hostConn.send({ k: "a", a: obj }); } catch (e) {} }
+  }
+  function whisper(id, obj) {
+    if (!amHost) return;
+    if (id === myId) { secretObj = obj; fire(L.whisper, obj); fire(L.update); return; }
+    const c = conns[id]; if (c && c.open) { try { c.send({ k: "w", w: obj }); } catch (e) {} }
+  }
+  function setMine(patch) {
+    mine = Object.assign({}, mine, patch);
+    if (amHost) { const r = roster.find(x => x.peer === myId); if (r) r.mine = Object.assign({}, r.mine, patch); sendRoster(); }
+    else if (hostConn && hostConn.open) { try { hostConn.send({ k: "m", m: patch }); } catch (e) {} }
+  }
+  function players() { return roster.map(r => ({ peer: r.peer, name: clean(r.name), isMe: r.peer === myId, isHost: r.peer === hostId, mine: r.mine || {} })); }
+  function randomCode() { return Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPRSTUVYZ"[Math.floor(Math.random() * 21)]).join(""); }
+  function inviteLink(code) { const u = new URL(location.href); u.searchParams.set("oda", code || roomCode || ""); return u.toString(); }
+  function codeFromUrl() { try { return (new URL(location.href).searchParams.get("oda") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); } catch (e) { return ""; } }
+
+  function hostLocal(name) {
+    leave(); myName = clean(name) || "Oyuncu"; amHost = true; roomCode = "SOLO";
+    myId = "solo-local"; hostId = myId;
+    roster = [{ peer: myId, name: myName, mine }];
+    fire(L.update);
+    return roomCode;
+  }
+
+  return {
+    init, host, hostLocal, join, leave, publish, emit, act, whisper, setMine, players, randomCode, inviteLink, codeFromUrl,
+    isHost: () => amHost, me: () => myId, code: () => roomCode, connected: () => !!(amHost ? (peer || myId === "solo-local") : (hostConn && hostConn.open)),
+    state: () => state, secret: () => secretObj,
+    onUpdate: f => L.update.push(f), onAction: f => L.action.push(f), onWhisper: f => L.whisper.push(f), onClose: f => L.close.push(f),
+    on: (t, f) => (L.topics[t] = L.topics[t] || []).push(f)
+  };
+})();
+/* ============ /NET ============ */
+
+/* ======================= BEGIN-LOGIC (saf oyun mantığı - test edilebilir) ======================= */
+function shuffle(arr, rng) {
+  rng = rng || Math.random;
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function roundNameFromMatchCount(n) {
+  if (n === 1) return "FİNAL";
+  if (n === 2) return "YARI FİNAL";
+  if (n === 4) return "ÇEYREK FİNAL";
+  if (n === 8) return "SON 16";
+  if (n === 16) return "SON 32";
+  if (n === 32) return "SON 64";
+  return n + " EŞLEŞMELİK TUR";
+}
+// items: güncel tur katılımcıları (2'nin kuvveti uzunlukta). -> eşleşme çiftleri
+function makeMatches(items) {
+  const matches = [];
+  for (let i = 0; i < items.length; i += 2) {
+    matches.push({ a: items[i], b: items[i + 1], winner: null });
+  }
+  return matches;
+}
+// bir turun kazananlarından sonraki tur katılımcı listesini çıkar
+function nextRoundItems(matches) {
+  return matches.map(m => m.winner);
+}
+function totalRounds(size) { return Math.log2(size); }
+// oy sayımına göre kazanan index'i (0/1) ya da 'tie' döner
+function tallyVotes(votes) { // votes: {peerId: 0|1}
+  let c0 = 0, c1 = 0;
+  Object.values(votes).forEach(v => { if (v === 0) c0++; else if (v === 1) c1++; });
+  if (c0 === c1) return { result: "tie", c0, c1 };
+  return { result: c0 > c1 ? 0 : 1, c0, c1 };
+}
+function buildInitialItems(pool, size, rng) {
+  const shuffled = shuffle(pool, rng);
+  return shuffled.slice(0, size);
+}
+/* ======================= END-LOGIC ======================= */
+
+/* ======================= KATEGORİLER ======================= */
+// yardımcı: aynı açıklamayı tekrar tekrar yazmamak için başlık listesinden {t,d} nesneleri üretir
+function mkCat(n, descDefault, titles) { return { n, items: titles.map(t => ({ t: t, d: descDefault })) }; }
+
+const CATS = [
+{n:"🥙 Türk Mutfağı & Yemekler", items:["Adana Kebap","İskender","Mantı","Lahmacun","Karnıyarık","İmam Bayıldı","Çiğ Köfte","Kuru Fasulye","Mercimek Çorbası","Pide","Döner","Köfte","Biber Dolması","Yaprak Sarma","Menemen","Kısır","Hünkar Beğendi","Testi Kebabı","Tantuni","Tarhana Çorbası","Mücver","Ali Nazik","Beyti Sarma","Fırın Makarna","Zeytinyağlı Enginar","Etli Ekmek","Cağ Kebabı","Kokoreç","Midye Dolma","Simit","Gözleme","Perde Pilavı"]},
+{n:"🍮 Efsane Tatlılar", items:["Antep Baklavası","Künefe","Fırın Sütlaç","Kazandibi","Revani","Tiramisu","San Sebastian Cheesecake","Profiterol","Tulumba","Şekerpare","İzmir Lokma","Kemalpaşa","Güllaç","Aşure","Maraş Dondurması","Krem Karamel","Muhallebi","Trileçe","Waffle","Brownie","Macaron","Fıstıklı Sarma","Tel Kadayıf","Tahinli Pide","İrmik Helvası","Türk Lokumu","Churros","Pankek","Red Velvet","Supangle","Kabak Tatlısı","Dilber Dudağı"]},
+{n:"📺 90'lar–2000'ler Türk Dizileri", items:["Kurtlar Vadisi","Avrupa Yakası","Aşk-ı Memnu","Ezel","Leyla ile Mecnun","Behzat Ç.","Yaprak Dökümü","Süper Baba","İkinci Bahar","Asmalı Konak","Çiçek Taksi","Cennet Mahallesi","Sihirli Annem","Selena","Bez Bebek","Akasya Durağı","Arka Sokaklar","Kavak Yelleri","Kuzey Güney","Muhteşem Yüzyıl","Doktorlar","Emret Komutanım","En Son Babalar Duyar","Çocuklar Duymasın","Yabancı Damat","Bir İstanbul Masalı","Geniş Aile","İşler Güçler","Kardeş Payı","Çukur","Şahsiyet","Yargı"]},
+{n:"🎬 Yeşilçam Efsaneleri", items:["Hababam Sınıfı","Tosun Paşa","Süt Kardeşler","Şabanoğlu Şaban","Kibar Feyzo","Çöpçüler Kralı","Kapıcılar Kralı","Züğürt Ağa","Selvi Boylum Al Yazmalım","Bizim Aile","Neşeli Günler","Gülen Gözler","Mavi Boncuk","Canım Kardeşim","Sev Kardeşim","Salako","Sakar Şakir","Korkusuz Korkak","Davaro","Tokatçı","Çiçek Abbas","Banker Bilo","Köyden İndim Şehire","Salak Milyoner","Şekerpare","Muhsin Bey","Arabesk","Ah Nerede","Çalıkuşu","Devlerin Aşkı","İffet","Aile Şerefi"]},
+{n:"🎵 Efsane Türkçe Şarkılar", items:["Tarkan - Şımarık","Duman - Senden Daha Güzel","Barış Manço - Gülpembe","Mor ve Ötesi - Bir Derdim Var","Ceza - Holocaust","Sagopa Kajmer - Baytar","Sezen Aksu - Firuze","Teoman - Papatya","Şebnem Ferah - Sil Baştan","Tarkan - Kuzu Kuzu","Sertab Erener - Everyway That I Can","maNga - We Could Be The Same","Müslüm Gürses - Affet","Orhan Gencebay - Batsın Bu Dünya","Haluk Levent - Akdeniz Akşamları","Mustafa Sandal - Araba","Kenan Doğulu - Çakkıdı","Ajda Pekkan - Yaz Yaz Yaz","Mabel Matiz - Öyle Kolaysa","Mert Demir - Antidepresan","Madrigal - Seni Dert Etmeler","Ezhel - Geceler","Athena - For Real","Yıldız Tilbe - Delikanlım","Levent Yüksel - Med Cezir","Serdar Ortaç - Karabiberim","Simge - Aşkın Olayım","Gülşen - Bangır Bangır","Kargo - Yıldızların Altında","Kerim Tekin - Kar Beyaz","Ferdi Tayfur - Bana Sor","Barış Manço - Dönence"]},
+{n:"🌯 Sokak Lezzetleri", items:["Simit","Kokoreç","Midye Dolma","Balık Ekmek","Kumpir","Tantuni","Çiğ Köfte Dürüm","Gözleme","Lahmacun","Islak Hamburger","Döner Dürüm","Közde Kestane","Közde Mısır","Waffle","Patates Kızartması","Lokma","Pişi","Çiğ Börek","Kelle Paça","Tavuk Pilav","Boza","Acılı Şalgam","Buz Gibi Ayran","Künefe","Kır Pidesi","Osmanlı Macunu","Nohutlu Pilav","Kağıt Helva","Pamuk Şeker","Söğüş","Boyoz","Kumru"]},
+{n:"🏖️ Türkiye Tatil Rotaları", items:["Kapadokya","Antalya","Bodrum","Marmaris","Fethiye","Ölüdeniz","Çeşme","Alaçatı","Pamukkale","Kaş","Datça","Ayvalık","Alanya","Side","Kuşadası","Bozcaada","Gökçeada","Uzungöl","Abant","Sapanca","Akyaka","Foça","Dalyan","Göcek","Amasra","Şavşat","Mardin","Safranbolu","Assos","Olimpos","Kabak Koyu","Cunda Adası"]},
+{n:"☕ İçecekler", items:["Demli Çay","Türk Kahvesi","Buz Gibi Ayran","Acılı Şalgam","Ev Yapımı Limonata","Taze Portakal Suyu","Kola","Türk Gazozu","Maden Suyu","Boza","Tarçınlı Salep","Soğuk Kahve","Süt","Sıcak Çikolata","Buzlu Çay","Smoothie","Milkshake","Kombucha","Nar Suyu","Vişne Suyu","Elma Suyu","Hoşaf","Osmanlı Şerbeti","Meyan Kökü Şerbeti","Ihlamur","Adaçayı","Nane Limon","Matcha Latte","Filtre Kahve","Espresso","Kefir","Kuşburnu Çayı"]},
+{n:"🦸 Süper Kahramanlar & İkonlar", items:["Batman","Spider-Man","Iron Man","Superman","Wonder Woman","Wolverine","Deadpool","Thor","Captain America","Hulk","Doctor Strange","The Flash","Joker","Black Panther","Scarlet Witch","Daredevil","Invincible","Goku","Naruto","Luffy","Saitama","Gojo Satoru","Levi Ackerman","Darth Vader","Gandalf","Neo","John Wick","Indiana Jones","Jack Sparrow","Kara Murat","Malkoçoğlu","Tarkan (Kahraman)"]},
+{n:"🌍 Dünya Mutfakları", items:["İtalyan Pizzası","Japon Suşi","Amerikan Hamburgeri","Meksika Taco","Tayland Pad Thai","Çin Dim Sum","İspanyol Paella","İtalyan Risotto","Japon Ramen","Meksika Burrito","Lübnan Falafel","Humus","Rus Pelmeni","Macar Gulaş","Fransız Kruvasan","İngiliz Fish & Chips","Hint Köri","Hint Biryani","Çin Mantısı","İtalyan Lazanya","Spagetti Bolonez","Vietnam Pho","Fas Tajine","Peru Ceviche","Meksika Enchilada","Şavurma","Yunan Musakka","Meksika Nachos","İtalyan Bruschetta","Spagetti Carbonara","Kore Bibimbap","Belçika Waffle"]},
+{n:"🏙️ Türkiye Şehirleri", items:["İstanbul","Ankara","İzmir","Antalya","Bursa","Adana","Konya","Gaziantep","Trabzon","Mersin","Eskişehir","Diyarbakır","Samsun","Kayseri","Denizli","Şanlıurfa","Van","Malatya","Erzurum","Muğla","Sivas","Elazığ","Rize","Çanakkale","Edirne","Kars","Mardin","Hatay","Bolu","Afyonkarahisar","Nevşehir","Çorum"]},
+{n:"📺 Efsane Çizgi Filmler", items:["Tom ve Jerry","SüngerBob","Bugs Bunny","Scooby-Doo","Avatar: Son Hava Bükücü","Esrarengiz Kasaba","Adventure Time","Sürekli Dizi","Gumball","Ben 10","Pokémon","Kaptan Tsubasa","Şirinler","Taş Devri","Jetgiller","Pembe Panter","Red Kit","Cedric","Rafadan Tayfa","Kral Şakir","Keloğlan","Örümcek Adam (1994)","Batman TAS","Samurai Jack","Johnny Bravo","Dexter'ın Laboratuvarı","Powerpuff Girls","Courage Korkak Köpek","Ed, Edd n Eddy","Phineas ve Ferb","Rick and Morty","Winnie the Pooh"]},
+{n:"⚽ Efsane Futbolcular", items:["Pelé","Diego Maradona","Lionel Messi","Cristiano Ronaldo","Zinedine Zidane","Ronaldinho","Ronaldo Nazário","Johan Cruyff","Franz Beckenbauer","Michel Platini","George Best","Garrincha","Alfredo Di Stéfano","Eusébio","Roberto Baggio","Paolo Maldini","Andrés Iniesta","Xavi Hernández","Thierry Henry","David Beckham","Luís Figo","Kaká","Neymar","Kylian Mbappé","Robert Lewandowski","Luka Modrić","Karim Benzema","Mohamed Salah","Erling Haaland","Kevin De Bruyne","Virgil van Dijk","Sergio Ramos","Andrea Pirlo","Gianluigi Buffon","Gabriel Batistuta","Rivaldo","Romário","Hristo Stoichkov","Marco van Basten","Ruud Gullit","Dennis Bergkamp","Patrick Vieira","Didier Drogba","Samuel Eto'o","Ronaldo de Lima","Zico","Socrates","Marcelo","Iker Casillas","Gigi Riva","Raúl González","Fernando Torres","Wayne Rooney","Steven Gerrard","Frank Lampard","Paul Scholes","Ryan Giggs","Edinson Cavani","Luis Suárez","Sergio Agüero","Diego Forlán","Pavel Nedvěd","Michael Owen","Alessandro Del Piero","Francesco Totti"]},
+{n:"Türk Milli Futbolcular", items:["Tanju Çolak","Metin Oktay","Lefter Küçükandonyadis","Alpay Özalan","Bülent Korkmaz","Rüştü Reçber","Hakan Şükür","Emre Belözoğlu","Tuncay Şanlı","Nihat Kahveci","Arda Turan","Hamit Altıntop","Halil Altıntop","Burak Yılmaz","Hakan Çalhanoğlu","Cengiz Ünder","Merih Demiral","Arda Güler","Kerem Aktürkoğlu","Oğuzhan Özyakup","İlkay Gündoğan","Nuri Şahin","Caner Erkin","Volkan Demirel","Okan Buruk","Ümit Davala","Tayfur Havutçu","Yıldıray Baştürk","Sergen Yalçın","Oktay Derelioğlu","Gökdeniz Karadeniz","Emre Akbaba","Fatih Terim","Oğuz Çetin","Ogün Temizkanoğlu","Feyyaz Uçar","Fatih Akyel","Bülent Uygun","Ergün Penbe","Ünal Karaman","Erol Bulut","Mehmet Topal","Olcay Şahan","Selçuk İnan","Gökhan Gönül","Volkan Babacan","Serdar Aziz","Mahmut Tekdemir","Umut Bulut","Yusuf Yazıcı","Orkun Kökçü","Zeki Çelik","Ozan Kabak","Kaan Ayhan","Abdülkerim Bardakcı","Deniz Türüç","Hakan Balta","Sabri Sarıoğlu","Mehmet Aurelio","İbrahim Toraman","Tuncay Sanlı","Alex de Souza","Serkan Kırıntılı","Barış Alper Yılmaz"]},
+{n:"Günümüz Yıldız Futbolcular", items:["Erling Haaland","Kylian Mbappé","Jude Bellingham","Vinícius Júnior","Bukayo Saka","Lamine Yamal","Pedri","Phil Foden","Rodri","Federico Valverde","Victor Osimhen","Florian Wirtz","Jamal Musiala","Declan Rice","Martin Ødegaard","Rafael Leão","Khvicha Kvaratskhelia","Alexander Isak","Cole Palmer","Nico Williams","Ousmane Dembélé","Achraf Hakimi","Gabriel Martinelli","Moisés Caicedo","Mason Mount","Bruno Fernandes","Darwin Núñez","Ivan Toney","Randal Kolo Muani","Christopher Nkunku","Enzo Fernández","William Saliba","Marcus Rashford","Antoine Griezmann","Marco Verratti","Thibaut Courtois","Joshua Kimmich","Casemiro","Luis Díaz","Raphinha","Leroy Sané","Serge Gnabry","Timothy Weah","Alphonso Davies","Lautaro Martínez","Julián Álvarez","João Félix","Dušan Vlahović","Ciro Immobile","Gianluigi Donnarumma","Theo Hernández","Marc Cucurella","Ben Chilwell","Trent Alexander-Arnold","Andrew Robertson","Mohammed Kudus","Kaoru Mitoma","Takefusa Kubo","Son Heung-min","Harry Kane","Mason Greenwood","Kevin Trapp","Youri Tielemans","Kingsley Coman"]},
+mkCat("En Tartışmalı Transferler (Süper Lig)", "Bu transfer, Süper Lig'de uzun süre konuşulan ve tartışılan hamlelerden biri oldu.", [
+"Arda Turan → Atletico Madrid (2011)","Arda Turan → Barcelona (2015)","Hakan Şükür → Torino (2000)","Hakan Şükür → Galatasaray (2003, dönüş)",
+"Emre Belözoğlu → Fenerbahçe (1996)","Emre Belözoğlu → Newcastle United (2002)","Emre Belözoğlu → Fenerbahçe (2005, dönüş)","Burak Yılmaz → Galatasaray (2013)",
+"Caner Erkin → Fenerbahçe (2015)","Mehmet Topal → Valencia (2011)","Hamit Altıntop → Galatasaray (2013)","Wesley Sneijder → Galatasaray (2013)",
+"Didier Drogba → Galatasaray (2013)","Falcao → Galatasaray (2019, kiralık)","Mesut Özil → Fenerbahçe (2021)","Robin van Persie → Fenerbahçe (2015)",
+"Nani → Fenerbahçe (2015)","Dirk Kuyt → Fenerbahçe (2012)","Gökhan Gönül → Fenerbahçe (2007)","Emre Akbaba → Galatasaray (2018)",
+"Ozan Tufan → Fenerbahçe (2015)","İrfan Can Kahveci → Fenerbahçe (2019)","Mauro Icardi → Galatasaray (2023, kiralık)","Mario Balotelli → Adana Demirspor (2022)",
+"Alex de Souza → Fenerbahçe (2004)","Roberto Carlos → Fenerbahçe (2007)","Tuncay Şanlı → Middlesbrough (2007)","Nuri Şahin → Fenerbahçe (2018, dönüş)",
+"Vincent Aboubakar → Beşiktaş (2019)","Demba Ba → Beşiktaş (2015)","Ryan Babel → Beşiktaş (2017)","İbrahim Toraman → Beşiktaş (2003)"
+]),
+mkCat("En Tartışmalı Transferler (Dünya)", "Bu transfer, dünya futbolunda uzun süre konuşulan ve geniş yankı uyandıran hamlelerden biri oldu.", [
+"Cristiano Ronaldo → Al-Nassr (2023)","Lionel Messi → Paris Saint-Germain (2021)","Lionel Messi → Inter Miami (2023)","Neymar → Paris Saint-Germain (2017)",
+"Neymar → Al-Hilal (2023)","Kylian Mbappé → Real Madrid (2024)","Luis Suárez → Barcelona (2014)","Luis Figo → Real Madrid (2000)",
+"Zinedine Zidane → Real Madrid (2001)","Cristiano Ronaldo → Real Madrid (2009)","Cristiano Ronaldo → Juventus (2018)","Gareth Bale → Real Madrid (2013)",
+"Kaká → Real Madrid (2009)","Zlatan Ibrahimović → Paris Saint-Germain (2012)","Ronaldinho → Barcelona (2003)","Ronaldinho → AC Milan (2008)",
+"David Beckham → Real Madrid (2003)","David Beckham → LA Galaxy (2007)","Michael Owen → Real Madrid (2004)","Michael Owen → Manchester United (2009)",
+"Andriy Shevchenko → Chelsea (2006)","Fernando Torres → Chelsea (2011)","Luis Suárez → Atletico Madrid (2020)","Antoine Griezmann → Barcelona (2019)",
+"Philippe Coutinho → Barcelona (2018)","Paul Pogba → Manchester United (2016)","Paul Pogba → Juventus (2012)","Ángel Di María → Manchester United (2014)",
+"Ángel Di María → Paris Saint-Germain (2015)","Alexis Sánchez → Manchester United (2018)","Robinho → Manchester City (2008)","Carlos Tevez → Manchester City (2009)",
+"Emmanuel Adebayor → Manchester City (2009)","Luka Modrić → Real Madrid (2012)","Erling Haaland → Manchester City (2022)","Jude Bellingham → Real Madrid (2023)",
+"Harry Kane → Bayern Münih (2023)","Declan Rice → Arsenal (2023)","Moisés Caicedo → Chelsea (2023)","Enzo Fernández → Chelsea (2023)"
+]),
+mkCat("Transfer Çılgınlıkları", "Bu transfer, rekoru, zamanlaması ya da sürprizi sayesinde transfer sezonunun en çok konuşulan olaylarından biri oldu.", [
+"Neymar'ın PSG'ye Dünya Rekoru Bonservisle Transferi (2017)","Philippe Coutinho'nun Barcelona'ya 160 Milyon Euroluk Transferi (2018)","Kylian Mbappé'nin Real Madrid'e Bonservissiz Transferi (2024)",
+"Cristiano Ronaldo'nun Al-Nassr'a Transferi (2023)","Lionel Messi'nin PSG'ye Bonservissiz Transferi (2021)","Jack Grealish'in İngiliz Transfer Rekoruyla Manchester City'ye Transferi (2021)",
+"Enzo Fernández'in Chelsea'ye Premier Lig Rekoruyla Transferi (2023)","Moisés Caicedo'nun İngiliz Transfer Rekoruyla Chelsea'ye Transferi (2023)","Declan Rice'ın İngiliz Kulüp Rekoruyla Arsenal'a Transferi (2023)",
+"Gareth Bale'in Dönemin Dünya Rekoruyla Real Madrid'e Transferi (2013)","Cristiano Ronaldo'nun Dönemin Dünya Rekoruyla Real Madrid'e Transferi (2009)","Paul Pogba'nın Dönemin Dünya Rekoruyla Manchester United'a Dönüşü (2016)",
+"Zinedine Zidane'ın Dönemin Dünya Rekoruyla Real Madrid'e Transferi (2001)","Antoine Griezmann'ın Bir Yıl Beklettiği Barcelona Transferi (2019)","Luis Suárez'in Isırma Olayının Hemen Ardından Barcelona'ya Transferi (2014)",
+"David Beckham'ın Real Madrid'e Galaktiko Transferi (2003)","Erling Haaland'ın Serbest Kalma Bedeliyle Manchester City'ye Transferi (2022)","Jude Bellingham'ın Real Madrid'e Transferi (2023)",
+"Harry Kane'in Uzun Tottenham Kariyerinin Ardından Bayern Münih'e Transferi (2023)","Romelu Lukaku'nun Chelsea-Inter Arasında Gidip Gelmesi (2019-2021)","Mauro Icardi'nin Inter'den PSG'ye Kiralık Sonra Bonservisli Transferi (2020)",
+"Robert Lewandowski'nin Bayern Münih'ten Barcelona'ya Transferi (2022)","Neymar'ın Yıllar Sonra PSG'den Al-Hilal'e Transferi (2023)","Sadio Mané'nin Bayern Münih Üzerinden Al Nassr'a Transferi (2023)",
+"Karim Benzema'nın Real Madrid'den Al-Ittihad'a Transferi (2023)","N'Golo Kanté'nin Chelsea'den Al-Ittihad'a Transferi (2023)","Riyad Mahrez'in Manchester City'den Al-Ahli'ye Transferi (2023)",
+"Kalidou Koulibaly'nin Chelsea'den Al-Hilal'e Transferi (2023)","Ruben Neves'in Wolverhampton'dan Al-Hilal'e Transferi (2023)","Wesley Sneijder'in Inter'den Galatasaray'a Sürpriz Transferi (2013)",
+"Didier Drogba'nın Serbest Futbolcu Olarak Galatasaray'a İmza Atması (2013)","Mesut Özil'in Arsenal'den Fenerbahçe'ye Transferi (2021)","Arda Turan'ın Sezon Ortasında Atletico Madrid'e Transferi (2011)",
+"Gonzalo Higuaín'in Napoli'den Juventus'a Transferi (2016)"
+]),
+{n:"En İyi Goller", items:[
+{t:"Diego Maradona - Asrın Golü (1986)", d:"Maradona'nın İngiltere'ye karşı yarı sahadan başlayıp tek başına attığı gol, FIFA tarafından yüzyılın golü seçildi.", q:"Maradona asrın golü 1986 Dünya Kupası İngiltere"},
+{t:"Diego Maradona - Tanrının Eli (1986)", d:"Aynı maçta eliyle attığı bu gol, futbol tarihinin en tartışmalı anlarından biri olarak hatırlanır.", q:"Maradona Tanrının Eli golü 1986"},
+{t:"Lionel Messi - Getafe'ye Solo Gol (2007)", d:"Messi'nin rakip yarı sahadan başlayıp kalecinin üzerinden aşırttığı bu gol, Maradona'nın 1986 golüne benzetildi.", q:"Messi Getafe golü 2007 Maradona benzeri"},
+{t:"Zinedine Zidane - Voleli Final Golü (2002)", d:"Zidane'ın Bayer Leverkusen'e karşı Şampiyonlar Ligi finalinde attığı voleli gol, final tarihinin en güzel gollerinden sayılır.", q:"Zidane voley golü 2002 Şampiyonlar Ligi finali Bayer Leverkusen"},
+{t:"Roberto Carlos - İmkansız Frikik (1997)", d:"Fransa'ya karşı attığı bu frikik golü, topun aldığı akıl almaz yörünge yüzünden spor tarihine geçti.", q:"Roberto Carlos frikik golü Fransa 1997"},
+{t:"Marco van Basten - Final Voleyi (1988)", d:"Hollanda'nın Sovyetler Birliği'ni yendiği Avrupa Şampiyonası finalinde attığı zor açılı voleyle anılır.", q:"Van Basten voley golü 1988 Avrupa Şampiyonası finali"},
+{t:"Carlos Alberto - 1970 Final Golü", d:"Brezilya'nın İtalya'yı yendiği finalde takım oyunuyla örülen bu gol, dünya kupası tarihinin en güzel takım gollerinden biri kabul edilir.", q:"Carlos Alberto golü 1970 Dünya Kupası finali Brezilya İtalya"},
+{t:"Dennis Bergkamp - Arjantin'e Çeyrek Final Golü (1998)", d:"Hollandalı yıldızın son dakikada attığı bu gol, teknik vuruşuyla dünya kupası tarihinin en akılda kalan gollerinden biri oldu.", q:"Bergkamp golü Arjantin 1998 Dünya Kupası çeyrek final"},
+{t:"David Beckham - Kendi Yarı Sahasından Gol (1996)", d:"Wimbledon'a karşı orta sahadan attığı uzun mesafeli vuruş, Beckham'ı dünya çapında tanınır hale getirdi.", q:"David Beckham golü Wimbledon 1996 kendi yarı sahasından"},
+{t:"Wayne Rooney - Bisiklet Golü (2011)", d:"Manchester derbisinde attığı bu akrobatik vuruş, Premier Lig tarihinin en iyi gollerinden biri olarak anılır.", q:"Wayne Rooney bisiklet golü Manchester City 2011"},
+{t:"Zlatan Ibrahimović - İngiltere'ye Bisiklet Golü (2012)", d:"İsveç'in İngiltere'yi yendiği maçta kaleciden uzak mesafeden attığı bu gol, kariyerinin en akılda kalan anlarından biri sayılır.", q:"Zlatan Ibrahimovic bisiklet golü İngiltere 2012"},
+{t:"Cristiano Ronaldo - Juventus'a Akrobatik Gol (2018)", d:"Real Madrid formasıyla attığı bu akrobatik vuruş, rakip taraftarlardan bile alkış aldı.", q:"Cristiano Ronaldo akrobatik gol Juventus 2018 Şampiyonlar Ligi"},
+{t:"Lionel Messi - Real Madrid'e Solo Gol (2011)", d:"Barcelona formasıyla yarı final maçında birkaç oyuncuyu geçerek attığı bu gol, El Clasico tarihinin unutulmaz anlarından biri oldu.", q:"Messi solo gol Real Madrid 2011 Şampiyonlar Ligi yarı final"},
+{t:"Gareth Bale - Final Bisiklet Golü (2018)", d:"Real Madrid'in Liverpool'u yendiği Şampiyonlar Ligi finalinde attığı bu gol, final tarihinin en etkileyici gollerinden biri oldu.", q:"Gareth Bale bisiklet golü final 2018 Liverpool"},
+{t:"Robin van Persie - Uçan Kafa Golü (2014)", d:"Hollanda'nın İspanya'yı yendiği maçta attığı bu kafa golü, vücudunun havada aldığı pozisyonla hafızalara kazındı.", q:"Van Persie uçan kafa golü İspanya 2014 Dünya Kupası"},
+{t:"Xabi Alonso - Kendi Yarı Sahasından Gol", d:"Orta sahadan attığı uzun mesafeli vuruşlarıyla bilinen İspanyol oyuncunun en çok hatırlanan gollerinden biridir.", q:"Xabi Alonso kendi yarı sahasından gol"},
+{t:"Steven Gerrard - FA Cup Final Golü (2006)", d:"Liverpool'un West Ham'i yendiği finalde son dakikalarda attığı uzun mesafeli gol, maçın kaderini değiştirdi.", q:"Steven Gerrard golü FA Cup finali 2006 West Ham"},
+{t:"Thierry Henry - Manchester United'a Solo Gol", d:"Arsenal formasıyla attığı bu gol, teknik becerisiyle döneminin en etkileyici gollerinden biri olarak hatırlanır.", q:"Thierry Henry solo gol Manchester United Arsenal"},
+{t:"Ronaldinho - Chelsea'ye Gol (2005)", d:"Barcelona formasıyla Şampiyonlar Ligi'nde attığı bu gol, yaratıcılığıyla döneme damga vurdu.", q:"Ronaldinho gol Chelsea 2005 Şampiyonlar Ligi"},
+{t:"Michael Owen - Arjantin'e Gol (1998)", d:"18 yaşındaki İngiliz golcünün attığı bu solo gol, onu dünya yıldızı yaptı.", q:"Michael Owen golü Arjantin 1998 Dünya Kupası"},
+{t:"Saeed Al-Owairan - Belçika'ya Solo Gol (1994)", d:"Suudi Arabistanlı oyuncunun sahanın bir ucundan diğerine koşarak attığı bu gol, dünya kupası tarihinin en sürpriz gollerinden biri sayılır.", q:"Saeed Al-Owairan golü Belçika 1994 Dünya Kupası"},
+{t:"Archie Gemmill - Hollanda'ya Gol (1978)", d:"İskoç oyuncunun rakip savunmayı tek tek geçerek attığı bu gol, dünya kupası tarihinin klasik anlarından biridir.", q:"Archie Gemmill golü Hollanda 1978 Dünya Kupası"},
+{t:"Johan Cruyff - Cruyff Turnu Golü", d:"Cruyff'ın icat ettiği ve kendi adıyla anılan çalımın ardından attığı goller, futbol tekniğine yeni bir hareket kazandırdı.", q:"Johan Cruyff turnu golü"},
+{t:"James Rodríguez - Uruguay'a Voleli Gol (2014)", d:"Kolombiyalı yıldızın göğsüyle indirip voleyle attığı bu gol, o yılın en iyi golü seçildi.", q:"James Rodriguez voleli gol Uruguay 2014 Dünya Kupası"},
+{t:"Wesley Sneijder - Galatasaray Formasıyla Gol", d:"Hollandalı yıldızın Galatasaray'daki döneminde attığı uzaktan şutlardan biri, taraftarların hafızasında yer etti.", q:"Wesley Sneijder gol Galatasaray"},
+{t:"Arda Turan - Atletico Madrid'de Şampiyonluk Golü", d:"Arda Turan'ın La Liga şampiyonluğu sürecinde attığı önemli gollerden biri olarak hatırlanır.", q:"Arda Turan gol Atletico Madrid La Liga"},
+{t:"Tanju Çolak - Süper Lig Gol Rekortmeni Golleri", d:"Bir sezonda attığı 39 golle Süper Lig rekoru kıran Tanju Çolak'ın golleri, Türk futbolu tarihinde efsaneleşti.", q:"Tanju Çolak golleri Süper Lig rekoru"},
+{t:"Hakan Şükür - Dünya Kupası'nın En Hızlı Golü (2002)", d:"Güney Kore'ye karşı maçın 11. saniyesinde attığı bu gol, dünya kupası tarihinin en hızlı golü olarak kayıtlara geçti.", q:"Hakan Şükür en hızlı gol Güney Kore 2002 Dünya Kupası"},
+{t:"İlhan Mansız - Senegal'e Altın Gol (2002)", d:"Türkiye'yi dünya kupasında yarı finale taşıyan bu altın gol, Türk futbol tarihinin en önemli anlarından biridir.", q:"İlhan Mansız altın gol Senegal 2002 Dünya Kupası"},
+{t:"Pelé - 1970 Dünya Kupası Golleri", d:"Pelé'nin 1970 dünya kupasındaki performansı ve golleri, onu futbolun en büyük efsanelerinden biri yaptı.", q:"Pele golleri 1970 Dünya Kupası"},
+{t:"Diego Maradona - Napoli Serbest Vuruş Golü", d:"Napoli formasıyla attığı frikik gollerinden biri, İtalya'da hâlâ efsane olarak anlatılır.", q:"Maradona frikik golü Napoli"},
+{t:"Garrincha - Dünya Kupası Golleri", d:"Brezilyalı kanat oyuncusunun 1958 ve 1962 dünya kupalarındaki gollerinin, dönemin en teknik gollerinden sayıldığı kabul edilir.", q:"Garrincha golleri Dünya Kupası 1958 1962"}
+]},
+mkCat("Unutulmaz Finaller", "Bu final, futbol tarihinin en unutulmaz karşılaşmalarından biri olarak hatırlanır.", [
+"1960 Avrupa Kupası Finali: Real Madrid 7-3 Eintracht Frankfurt","1999 Şampiyonlar Ligi Finali: Manchester United'ın Son Dakika Geri Dönüşü","2005 İstanbul Finali: Liverpool'un Milan'a Karşı Geri Dönüşü",
+"2012 Şampiyonlar Ligi Finali: Chelsea'nin Penaltılarla Şampiyonluğu","2014 Şampiyonlar Ligi Finali: Real Madrid'in La Décima'sı","2019 Şampiyonlar Ligi Finali: Liverpool - Tottenham",
+"1986 Dünya Kupası Finali: Arjantin 3-2 Batı Almanya","1998 Dünya Kupası Finali: Fransa 3-0 Brezilya","2006 Dünya Kupası Finali: İtalya'nın Penaltılarla Şampiyonluğu",
+"2010 Dünya Kupası Finali: İspanya 1-0 Hollanda","2014 Dünya Kupası Finali: Almanya 1-0 Arjantin","2022 Dünya Kupası Finali: Arjantin'in Penaltılarla Şampiyonluğu",
+"2000 UEFA Kupası Finali: Galatasaray'ın Arsenal'i Penaltılarla Yenmesi","2009 Şampiyonlar Ligi Finali: Barcelona'nın Manchester United'ı Yenmesi","2016 Şampiyonlar Ligi Finali: Real Madrid'in Atletico Madrid'i Penaltılarla Yenmesi",
+"1992 Avrupa Şampiyonası Finali: Danimarka'nın Sürpriz Şampiyonluğu","2004 Avrupa Şampiyonası Finali: Yunanistan'ın Sürpriz Şampiyonluğu","2021 Avrupa Şampiyonası Finali: İtalya'nın Penaltılarla Şampiyonluğu",
+"1970 Dünya Kupası Finali: Brezilya 4-1 İtalya","1974 Dünya Kupası Finali: Batı Almanya 2-1 Hollanda","1954 Dünya Kupası Finali: Bern Mucizesi",
+"2003 Şampiyonlar Ligi Finali: Milan'ın Penaltılarla Şampiyonluğu","2013 Şampiyonlar Ligi Finali: Bayern Münih'in Borussia Dortmund'u Yenmesi","1982 Dünya Kupası Finali: İtalya 3-1 Batı Almanya",
+"1930 Dünya Kupası Finali: Uruguay 4-2 Arjantin","1950 Dünya Kupası: Maracanazo","1958 Dünya Kupası Finali: Brezilya 5-2 İsveç",
+"1966 Dünya Kupası Finali: İngiltere 4-2 Batı Almanya","1990 Dünya Kupası Finali: Batı Almanya 1-0 Arjantin","2018 Dünya Kupası Finali: Fransa 4-2 Hırvatistan",
+"1999 UEFA Kupası Finali: Parma'nın Marsilya'yı Yenmesi","2005 UEFA Kupası Finali: CSKA Moskova'nın Sporting'i Yenmesi"
+]),
+mkCat("Tarihi Derbiler", "İki takım taraftarları arasında yıllardır süregelen köklü bir rekabeti temsil eder.", [
+"El Clásico: Real Madrid - Barcelona","Der Klassiker: Bayern Münih - Borussia Dortmund","Milan Derbisi: AC Milan - Inter","Roma Derbisi: AS Roma - Lazio",
+"Torino Derbisi: Juventus - Torino","Kuzey Londra Derbisi: Arsenal - Tottenham","Manchester Derbisi: Manchester United - Manchester City","Merseyside Derbisi: Liverpool - Everton",
+"Madrid Derbisi: Real Madrid - Atletico Madrid","Sevilla Derbisi: Sevilla - Real Betis","Old Firm Derbisi: Celtic - Rangers","Süperclásico: Boca Juniors - River Plate",
+"Fla-Flu Derbisi: Flamengo - Fluminense","İstanbul Derbisi: Galatasaray - Fenerbahçe","Boğaziçi Derbisi: Beşiktaş - Fenerbahçe","Kartal-Aslan Derbisi: Beşiktaş - Galatasaray",
+"Karadeniz Derbisi: Trabzonspor - Samsunspor","Le Classique: Paris Saint-Germain - Marsilya","Ruhr Derbisi: Borussia Dortmund - Schalke 04","Derby d'Italia: Juventus - Inter",
+"Derby della Lanterna: Genoa - Sampdoria","Kuzeybatı Derbisi: Manchester United - Liverpool","Atina Derbisi: Panathinaikos - Olympiacos","Belgrad Derbisi: Kızılyıldız - Partizan",
+"Kahire Derbisi: Al Ahly - Zamalek","Avellaneda Derbisi: Independiente - Racing Club","Lizbon Derbisi: Benfica - Sporting","Porto Derbisi: Porto - Boavista",
+"Montevideo Derbisi: Peñarol - Nacional","Viyana Derbisi: Rapid Wien - Austria Wien","Hamburg Derbisi: Hamburger SV - St. Pauli","Bükreş Derbisi: Steaua Bükreş - Dinamo Bükreş"
+]),
+mkCat("En İyi Teknik Direktörler", "Kariyeri boyunca birçok başarıya imza atmış, futbol tarihinin önemli teknik adamlarından biridir.", [
+"Pep Guardiola","José Mourinho","Sir Alex Ferguson","Arsène Wenger","Carlo Ancelotti","Zinedine Zidane","Jürgen Klopp","Diego Simeone",
+"Fatih Terim","Şenol Güneş","Mircea Lucescu","Luis Aragonés","Vicente del Bosque","Marcelo Bielsa","Johan Cruyff","Arrigo Sacchi",
+"Fabio Capello","Louis van Gaal","Rinus Michels","Helenio Herrera","Bill Shankly","Bob Paisley","Brian Clough","Giovanni Trapattoni",
+"Massimiliano Allegri","Antonio Conte","Thomas Tuchel","Hansi Flick","Unai Emery","Erik ten Hag","Julian Nagelsmann","Mauricio Pochettino",
+"Roberto Mancini","Didier Deschamps","Joachim Löw"
+]),
+mkCat("Dünya Kupası Anları", "Dünya Kupası tarihine damga vuran ve hâlâ konuşulan anlardan biridir.", [
+"1986: Maradona'nın Tanrının Eli Golü","1986: Maradona'nın Asrın Golü","1970: Pelé ile Brezilya'nın 3. Şampiyonluğu","1998: Fransa'nın İlk Dünya Şampiyonluğu",
+"2002: Türkiye'nin Üçüncülüğü","2002: Hakan Şükür'ün En Hızlı Golü","2006: Zidane'ın Kafa Atması","2010: İspanya'nın İlk Dünya Şampiyonluğu",
+"2014: Almanya'nın Brezilya'yı 7-1 Yenmesi","2018: Fransa'nın İkinci Dünya Şampiyonluğu","2022: Messi ile Arjantin'in Şampiyonluğu","2022: Finalin Penaltılarla Bitmesi",
+"1990: Kamerun'un Çeyrek Finale Çıkması","1994: Bulgaristan'ın Yarı Finale Çıkması","2002: Güney Kore'nin Yarı Finale Çıkması","1950: Maracanazo",
+"1966: Wembley Golü ile İngiltere'nin Şampiyonluğu","1974: Hollanda'nın Total Football'u","1982: İtalya'nın Üçüncü Şampiyonluğu","1958: 17 Yaşındaki Pelé'nin İlk Şampiyonluğu",
+"1954: Bern Mucizesi","1978: Arjantin'in İlk Şampiyonluğu","1930: İlk Dünya Kupası'nın Uruguay'da Düzenlenmesi","1994: Roberto Baggio'nun Kaçırdığı Penaltı",
+"1998: Ronaldo'nun Final Öncesi Krizi","2010: Paul the Octopus'un Tahminleri","2006: İtalya'nın Dördüncü Şampiyonluğu","1986: Arjantin'in İkinci Şampiyonluğu",
+"1990: Batı Almanya'nın Üçüncü Şampiyonluğu","1998: Zidane'ın Finalde İki Gol Atması","2022: Mbappé'nin Finalde Hat-trick Yapması","1974: Cruyff'ın Finale Çıkıp Kazanamaması",
+"2014: Almanya'nın Dördüncü Şampiyonluğu"
+]),
+{n:"Dünya Futbol Kulüpleri", items:["Real Madrid","Barcelona","Manchester United","Liverpool","Bayern Münih","Juventus","AC Milan","Inter","Paris Saint-Germain","Chelsea","Arsenal","Manchester City","Borussia Dortmund","Ajax","Benfica","Porto","Atletico Madrid","Napoli","Roma","Tottenham","River Plate","Boca Juniors","Flamengo","Santos","Celtic","Rangers","Marsilya","Lyon","Valencia","Sevilla","Atalanta","Leipzig"]},
+{n:"Süper Lig Kulüpleri", items:["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor","Başakşehir","Sivasspor","Konyaspor","Kayserispor","Antalyaspor","Alanyaspor","Kasımpaşa","Gaziantep FK","Göztepe","Samsunspor","Rizespor","Adana Demirspor","Hatayspor","Bodrumspor","Eyüpspor","Pendikspor","Ankaragücü","Gençlerbirliği","Bursaspor","Denizlispor","Elazığspor","Manisaspor","Sakaryaspor","Boluspor","Karabükspor","Erzurumspor","Yeni Malatyaspor","Fatih Karagümrük"]},
+{n:"Hollywood Filmleri", items:["Baba","Yüzüklerin Efendisi","Karanlık Şövalye","Esaretin Bedeli","Pulp Fiction","Forrest Gump","Matrix","Titanic","Gladyatör","Yeşil Yol","Fight Club","Momento","Yıldız Savaşları","Jurassic Park","Avatar","Başlangıç","Çılgın Taksi","Sessizliğin Çığlığı","Taşralı Dedektif","Yedi","Kurt Çağrısı","Casablanca","Rüzgar Gibi Geçti","Psiko","Seninle Tanışmak","Aşk Masalı","Zengin Kız Fakir Oğlan","Terminatör 2","Yabancı","Yürüyen Ölüler","Büyük Kaçış","Köprüdeki Hayalet"]},
+{n:"Türk Filmleri", items:["Eşkıya","Vizontele","G.O.R.A","Babam ve Oğlum","Hababam Sınıfı","Recep İvedik","Organize İşler","Kurtlar Vadisi Irak","Çanakkale 1915","Issız Adam","Av Mevsimi","Selvi Boylum Al Yazmalım","Bizim Aile","Gönül Yarası","Yol","Sürü","Kelebeğin Rüyası","Anadolu Kartalları","Dondurmam Gaymak","Neredesin Firuze","Vizontele Tuuba","9","Nefes","Kış Uykusu","Üç Maymun","Mustang","Ayla","Mahsun","Hırsız Var","Bir Zamanlar Anadolu'da","Yılanların Öcü","Beyaz Melek"]},
+{n:"Yabancı Diziler", items:["Friends","Breaking Bad","Game of Thrones","The Office","Stranger Things","The Wire","Sopranos","Suits","Prison Break","Lost","House","Grey's Anatomy","How I Met Your Mother","The Big Bang Theory","Dexter","Peaky Blinders","Money Heist","Sherlock","Westworld","Black Mirror","Narcos","The Walking Dead","Better Call Saul","Vikings","Rick and Morty","Modern Family","Seinfeld","True Detective","Chernobyl","Fargo","Squid Game","The Crown"]},
+{n:"Türk Diziler", items:["Kurtlar Vadisi","Çukur","Diriliş Ertuğrul","Payitaht Abdülhamid","Yaprak Dökümü","Aşk-ı Memnu","Behzat Ç.","Kuzey Güney","Fatmagül'ün Suçu Ne","Muhteşem Yüzyıl","Avrupa Yakası","Leyla ile Mecnun","Ezel","Arka Sokaklar","Doktorlar","Dudullu Postası","Çalıkuşu","Gümüş","Aile","İçerde","Şahsiyet","Masum","Bir Zamanlar Çukurova","Sen Çal Kapımı","Kardeş Çocukları","Hercai","Üç Kuruş","Ramo","Sıfır Bir","Ufak Tefek Cinayetler","Yargı","Kızılcık Şerbeti"]},
+{n:"Dünya Mutfağından Yemekler", items:["Pizza","Suşi","Hamburger","Taco","Pad Thai","Dim Sum","Paella","Risotto","Ramen","Burrito","Falafel","Hummus","Pelmeni","Goulash","Croissant","Fish and Chips","Curry","Biryani","Dumpling","Lazanya","Spagetti Bolonez","Pho","Tajine","Ceviche","Enchilada","Shawarma","Baklava","Moussaka","Kebab","Nachos","Bruschetta","Carbonara"]},
+{n:"Türk Mutfağından Yemekler", items:["Adana Kebap","İskender","Mantı","Lahmacun","Karnıyarık","İmam Bayıldı","Çiğ Köfte","Kuru Fasulye","Mercimek Çorbası","Pide","Döner","Köfte","Dolma","Sarma","Menemen","Kısır","Hünkar Beğendi","Testi Kebabı","Tantuni","Çorba","Mücver","Pırasa","Türlü","Fırın Makarna","Zeytinyağlı Yaprak Sarma","Etli Ekmek","Cağ Kebabı","Kokoreç","Midye Dolma","Simit","Gözleme","Perde Pilavı"]},
+{n:"Tatlılar", items:["Baklava","Künefe","Sütlaç","Kazandibi","Revani","Tiramisu","Cheesecake","Profiterol","Tulumba","Şekerpare","Lokma","Kemalpaşa","Güllaç","Aşure","Dondurma","Krem Karamel","Muhallebi","Trileçe","Waffle","Brownie","Macaron","Baklava Sarma","Kadayıf","Tahinli Pide","Helva","Lokum","Churros","Pankek","Red Velvet","Supangle","Kabak Tatlısı","Dilber Dudağı"]},
+{n:"Sokak Lezzetleri", items:["Simit","Kokoreç","Midye Dolma","Balık Ekmek","Kumpir","Tantuni","Çiğ Köfte Dürüm","Gözleme","Lahmacun","Islak Hamburger","Döner Dürüm","Kestane","Mısır","Waffle","Patates Kızartması","Lokma","Pişi","Çiğ Börek","Kelle Paça","Dürüm","Boza","Şalgam","Ayran","Hoşaf","Künefe","Yanık Elma","Macun","Pilav Üstü Nohut","Kağıt Helva","Pamuk Şeker","Şerbetli Kurabiye","Mayışır"]},
+{n:"Dünya Şarkıcıları", items:["Michael Jackson","Madonna","Beyoncé","Rihanna","Adele","Ed Sheeran","Taylor Swift","Elvis Presley","Whitney Houston","Freddie Mercury","Elton John","Mariah Carey","Celine Dion","Bruno Mars","Justin Bieber","Ariana Grande","Billie Eilish","The Weeknd","Drake","Shakira","Bob Marley","Prince","Stevie Wonder","John Lennon","David Bowie","Lady Gaga","Katy Perry","Sam Smith","Dua Lipa","Harry Styles","Coldplay","Amy Winehouse"]},
+{n:"Türk Pop Sanatçıları", items:["Tarkan","Sezen Aksu","Sertab Erener","Mustafa Sandal","Ajda Pekkan","Kenan Doğulu","Hadise","Yıldız Tilbe","Nilüfer","Gülşen","Sıla","Murat Boz","Demet Akalın","Levent Yüksel","Serdar Ortaç","Ebru Gündeş","Aşkın Nur Yengi","Emre Aydın","Teoman","Mabel Matiz","Simge","İzel","Candan Erçetin","Gökhan Özen","Rafet El Roman","Hande Yener","Bengü","Edis","Zeynep Bastık","Buray","Reynmen","Melek Mosso"]},
+{n:"Rock Efsaneleri", items:["The Beatles","Queen","Led Zeppelin","Pink Floyd","AC/DC","Metallica","Nirvana","Guns N' Roses","The Rolling Stones","Red Hot Chili Peppers","Linkin Park","Aerosmith","Deep Purple","Black Sabbath","U2","Radiohead","Foo Fighters","Green Day","Bon Jovi","Iron Maiden","The Who","Van Halen","Eagles","Scorpions","Pearl Jam","System of a Down","Muse","Oasis","Nickelback","Kiss","The Doors","Rage Against the Machine"]},
+{n:"Dünya Rap Sanatçıları", items:["Eminem","Jay-Z","Kanye West","Tupac Shakur","The Notorious B.I.G.","Kendrick Lamar","Drake","50 Cent","Snoop Dogg","Dr. Dre","Travis Scott","Nicki Minaj","Cardi B","J. Cole","Nas","Ice Cube","Lil Jon","Lil Wayne","Post Malone","Future","Megan Thee Stallion","A$AP Rocky","Jaden Smith","Pitbull","21 Savage","DMX","Missy Elliott","Busta Rhymes","Wu-Tang Clan","Run-D.M.C.","Public Enemy","Mac Miller"]},
+{n:"Türkçe Rap Sanatçıları", items:["Ceza","Sagopa Kajmer","Ezhel","Khontkar","Server Uraz","Şanışer","Sefo","Mode XL","Fuat","Allame","Patron","Deniz Tekin","Bugy","Motive","Gazapizm","Contra","Norm Ender","Heijan","Ben Fero","Anıl Piyancı","Şehinşah","Beta","UMUTTANRIKULU","Melez","Hidra","Kamufle","Saian","Tunc","Blok3","Massaka","Da Poet","Yener Çevik"]},
+{n:"Dünya Şehirleri", items:["Paris","Londra","New York","Tokyo","Roma","Barcelona","Berlin","Amsterdam","Dubai","Prag","Viyana","Venedik","Moskova","Pekin","Singapur","Los Angeles","Sidney","Rio de Janeiro","Kahire","Atina","Madrid","Lizbon","Budapeşte","Şam","Bangkok","Seul","Toronto","Mexico City","Marakeş","Zürih","Kopenhag","Brüksel"]},
+{n:"Türkiye Şehirleri", items:["İstanbul","Ankara","İzmir","Antalya","Bursa","Adana","Konya","Gaziantep","Trabzon","Mersin","Eskişehir","Diyarbakır","Samsun","Kayseri","Denizli","Şanlıurfa","Van","Malatya","Erzurum","Muğla","Sivas","Elazığ","Rize","Çanakkale","Edirne","Kars","Mardin","Hatay","Bolu","Afyonkarahisar","Nevşehir","Çorum"]},
+{n:"Ülkeler", items:["Türkiye","Almanya","Fransa","İtalya","İspanya","Japonya","Brezilya","Kanada","Hollanda","Portekiz","Yunanistan","Mısır","Hindistan","Çin","Rusya","İngiltere","Meksika","Arjantin","Güney Kore","Suudi Arabistan","Fas","Tayland","Avustralya","İsveç","Norveç","Polonya","Belçika","İsviçre","Avusturya","Ukrayna","Endonezya","Şili"]},
+{n:"Vahşi Hayvanlar", items:["Aslan","Kaplan","Fil","Zürafa","Gorilla","Leopar","Çita","Gergedan","Su Aygırı","Zebra","Timsah","Kurt","Ayı","Panda","Koala","Kanguru","Tilki","Vaşak","Puma","Yunus","Balina","Orangutan","Şempanze","Yılan","Akbaba","Kartal","Şahin","Baykuş","Çakal","Sırtlan","Antilop","Bizon"]},
+{n:"Deniz Canlıları", items:["Köpekbalığı","Yunus","Balina","Ahtapot","Mürekkep Balığı","Denizatı","Yengeç","Istakoz","Karides","Deniz Yıldızı","Deniz Kaplumbağası","Orkinos","Somon","Levrek","Çipura","Deniz Aslanı","Fok","Mors","Medüz","Mercan","Vatoz","Uskumru","Hamsi","Palamut","Pervane Balığı","Deniz Kestanesi","Narwhal","Piranha","Yılan Balığı","Eskimo Balığı","Orfoz","Kılıç Balığı"]},
+{n:"Köpek Irkları", items:["Golden Retriever","Labrador","Alman Kurdu","Rottweiler","Boğa Terrier","Husky","Pomeranian","Chihuahua","Dalmaçyalı","Beagle","Boxer","Doberman","Shih Tzu","Poodle","Akita","Border Collie","Bulldog","Kangal","Cocker Spaniel","Pug","Yorkshire Terrier","Mastiff","Saint Bernard","Pointer","Dachshund","Samoyed","Malamute","Corgi","Terrier","Setter","Collie","Shar Pei"]},
+{n:"Kedi Irkları", items:["Van Kedisi","Ankara Kedisi","British Shorthair","Scottish Fold","Siyam Kedisi","Pers Kedisi","Maine Coon","Sfenks","Bengal","Ragdoll","Rus Mavisi","Abisinyalı","Himalayan","Manx","Burmese","Chartreux","Tonkinese","Somali","Devon Rex","Cornish Rex","Oriental Shorthair","Turkish Angora","Bombay","Norveç Orman Kedisi","Egzotik Shorthair","Munchkin","Savannah","Birman","Snowshoe","American Shorthair","Balinese","Selkirk Rex"]},
+{n:"Efsane Basketbolcular", items:["Michael Jordan","LeBron James","Kobe Bryant","Magic Johnson","Larry Bird","Shaquille O'Neal","Tim Duncan","Kareem Abdul-Jabbar","Stephen Curry","Kevin Durant","Hakeem Olajuwon","Wilt Chamberlain","Allen Iverson","Tracy McGrady","Dirk Nowitzki","Giannis Antetokounmpo","Luka Dončić","James Harden","Chris Paul","Dwyane Wade","Vince Carter","Yao Ming","Pau Gasol","Manu Ginóbili","Scottie Pippen","Charles Barkley","Karl Malone","John Stockton","Patrick Ewing","Carmelo Anthony","Russell Westbrook","Nikola Jokić"]},
+{n:"Formula 1 Pilotları", items:["Lewis Hamilton","Michael Schumacher","Ayrton Senna","Max Verstappen","Sebastian Vettel","Fernando Alonso","Niki Lauda","Alain Prost","Kimi Räikkönen","Nico Rosberg","Juan Manuel Fangio","Jenson Button","Nigel Mansell","Mika Häkkinen","Jim Clark","Jackie Stewart","Damon Hill","Felipe Massa","Daniel Ricciardo","Charles Leclerc","Lando Norris","George Russell","Carlos Sainz","Valtteri Bottas","Pierre Gasly","Esteban Ocon","Sergio Perez","Alan Jones","James Hunt","Gilles Villeneuve","Rubens Barrichello","David Coulthard"]},
+{n:"Tenisçiler", items:["Roger Federer","Rafael Nadal","Novak Djokovic","Pete Sampras","Andre Agassi","Björn Borg","John McEnroe","Boris Becker","Andy Murray","Stan Wawrinka","Serena Williams","Venus Williams","Steffi Graf","Martina Navratilova","Maria Sharapova","Naomi Osaka","Simona Halep","Iga Świątek","Carlos Alcaraz","Jannik Sinner","Daniil Medvedev","Stefanos Tsitsipas","Monica Seles","Chris Evert","Billie Jean King","Ivan Lendl","Jimmy Connors","Goran Ivanišević","Lleyton Hewitt","Juan Martín del Potro","Dominic Thiem","Grigor Dimitrov"]},
+{n:"Ünlü Yönetmenler", items:["Steven Spielberg","Christopher Nolan","Martin Scorsese","Quentin Tarantino","James Cameron","Alfred Hitchcock","Stanley Kubrick","Tim Burton","Ridley Scott","Francis Ford Coppola","Peter Jackson","David Fincher","Wes Anderson","Guy Ritchie","Clint Eastwood","Woody Allen","Ang Lee","Denis Villeneuve","Hayao Miyazaki","Akira Kurosawa","Yılmaz Güney","Nuri Bilge Ceylan","Zeki Demirkubuz","Yılmaz Erdoğan","Fatih Akın","Çağan Irmak","Tarkan Özel","Ömer Faruk Sorak","Michael Bay","Zack Snyder","Sofia Coppola","Greta Gerwig"]},
+{n:"Türk Komedyenler", items:["Cem Yılmaz","Şahan Gökbakar","Ata Demirer","Levent Kırca","Müjdat Gezen","Metin Akpınar","Yılmaz Erdoğan","Demet Akbağ","Okan Bayülgen","Özcan Deniz","Sezen Cumhur Önal","Şafak Sezer","Oya Aydoğan","Rasim Öztekin","Erkan Petekkaya","İlker Ayrık","Hakan Kurtaş","Doğa Rutkay","Erdal Beşikçioğlu","Timur Acar","Gupse Özay","Enis Arıkan","Ozan Dolunay","Emre Kınay","Nejat İşler","Ayşe Kökçü","Deniz Baysal","Haluk Bilginer","Ferhan Şensoy","Zafer Algöz","İbrahim Büyükak","Beyazıt Öztürk"]},
+{n:"İçecekler", items:["Çay","Kahve","Ayran","Şalgam","Limonata","Portakal Suyu","Kola","Gazoz","Soda","Boza","Sahlep","Türk Kahvesi","Maden Suyu","Süt","Kakao","Buzlu Çay","Smoothie","Milkshake","Enerji İçeceği","Kombucha","Meyve Suyu","Nar Suyu","Vişne Suyu","Elma Suyu","Taze Sıkılmış Portakal","Hoşaf","Şerbet","Meyan Kökü Şerbeti","Ihlamur","Bitki Çayı","Nane Limon","Soğuk Kahve"]},
+{n:"Meyveler", items:["Elma","Armut","Muz","Çilek","Karpuz","Kavun","Üzüm","Kiraz","Vişne","Şeftali","Kayısı","Erik","İncir","Nar","Portakal","Mandalina","Limon","Greyfurt","Ananas","Mango","Kivi","Avokado","Hurma","Dut","Böğürtlen","Ahududu","Yaban Mersini","Trabzon Hurması","Nektarin","Ayva","Muşmula","Yeni Dünya"]},
+{n:"Sebzeler", items:["Domates","Salatalık","Biber","Patlıcan","Kabak","Havuç","Patates","Soğan","Sarımsak","Ispanak","Marul","Lahana","Brokoli","Karnabahar","Pırasa","Kereviz","Bezelye","Fasulye","Bamya","Pancar","Turp","Enginar","Mantar","Kuşkonmaz","Roka","Maydanoz","Dereotu","Tere","Semizotu","Şalgam","Taze Soğan","Mısır"]},
+{n:"Spor Dalları", items:["Futbol","Basketbol","Voleybol","Tenis","Yüzme","Atletizm","Güreş","Boks","Judo","Karate","Taekwondo","Masa Tenisi","Badminton","Golf","Bisiklet","Kürek","Yelken","Okçuluk","Eskrim","Halter","Jimnastik","Buz Pateni","Kayak","Snowboard","Rugby","Amerikan Futbolu","Beyzbol","Hokey","Triatlon","Dağcılık","Sörf","Dövüş Sanatları"]},
+{n:"Müzik Aletleri", items:["Gitar","Piyano","Keman","Davul","Flüt","Saksafon","Trompet","Bas Gitar","Bateri","Akordeon","Ud","Bağlama","Kanun","Ney","Darbuka","Klarnet",  "Çello","Kontrbas","Arp","Org","Ksilofon","Marakas","Zil","Tef","Mandolin","Banjo","Obua","Fagot","Korno","Vurmalı Çalgılar","Kaval","Zurna"]},
+{n:"Meslekler", items:["Doktor","Öğretmen","Mühendis","Avukat","Pilot","Polis","İtfaiyeci","Aşçı","Berber","Terzi","Mimar","Eczacı","Hemşire","Diş Hekimi","Veteriner","Muhasebeci","Gazeteci","Yazar","Ressam","Müzisyen","Oyuncu","Fotoğrafçı","Programcı","Elektrikçi","Tesisatçı","Marangoz","Çiftçi","Balıkçı","Kaptan","Şoför","Garson","Kuaför"]},
+{n:"Klasik Oyuncaklar", items:["Yo-yo","Uçurtma","Bilye","Topaç","Lastik Top","İp Atlama","Bez Bebek","Lego","Puzzle","Satranç","Tavla","Dama","Bebek Evi","Oyuncak Araba","Robot","Bulmaca Küp","Yapboz","Çember","Sek Sek Taşı","Mancınık","Kaleydoskop","Çocuk Bisikleti","Trambolin","Salıncak","Kaydırak","Tahta At","Kukla","Ahşap Blok","Pamuk Şeker Makinesi","Bebek Arabası","Fırıldak","Sapan"]},
+{n:"Türkiye Tatil Yerleri", items:["Antalya","Bodrum","Marmaris","Fethiye","Çeşme","Alaçatı","Kapadokya","Pamukkale","Kaş","Datça","Ayvalık","Alanya","Side","Kuşadası","Bozcaada","Gökçeada","Uzungöl","Abant","Sapanca","Ölüdeniz","Akyaka","Foça","Dalyan","Göcek","Amasra","Şavşat","Şırnak","Mardin","Safranbolu","Assos","Behramkale","Kabak Koyu"]},
+{n:"Dünya Başkentleri", items:["Ankara","Paris","Londra","Berlin","Roma","Madrid","Moskova","Pekin","Tokyo","Washington","Kahire","Atina","Viyana","Brüksel","Lizbon","Varşova","Budapeşte","Prag","Stockholm","Oslo","Kopenhag","Helsinki","Dublin","Bükreş","Sofya","Belgrad","Zagreb","Kiev","Bern","Amsterdam","Lima","Tiran"]},
+{n:"Araba Markaları", items:["Toyota","Volkswagen","Mercedes-Benz","BMW","Audi","Ford","Renault","Fiat","Honda","Nissan","Hyundai","Kia","Peugeot","Citroën","Opel","Chevrolet","Tesla","Porsche","Ferrari","Lamborghini","Volvo","Mazda","Subaru","Jeep","Land Rover","Jaguar","Mitsubishi","Skoda","Seat","Dacia","Alfa Romeo","Bentley"]},
+{n:"Dünya Aktörleri", items:["Leonardo DiCaprio","Brad Pitt","Tom Hanks","Robert De Niro","Al Pacino","Johnny Depp","Denzel Washington","Morgan Freeman","Will Smith","Tom Cruise","Keanu Reeves","Matt Damon","Christian Bale","Joaquin Phoenix","Ryan Gosling","Meryl Streep","Scarlett Johansson","Jennifer Lawrence","Angelina Jolie","Natalie Portman","Emma Watson","Charlize Theron","Anne Hathaway","Julia Roberts","Nicole Kidman","Cate Blanchett","Sandra Bullock","Margot Robbie","Hugh Jackman","Samuel L. Jackson","Gary Oldman","Anthony Hopkins"]}
+];
+/* ======================= /KATEGORİLER ======================= */
+
+/* ======================= SES ======================= */
+let audioCtx = null, muted = false;
+function ac() { if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } return audioCtx; }
+function beep(freq, dur, type, vol) {
+  if (muted) return;
+  const c = ac(); if (!c) return;
+  try {
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.value = vol || .08;
+    o.connect(g); g.connect(c.destination);
+    const t = c.currentTime;
+    g.gain.setValueAtTime(g.gain.value, t);
+    g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+function sndClick() { beep(520, .08, "triangle", .07); }
+function sndVote() { beep(680, .12, "sine", .08); }
+function sndWin() { beep(440, .14, "triangle", .09); setTimeout(() => beep(660, .18, "triangle", .09), 110); }
+function sndRound() { beep(300, .2, "sawtooth", .05); setTimeout(() => beep(500, .25, "sawtooth", .06), 150); }
+function sndChampion() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .3, "triangle", .1), i * 140)); }
+
+/* ======================= EKRAN AÇIK KALSIN (Wake Lock) ======================= */
+let wakeLock = null;
+async function requestWakeLock() {
+  try {
+    if ("wakeLock" in navigator) {
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", () => { wakeLock = null; });
+    }
+  } catch (e) { /* desteklenmiyor ya da izin yok, sorun degil */ }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && !wakeLock && Net.connected()) requestWakeLock();
+});
+
+/* ======================= DURUM / GEÇİŞ ======================= */
+let myName = "";
+let G = null; // host-only working tournament engine state (bracket)
+let lastRenderedMatch = -1;
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch])); }
+// CATS içindeki öğeler düz string (ör. "Elma") ya da obje ({t:"isim", d:"açıklama", q:"youtube arama sorgusu"}) olabilir.
+function itemLabel(item) { return (item && typeof item === "object") ? esc(item.t) : esc(item); }
+function itemDesc(item) { return (item && typeof item === "object" && item.d) ? esc(item.d) : ""; }
+function itemQuery(item) { return (item && typeof item === "object" && item.q) ? esc(item.q) : null; }
+function openYoutubeSearch(q) { if (!q) return; const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(q); window.open(url, "_blank", "noopener"); }
+
+Net.init("turnuva");
+
+/* ---------- isim ekranı ---------- */
+try { myName = localStorage.getItem("tv_name") || ""; } catch (e) {}
+document.getElementById("inpName").value = myName;
+document.getElementById("btnNameNext").onclick = () => {
+  const v = document.getElementById("inpName").value.trim();
+  if (!v) { document.getElementById("errName").style.display = "block"; document.getElementById("errName").textContent = "Lütfen bir isim yaz."; return; }
+  myName = v.slice(0, 16);
+  try { localStorage.setItem("tv_name", myName); } catch (e) {}
+  sndClick();
+  const urlCode = Net.codeFromUrl();
+  if (urlCode) { document.getElementById("inpJoinCode").value = urlCode; goJoinScreen(); }
+  else showScreen("scr-choice");
+};
+
+function goJoinScreen() { showScreen("scr-join"); document.getElementById("errJoin").style.display = "none"; }
+document.getElementById("btnGoJoin").onclick = () => { sndClick(); goJoinScreen(); };
+document.getElementById("btnBackJoin").onclick = () => { sndClick(); showScreen("scr-choice"); };
+
+document.getElementById("btnGoHost").onclick = async () => {
+  sndClick();
+  showScreen("scr-hostloading");
+  try {
+    const code = await Net.host(myName);
+    enterRoom();
+  } catch (e) {
+    showScreen("scr-choice");
+    alert("Oda kurulamadı: " + (e && e.message ? e.message : "bilinmeyen hata"));
+  }
+};
+
+document.getElementById("btnDoJoin").onclick = async () => {
+  sndClick();
+  const code = document.getElementById("inpJoinCode").value.trim();
+  const errEl = document.getElementById("errJoin");
+  errEl.style.display = "none";
+  document.getElementById("joinLoading").style.display = "block";
+  try {
+    await Net.join(code, myName);
+    document.getElementById("joinLoading").style.display = "none";
+    enterRoom();
+  } catch (e) {
+    document.getElementById("joinLoading").style.display = "none";
+    errEl.style.display = "block";
+    errEl.textContent = e && e.message ? e.message : "Katılım başarısız.";
+  }
+};
+
+let soloMode = false;
+document.getElementById("btnSolo").onclick = () => {
+  sndClick();
+  soloMode = true;
+  Net.hostLocal(myName || "Ben");
+  enterRoom();
+};
+
+/* ---------- lobi / oda ---------- */
+let selectedCatIdx = 0, selectedSize = 32, selectedMode = "group", selectedChooser = "host", catFilter = "";
+
+function renderCatList() {
+  const el = document.getElementById("catList");
+  const cntEl = document.getElementById("catTotalCount");
+  if (cntEl) cntEl.textContent = CATS.length;
+  el.innerHTML = "";
+  const q = catFilter.trim().toLocaleLowerCase("tr-TR");
+  CATS.forEach((c, i) => {
+    if (q && !c.n.toLocaleLowerCase("tr-TR").includes(q)) return;
+    const d = document.createElement("div");
+    d.className = "cat-item" + (i === selectedCatIdx ? " active" : "");
+    const nm = document.createElement("span"); nm.textContent = c.n;
+    const sm = document.createElement("small"); sm.textContent = c.items.length + " öğe";
+    d.appendChild(nm); d.appendChild(sm);
+    d.onclick = () => { selectedCatIdx = i; sndClick(); renderCatList(); updateSizeChipsForCat(); };
+    el.appendChild(d);
+  });
+}
+renderCatList();
+const catSearchEl = document.getElementById("catSearch");
+if (catSearchEl) {
+  catSearchEl.addEventListener("input", e => { catFilter = e.target.value || ""; renderCatList(); });
+}
+
+function updateSizeChipsForCat() {
+  const n = (CATS[selectedCatIdx] && CATS[selectedCatIdx].items.length) || 0;
+  let best = 8;
+  document.querySelectorAll("#sizeChips .chip").forEach(c => {
+    const v = parseInt(c.dataset.v, 10);
+    const ok = n >= v;
+    c.classList.toggle("disabled", !ok);
+    c.style.opacity = ok ? "" : ".35";
+    c.style.pointerEvents = ok ? "" : "none";
+    if (ok && v > best) best = v;
+  });
+  selectedSize = best;
+  document.querySelectorAll("#sizeChips .chip").forEach(c => {
+    c.classList.toggle("active", parseInt(c.dataset.v, 10) === best);
+  });
+}
+updateSizeChipsForCat();
+
+document.getElementById("sizeChips").addEventListener("click", e => {
+  const chip = e.target.closest(".chip"); if (!chip || chip.classList.contains("disabled")) return;
+  sndClick();
+  document.querySelectorAll("#sizeChips .chip").forEach(c => c.classList.remove("active"));
+  chip.classList.add("active"); selectedSize = parseInt(chip.dataset.v, 10);
+});
+document.getElementById("modeChips").addEventListener("click", e => {
+  const chip = e.target.closest(".chip"); if (!chip) return;
+  sndClick();
+  document.querySelectorAll("#modeChips .chip").forEach(c => c.classList.remove("active"));
+  chip.classList.add("active"); selectedMode = chip.dataset.v;
+  document.getElementById("chooserSub").style.display = selectedMode === "single" ? "block" : "none";
+});
+document.getElementById("chooserChips").addEventListener("click", e => {
+  const chip = e.target.closest(".chip"); if (!chip) return;
+  sndClick();
+  document.querySelectorAll("#chooserChips .chip").forEach(c => c.classList.remove("active"));
+  chip.classList.add("active"); selectedChooser = chip.dataset.v;
+});
+
+function colorForName(name) {
+  let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  const hues = [340, 260, 190, 45, 160, 15, 290]; const hue = hues[h % hues.length];
+  return "hsl(" + hue + " 70% 45%)";
+}
+function renderPlayers() {
+  const list = Net.players();
+  document.getElementById("playerCount").textContent = list.length;
+  const el = document.getElementById("playerList"); el.innerHTML = "";
+  list.forEach(p => {
+    const row = document.createElement("div"); row.className = "player";
+    const av = document.createElement("div"); av.className = "avatar"; av.style.background = colorForName(p.name || "?");
+    av.textContent = (p.name || "?").slice(0, 1).toUpperCase();
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = p.name + (p.isMe ? " (sen)" : "");
+    row.appendChild(av); row.appendChild(nm);
+    if (p.isHost) { const cr = document.createElement("span"); cr.className = "crown"; cr.textContent = "👑"; row.appendChild(cr); }
+    el.appendChild(row);
+  });
+}
+function enterRoom() {
+  requestWakeLock();
+  showScreen("scr-room");
+  document.getElementById("roomCode").textContent = Net.code() || "----";
+  document.getElementById("hostSetupCard").style.display = Net.isHost() ? "block" : "none";
+  document.getElementById("waitCard").style.display = Net.isHost() ? "none" : "block";
+  renderPlayers();
+  if (soloMode && Net.isHost()) {
+    // tek başına: ayarlar yine gösterilir ama başlat dediğinde direkt oynanır
+  }
+}
+document.getElementById("btnCopyLink").onclick = async () => {
+  sndClick();
+  const link = Net.inviteLink();
+  try { await navigator.clipboard.writeText(link); } catch (e) { try { prompt("Linki kopyala:", link); } catch (e2) {} }
+};
+
+Net.onUpdate(() => {
+  renderPlayers();
+  // oyuncu paneli görünürse ve oyun başladıysa client tarafı render et
+  const st = Net.state();
+  if (st && st.phase && st.phase !== "setup") {
+    renderFromState(st);
+  }
+});
+Net.onClose(reason => {
+  document.getElementById("closedMsg").textContent = reason || "Bağlantı koptu.";
+  showScreen("scr-closed");
+});
+document.getElementById("btnBackToLobby").onclick = () => { sndClick(); location.href = location.pathname; };
+
+/* ---------- turnuva motoru (sadece host çalıştırır) ---------- */
+document.getElementById("btnStart").onclick = () => {
+  sndClick();
+  const errEl = document.getElementById("errSetup"); errEl.style.display = "none";
+  let pool;
+  const customRaw = document.getElementById("customList").value.trim();
+  let catName = CATS[selectedCatIdx].n;
+  if (customRaw) {
+    pool = customRaw.split(",").map(s => s.trim()).filter(Boolean);
+    catName = "Özel Liste";
+  } else {
+    pool = CATS[selectedCatIdx].items.slice();
+  }
+  if (pool.length < selectedSize) {
+    errEl.style.display = "block";
+    errEl.textContent = "Liste en az " + selectedSize + " öğe içermeli (şu an " + pool.length + "). Daha büyük bir liste gir ya da boyutu küçült.";
+    return;
+  }
+  startTournament(pool, selectedSize, selectedMode, selectedChooser, catName);
+};
+
+function startTournament(pool, size, mode, chooserMode, catName) {
+  const items = buildInitialItems(pool, size);
+  const playersNow = Net.players();
+  G = {
+    catName, size, mode, chooserMode,
+    roundIdx: 0,
+    totalRounds: totalRounds(size),
+    currentItems: items,
+    matches: makeMatches(items),
+    matchIdx: 0,
+    history: [], // {roundLabel, matches:[{a,b,winner}]}
+    votes: {},
+    rotateOrder: playersNow.map(p => p.peer),
+    rotatePos: 0,
+    tie: null
+  };
+  sndRound();
+  publishState("roundtitle");
+  setTimeout(() => publishState("match"), 1900);
+}
+
+function currentMatch() { return G.matches[G.matchIdx]; }
+
+function roundLabel() { return roundNameFromMatchCount(G.matches.length); }
+
+function chooserPeerNow() {
+  if (G.chooserMode === "host") return Net.me();
+  const ord = G.rotateOrder.length ? G.rotateOrder : Net.players().map(p => p.peer);
+  if (!ord.length) return Net.me();
+  return ord[G.matchIdx % ord.length];
+}
+
+function publishState(sub) {
+  // sub: 'roundtitle' | 'match' | 'champion'
+  const totalPlayers = Net.players().length;
+  const st = {
+    phase: sub,
+    catName: G.catName, size: G.size, mode: G.mode,
+    roundLabel: roundLabel(),
+    roundIdx: G.roundIdx, totalRounds: G.totalRounds,
+    matchIdx: G.matchIdx, matchCount: G.matches.length,
+    a: currentMatch() ? currentMatch().a : null,
+    b: currentMatch() ? currentMatch().b : null,
+    votes: G.votes, totalPlayers,
+    chooserPeer: chooserPeerNow(),
+    chooserName: (Net.players().find(p => p.peer === chooserPeerNow()) || {}).name || "",
+    tie: G.tie,
+    history: G.history.concat([{ roundLabel: roundLabel(), matches: G.matches.map(m => ({ a: m.a, b: m.b, winner: m.winner })) }]),
+    champion: sub === "champion" ? G.currentItems[0] : null
+  };
+  Net.publish(st);
+  renderFromState(st);
+}
+
+/* host: oylama/karar aksiyonlarını işler */
+Net.onAction((peer, act) => {
+  if (!Net.isHost() || !G) return;
+  if (act.t === "_leave") {
+    delete G.votes[peer];
+    G.rotateOrder = G.rotateOrder.filter(p => p !== peer);
+    maybeResolveGroupVote();
+    return;
+  }
+  if (act.t === "vote" && G.mode === "group" && act.m === G.matchIdx) {
+    G.votes[peer] = act.choice;
+    maybeResolveGroupVote(true);
+  } else if (act.t === "pick" && G.mode === "single" && act.m === G.matchIdx) {
+    if (peer !== chooserPeerNow()) return;
+    resolveWinner(act.choice);
+  } else if (act.t === "forceClose" && G.mode === "group") {
+    maybeResolveGroupVote(false, true);
+  } else if (act.t === "revote") {
+    G.votes = {}; G.tie = null; publishState("match");
+  } else if (act.t === "randomPick") {
+    resolveWinner(Math.random() < .5 ? 0 : 1);
+  }
+});
+
+function maybeResolveGroupVote(justPublish, force) {
+  const total = Net.players().length;
+  const voted = Object.keys(G.votes).length;
+  if (force || voted >= total) {
+    const t = tallyVotes(G.votes);
+    if (t.result === "tie") {
+      G.tie = { c0: t.c0, c1: t.c1 };
+      publishState("match");
+      return;
+    }
+    resolveWinner(t.result);
+  } else if (justPublish) {
+    publishState("match");
+  }
+}
+
+function resolveWinner(choiceIdx) {
+  const m = currentMatch();
+  m.winner = choiceIdx === 0 ? m.a : m.b;
+  G.votes = {}; G.tie = null;
+  sndWin();
+  publishState("matchresult");
+  setTimeout(() => advance(), 1400);
+}
+
+function advance() {
+  G.matchIdx++;
+  if (G.matchIdx < G.matches.length) {
+    publishState("match");
+    return;
+  }
+  // tur bitti
+  G.history.push({ roundLabel: roundLabel(), matches: G.matches.map(m => ({ a: m.a, b: m.b, winner: m.winner })) });
+  const winners = nextRoundItems(G.matches);
+  if (winners.length === 1) {
+    G.currentItems = winners;
+    sndChampion();
+    publishState("champion");
+    return;
+  }
+  G.currentItems = winners;
+  G.matches = makeMatches(winners);
+  G.matchIdx = 0;
+  G.roundIdx++;
+  sndRound();
+  publishState("roundtitle");
+  setTimeout(() => publishState("match"), 1900);
+}
+
+/* ---------- istemci: state'ten ekran çiz ---------- */
+function renderFromState(st) {
+  if (!st) return;
+  if (st.phase === "roundtitle" || st.phase === "roundtransition") {
+    document.getElementById("roundTitleText").textContent = st.roundLabel;
+    document.getElementById("roundTitleSub").textContent = st.matchCount + " eşleşme";
+    showScreen("scr-roundtitle");
+    return;
+  }
+  if (st.phase === "champion") {
+    renderChampion(st);
+    return;
+  }
+  if (st.phase === "match" || st.phase === "matchresult") {
+    renderMatch(st);
+    return;
+  }
+}
+
+function renderBracketTree(st) {
+  const el = document.getElementById("bracketTree");
+  el.innerHTML = "";
+  const rounds = st.history; // array of {roundLabel, matches:[{a,b,winner}]}
+  rounds.forEach(r => {
+    const col = document.createElement("div"); col.className = "bk-round";
+    const label = document.createElement("div"); label.className = "bk-roundlabel"; label.textContent = r.roundLabel;
+    const colWrap = document.createElement("div"); colWrap.style.display = "flex"; colWrap.style.flexDirection = "column"; colWrap.style.height = "100%"; colWrap.style.flex = "1";
+    r.matches.forEach(m => {
+      const slot = document.createElement("div"); slot.className = "bk-slot";
+      const box = document.createElement("div"); box.className = "bk-box";
+      const an = document.createElement("div"); an.className = "bk-name" + (m.winner ? (m.winner === m.a ? " win" : " lose") : " pending"); an.textContent = m.a ? itemLabel(m.a) : "?";
+      const bn = document.createElement("div"); bn.className = "bk-name" + (m.winner ? (m.winner === m.b ? " win" : " lose") : " pending"); bn.textContent = m.b ? itemLabel(m.b) : "?";
+      box.appendChild(an); box.appendChild(bn);
+      slot.appendChild(box);
+      colWrap.appendChild(slot);
+    });
+    col.appendChild(label); col.appendChild(colWrap);
+    el.appendChild(col);
+  });
+}
+
+function renderMatch(st) {
+  showScreen("scr-match");
+  document.getElementById("matchRoundBadge").textContent = st.roundLabel;
+  document.getElementById("matchNumBadge").textContent = "Eşleşme " + (st.matchIdx + 1) + "/" + st.matchCount;
+  const progEl = document.getElementById("roundProgFill");
+  if (progEl) {
+    const pct = st.matchCount > 0 ? Math.round(((st.matchIdx + (st.phase === "matchresult" ? 1 : 0)) / st.matchCount) * 100) : 0;
+    progEl.style.width = Math.max(4, pct) + "%";
+  }
+  const nameA = document.getElementById("nameA"), nameB = document.getElementById("nameB");
+  const cardA = document.getElementById("cardA"), cardB = document.getElementById("cardB");
+  const isNewMatch = lastRenderedMatch !== (st.roundIdx * 1000 + st.matchIdx);
+  if (isNewMatch) {
+    lastRenderedMatch = st.roundIdx * 1000 + st.matchIdx;
+    cardA.style.animation = "none"; cardB.style.animation = "none";
+    void cardA.offsetWidth;
+    cardA.style.animation = ""; cardB.style.animation = "";
+  }
+  nameA.textContent = st.a ? itemLabel(st.a) : "?";
+  nameB.textContent = st.b ? itemLabel(st.b) : "?";
+
+  const descA = document.getElementById("descA"), descB = document.getElementById("descB");
+  const watchA = document.getElementById("watchA"), watchB = document.getElementById("watchB");
+  const dA = itemDesc(st.a), dB = itemDesc(st.b);
+  descA.style.display = dA ? "block" : "none"; descA.textContent = dA;
+  descB.style.display = dB ? "block" : "none"; descB.textContent = dB;
+  const qA = itemQuery(st.a), qB = itemQuery(st.b);
+  watchA.style.display = qA ? "block" : "none"; watchA.dataset.q = qA || "";
+  watchB.style.display = qB ? "block" : "none"; watchB.dataset.q = qB || "";
+
+  const me = Net.me();
+  const amChooser = st.mode === "single" ? st.chooserPeer === me : true;
+  const resultDone = st.phase === "matchresult";
+
+  cardA.classList.remove("winner", "loser", "mine-voted"); cardB.classList.remove("winner", "loser", "mine-voted");
+  document.getElementById("tieCard").style.display = "none";
+  document.getElementById("turnCall").style.display = "none";
+
+  // mevcut oyun durumuna göre tıklanabilirlik
+  cardA.classList.remove("pickable", "disabled"); cardB.classList.remove("pickable", "disabled");
+
+  if (resultDone) {
+    cardA.classList.add(st.a && st.a === winnerNameOf(st) ? "winner" : "loser");
+    cardB.classList.add(st.b && st.b === winnerNameOf(st) ? "winner" : "loser");
+    if (st.a === winnerNameOf(st)) addCrown(cardA); if (st.b === winnerNameOf(st)) addCrown(cardB);
+    cardA.classList.add("disabled"); cardB.classList.add("disabled");
+    document.getElementById("voteStatus").textContent = "";
+    return;
+  }
+
+  if (st.tie) {
+    document.getElementById("tieCard").style.display = Net.isHost() ? "block" : "none";
+    document.getElementById("voteStatus").textContent = "Berabere! (" + st.tie.c0 + " - " + st.tie.c1 + ") Ev sahibi karar verecek.";
+    cardA.classList.add("disabled"); cardB.classList.add("disabled");
+    return;
+  }
+
+  if (st.mode === "group") {
+    const myVote = st.votes[me];
+    cardA.classList.add("pickable"); cardB.classList.add("pickable");
+    if (myVote === 0) cardA.classList.add("mine-voted"); if (myVote === 1) cardB.classList.add("mine-voted");
+    const voted = Object.keys(st.votes).length;
+    document.getElementById("voteStatus").textContent = voted + "/" + st.totalPlayers + " kişi oy verdi";
+  } else {
+    if (amChooser) {
+      cardA.classList.add("pickable"); cardB.classList.add("pickable");
+      document.getElementById("turnCall").style.display = "block";
+      document.getElementById("turnCall").textContent = "🎯 Sıra sende! Birini seç.";
+    } else {
+      cardA.classList.add("disabled"); cardB.classList.add("disabled");
+      document.getElementById("turnCall").style.display = "block";
+      document.getElementById("turnCall").textContent = "⏳ Sıra " + (st.chooserName || "ev sahibinde") + "'de...";
+    }
+    document.getElementById("voteStatus").textContent = "";
+  }
+  renderBracketTree(st);
+}
+function winnerNameOf(st) {
+  const lastRound = st.history[st.history.length - 1];
+  if (!lastRound) return null;
+  const m = lastRound.matches[st.matchIdx];
+  return m ? m.winner : null;
+}
+function addCrown(cardEl) {
+  if (cardEl.querySelector(".crownwin")) return;
+  const s = document.createElement("div"); s.className = "crownwin"; s.textContent = "👑";
+  cardEl.appendChild(s);
+}
+
+function castVote(choice) {
+  if (!G && !Net.state()) return;
+  const st = Net.state();
+  if (!st || (st.phase !== "match")) return;
+  if (st.tie) return;
+  sndVote();
+  if (st.mode === "group") {
+    Net.act({ t: "vote", m: st.matchIdx, choice });
+  } else {
+    if (st.chooserPeer !== Net.me()) return;
+    Net.act({ t: "pick", m: st.matchIdx, choice });
+  }
+}
+document.getElementById("cardA").addEventListener("click", () => castVote(0));
+document.getElementById("cardB").addEventListener("click", () => castVote(1));
+document.getElementById("btnWatchA").addEventListener("click", e => { e.stopPropagation(); sndClick(); openYoutubeSearch(document.getElementById("watchA").dataset.q); });
+document.getElementById("btnWatchB").addEventListener("click", e => { e.stopPropagation(); sndClick(); openYoutubeSearch(document.getElementById("watchB").dataset.q); });
+document.getElementById("btnRevote").onclick = () => { sndClick(); Net.act({ t: "revote" }); };
+document.getElementById("btnRandomPick").onclick = () => { sndClick(); Net.act({ t: "randomPick" }); };
+
+/* ---------- şampiyon ekranı ---------- */
+function renderChampion(st) {
+  showScreen("scr-champion");
+  const champLabel = st.champion ? itemLabel(st.champion) : "?";
+  document.getElementById("champName").textContent = champLabel;
+  const pc = document.getElementById("podiumChampName");
+  if (pc) pc.textContent = champLabel;
+  let runnerUp = "-";
+  if (st.history && st.history.length) {
+    const fin = st.history[st.history.length - 1];
+    if (fin && fin.matches && fin.matches[0]) {
+      const fm = fin.matches[0];
+      const ru = fm.winner === fm.a ? fm.b : fm.a;
+      if (ru) runnerUp = itemLabel(ru);
+    }
+  }
+  const ruEl = document.getElementById("runnerUpName");
+  if (ruEl) ruEl.textContent = runnerUp;
+  const shareText = "🏆 En İyisi Hangisi? Turnuva sonucu:\n" + st.catName + " (" + st.size + " kişilik)\n🥇 Şampiyon: " + champLabel + "\n🥈 Finalist: " + runnerUp + " 🎉";
+  document.getElementById("shareText").textContent = shareText;
+  renderBracketTreeChampion(st);
+  launchConfetti(); if(!window.__bvSent){window.__bvSent=true;try{window.parent.postMessage({type:"bv_finish",game:"turnuva",title:"En İyisi Hangisi?",score:120,win:true},"*");}catch(_){}}
+}
+function renderBracketTreeChampion(st) {
+  // şampiyon ekranında ağacı tekrar göstermek için alt bir bracket ekleyelim
+  let holder = document.getElementById("champBracketHolder");
+  if (!holder) {
+    holder = document.createElement("div"); holder.id = "champBracketHolder"; holder.className = "bracketwrap";
+    const inner = document.createElement("div"); inner.className = "bracket"; inner.id = "champBracketTree";
+    holder.appendChild(inner);
+    document.querySelector("#scr-champion .champ").appendChild(holder);
+  }
+  const el = document.getElementById("champBracketTree"); el.innerHTML = "";
+  st.history.forEach(r => {
+    const col = document.createElement("div"); col.className = "bk-round";
+    const label = document.createElement("div"); label.className = "bk-roundlabel"; label.textContent = r.roundLabel;
+    const colWrap = document.createElement("div"); colWrap.style.display = "flex"; colWrap.style.flexDirection = "column"; colWrap.style.height = "100%"; colWrap.style.flex = "1";
+    r.matches.forEach(m => {
+      const slot = document.createElement("div"); slot.className = "bk-slot";
+      const box = document.createElement("div"); box.className = "bk-box";
+      const an = document.createElement("div"); an.className = "bk-name" + (m.winner === m.a ? " win" : " lose"); an.textContent = m.a ? itemLabel(m.a) : "?";
+      const bn = document.createElement("div"); bn.className = "bk-name" + (m.winner === m.b ? " win" : " lose"); bn.textContent = m.b ? itemLabel(m.b) : "?";
+      box.appendChild(an); box.appendChild(bn);
+      slot.appendChild(box);
+      colWrap.appendChild(slot);
+    });
+    col.appendChild(label); col.appendChild(colWrap);
+    el.appendChild(col);
+  });
+}
+document.getElementById("btnCopyShare").onclick = async () => {
+  sndClick();
+  const txt = document.getElementById("shareText").textContent;
+  try { await navigator.clipboard.writeText(txt); } catch (e) { try { prompt("Kopyala:", txt); } catch (e2) {} }
+};
+document.getElementById("btnReplay").onclick = () => {
+  sndClick();
+  if (Net.isHost()) {
+    showScreen("scr-room");
+    document.getElementById("hostSetupCard").style.display = "block";
+    document.getElementById("waitCard").style.display = "none";
+  } else {
+    showScreen("scr-room");
+  }
+};
+
+function launchConfetti() {
+  const colors = ["#ff6b9d", "#ffd166", "#7c3aed", "#2ec4b6", "#ef476f", "#06d6a0"];
+  for (let i = 0; i < 70; i++) {
+    const p = document.createElement("div"); p.className = "confetti-piece";
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDuration = (2 + Math.random() * 2) + "s";
+    p.style.opacity = String(.7 + Math.random() * .3);
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 4200);
+  }
+}
+
+/* ---------- kurallar / ses ---------- */
+document.getElementById("btnRules").onclick = () => { sndClick(); document.getElementById("rulesModal").classList.add("active"); };
+document.getElementById("btnCloseRules").onclick = () => { sndClick(); document.getElementById("rulesModal").classList.remove("active"); };
+document.getElementById("rulesModal").addEventListener("click", e => { if (e.target.id === "rulesModal") document.getElementById("rulesModal").classList.remove("active"); });
+document.getElementById("btnMute").onclick = () => {
+  muted = !muted;
+  document.getElementById("btnMute").textContent = muted ? "🔇" : "🔊";
+};
+</script>
+</body>
+</html>

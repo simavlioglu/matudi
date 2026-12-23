@@ -1,402 +1,466 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Karpuz Birleştir — Babavance</title>
+<title>3D Karpuz Birleştir — Babavance</title>
 <style>
-:root{
-  --bg1:#2b1347; --bg2:#140924; --glass:rgba(255,255,255,.1); --line:rgba(255,255,255,.16);
-  --gold:#fbbf24; --ink:#fff; --muted:#cbd5e1;
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{width:100%;height:100%;height:100dvh;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(circle at 50% 0%,#4c1d95 0%,#140924 72%);color:var(--ink)}
-.app{max-width:480px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));gap:8px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.pbtn{background:var(--glass);border:1px solid var(--line);color:#fff;padding:7px 11px;border-radius:12px;font-weight:800;font-size:12px;text-decoration:none;cursor:pointer;backdrop-filter:blur(6px)}
-.pbtn:active{transform:scale(.95)}
-.scores{display:flex;align-items:center;gap:6px}
-.sc-box{background:rgba(15,23,42,.65);border:1px solid var(--line);border-radius:12px;padding:4px 10px;text-align:center;min-width:74px}
-.sc-box small{display:block;font-size:9.5px;font-weight:800;color:var(--muted);letter-spacing:.4px}
-.sc-box b{font-size:15px;font-weight:900;color:#fde047}
-.next-pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid var(--line);border-radius:12px;padding:4px 10px;font-size:11px;font-weight:800}
-.next-em{font-size:20px;line-height:1}
-
-.stage-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
-canvas{display:block;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(15,10,30,.55));border:3px solid rgba(251,191,36,.45);box-shadow:0 18px 46px rgba(0,0,0,.55),inset 0 0 30px rgba(255,255,255,.06);touch-action:none}
-.combo-pop{position:absolute;top:24%;left:50%;transform:translate(-50%,-50%) scale(.7);font-size:26px;font-weight:900;color:#fde047;text-shadow:0 4px 18px rgba(0,0,0,.8);pointer-events:none;opacity:0;transition:all .22s}
-.combo-pop.show{opacity:1;transform:translate(-50%,-50%) scale(1.1)}
-
-.powers{display:flex;gap:8px;justify-content:center}
-.pw{flex:1;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1.5px solid var(--line);color:#fff;padding:9px 8px;border-radius:14px;font-weight:800;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:transform .1s}
-.pw:active:not(:disabled){transform:scale(.95)}
-.pw:disabled{opacity:.35;cursor:not-allowed}
-.evo{display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:5px 8px;font-size:15px}
-.evo span{opacity:.88}
-
-.ov{position:fixed;inset:0;z-index:40;background:rgba(12,6,24,.84);backdrop-filter:blur(8px);display:none;place-items:center;padding:16px}
-.ov.show{display:grid}
-.ov-card{background:linear-gradient(180deg,#2e1065,#140924);border:1.5px solid rgba(251,191,36,.5);border-radius:24px;padding:24px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65)}
-.ov-card h2{font-size:24px;font-weight:900;color:#fde047;margin:6px 0}
-.ov-card p{font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:16px}
-.btn-play{width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#111827;font-weight:900;font-size:15px;cursor:pointer}
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#090d1a;font-family:'Segoe UI',system-ui,sans-serif;color:#fff;touch-action:none}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .hud{position:fixed;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none;z-index:10;flex-wrap:wrap}
+  .back-btn{pointer-events:auto;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.18);color:#fff;padding:7px 12px;border-radius:10px;font-weight:700;font-size:13px;text-decoration:none;backdrop-filter:blur(8px)}
+  .pills{display:flex;gap:8px;align-items:center}
+  .pill{background:rgba(15,23,42,.82);border:1px solid rgba(255,255,255,.16);padding:6px 12px;border-radius:10px;font-weight:800;font-size:13px;backdrop-filter:blur(6px)}
+  .next-box{display:flex;align-items:center;gap:6px;background:rgba(15,23,42,.82);border:1px solid rgba(74,222,128,.35);padding:5px 11px;border-radius:10px;font-size:12px;font-weight:800}
+  .evo{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:rgba(15,23,42,.76);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;font-size:15px;letter-spacing:2px;pointer-events:none;z-index:10;white-space:nowrap;backdrop-filter:blur(8px)}
+  .banner{position:fixed;top:24%;left:50%;transform:translateX(-50%) scale(.85);font-size:clamp(22px,5vw,40px);font-weight:900;color:#4ade80;text-shadow:0 4px 20px rgba(0,0,0,.85);opacity:0;transition:all .22s;pointer-events:none;z-index:14}
+  .banner.show{opacity:1;transform:translateX(-50%) scale(1.05)}
+  .overlay{position:fixed;inset:0;background:rgba(7,10,20,.88);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;z-index:30;padding:18px}
+  .overlay.hide{display:none}
+  .card{background:linear-gradient(160deg,#122229,#0a101d);border:1px solid rgba(74,222,128,.3);border-radius:22px;padding:24px;max-width:410px;width:100%;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.65)}
+  .card h1{font-size:26px;font-weight:900;margin-bottom:8px;background:linear-gradient(90deg,#4ade80,#fbbf24,#f43f5e);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .card p{font-size:14px;color:#cbd5e1;line-height:1.5;margin-bottom:18px}
+  .theme-tag{display:inline-block;margin-bottom:10px;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:800;background:rgba(74,222,128,.16);border:1px solid rgba(74,222,128,.4);color:#bbf7d0}
+  .start-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#22c55e,#e11d48);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(34,197,94,.4)}
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="top">
-    <a class="pbtn" href="index.html">← Babavance</a>
-    <div class="scores">
-      <div class="sc-box"><small>SKOR</small><b id="scVal">0</b></div>
-      <div class="sc-box"><small>REKOR</small><b id="bestVal">0</b></div>
-    </div>
-    <div class="next-pill"><span>Sıradaki</span><span class="next-em" id="nextEm">🍒</span></div>
-  </div>
+<canvas id="c"></canvas>
 
-  <div class="stage-wrap" id="stageWrap">
-    <canvas id="cv"></canvas>
-    <div class="combo-pop" id="comboPop">🔥 KOMBO x2!</div>
-  </div>
-
-  <div class="powers">
-    <button class="pw" id="pwShake" type="button">🌪️ Kutuyu Salla (<span id="shCnt">2</span>)</button>
-    <button class="pw" id="pwPop" type="button">✨ Küçükleri Temizle (<span id="popCnt">1</span>)</button>
-    <button class="pbtn" id="btnSfx" type="button" style="padding:9px 12px">🔊</button>
-  </div>
-
-  <div class="evo" title="Birleşme Sırası">
-    <span>🍒</span><span>🍓</span><span>🍇</span><span>🍊</span><span>🍋</span><span>🍎</span><span>🍐</span><span>🍑</span><span>🍍</span><span>🍈</span><span>🍉</span>
+<div class="hud">
+  <a class="back-btn" href="index.html">← Lobi</a>
+  <div class="pills">
+    <div class="next-box">SIRADAKİ: <span id="nextEmoji" style="font-size:18px">🍒</span></div>
+    <div class="pill" style="color:#fbbf24" id="scorePill">0 PUAN</div>
+    <div class="pill" style="color:#4ade80" id="bestPill">REKOR: 0</div>
   </div>
 </div>
 
-<div class="ov show" id="startOv">
-  <div class="ov-card">
-    <div style="font-size:48px">🍉</div>
-    <h2>Karpuz Birleştir!</h2>
-    <p>Parmağınla sağa-sola kaydır ve bırak! Aynı iki meyve çarpışınca bir üst meyveye dönüşür. Hedef: <b>Dev Karpuz 🍉</b> yapmak!</p>
-    <button class="btn-play" id="btnStart" type="button">🎮 Oyuna Başla</button>
+<div class="banner" id="banner">🍉 DEV KARPUZ!</div>
+<div class="evo">🍒→🍓→🍇→🍊→🍎→🍐→🍑→🍍→🍈→🍉</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <h1 id="ovTitle">🍉 3D KARPUZ BİRLEŞTİR</h1>
+    <div class="theme-tag" id="themeTag">🎨 Stüdyo: Klasik Tropikal</div>
+    <p id="ovDesc">Cam 3D tankın içine meyveleri sürükleyip bırak, aynı meyveleri çarpıştırıp büyüt ve DEV KARPUZ'a ulaş! Kırmızı taşma çizgisini geçme.</p>
+    <button class="start-btn" id="startBtn">MEYVELERİ BIRAK</button>
   </div>
 </div>
 
-<div class="ov" id="endOv">
-  <div class="ov-card">
-    <div style="font-size:48px" id="endEm">🍉</div>
-    <h2 id="endTitle">Kutu Doldu!</h2>
-    <p id="endSub">Skorun: 0</p>
-    <button class="btn-play" id="btnReplay" type="button">🔄 Tekrar Oyna</button>
-  </div>
-</div>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const FRUITS = [
-  {em:'🍒', r:16, c1:'#fb7185', c2:'#be123c', pts:2},
-  {em:'🍓', r:21, c1:'#f43f5e', c2:'#9f1239', pts:4},
-  {em:'🍇', r:27, c1:'#c084fc', c2:'#6b21a8', pts:8},
-  {em:'🍊', r:33, c1:'#fb923c', c2:'#c2410c', pts:14},
-  {em:'🍋', r:39, c1:'#fde047', c2:'#ca8a04', pts:22},
-  {em:'🍎', r:46, c1:'#ef4444', c2:'#991b1b', pts:34},
-  {em:'🍐', r:53, c1:'#a3e635', c2:'#4d7c0f', pts:48},
-  {em:'🍑', r:60, c1:'#fdba74', c2:'#ea580c', pts:66},
-  {em:'🍍', r:68, c1:'#facc15', c2:'#a16207', pts:90},
-  {em:'🍈', r:77, c1:'#86efac', c2:'#15803d', pts:120},
-  {em:'🍉', r:88, c1:'#4ade80', c2:'#166534', pts:200}
-];
-
-let AC = null, sfxOn = true;
-function beep(f, d=.09, t='sine', v=.08){
-  if(!sfxOn) return;
-  try{
-    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
-    const o = AC.createOscillator(), g = AC.createGain();
-    o.type = t; o.frequency.value = f;
-    g.gain.setValueAtTime(v, AC.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d);
-    o.connect(g); g.connect(AC.destination);
-    o.start(); o.stop(AC.currentTime + d);
-  }catch(_){}
+if(typeof THREE==='undefined'){
+  document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
 }
-
-const cv = document.getElementById('cv');
-const ctx = cv.getContext('2d');
-let W = 360, H = 500, DPR = Math.min(window.devicePixelRatio || 1, 2);
-const DANGER_Y = 76;
-
-function resize(){
-  const wrap = document.getElementById('stageWrap');
-  const aw = Math.min(420, wrap.clientWidth - 4);
-  const ah = Math.min(600, wrap.clientHeight - 4);
-  const ratio = 0.72;
-  if(aw / ah > ratio){ H = Math.max(360, ah); W = Math.round(H * ratio); }
-  else { W = Math.max(280, aw); H = Math.round(W / ratio); }
-  cv.style.width = W + 'px'; cv.style.height = H + 'px';
-  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-}
-window.addEventListener('resize', resize);
-
-let balls = [], parts = [], floaters = [], score = 0, best = 0;
-let curTier = 0, nextTier = 1, aimX = 180, canDrop = true, running = false, overTimer = 0;
-let shakesLeft = 2, popsLeft = 1, shakeAmt = 0, comboCnt = 0, lastMergeT = 0, madeWatermelon = false;
-
-try{ best = parseInt(localStorage.getItem('bv_karpuz_best') || '0', 10) || 0; }catch(_){}
-document.getElementById('bestVal').textContent = best.toLocaleString('tr-TR');
-
-function randDropTier(){ return Math.floor(Math.random() * 5); }
-function updateHUD(){
-  document.getElementById('scVal').textContent = score.toLocaleString('tr-TR');
-  if(score > best){
-    best = score;
-    try{ localStorage.setItem('bv_karpuz_best', String(best)); }catch(_){}
-  }
-  document.getElementById('bestVal').textContent = best.toLocaleString('tr-TR');
-  document.getElementById('nextEm').textContent = FRUITS[nextTier].em;
-  document.getElementById('shCnt').textContent = shakesLeft;
-  document.getElementById('popCnt').textContent = popsLeft;
-  document.getElementById('pwShake').disabled = !running || shakesLeft <= 0;
-  document.getElementById('pwPop').disabled = !running || popsLeft <= 0;
-}
-
-function showCombo(txt){
-  const el = document.getElementById('comboPop');
-  el.textContent = txt; el.classList.add('show');
-  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 850);
-}
-
-function burst(x, y, col, cnt=14){
-  for(let i=0;i<cnt;i++){
-    const a = Math.random()*Math.PI*2, sp = 1.6 + Math.random()*4.2;
-    parts.push({x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 1.2, r:3+Math.random()*4, col, life:1});
-  }
-}
-
-function startGame(){
-  resize();
-  balls = []; parts = []; floaters = []; score = 0; overTimer = 0; shakesLeft = 2; popsLeft = 1;
-  comboCnt = 0; madeWatermelon = false; canDrop = true; running = true;
-  curTier = randDropTier(); nextTier = randDropTier(); aimX = W / 2;
-  document.getElementById('startOv').classList.remove('show');
-  document.getElementById('endOv').classList.remove('show');
-  updateHUD();
-}
-
-function dropFruit(){
-  if(!running || !canDrop) return;
-  const f = FRUITS[curTier];
-  const r = f.r * (W / 360);
-  const x = Math.max(r + 4, Math.min(W - r - 4, aimX));
-  balls.push({x, y:36, vx:(Math.random()-.5)*0.6, vy:0.5, r, tier:curTier, born:performance.now(), rot:0, vrot:0});
-  beep(300 + curTier*40, .06, 'sine', .05);
-  canDrop = false;
-  curTier = nextTier;
-  nextTier = randDropTier();
-  updateHUD();
-  setTimeout(() => { canDrop = true; }, 380);
-}
-
-// Pointer controls (smooth one-thumb drag + release to drop)
-let dragging = false;
-function setAimFromEvent(e){
-  const rect = cv.getBoundingClientRect();
-  const cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
-  const r = FRUITS[curTier].r * (W / 360);
-  aimX = Math.max(r + 6, Math.min(W - r - 6, cx));
-}
-cv.addEventListener('pointerdown', e => {
-  if(!running) return;
-  dragging = true; setAimFromEvent(e);
-});
-cv.addEventListener('pointermove', e => {
-  if(!running || !dragging) return;
-  setAimFromEvent(e);
-});
-window.addEventListener('pointerup', () => {
-  if(dragging){ dragging = false; dropFruit(); }
-});
-
-// Power-ups
-document.getElementById('pwShake').onclick = () => {
-  if(!running || shakesLeft <= 0) return;
-  shakesLeft--; shakeAmt = 12;
-  balls.forEach(b => { b.vx += (Math.random()-.5)*7; b.vy -= 3.5 + Math.random()*3; });
-  beep(180, .18, 'triangle', .09);
-  updateHUD();
-};
-document.getElementById('pwPop').onclick = () => {
-  if(!running || popsLeft <= 0) return;
-  const targets = balls.filter(b => b.tier <= 1);
-  if(!targets.length){ showCombo('Küçük meyve yok!'); return; }
-  popsLeft--;
-  targets.forEach(b => burst(b.x, b.y, FRUITS[b.tier].c1, 10));
-  balls = balls.filter(b => b.tier > 1);
-  beep(680, .14, 'triangle', .08);
-  showCombo(`✨ ${targets.length} Meyve Temizlendi!`);
-  updateHUD();
-};
-document.getElementById('btnSfx').onclick = function(){ sfxOn = !sfxOn; this.textContent = sfxOn ? '🔊' : '🔇'; };
-document.getElementById('btnStart').onclick = startGame;
-document.getElementById('btnReplay').onclick = startGame;
-
-function endGame(){
-  running = false;
-  beep(190, .35, 'sawtooth', .08);
-  document.getElementById('endEm').textContent = madeWatermelon ? '🍉👑' : '🏆';
-  document.getElementById('endTitle').textContent = madeWatermelon ? 'KARPUZ USTASI!' : 'Kutu Doldu!';
-  document.getElementById('endSub').textContent = `Skorun: ${score.toLocaleString('tr-TR')} · Rekor: ${best.toLocaleString('tr-TR')}`;
-  document.getElementById('endOv').classList.add('show');
-  updateHUD();
-  try{
-    if(window.parent && window.parent !== window){
-      const bbPts = Math.min(360, Math.max(80, Math.round(score / 4)));
-      window.parent.postMessage({type:'bv_finish', game:'Karpuz Birleştir', score:bbPts, win:madeWatermelon || score >= 450}, '*');
-    }
-  }catch(_){}
-}
-
-// Physics & Render Loop
-function stepPhysics(){
-  const grav = 0.44 * (H / 500);
-  for(const b of balls){
-    b.vy += grav;
-    b.x += b.vx; b.y += b.vy;
-    b.vx *= 0.992; b.vy *= 0.995;
-    b.rot += b.vx * 0.015;
-    // Walls & floor
-    if(b.x - b.r < 0){ b.x = b.r; b.vx = Math.abs(b.vx) * 0.35; }
-    if(b.x + b.r > W){ b.x = W - b.r; b.vx = -Math.abs(b.vx) * 0.35; }
-    if(b.y + b.r > H){ b.y = H - b.r; b.vy = -Math.abs(b.vy) * 0.22; b.vx *= 0.9; }
+</script>
+<script>
+(function(){
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let actx = null;
+  function sfx(type, lvl=0){
+    try{
+      if(!actx) actx = new AudioCtx();
+      if(actx.state==='suspended') actx.resume();
+      const now = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.connect(g); g.connect(actx.destination);
+      if(type==='drop'){
+        o.type='sine'; o.frequency.setValueAtTime(340,now); o.frequency.exponentialRampToValueAtTime(180,now+0.07);
+        g.gain.setValueAtTime(0.18,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.08);
+        o.start(now); o.stop(now+0.09);
+      } else if(type==='merge'){
+        const base = 360 + lvl*55;
+        o.type='triangle'; o.frequency.setValueAtTime(base,now); o.frequency.exponentialRampToValueAtTime(base*1.65,now+0.13);
+        g.gain.setValueAtTime(0.28,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.15);
+        o.start(now); o.stop(now+0.16);
+      } else if(type==='over'){
+        o.type='sawtooth'; o.frequency.setValueAtTime(200,now); o.frequency.exponentialRampToValueAtTime(50,now+0.4);
+        g.gain.setValueAtTime(0.3,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.42);
+        o.start(now); o.stop(now+0.44);
+      }
+    }catch(e){}
   }
 
-  // Circle collisions & merges (4 sub-iterations for rock-solid stacking)
-  const toRemove = new Set(), toAdd = [];
-  for(let iter=0; iter<4; iter++){
-    for(let i=0; i<balls.length; i++){
-      if(toRemove.has(i)) continue;
-      for(let j=i+1; j<balls.length; j++){
-        if(toRemove.has(j)) continue;
-        const a = balls[i], b = balls[j];
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const dist = Math.hypot(dx, dy) || 0.001;
-        const minD = a.r + b.r;
-        if(dist < minD){
-          if(iter === 0 && a.tier === b.tier && a.tier < FRUITS.length - 1){
-            toRemove.add(i); toRemove.add(j);
-            const nt = a.tier + 1;
-            const nf = FRUITS[nt];
-            const nr = nf.r * (W / 360);
-            const mx = Math.max(nr+2, Math.min(W-nr-2, (a.x + b.x) / 2));
-            const my = Math.min(H - nr - 2, (a.y + b.y) / 2);
-            toAdd.push({x:mx, y:my, vx:(a.vx+b.vx)*0.3, vy:-2.2, r:nr, tier:nt, born:performance.now(), rot:0});
-            const now = performance.now();
-            comboCnt = (now - lastMergeT < 900) ? comboCnt + 1 : 1;
-            lastMergeT = now;
-            const gained = nf.pts * Math.min(4, comboCnt); score += gained; floaters.push({x:mx, y:my, txt:`+${gained}`, life:1});
-            burst(mx, my, nf.c1, 14 + nt*2);
-            beep(340 + nt * 55 + comboCnt * 30, .11, 'triangle', .08);
-            if(nt === FRUITS.length - 1){ madeWatermelon = true; showCombo('🍉 DEV KARPUZ!! +200'); }
-            else if(comboCnt >= 2) showCombo(`🔥 KOMBO x${comboCnt}!`);
-            updateHUD();
-            continue;
-          }
-          const nx = dx / dist, ny = dy / dist;
-          const overlap = (minD - dist) * 0.52;
-          a.x -= nx * overlap; a.y -= ny * overlap;
-          b.x += nx * overlap; b.y += ny * overlap;
-          const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
-          const vn = rvx * nx + rvy * ny;
-          if(vn < 0){
-            const imp = -vn * 0.58;
-            a.vx -= imp * nx; a.vy -= imp * ny;
-            b.vx += imp * nx; b.vy += imp * ny;
-          }
-        }
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b1021);
+
+  const camera = new THREE.PerspectiveCamera(46, window.innerWidth/window.innerHeight, 0.1, 100);
+  function fitCamera(){
+    const asp = Math.max(0.32, window.innerWidth / Math.max(1, window.innerHeight));
+    camera.aspect = asp;
+    const tanHalfV = Math.tan((camera.fov * Math.PI) / 360);
+    const halfW = 5.15; // TW/2 (4.2) + walls (0.32) + margin
+    const halfH = 7.05; // TH/2 + preview fruit + HUD breathing room
+    const zW = halfW / (tanHalfV * asp) + 1.4;
+    const zH = halfH / tanHalfV + 1.4;
+    const z = Math.max(17.5, zH, zW);
+    camera.position.set(0, asp < 0.55 ? 1.15 : 1.4, z);
+    camera.lookAt(0, 0.2, 0);
+    camera.updateProjectionMatrix();
+  }
+  fitCamera();
+
+  const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.9);
+  scene.add(hemi);
+  const dl = new THREE.DirectionalLight(0xffffff, 1.35);
+  dl.position.set(6, 14, 12);
+  dl.castShadow = true;
+  scene.add(dl);
+  const rim = new THREE.PointLight(0x4ade80, 1.4, 24);
+  rim.position.set(-7, 6, 4);
+  scene.add(rim);
+
+  // Tank Dimensions
+  const TW = 8.4, TH = 10.6;
+  const LEFT = -TW/2, RIGHT = TW/2, FLOOR = -TH/2, TOP_LINE = TH/2 - 1.3;
+
+  // Translucent Glass Tank & Glowing Frame
+  const frameMat = new THREE.MeshStandardMaterial({color:0x38bdf8, emissive:0x0284c7, emissiveIntensity:0.4, roughness:0.25, metalness:0.7});
+  const base = new THREE.Mesh(new THREE.BoxGeometry(TW+0.7, 0.55, 2.8), frameMat);
+  base.position.set(0, FLOOR-0.275, 0); base.receiveShadow = true; scene.add(base);
+
+  const sideL = new THREE.Mesh(new THREE.BoxGeometry(0.32, TH+0.4, 2.4), frameMat);
+  sideL.position.set(LEFT-0.16, 0, 0); scene.add(sideL);
+  const sideR = sideL.clone(); sideR.position.x = RIGHT+0.16; scene.add(sideR);
+
+  const glassBack = new THREE.Mesh(
+    new THREE.PlaneGeometry(TW, TH),
+    new THREE.MeshStandardMaterial({color:0x0f172a, roughness:0.35, metalness:0.2, transparent:true, opacity:0.65})
+  );
+  glassBack.position.set(0, 0, -1.15);
+  scene.add(glassBack);
+
+  // Red overflow danger line
+  const dangerLine = new THREE.Mesh(
+    new THREE.BoxGeometry(TW, 0.08, 0.08),
+    new THREE.MeshBasicMaterial({color:0xef4444, transparent:true, opacity:0.7})
+  );
+  dangerLine.position.set(0, TOP_LINE, 0.8);
+  scene.add(dangerLine);
+
+  // Aim laser (glowing vertical drop guide line)
+  const aimLaser = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.045, 0.045, TH, 8),
+    new THREE.MeshBasicMaterial({color:0x38bdf8, transparent:true, opacity:0.32})
+  );
+  aimLaser.position.set(0, 0.3, 0.15);
+  scene.add(aimLaser);
+
+  // 4 Rotating Glass Tank / Studio Themes
+  const STUDIO_THEMES = [
+    { name:'Klasik Tropikal', bg:0x0b1021, frame:0x38bdf8, frameEm:0x0284c7, glass:0x0f172a, rim:0x4ade80, laser:0x38bdf8, hemiSky:0xe0f2fe, hemiGnd:0x1e293b },
+    { name:'Neon Meyve Barı', bg:0x130824, frame:0xf472b6, frameEm:0xbe185d, glass:0x1e1038, rim:0x38bdf8, laser:0xf472b6, hemiSky:0xfbcfe8, hemiGnd:0x2e1065 },
+    { name:'Altın Sera',      bg:0x141208, frame:0xfbbf24, frameEm:0xb45309, glass:0x1f1a0d, rim:0x84cc16, laser:0xfde047, hemiSky:0xfef3c7, hemiGnd:0x292524 },
+    { name:'Gece Pazarı',     bg:0x071618, frame:0x2dd4bf, frameEm:0x0f766e, glass:0x0c2428, rim:0xf97316, laser:0x5eead4, hemiSky:0xccfbf1, hemiGnd:0x134e4a }
+  ];
+  let themeIdx = 0;
+  try { themeIdx = Number(localStorage.getItem('bv_karpuz3d_theme') || 0) % STUDIO_THEMES.length; } catch(e) {}
+
+  function applyTheme(idx){
+    themeIdx = ((idx % STUDIO_THEMES.length) + STUDIO_THEMES.length) % STUDIO_THEMES.length;
+    const th = STUDIO_THEMES[themeIdx];
+    scene.background.setHex(th.bg);
+    frameMat.color.setHex(th.frame);
+    frameMat.emissive.setHex(th.frameEm);
+    glassBack.material.color.setHex(th.glass);
+    rim.color.setHex(th.rim);
+    aimLaser.material.color.setHex(th.laser);
+    hemi.color.setHex(th.hemiSky);
+    hemi.groundColor.setHex(th.hemiGnd);
+    const tag = document.getElementById('themeTag');
+    if(tag) tag.textContent = '🎨 Stüdyo: ' + th.name;
+  }
+  applyTheme(themeIdx);
+
+  // 10 Glossy Procedural Fruits
+  const LEVELS = [
+    { emoji:'🍒', name:'Kiraz', r:0.42, col:0xe11d48, hi:0xfda4af, pts:4 },
+    { emoji:'🍓', name:'Çilek', r:0.55, col:0xf43f5e, hi:0xfecdd3, pts:8 },
+    { emoji:'🍇', name:'Üzüm', r:0.70, col:0x9333ea, hi:0xd8b4fe, pts:16 },
+    { emoji:'🍊', name:'Mandalina', r:0.86, col:0xf97316, hi:0xfed7aa, pts:30 },
+    { emoji:'🍎', name:'Elma', r:1.04, col:0xdc2626, hi:0xfca5a5, pts:50 },
+    { emoji:'🍐', name:'Armut', r:1.22, col:0x84cc16, hi:0xd9f99d, pts:80 },
+    { emoji:'🍑', name:'Şeftali', r:1.42, col:0xfb7185, hi:0xffe4e6, pts:120 },
+    { emoji:'🍍', name:'Ananas', r:1.64, col:0xeab308, hi:0xfef08a, pts:180 },
+    { emoji:'🍈', name:'Kavun', r:1.88, col:0x22c55e, hi:0xbbf7d0, pts:260 },
+    { emoji:'🍉', name:'DEV KARPUZ', r:2.15, col:0x15803d, hi:0x4ade80, pts:500 }
+  ].map((f, idx)=>{
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const x = c.getContext('2d');
+    const hex = '#' + f.col.toString(16).padStart(6,'0');
+    const hiHex = '#' + f.hi.toString(16).padStart(6,'0');
+    const g = x.createRadialGradient(90,80,18,128,128,140);
+    g.addColorStop(0, hiHex); g.addColorStop(1, hex);
+    x.fillStyle = g; x.fillRect(0,0,256,256);
+    if(idx===9){
+      x.fillStyle = '#052e16';
+      for(let i=0;i<9;i++) x.fillRect(i*28, 0, 10, 256);
+    } else if(idx===7){
+      x.strokeStyle = 'rgba(113,63,18,0.45)'; x.lineWidth = 4;
+      for(let i=-256;i<512;i+=32){
+        x.beginPath(); x.moveTo(i,0); x.lineTo(i+256,256); x.stroke();
+        x.beginPath(); x.moveTo(i,256); x.lineTo(i+256,0); x.stroke();
       }
     }
-  }
-  if(toRemove.size){
-    balls = balls.filter((_, idx) => !toRemove.has(idx)).concat(toAdd);
+    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+    return Object.assign(f, {
+      geo: new THREE.SphereGeometry(f.r, 22, 18),
+      mat: new THREE.MeshStandardMaterial({map:tex, roughness:0.22, metalness:0.08}),
+      sparkMat: new THREE.MeshBasicMaterial({color:f.hi})
+    });
+  });
+
+  const sparkGeo = new THREE.SphereGeometry(0.14, 6, 6);
+  let balls = [], sparks = [];
+  let state = 'menu', score = 0, best = Number(localStorage.getItem('bv_karpuz3d_best')||0);
+  let curLvl = 0, nextLvl = 1, aimX = 0, dropCd = 0, overTimer = 0, shake = 0;
+
+  // Floating preview fruit at top
+  let previewMesh = new THREE.Mesh(LEVELS[0].geo, LEVELS[0].mat);
+  previewMesh.position.set(0, TOP_LINE + 0.85, 0);
+  scene.add(previewMesh);
+
+  const scorePill = document.getElementById('scorePill');
+  const bestPill = document.getElementById('bestPill');
+  const nextEmoji = document.getElementById('nextEmoji');
+  const banner = document.getElementById('banner');
+  const overlay = document.getElementById('overlay');
+  bestPill.textContent = 'REKOR: ' + best;
+
+  function showBanner(t){
+    banner.textContent = t;
+    banner.classList.add('show');
+    setTimeout(()=>banner.classList.remove('show'), 1100);
   }
 
-  // Overflow check (ball older than 1.2s above DANGER_Y)
-  const now = performance.now();
-  const inDanger = balls.some(b => (now - b.born > 1200) && (b.y - b.r < DANGER_Y));
-  if(inDanger){
-    overTimer += 1/60;
-    if(overTimer > 2.0) endGame();
-  } else {
-    overTimer = Math.max(0, overTimer - 0.05);
+  function updateHUD(){
+    scorePill.textContent = score + ' PUAN';
+    if(score > best){ best = score; localStorage.setItem('bv_karpuz3d_best', best); }
+    bestPill.textContent = 'REKOR: ' + best;
+    nextEmoji.textContent = LEVELS[nextLvl].emoji;
   }
-}
 
-function drawFruit(x, y, r, tier, rot=0){
-  const f = FRUITS[tier];
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(rot);
-  const g = ctx.createRadialGradient(-r*0.32, -r*0.32, r*0.1, 0, 0, r);
-  g.addColorStop(0, f.c1); g.addColorStop(1, f.c2);
-  ctx.fillStyle = g;
-  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2; ctx.stroke();
-  // Specular shine
-  ctx.fillStyle = 'rgba(255,255,255,.32)';
-  ctx.beginPath(); ctx.ellipse(-r*0.3, -r*0.36, r*0.26, r*0.14, -0.5, 0, Math.PI*2); ctx.fill();
-  // Crisp emoji icon centered
-  ctx.font = `${Math.round(r * 1.15)}px system-ui`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(f.em, 0, 2);
-  ctx.restore();
-}
+  function setPreview(lvl){
+    previewMesh.geometry = LEVELS[lvl].geo;
+    previewMesh.material = LEVELS[lvl].mat;
+    previewMesh.position.set(aimX, TOP_LINE + 0.85, 0);
+  }
 
-function loop(){
+  function spawnBurst(x, y, lvl){
+    const mat = LEVELS[lvl].sparkMat;
+    for(let i=0;i<12;i++){
+      const m = new THREE.Mesh(sparkGeo, mat);
+      m.position.set(x, y, 0.4);
+      scene.add(m);
+      sparks.push({mesh:m, vx:(Math.random()-0.5)*9, vy:(Math.random()-0.2)*8, life:0.45});
+    }
+  }
+
+  function spawnFruit(x, y, lvl, vx=0, vy=0){
+    const spec = LEVELS[lvl];
+    const m = new THREE.Mesh(spec.geo, spec.mat);
+    m.castShadow = true;
+    m.position.set(x, y, 0);
+    scene.add(m);
+    balls.push({mesh:m, lvl, r:spec.r, x, y, vx, vy, age:0, scalePop:0.3});
+  }
+
+  function dropCurrent(){
+    if(state !== 'play' || dropCd > 0) return;
+    const r = LEVELS[curLvl].r;
+    const cx = Math.max(LEFT + r + 0.05, Math.min(RIGHT - r - 0.05, aimX));
+    spawnFruit(cx, TOP_LINE + 0.85, curLvl, 0, -1.2);
+    sfx('drop');
+    dropCd = 0.42;
+    curLvl = nextLvl;
+    nextLvl = Math.floor(Math.random()*4);
+    setPreview(curLvl);
+    updateHUD();
+  }
+
+  let matchCount = 0;
+  let isAiming = false;
+
+  function startGame(){
+    if(matchCount > 0){
+      applyTheme(themeIdx + 1);
+      try{ localStorage.setItem('bv_karpuz3d_theme', String(themeIdx)); }catch(e){}
+    }
+    matchCount++;
+    balls.forEach(b=>scene.remove(b.mesh)); balls=[];
+    score = 0; overTimer = 0; dropCd = 0.2; aimX = 0; isAiming = false;
+    curLvl = Math.floor(Math.random()*3);
+    nextLvl = Math.floor(Math.random()*4);
+    setPreview(curLvl);
+    updateHUD();
+    state = 'play';
+    overlay.classList.add('hide');
+  }
+
+  function endGame(){
+    state = 'end';
+    isAiming = false;
+    sfx('over');
+    try{
+      if(window.parent !== window){
+        window.parent.postMessage({ type:'bv_finish', game:'karpuz', title:'3D Karpuz Birleştir', score, win: score >= 350 }, '*');
+      }
+    }catch(e){}
+    document.getElementById('ovTitle').textContent = '🍉 TANK DOLDU!';
+    document.getElementById('ovDesc').textContent = `Harika birleştirmeler! Toplam skorun: ${score} puan (Rekor: ${best})`;
+    document.getElementById('startBtn').textContent = 'TEKRAR OYNA';
+    overlay.classList.remove('hide');
+  }
+
+  function updateAim(clientX){
+    const pct = (clientX / window.innerWidth) * 2 - 1;
+    const r = LEVELS[curLvl].r;
+    aimX = Math.max(LEFT + r + 0.05, Math.min(RIGHT - r - 0.05, pct * (TW * 0.65)));
+  }
+
+  window.addEventListener('pointerdown', e=>{
+    if(state!=='play' || e.target.closest('a,button')) return;
+    isAiming = true;
+    updateAim(e.clientX);
+  });
+  window.addEventListener('pointermove', e=>{
+    if(state==='play') updateAim(e.clientX);
+  });
+  window.addEventListener('pointerup', e=>{
+    if(state!=='play' || !isAiming) return;
+    isAiming = false;
+    updateAim(e.clientX);
+    dropCurrent();
+  });
+  window.addEventListener('pointercancel', ()=>{ isAiming = false; });
+  window.addEventListener('keydown', e=>{
+    if(state!=='play') return;
+    if(e.key==='ArrowLeft'||e.key==='a') aimX = Math.max(LEFT+0.5, aimX-0.6);
+    if(e.key==='ArrowRight'||e.key==='d') aimX = Math.min(RIGHT-0.5, aimX+0.6);
+    if(e.key===' '||e.key==='ArrowDown') dropCurrent();
+  });
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  window.addEventListener('resize', ()=>{
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    fitCamera();
+  });
+
+  let last = performance.now();
+  function loop(now){
+    requestAnimationFrame(loop);
+    const dt = Math.min(0.035, (now - last)/1000);
+    last = now;
+
+    if(state === 'play'){
+      if(dropCd > 0) dropCd -= dt;
+      previewMesh.visible = dropCd <= 0.1;
+      previewMesh.position.x = aimX;
+      aimLaser.position.x = aimX;
+      aimLaser.visible = previewMesh.visible;
+      aimLaser.material.opacity = isAiming ? 0.62 : 0.28;
+
+      // Physics substeps for rock-solid stacking
+      const sub = 4;
+      const sdt = dt / sub;
+      for(let s=0;s<sub;s++){
+        for(const b of balls){
+          b.vy -= 22 * sdt;
+          b.x += b.vx * sdt;
+          b.y += b.vy * sdt;
+          b.vx *= 0.996;
+          if(b.x - b.r < LEFT){ b.x = LEFT + b.r; b.vx = Math.abs(b.vx)*0.3; }
+          if(b.x + b.r > RIGHT){ b.x = RIGHT - b.r; b.vx = -Math.abs(b.vx)*0.3; }
+          if(b.y - b.r < FLOOR){ b.y = FLOOR + b.r; b.vy = Math.abs(b.vy)*0.22; b.vx *= 0.88; }
+        }
+        // Pairwise collisions & merges
+        for(let i=0;i<balls.length;i++){
+          for(let j=i+1;j<balls.length;j++){
+            const a = balls[i], b = balls[j];
+            if(!a || !b || a.dead || b.dead) continue;
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy) || 0.0001;
+            const minD = a.r + b.r;
+            if(dist < minD){
+              if(a.lvl === b.lvl && a.lvl < LEVELS.length - 1){
+                a.dead = true; b.dead = true;
+                const nl = a.lvl + 1;
+                const mx = (a.x + b.x)/2, my = (a.y + b.y)/2;
+                scene.remove(a.mesh); scene.remove(b.mesh);
+                spawnFruit(mx, my, nl, (a.vx+b.vx)*0.3, Math.max(1.5, (a.vy+b.vy)*0.3));
+                spawnBurst(mx, my, nl);
+                score += LEVELS[nl].pts;
+                sfx('merge', nl);
+                if(nl >= 7){ shake = 0.14; showBanner(`${LEVELS[nl].emoji} ${LEVELS[nl].name}!`); }
+                updateHUD();
+              } else {
+                const nx = dx / dist, ny = dy / dist;
+                const pen = (minD - dist) * 0.5;
+                a.x -= nx * pen; a.y -= ny * pen;
+                b.x += nx * pen; b.y += ny * pen;
+                const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+                const vn = rvx*nx + rvy*ny;
+                if(vn < 0){
+                  const imp = -vn * 0.58;
+                  a.vx -= nx*imp; a.vy -= ny*imp;
+                  b.vx += nx*imp; b.vy += ny*imp;
+                }
+              }
+            }
+          }
+        }
+        balls = balls.filter(b=>!b.dead);
+      }
+
+      // Sync meshes & overflow check
+      let overflowing = false;
+      for(const b of balls){
+        b.age += dt;
+        b.scalePop = Math.min(1, b.scalePop + dt*7);
+        b.mesh.position.set(b.x, b.y, 0);
+        b.mesh.scale.setScalar(b.scalePop);
+        b.mesh.rotation.z -= b.vx * dt * 0.6;
+        if(b.age > 1.3 && b.y + b.r > TOP_LINE) overflowing = true;
+      }
+      if(overflowing){
+        overTimer += dt;
+        dangerLine.material.opacity = 0.5 + Math.sin(now*0.02)*0.45;
+        if(overTimer > 1.8) endGame();
+      } else {
+        overTimer = Math.max(0, overTimer - dt*2);
+        dangerLine.material.opacity = 0.5;
+      }
+    }
+
+    for(let i=sparks.length-1;i>=0;i--){
+      const s = sparks[i];
+      s.life -= dt; s.vy -= 16*dt;
+      s.mesh.position.x += s.vx*dt; s.mesh.position.y += s.vy*dt;
+      s.mesh.scale.setScalar(Math.max(0.01, s.life*2.2));
+      if(s.life <= 0){ scene.remove(s.mesh); sparks.splice(i,1); }
+    }
+
+    if(shake > 0){
+      shake = Math.max(0, shake - dt*0.8);
+      camera.position.x = (Math.random()-0.5)*shake;
+    } else camera.position.x = 0;
+
+    renderer.render(scene, camera);
+  }
   requestAnimationFrame(loop);
-  if(running) stepPhysics();
-
-  ctx.clearRect(0, 0, W, H);
-  ctx.save();
-  if(shakeAmt > 0.2){
-    ctx.translate((Math.random()-.5)*shakeAmt, (Math.random()-.5)*shakeAmt);
-    shakeAmt *= 0.86;
-  }
-
-  // Danger line
-  ctx.setLineDash([7, 6]);
-  ctx.strokeStyle = overTimer > 0.2 ? `rgba(239,68,68,${0.45 + Math.sin(performance.now()/80)*0.4})` : 'rgba(255,255,255,.2)';
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(0, DANGER_Y); ctx.lineTo(W, DANGER_Y); ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Aim guide & hovering fruit
-  if(running && canDrop){
-    const r = FRUITS[curTier].r * (W / 360);
-    ctx.strokeStyle = 'rgba(253,224,71,.28)';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(aimX, 36); ctx.lineTo(aimX, H); ctx.stroke();
-    drawFruit(aimX, 36, r, curTier, 0);
-  }
-
-  for(const b of balls) drawFruit(b.x, b.y, b.r, b.tier, b.rot);
-
-  // Particles
-  for(let i=parts.length-1; i>=0; i--){
-    const p = parts[i];
-    p.x += p.vx; p.y += p.vy; p.vy += 0.14; p.life -= 0.032;
-    if(p.life <= 0){ parts.splice(i,1); continue; }
-    ctx.globalAlpha = p.life;
-    ctx.fillStyle = p.col;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
-  }
-  for(let i=floaters.length-1; i>=0; i--){
-    const fl = floaters[i]; fl.y -= 1.2; fl.life -= 0.025;
-    if(fl.life <= 0){ floaters.splice(i,1); continue; }
-    ctx.globalAlpha = fl.life; ctx.fillStyle = "#fde047"; ctx.font = "900 18px system-ui"; ctx.textAlign = "center";
-    ctx.fillText(fl.txt, fl.x, fl.y);
-  }
-  ctx.globalAlpha = 1;
-  ctx.restore();
-}
-
-resize();
-requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>
