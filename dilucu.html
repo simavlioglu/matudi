@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d2427">
-<title>Dilucu · Sesle oynanan tahmin kapışması</title>
+<title>Şıp Diye · Fotoğrafa bak, sesli söyle</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.2/index.css">
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="bv-sdk.js"></script>
@@ -87,7 +87,8 @@ input::placeholder,textarea::placeholder{color:var(--m-soft)}
 .sd.r{text-align:right}
 .sd .nm{font-weight:700;font-size:15px}
 .sd .sc{font-size:44px;font-weight:800;line-height:1;color:var(--c);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.sd.dim{opacity:.42}
+.sd .ck{font-weight:700;font-size:15px;color:var(--m-ink);margin-top:3px;font-variant-numeric:tabular-nums}.sd .ck b{font-size:19px}
+.sd.dim{opacity:.55}
 .sd.act{background:var(--m-card);transform:scale(1.03)}
 .sd.pop .sc{animation:pop .5s}
 @keyframes pop{40%{transform:scale(1.35)}}
@@ -209,9 +210,9 @@ tr.me td:nth-child(2){color:var(--t-orange)}
   <section class="scr" id="s-home">
     <div class="hero">
       <svg viewBox="0 0 150 150" aria-hidden="true"><path d="M28 14h94a20 20 0 0 1 20 20v58a20 20 0 0 1-20 20H78l-26 26v-26H28A20 20 0 0 1 8 92V34a20 20 0 0 1 20-20z" fill="#fdf3e3"/><circle cx="50" cy="44" r="7" fill="#0d2427"/><circle cx="100" cy="44" r="7" fill="#0d2427"/><path d="M40 64h70a35 30 0 0 1-70 0z" fill="#0d2427"/><g class="tng"><path d="M58 78h34v24a17 17 0 0 1-34 0z" fill="#ff6b4a"/><path d="M75 82v18" stroke="#d94a2b" stroke-width="4" stroke-linecap="round"/></g></svg>
-      <h1>Dilucu</h1>
+      <h1>Şıp Diye</h1>
     </div>
-    <p class="lead">Fotoğrafa bak, dilinin ucundakini söyle. Mikrofon duyar, saatin biterse kaybedersin.</p>
+    <p class="lead">Fotoğrafa bak, dilinin ucundakini söyle. Mikrofon duyar, süren bitmeden bilebildiğin kadar bil.</p>
     <div class="hg">
       <div class="pan">
         <h3><label for="iName">Adın</label></h3><input type="text" id="iName" maxlength="14" autocomplete="off" placeholder="Arkadaşların seni nasıl görsün?">
@@ -1804,7 +1805,7 @@ function startComp() {
   G.ents = []; for (let i = 0; i < n; i++) { const mem = seats.slice(i * z, i * z + z).map(s => ({ ...s })); G.ents.push({ mem, n: mem.map(m => m.n).join(" & ") }); }
   Core.setVocab((G.cfg.src === "foto" ? G.pb : BANK.concat(G.own)).flatMap(q => q.a)); G.deck = []; G.nq = null;
   G.live = []; G.cup = G.league = G.fin = null; G.champ = G.second = null;
-  G.fmt = G.cfg.fmt === "duel" || (local && G.ents.flatMap(e => e.mem).filter(m => isLoc(m.id)).length > 1) ? "duel" : "kap";
+  G.fmt = G.cfg.fmt === "sure" ? "sure" : G.cfg.fmt === "duel" || (local && G.ents.flatMap(e => e.mem).filter(m => isLoc(m.id)).length > 1) ? "duel" : "kap";
   if (G.cfg.mode === "cup") G.cup = [Core.cupFirst(n)]; else if (G.cfg.mode === "league") G.league = Core.roundRobin(n); else G.fin = { a: 0, b: 1, s: null, w: null, done: false };
   if (G.cup || G.league) board(); else playNext();
 }
@@ -1844,7 +1845,16 @@ function newMatch(ref) {
   return { id: uid++, ref, a: ref.a, b: ref.b, ko: isKO(ref), fmt: G.fmt, ph: "intro", t: 3600, qn: 0, tot: G.cfg.tot, score: [0, 0], clk: [G.cfg.clk * 1000, G.cfg.clk * 1000], turn: Math.random() < .5 ? 0 : 1, q: null, hint: false, el: 0, pass: [false, false], rev: null, gold: 0, win: null, plan: [], note: "" };
 }
 const ent = (m, s) => G.ents[s ? m.b : m.a];
+/* Süre kapışması: herkesin kendi süresi var. Bilen devam eder, pas diyen sözü ve fotoğrafı rakibe bırakır. İki süre de bitince çok bilen kazanır. */
 function nextQ(m) {
+  if (m.fmt === "sure") {
+    if (!m.clk[0] && !m.clk[1]) {
+      const d = m.score[0] - m.score[1]; if (d) return endM(m, d > 0 ? 0 : 1); if (!m.ko) return endM(m, -1);
+      if (m.gold >= 3) { const w = Math.random() < .5 ? 0 : 1; m.score[w]++; return endM(m, w, "Üç uzatma da berabere bitti, kazananı kura belirledi."); }
+      m.gold++; m.clk = [15000, 15000]; m.turn = Math.random() < .5 ? 0 : 1;
+    }
+    if (!m.clk[m.turn]) m.turn = 1 - m.turn;
+  }
   if (m.fmt === "kap") {
     const left = m.tot - m.qn, d = m.score[0] - m.score[1];
     if (d && (m.gold || left <= 0 || Math.abs(d) > left)) return endM(m, d > 0 ? 0 : 1);
@@ -1871,10 +1881,14 @@ function planBots(m) {
 }
 function wrongWord(q) { const B = q.img ? G.pb : BANK, c = B.filter(x => x.c === q.c && !x.a.some(y => q.a.includes(y))), l = c.length ? c : B.filter(x => !q.a.includes(x.a[0])); return l[Math.floor(Math.random() * l.length)].a[0]; }
 function reveal(m, s, who, pass) {
-  m.rev = { ans: m.q.a[0], img: m.q.img || "", f: m.q.f || "", s, who: who || "", pass: !!pass }; m.ph = "rev"; m.plan = []; m.t = m.fmt === "kap" ? 2400 : s === null ? 1500 : 1100;
+  m.rev = { ans: m.q.a[0], img: m.q.img || "", f: m.q.f || "", s, who: who || "", pass: !!pass }; m.ph = "rev"; m.plan = []; m.t = m.fmt === "kap" ? 2400 : s === null ? 1500 : m.fmt === "sure" ? 850 : 1100;
   if (s !== null) m.score[s]++; push();
 }
 function doPass(m, s, who) {
+  if (m.fmt === "sure") {
+    if (m.pass[1 - s] || !m.clk[1 - s]) return reveal(m, null, who, true);
+    m.pass[s] = true; m.turn = 1 - s; m.el = 0; m.hint = false; planBots(m); return push();   // aynı fotoğraf rakibe geçer
+  }
   if (m.fmt === "duel") { m.clk[s] = Math.max(0, m.clk[s] - 3000); m.clk[s] ? reveal(m, null, who, true) : endM(m, 1 - s); }
   else if (!m.pass[s]) { m.pass[s] = true; if (m.pass[0] && m.pass[1]) reveal(m, null); else push(); }
 }
@@ -1896,6 +1910,7 @@ function tick() {
     else if (m.ph === "q") {
       m.el += dt;
       if (m.fmt === "duel") { m.clk[m.turn] -= dt; if (m.clk[m.turn] <= 0) { m.clk[m.turn] = 0; endM(m, 1 - m.turn); continue; } }
+      if (m.fmt === "sure") { m.clk[m.turn] -= dt; if (m.clk[m.turn] <= 0) { m.clk[m.turn] = 0; m.plan = []; reveal(m, null, ent(m, m.turn).n, false); m.rev.sure = 1; push(); continue; } }
       while (m.ph === "q" && m.plan.length && m.plan[0].at <= m.el) {
         const p = m.plan.shift();
         if (p.k === "pass") { evt("heard", { m: m.id, s: p.s, n: p.n, t: "Pas", ok: 0 }); doPass(m, p.s, p.n); }
@@ -1905,7 +1920,7 @@ function tick() {
       if (!m.hint && !m.q.img && m.el > (m.fmt === "kap" ? G.cfg.qsec * 500 : 6000)) { m.hint = true; push(); }
       if (m.fmt === "kap" && m.t <= 0) reveal(m, null);
     }
-    else if (m.ph === "rev") { if (m.t <= 0) { if (m.fmt === "duel" && m.rev.s !== null) m.turn = 1 - m.turn; nextQ(m); } }
+    else if (m.ph === "rev") { if (m.t <= 0) { if (m.fmt === "duel" && m.rev.s !== null) m.turn = 1 - m.turn; if (m.fmt === "sure" && m.rev.s === null && m.clk[1 - m.turn]) m.turn = 1 - m.turn; nextQ(m); } }
     else if (m.t <= 0) { G.live = G.live.filter(x => x !== m); if (!G.live.length) advance(); else push(); }
   }
 }
@@ -1920,7 +1935,7 @@ setInterval(() => {
 }, 3000);
 
 function sideFor(m, peer) {
-  if (local) { if (m.fmt === "duel") return ent(m, m.turn).mem.some(x => isLoc(x.id)) ? m.turn : -1; return [0, 1].findIndex(s => ent(m, s).mem.some(x => isLoc(x.id))); }
+  if (local) { if (m.fmt !== "kap") return ent(m, m.turn).mem.some(x => isLoc(x.id)) ? m.turn : -1; return [0, 1].findIndex(s => ent(m, s).mem.some(x => isLoc(x.id))); }
   return [0, 1].findIndex(s => ent(m, s).mem.some(x => x.id === peer));
 }
 function onAct(peer, a) {
@@ -1930,9 +1945,9 @@ function onAct(peer, a) {
   if (a.t === "_leave") { G.off[peer] = Date.now(); syncSeats(); return push(); }
   if (a.t !== "say" && a.t !== "pass" && a.t !== "img") return;
   const m = G.live.find(x => x.id === a.m); if (!m || m.ph !== "q" || m.qn !== a.q) return;
-  const s = sideFor(m, peer); if (s < 0 || (m.fmt === "duel" && s !== m.turn)) return;
+  const s = sideFor(m, peer); if (s < 0 || (m.fmt !== "kap" && s !== m.turn)) return;
   if (a.t === "img") {                                                       // fotoğraf açılmadı: ceza yok, soru değişir
-    if (!m.q.img) return; m.bad = (m.bad || 0) + 1; if (m.fmt === "duel") m.clk[m.turn] = Math.min(G.cfg.clk * 1000, m.clk[m.turn] + m.el);
+    if (!m.q.img) return; m.bad = (m.bad || 0) + 1; if (m.fmt !== "kap") m.clk[m.turn] = Math.min(G.cfg.clk * 1000, m.clk[m.turn] + m.el);
     m.q = m.bad > 4 ? Core.shuffle(BANK.filter(q => G.cfg.cats.includes(q.c)))[0] : draw();   // sınır aşıldıysa bu tur yazılı ipucu
     m.qn++; m.el = 0; m.hint = false; if (m.fmt === "kap") { m.tot++; m.t = G.cfg.qsec * 1000; } m.pass = [false, false]; planBots(m); return push();
   }
@@ -1975,7 +1990,7 @@ function curMatch() {
   if (!V || V.ph !== "play") return null;
   return V.live.find(m => playing(m) && m.ph !== "end") || V.live.find(m => m.id === spec) || V.live.find(playing) || V.live[0] || null;
 }
-const mySide = m => { const k = myEnts(); if (local && m.fmt === "duel") return k.includes(m.turn ? m.b : m.a) ? m.turn : -1; return k.includes(m.a) ? 0 : k.includes(m.b) ? 1 : -1; };
+const mySide = m => { const k = myEnts(); if (local && m.fmt !== "kap") return k.includes(m.turn ? m.b : m.a) ? m.turn : -1; return k.includes(m.a) ? 0 : k.includes(m.b) ? 1 : -1; };
 
 function render() {
   inRoomUI();
@@ -2000,10 +2015,10 @@ function rRoom() {
   setH($("seats"), s);
   $("seatTip").textContent = (z > 1 ? "Aynı kutudakiler takım arkadaşı. " : "") + (h ? "Yer değiştirmek için iki isme sırayla dokun." : "Eşleşmeleri ev sahibi ayarlıyor.");
   show($("seatCtl"), h); show($("locAdd"), local); show($("bStart"), h); $("bStart").disabled = !!V.busy; $("bStart").textContent = V.busy ? "Fotoğraflar hazırlanıyor…" : "Başlat"; $("waitTx").textContent = h ? (local ? "" : "Ev sahibi sensin: oyun bitene kadar bu sayfa açık kalsın.") : "Ev sahibinin başlatması bekleniyor…";
-  const multi = c.mode === "cup" || c.mode === "league", forced = local && V.seats.slice(0, slots).filter(p => isLoc(p.id)).length > 1, fmt = forced ? "duel" : c.fmt;
+  const multi = c.mode === "cup" || c.mode === "league", forced = local && V.seats.slice(0, slots).filter(p => isLoc(p.id)).length > 1, fmt = forced && c.fmt === "kap" ? "duel" : c.fmt;
   let o = `<h3>Oyun modu</h3><div class="modes">${Object.entries(MODES).map(([k, [t, d]]) => `<button class="mode ${c.mode === k ? "on" : ""}" data-k="mode" data-v="${k}" aria-pressed="${c.mode === k}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`;
   if (multi) o += `<h3>Kim yarışıyor?</h3>${seg("team", c.team, [[1, "Tek tek"], [2, "İkili takımlar"]])}` + (local ? "" : `<h3>Maç düzeni</h3>${seg("par", c.par, [[0, "Sırayla, herkes izler"], [1, "Aynı anda"]])}`);
-  o += `<h3>Maç tipi</h3>` + (forced ? `<p class="sm">Saatli düello. <span class="mut">Tek mikrofonda kimin konuştuğu ayırt edilemediği için sırayla oynanır.</span></p>` : seg("fmt", c.fmt, [["kap", "İlk bilen alır"], ["duel", "Saatli düello"]]) + `<p class="mut sm" style="margin-top:6px">${fmt === "kap" ? "Soru iki tarafa aynı anda gelir, ilk doğru söyleyen puanı alır." : "Sırası gelenin saati işler. Bilince sıra geçer, saati biten kaybeder."}</p>`);
+  o += `<h3>Maç tipi</h3>` + (seg("fmt", fmt, [["sure", "Süre kapışması"], ["duel", "Saatli düello"]].concat(forced ? [] : [["kap", "İlk bilen alır"]])) + `<p class="mut sm" style="margin-top:6px">${fmt === "kap" ? "Soru iki tarafa aynı anda gelir, ilk doğru söyleyen puanı alır." : fmt === "sure" ? "Herkesin kendi süresi var. Süren bitene kadar bilebildiğin kadar bil. Pas dersen söz ve fotoğraf rakibe geçer, bu kez onun süresi işler. Çok bilen kazanır." : "Sırası gelenin saati işler. Bilince sıra geçer, saati biten kaybeder."}</p>`);
   o += fmt === "kap" ? `<h3>Soru sayısı</h3>${seg("tot", c.tot, [[5, 5], [9, 9], [13, 13], [17, 17]])}<h3>Soru süresi</h3>${seg("qsec", c.qsec, [[10, "10 sn"], [15, "15 sn"], [20, "20 sn"], [30, "30 sn"]])}` : `<h3>Kişisel saat</h3>${seg("clk", c.clk, [[30, "30 sn"], [45, "45 sn"], [60, "60 sn"], [90, "90 sn"]])}`;
   o = `<h3>Soru türü</h3>${seg("src", c.src, [["foto", "Fotoğraf"], ["yazi", "Yazılı ipucu"]])}<p class="mut sm" style="margin-top:6px">${c.src === "foto" ? "Ekrana gerçek bir fotoğraf gelir, ne olduğunu söylersin." : "Ekrana yazılı bir ipucu gelir."}</p>` + o;
   const foto = c.src === "foto", CL = foto ? PCATS : CATS, CO = foto ? c.pcats : c.cats;
@@ -2034,8 +2049,8 @@ function rBoard() {
 }
 let pk = "", pmId = null, preU = "", preI = null;
 function rMatch() {
-  const m = curMatch(); if (!m) return; const side = mySide(m), pl = playing(m), duel = m.fmt === "duel", N = [en(m.a), en(m.b)], hot = local && duel && myEnts().filter(i => i === m.a || i === m.b).length > 1;
-  const key = m.id + "/" + m.qn + "/" + m.ph;
+  const m = curMatch(); if (!m) return; const side = mySide(m), pl = playing(m), duel = m.fmt !== "kap", sure = m.fmt === "sure", N = [en(m.a), en(m.b)], hot = local && duel && myEnts().filter(i => i === m.a || i === m.b).length > 1;
+  const key = m.id + "/" + m.qn + "/" + m.ph + (sure ? "/" + m.turn : "");
   if (key !== pk) {
     if (pmId !== m.id || m.ph === "q") $("mHeard").innerHTML = "";
     if (m.ph === "q") { Mic.cut(); lastSent = ""; Snd.q(); }
@@ -2044,17 +2059,17 @@ function rMatch() {
     pk = key; pmId = m.id;
   }
   const pop = m.ph === "rev" ? m.rev.s : null;
-  const sd = s => { const on = duel && m.ph === "q" && m.turn === s; return `<div class="sd ${s ? "r" : ""} ${on ? "act" : ""} ${duel && m.ph === "q" && !on ? "dim" : ""} ${pop === s ? "pop" : ""}" style="--c:var(--${s ? "b" : "a"})"><div class="nm">${N[s]}</div><div class="sc" ${duel ? `data-clk="${s}"` : ""}>${duel ? Math.ceil(m.clk[s] / 1000) : m.score[s]}</div></div>`; };
-  setH($("mSb"), sd(0) + `<div class="mid">${m.ph === "intro" ? "<b>–</b>" : m.gold ? "<b>Altın</b>soru" : duel ? `<b>${m.qn}.</b>soru` : `<b>${Math.min(m.qn, m.tot)}/${m.tot}</b>soru`}</div>` + sd(1));
+  const sd = s => { const on = duel && m.ph === "q" && m.turn === s; return `<div class="sd ${s ? "r" : ""} ${on ? "act" : ""} ${duel && m.ph === "q" && !on ? "dim" : ""} ${pop === s ? "pop" : ""}" style="--c:var(--${s ? "b" : "a"})"><div class="nm">${N[s]}</div><div class="sc" ${duel && !sure ? `data-clk="${s}"` : ""}>${duel && !sure ? Math.ceil(m.clk[s] / 1000) : m.score[s]}</div>${sure ? `<div class="ck"><b data-clk="${s}">${Math.ceil(m.clk[s] / 1000)}</b> sn</div>` : ""}</div>`; };
+  setH($("mSb"), sd(0) + `<div class="mid">${m.ph === "intro" ? "<b>–</b>" : m.gold ? (sure ? "<b>Uzatma</b>" : "<b>Altın</b>soru") : duel ? `<b>${m.qn}.</b>soru` : `<b>${Math.min(m.qn, m.tot)}/${m.tot}</b>soru`}</div>` + sd(1));
   $("mTb").parentNode.style.visibility = m.ph === "q" ? "visible" : "hidden";
   let h = ""; if (V.pre && V.pre !== preU) { preU = V.pre; const u = Pics.okUrl(V.pre); if (u) { preI = new Image(); preI.src = u; } }
   const ph = u => { u = Pics.okUrl(u); return u ? `<div class="ph"><img class="bg" src="${esc(u)}" alt="" aria-hidden="true"><img class="fg" src="${esc(u)}" alt="Bu fotoğrafta ne ya da kim var?" draggable="false"></div>` : ""; };
-  if (m.ph === "intro") h = `<div class="vs"><span style="color:var(--t-orange)">${N[0]}</span><span class="n3" id="mCd">3</span><span style="color:var(--t-cyan)">${N[1]}</span><small>${isFinal() ? "Büyük final" : duel ? "Saatli düello" : "İlk bilen alır"}</small></div>`;
+  if (m.ph === "intro") h = `<div class="vs"><span style="color:var(--t-orange)">${N[0]}</span><span class="n3" id="mCd">3</span><span style="color:var(--t-cyan)">${N[1]}</span><small>${isFinal() ? "Büyük final" : sure ? "Süre kapışması" : duel ? "Saatli düello" : "İlk bilen alır"}</small></div>`;
   else if (m.ph === "q" && m.img) h = `<div class="pf in ${duel ? (m.turn ? "tb1" : "ta1") : ""}">${ph(m.img)}${duel ? `<span class="tag">${hot || !pl || side !== m.turn ? `Söz ${N[m.turn]} tarafında` : "Sıra sende"}</span>` : ""}</div>`;
-  else if (m.ph === "rev" && m.rev.img) h = `<div class="pf ${m.rev.s === null ? "no" : "ok"}">${ph(m.rev.img)}<div class="rv"><span>${m.rev.s === null ? (m.rev.pass ? `${esc(m.rev.who)} pas geçti (−3 sn)` : "Kimse bilemedi") : `${esc(m.rev.who)} bildi`}</span><b>${esc(m.rev.ans)}</b></div>${m.rev.f ? `<a class="cr" target="_blank" rel="noopener noreferrer" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(m.rev.f)}">Fotoğraf: Wikimedia</a>` : ""}</div>`;
+  else if (m.ph === "rev" && m.rev.img) h = `<div class="pf ${m.rev.s === null ? "no" : "ok"}">${ph(m.rev.img)}<div class="rv"><span>${m.rev.s === null ? (m.rev.pass ? `${esc(m.rev.who)} pas geçti${sure ? "" : " (−3 sn)"}` : m.rev.sure ? `${esc(m.rev.who)} için süre bitti` : "Kimse bilemedi") : `${esc(m.rev.who)} bildi`}</span><b>${esc(m.rev.ans)}</b></div>${m.rev.f ? `<a class="cr" target="_blank" rel="noopener noreferrer" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(m.rev.f)}">Fotoğraf: Wikimedia</a>` : ""}</div>`;
   else if (m.ph === "q") { const turn = !duel ? "" : (hot || !pl || side !== m.turn ? `Söz ${N[m.turn]} tarafında` : "Sıra sende") + " · "; h = `<div class="bub"><div class="cat">${turn}${esc(m.cat)}</div><div class="clue">${esc(m.clue)}</div><div class="mask">${[...m.mask].map(c => c === " " ? '<i class="sp"></i>' : `<i>${c === "_" ? "" : esc(c)}</i>`).join("")}</div></div>`; }
-  else if (m.ph === "rev") h = `<div class="bub ${m.rev.s === null ? "n" : "g"}"><div class="cat">${m.rev.s === null ? (m.rev.pass ? `${esc(m.rev.who)} pas geçti (−3 sn)` : "Kimse bilemedi") : `${esc(m.rev.who)} bildi`}</div><div class="ans">${esc(m.rev.ans)}</div></div>`;
-  else h = `<div class="vs"><span style="color:var(--${m.win === 1 ? "b" : "a"})">${m.win === -1 ? "Berabere" : N[m.win] + " kazandı"}</span><small>${duel ? (m.win === -1 ? "" : `Kalan süre ${m.rs[m.win]} sn`) : m.rs.join(" – ")}${m.gold ? " · altın soruyla" : ""}</small><small>${esc(m.note)}</small></div>`;
+  else if (m.ph === "rev") h = `<div class="bub ${m.rev.s === null ? "n" : "g"}"><div class="cat">${m.rev.s === null ? (m.rev.pass ? `${esc(m.rev.who)} pas geçti${sure ? "" : " (−3 sn)"}` : m.rev.sure ? `${esc(m.rev.who)} için süre bitti` : "Kimse bilemedi") : `${esc(m.rev.who)} bildi`}</div><div class="ans">${esc(m.rev.ans)}</div></div>`;
+  else h = `<div class="vs"><span style="color:var(--${m.win === 1 ? "b" : "a"})">${m.win === -1 ? "Berabere" : N[m.win] + " kazandı"}</span><small>${duel && !sure ? (m.win === -1 ? "" : `Kalan süre ${m.rs[m.win]} sn`) : m.rs.join(" – ")}${m.gold ? (sure ? " · uzatmada" : " · altın soruyla") : ""}</small><small>${esc(m.note)}</small></div>`;
   // Aynı sorunun ipucu açılırken balonu yeniden zıplatma
   const mk = $("mMain").querySelector(".mask"); if (m.ph === "q" && $("mMain")._q === key && mk) { const t = document.createElement("div"); t.innerHTML = h; const nk = t.querySelector(".mask").innerHTML; if (mk.innerHTML !== nk) mk.innerHTML = nk; $("mMain")._h = h; } else setH($("mMain"), h);
   const fg = m.ph === "q" && $("mMain").querySelector(".fg"); if (fg && !fg.onerror) fg.onerror = () => { const x = canSay(); if (x && x.id === m.id && x.qn === m.qn) act({ t: "img", m: m.id, q: m.qn }); };
@@ -2066,7 +2081,7 @@ function rMatch() {
 }
 function rDone() {
   const win = myEnts().includes(V.champ), t = V.league ? "Lig şampiyonu" : V.cup ? "Turnuva şampiyonu" : "Kazanan";
-  if (pk !== "done") { pk = "done"; pmId = null; Snd.win(); confetti(); if (SDK && myEnts().length) { try { SDK.finish("dilucu", "Dilucu", win ? 100 : 30, win); } catch (e) {} } }
+  if (pk !== "done") { pk = "done"; pmId = null; Snd.win(); confetti(); if (SDK && myEnts().length) { try { SDK.finish("dilucu", "Şıp Diye", win ? 100 : 30, win); } catch (e) {} } }
   $("dT").textContent = t; $("dN").textContent = V.ents[V.champ].n;
   $("dS").textContent = `${V.ents[V.second].n} karşısında ` + (V.last.wo ? "hükmen galip." : V.fmt === "duel" ? `saatinde ${Math.max(...V.last.s)} saniye kala kazandı.` : `${Math.max(...V.last.s)} – ${Math.min(...V.last.s)} kazandı.`);
   show($("bAgain"), isHost()); show($("bRoom"), isHost()); $("dW").textContent = isHost() ? "" : "Yeni oyunu ev sahibi başlatır.";
@@ -2079,7 +2094,7 @@ function heard(d) {
 
 /* ---------- söz gönderme ---------- */
 let lastSent = "", micMuted = false, micOK = store("dl_micok") === "1", micTest = null;
-const canSay = () => { const m = curMatch(); if (!m || m.ph !== "q") return null; const s = mySide(m); return s >= 0 && (m.fmt !== "duel" || s === m.turn) ? m : null; };
+const canSay = () => { const m = curMatch(); if (!m || m.ph !== "q") return null; const s = mySide(m); return s >= 0 && (m.fmt === "kap" || s === m.turn) ? m : null; };
 Mic.onText = (alts, fin, last) => {
   if (micTest) return micTest(alts, last);
   const m = canSay(); if (m) { const k = JSON.stringify([alts, fin]); if (k !== lastSent) { lastSent = k; act({ t: "say", m: m.id, q: m.qn, alts, fin, show: last }); } }
@@ -2109,7 +2124,7 @@ let phs = 0, lastTick = ""; const RC = $("rib").getContext("2d");
   Mic.pulse *= .95; if (curScr !== "match") return; const m = curMatch(); if (!m) return;
   if (m.ph === "intro") { const n = Math.min(3, Math.max(1, Math.ceil((m.t - dt) / 1200))), el = $("mCd"); if (el && el.textContent !== String(n)) el.textContent = n; if (lastTick !== m.id + "i" + n) { lastTick = m.id + "i" + n; Snd.cd(); } }
   if (m.ph === "q") {
-    const duel = m.fmt === "duel", left = Math.max(0, duel ? m.clk[m.turn] - dt : m.t - dt), tot = (duel ? V.cfg.clk : V.cfg.qsec) * 1000;
+    const duel = m.fmt !== "kap", left = Math.max(0, duel ? m.clk[m.turn] - dt : m.t - dt), tot = (duel ? V.cfg.clk : V.cfg.qsec) * 1000;
     $("mTb").style.transform = `scaleX(${Math.min(1, left / tot)})`; $("mTb").style.background = duel ? `var(--${m.turn ? "b" : "a"})` : "var(--cor)";
     if (duel) { const el = document.querySelector(`[data-clk="${m.turn}"]`), t = left < 10000 ? (left / 1000).toFixed(1).replace(".", ",") : String(Math.ceil(left / 1000)); if (el && el.textContent !== t) el.textContent = t; }
     const sec = Math.ceil(left / 1000), k = m.id + "s" + m.qn + "-" + sec; if (sec <= 3 && sec > 0 && lastTick !== k) { lastTick = k; Snd.tick(); }
@@ -2135,7 +2150,7 @@ function modal(html, onclose) {
   closeM = () => { o.remove(); closeM = null; onclose && onclose(); }; o.onclick = e => { if (e.target === o || e.target.closest("[data-x]")) closeM && closeM(); }; $("ovs").append(o); return o;
 }
 function rules() {
-  modal(`<h2>Nasıl oynanır?</h2><ul><li>Ekrana bir fotoğraf gelir. Ne ya da kim olduğunu <b>yüksek sesle söyle</b>; cümle içinde geçmesi de yeter. Küçük telaffuz farkları kabul edilir.</li><li><b>İlk bilen alır:</b> soru iki tarafa aynı anda gelir. Yazılı ipuçlarında sürenin yarısında ilk harf açılır.</li><li><b>Saatli düello:</b> sıran gelince saatin işler. Bilince sıra rakibe geçer, saati biten kaybeder.</li><li>Bilmiyorsan <b>“pas”</b> de ya da düğmeye bas. Düelloda 3 saniyeye mal olur; diğer tipte iki taraf da pas derse soru geçer.</li><li><b>Turnuva:</b> 4 ya da 8 taraf, yenilen elenir. Boş yerleri bot doldurur.</li><li><b>Lig:</b> herkes herkesle oynar. İlk 2 tek maçlık finale çıkar.</li><li>Eleme ve final berabere biterse altın soru sorulur.</li></ul>
+  modal(`<h2>Nasıl oynanır?</h2><ul><li>Ekrana bir fotoğraf gelir. Ne ya da kim olduğunu <b>yüksek sesle söyle</b>; cümle içinde geçmesi de yeter. Küçük telaffuz farkları kabul edilir.</li><li><b>İlk bilen alır:</b> soru iki tarafa aynı anda gelir. Yazılı ipuçlarında sürenin yarısında ilk harf açılır.</li><li><b>Süre kapışması:</b> herkesin kendi süresi var. Bildikçe söz sende kalır, süren bitene kadar bilebildiğin kadar bil. Pas dersen söz ve aynı fotoğraf rakibe geçer, onun süresi işlemeye başlar. Süreler bitince çok bilen kazanır.</li><li><b>Saatli düello:</b> sıran gelince saatin işler. Bilince sıra rakibe geçer, saati biten kaybeder.</li><li>Bilmiyorsan <b>“pas”</b> de ya da düğmeye bas. Düelloda 3 saniyeye mal olur; diğer tipte iki taraf da pas derse soru geçer.</li><li><b>Turnuva:</b> 4 ya da 8 taraf, yenilen elenir. Boş yerleri bot doldurur.</li><li><b>Lig:</b> herkes herkesle oynar. İlk 2 tek maçlık finale çıkar.</li><li>Eleme ve final berabere biterse altın soru sorulur.</li></ul>
   <h3>Mikrofon için</h3><ul><li>Kulaklık tak: hoparlörden gelen arkadaşının sesi senin cevabın sanılabilir.</li><li>Telefonda Discord sesli sohbeti mikrofonu tutuyorsa tarayıcı seni duyamayabilir. Discord'u bir cihazda, oyunu diğerinde aç ya da yazarak cevapla.</li><li>Oyun ses kaydı tutmaz. Tanımayı tarayıcın yapar; bunun için sesi kendi sunucusuna gönderebilir.</li></ul>
   <h3>Klavye</h3><p class="sm">Boşluk: mikrofon · Enter: yaz · P: pas · M: oyun sesleri · H: bu pencere</p>`);
 }
