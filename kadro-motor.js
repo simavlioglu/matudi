@@ -68,7 +68,7 @@
     }
 
     /* ---------- hız sınırı ve koşu ---------- */
-    hizi(p) { const e = (this.en[p.t] + p.kon) / 200, ko = this.o.taktik(p.t) === 'kontra' && this.t - this.degis < 3.2 && this.sonT === p.t ? 1.1 : 1; return (7.3 + (p.r - 60) * .035) * (.86 + .14 * e) * this.ta(p.t).hiz * this.hv.hiz * ko * (this.sahip === p ? .95 : 1); }
+    hizi(p) { const e = (this.en[p.t] + p.kon) / 200, ko = this.o.taktik(p.t) === 'kontra' && this.t - this.degis < 3.2 && this.sonT === p.t ? 1.1 : 1; return (7.3 + (p.r - 60) * .035) * (.86 + .14 * e) * this.ta(p.t).hiz * this.hv.hiz * (p.sakat ? .74 : 1) * ko * (this.sahip === p ? .95 : 1); }
     git(p, x, z, k) { p.hx = x; p.hz = z; p.hk = k == null ? 1 : k; }
     kosu() {
       const T = this.t, L = this.P;
@@ -172,7 +172,7 @@
     pasSec(s) { const q = this.pasBak(s, true), R = this.R; if (q && q.w > .35) return this.pasVer(s, q); const p = this.sec(s.t, R() < .5 ? [5, 6, 4] : [6, 5, 4]); this.pasVer(s, { p, X: p.x + this.d(s.t) * 2, Z: p.z, u: hyp(p.x - s.x, p.z - s.z), v: 19, ha: true }); }
     birak(s, kc) { this.sahip = null; this.sonT = s.t; this.sonP = s; s.kc = this.t + (kc || .4); s.elde = 0; this.karsi = 0; }
     pasVer(s, q) {
-      const b = this.b, e = (1.3 - (s.r - 60) / 45) * (s.s ? 1 : .8) * (q.p && this.bagli[s.t].has(Math.min(s.s, q.p.s) + '-' + Math.max(s.s, q.p.s)) ? .6 : 1), a = Math.atan2(q.Z - b.z, q.X - b.x) + this.n() * (.05 + .055 * e), u = hyp(q.X - b.x, q.Z - b.z); this.birak(s); this.pasOnce = s; this.pasH = q.p; this.pasT = this.t; s.fx = Math.cos(a); s.fz = Math.sin(a); this.olay('pas', { i: s.i, k: q.p.i });
+      const b = this.b, e = (1.3 - (s.r - 60) / 45) * (s.s ? 1 : .8) * (q.p && this.bagli[s.t].has(Math.min(s.s, q.p.s) + '-' + Math.max(s.s, q.p.s)) ? .6 : 1), a = Math.atan2(q.Z - b.z, q.X - b.x) + this.n() * (.05 + .055 * e), u = hyp(q.X - b.x, q.Z - b.z); this.birak(s); this.pasOnce = s; this.pasH = q.p; this.pasT = this.t; { const d = this.d(s.t), R2 = this.P.filter(p => p.t !== s.t && !p.out).map(p => p.x * d).sort((x, y) => y - x), cizgi = Math.max(R2[1] != null ? R2[1] : 0, b.x * d, 0); this.ofs = q.p.s && q.p.x * d > 8 && q.p.x * d > cizgi - 2.6 ? { k: q.p, t: s.t, z: this.t } : null; } s.fx = Math.cos(a); s.fz = Math.sin(a); this.olay('pas', { i: s.i, k: q.p.i });
       const orta = Math.abs(s.z) > 9 && s.x * this.d(s.t) > 13 && Math.abs(q.Z) < 8 && q.X * this.d(s.t) > 17;
       if (q.ha || orta) { const T = kis(.55 + u * .032, .75, 1.5), v = u * (1 + this.n() * .1 * e) / T; b.vx = Math.cos(a) * v; b.vz = Math.sin(a) * v; b.y = .35; b.vy = ((orta ? 1.7 : .3) - b.y + .5 * G * T * T) / T; }
       else { const v = q.v * (1 + this.n() * .1 * e) + 1.5; b.vx = Math.cos(a) * v; b.vz = Math.sin(a) * v; b.vy = u > 9 ? .9 : .3; } this._yt = -1;
@@ -232,6 +232,7 @@
     faul(p, s, kay, ark) {
       const T = this.t, R = this.R, d = this.d(s.t), ic = s.x * d > BX - CX && Math.abs(s.z) < CZ, u = hyp(d * BX - s.x, s.z); this.ist[p.t][2]++; this.birak(s); s.dur = T + 1.3; this.olay('faul', { i: p.i, k: s.i, pen: ic ? 1 : 0 }); let kart = 0; const z = R(); if (z < (.008 + (kay && ark ? .035 : 0)) * this.hk.kart) kart = 2; else if (z < (.13 + (kay ? .12 : 0) + (ark ? .07 : 0) + (ic ? .1 : 0)) * this.hk.kart) kart = 1;
       if (kart) { if (kart === 1) p.sari++; const at = kart === 2 || p.sari > 1; this.olay(at ? 'kirmizi' : 'sari', { i: p.i, iki: kart === 1 && at ? 1 : 0 }); if (at) { p.out = true; p.cik = [p.x * .3, 24]; } }
+      if (!s.sakat && this.R() < (kay ? .14 : .025)) { s.sakat = 1; this.olay('sakat', { i: s.i }); }
       const bk = kart ? .9 : 0; this.pasH = null; this.kur = null; const X = ic ? d * (BX - 8.5) : kis(s.x, -28, 28), Z = ic ? 0 : s.z, vr = ic || (u < 21 && Math.abs(s.z) < 13), kim = vr ? this.enIyi(s.t) : this.yakin(X, Z, s.t, s)[0] || s;
       this.olu = { tip: ic ? 'pen' : vr ? 'fk' : 'serbest', x: X, z: Z, y: s.t, kim, at: T + (vr ? 1.5 : 1) + bk, bas: T + .5 };
     }
@@ -265,7 +266,9 @@
     }
     gol(t) {
       const s = this.sonP && this.sonP.t === t ? this.sonP : null, rk = this.o.tk[1 - t]; this.kur = null; const kend = !s && this.kendi && this.kendi.t !== t && this.sonP === this.kendi, kk = kend ? 2 : s ? 0 : 1, i = kend ? this.kendi.i : s ? s.i : (this.P.find(p => p.t === t && p.s > 3 && !p.out) || this.P[t * 7 + 5]).i, a = !kk && this.pasOnce && this.pasOnce !== s && this.pasOnce.t === t ? this.pasOnce.i : -1; this.ist[t][1] = Math.max(this.ist[t][1], this.g[t] + 1);
-      if (rk.var) { rk.var = 0; this.olay('gol', { y: t, i, a, iptal: 1, g: this.g.slice(), dk: this.dk(), kk }); } else { this.g[t]++; this.olay('gol', { y: t, i, a, g: this.g.slice(), dk: this.dk(), kk }); }
+      /* VAR: savunma çizgisine yakın koşudan gelen golde çizgi çekilir (ofsaytsa iptal); temiz gollerin azı da monitöre gider */
+      const ofs = !kk && this.ofs && this.ofs.t === t && this.ofs.k === s && this.t - this.ofs.z < 4.5, inc = ofs && this.R() < .5 ? 'ofsayt' : rk.var ? 'kart' : this.R() < .12 ? 'temiz' : '', iptal = inc === 'ofsayt' || inc === 'kart' ? 1 : 0;
+      if (inc === 'kart') rk.var = 0; if (!iptal) this.g[t]++; this.ofs = null; this.olay('gol', { y: t, i, a, iptal, inc, g: this.g.slice(), dk: this.dk(), kk });
       this.pasOnce = null; this.kendi = null; this.golT = this.t; this.dur = 'gol'; this.santraT = 1 - t;
     }
     golSonrasi() { this.basla(this.santraT); }
