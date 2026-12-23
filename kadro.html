@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10282a">
-<title>Topçu Kapmaca</title>
+<title>Transfer Gecesi</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="bv-tema.css">
 <script src="bv-tema.js"></script>
@@ -217,7 +217,7 @@ button.sh{width:100%}.sh.sec2{border-color:var(--sari)}.sh.b0{border-color:var(-
   <a class="geri" href="index.html">Oyunlara dön</a>
   <div class="vitrin" id="vitrin" aria-hidden="true"></div>
   <div class="gform">
-    <h1>Topçu Kapmaca</h1>
+    <h1>Transfer Gecesi</h1>
     <p class="ac">500 milyon euron var, topçu sayısı belli. Kapamayana altyapıdan başkanın yeğeni gelir.</p>
     <input class="inp" id="iAd" maxlength="14" placeholder="Menajer adın" aria-label="Menajer adın" autocomplete="off">
     <button class="b pri dev" id="btnHost" type="button">Oda Kur</button>
@@ -763,7 +763,7 @@ const Net = (() => {
   };
 })();
 'use strict';
-/* ===================== Topçu Kapmaca ===================== */
+/* ===================== Transfer Gecesi ===================== */
 const $ = id => document.getElementById(id);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const YUVA = ['KL', 'DF', 'DF', 'DO', 'OO', 'FV', 'FV'];
@@ -1109,7 +1109,7 @@ function icCiz(s, yeni){
     clearInterval(macZ); C.textContent = ''; const k = s.tablo[0], o = s.oy.find(x => x.id === k.id); C.innerHTML = '<svg class="kupa" viewBox="0 0 100 100" aria-hidden="true"><path fill="#ffd43f" d="M28 10h44v26a22 22 0 0 1-44 0z"/><path fill="none" stroke="#ffd43f" stroke-width="7" d="M28 17H13c0 18 6 25 17 27M72 17h15c0 18-6 25-17 27"/><path fill="#dfae35" d="M45 56h10v16H45zM30 72h40v14H30z"/><path fill="#fff" opacity=".5" d="M36 16h7v22a14 14 0 0 1-7-10z"/></svg>';
     C.append(el('h2', '', k.id === benId ? 'Şampiyon sensin' : o.ad + ' şampiyon')); const kt = el('div', 'kutla'); o.kad.map(x => P(x.p)).filter(p => p[3] !== 'KL').sort((a, b) => ikonik(b) - ikonik(a) || b[6] - a[6]).slice(0, 3).forEach(p => kt.append(sevinc(p, true))); C.append(kt); const t = el('table'), h = el('tr'); ['Menajer', 'Maç', 'Kadro', 'Oy', 'Para', 'Toplam'].forEach(x => h.append(el('th', '', x))); t.append(h); s.tablo.forEach(r => { const y = el('tr', r.id === benId ? 'ben' : ''); [oyAd(r.id), r.mac, r.kb, r.oy, r.para, r.t].forEach(x => y.append(el('td', '', x))); t.append(y); }); C.append(t);
     const d = el('div', 'dug'), b = el('button', 'b tk', host() ? 'Yeniden oyna' : 'Oda kuran yeniden açabilir'); b.type = 'button'; b.disabled = !host(); b.onclick = odayaDon; d.append(b); C.append(d); const g = el('div', 'sahalar'); s.tablo.forEach((r, i) => { const x = sahaCiz(s.oy.find(q => q.id === r.id)); if (!i) x.classList.add('b0'); g.append(x); }); C.append(g); C.scrollTop = 0; konfeti(); S_.gol(); S_.tribun();
-    if (ben()) try { window.parent.postMessage({ type: 'bv_finish', game: 'kadro', title: 'Topçu Kapmaca', score: 60 + (s.tablo.find(x => x.id === benId) || { t: 0 }).t * 10, win: k.id === benId }, '*'); } catch (e) {}
+    if (ben()) try { window.parent.postMessage({ type: 'bv_finish', game: 'kadro', title: 'Transfer Gecesi', score: 60 + (s.tablo.find(x => x.id === benId) || { t: 0 }).t * 10, win: k.id === benId }, '*'); } catch (e) {}
   }
 }
 function macCiz(s){
