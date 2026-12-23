@@ -633,7 +633,7 @@ body.theme-emerald{
 }
 .sq-row{display:flex;gap:6px;margin-top:8px}
 .sq-inp{
-  flex:1;padding:9px 11px;border-radius:11px;border:1px solid var(--border);background:var(--bg);
+  flex:1;min-width:0;padding:9px 11px;border-radius:11px;border:1px solid var(--border);background:var(--bg);
   color:var(--text);font-family:inherit;font-size:13px;font-weight:800;text-transform:uppercase;
 }
 .sq-chat{
@@ -646,6 +646,14 @@ body.theme-emerald{
   color:var(--text);font-size:11px;font-weight:700;cursor:pointer;
 }
 .sq-rbtn:active{transform:scale(.94)}
+.sq-search{width:100%;box-sizing:border-box;text-transform:none;margin-bottom:6px}
+.sq-games{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.sq-game{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:11px;border:1px solid var(--border);text-align:left;font-size:12px;font-weight:700;flex:none}
+.sq-game.voted{border-color:#22c55e;background:rgba(34,197,94,.14)}
+.sq-gname{flex:1;min-width:0}
+.sq-gname em{font-style:normal;font-size:9px;margin-left:5px;padding:1px 5px;border-radius:99px;background:#3b82f6;color:#fff}
+.sq-game b{color:#fbbf24;font-size:11.5px;white-space:nowrap}
+.sq-game .sq-rbtn{min-height:32px;white-space:nowrap}
 .quest-badge-dot{
   width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;margin-left:4px;
 }
@@ -3571,12 +3579,12 @@ button, a, .tile, .sub-pill, .rec-chip, .gs-btn, .gs-back {
 
 <!-- Live PeerJS Squad Room Modal -->
 <div class="modal-bg" id="squadModal">
-  <div class="modal" style="max-width:420px">
+  <div class="modal" style="max-width:420px;max-height:90vh;overflow-y:auto">
     <div class="m-head">
       <strong>👥 Canlı Arkadaş Odası (Discord)</strong>
       <button class="m-close" id="btnCloseSquad" type="button" aria-label="Kapat">✕</button>
     </div>
-    <p style="font-size:12px;color:var(--muted);margin-top:4px">Arkadaşlarınla aynı odaya bağlan, anlık puan yarışına gir ve hep birlikte aynı oyunu aç!</p>
+    <p style="font-size:12px;color:var(--muted);margin-top:4px">Arkadaşlarınla aynı odaya bağlan, oyuna oy verin ve hep birlikte aynı oyunu açın!</p>
     <div class="sq-box">
       <div style="display:flex;gap:8px">
         <button class="w-spin" id="btnSqHost" type="button" style="flex:1;font-size:13px">🚀 Oda Kur (Kod Al)</button>
@@ -3592,34 +3600,13 @@ button, a, .tile, .sub-pill, .rec-chip, .gs-btn, .gs-back {
       <div style="font-size:11.5px;font-weight:800;color:#fbbf24;text-align:left;margin-bottom:4px">🏆 Oda Üyeleri (Canlı Skor)</div>
       <div class="lb-list" id="sqMembers" style="max-height:130px;margin-bottom:8px"></div>
       
-      <div class="sq-launch-row">
-        <select class="sq-sel" id="sqGameSel">
-          <option value="blokkir.html">🧱 Neon Blok Kırıcı (YENİ)</option>
-        <option value="yilan.html">🐍 Neon Yılan Arena (YENİ)</option>
-        <option value="karpuz.html">🍉 Karpuz Birleştir (YENİ)</option>
-        <option value="refleks.html">⚡ Refleks Arenası (YENİ)</option>
-        <option value="milyoner.html">💎 Bilgi Merdiveni (YENİ)</option>
-        <option value="casino-yeni.html">🎡 3D Şans Salonu (YENİ 3D)</option>
-        <option value="renkpatlama3d.html">🎨 3D Renk Patlaması (YENİ 3D)</option>
-        <option value="batak3d.html">♣️ 3D Batak (YENİ 3D)</option>
-        <option value="poker3d.html">♠️ 3D 5 Kart Masası (YENİ 3D)</option>
-        <option value="pisti3d.html">♥️ 3D Pişti (YENİ 3D)</option>
-        <option value="blackjack3d.html">🃏 3D 21 Masası (YENİ 3D)</option>
-        <option value="bilardo.html">🎱 3D Mobil Bilardo</option>
-          <option value="okey3d.html">🀄 3D Okey (Istakalı)</option>
-          <option value="turbofutbol3d.html">🚀 3D Turbo Futbol</option>
-          <option value="kutuacma.html">📦 3D Garaj Paket Açma</option>
-          <option value="sumo3d.html">🥊 Çarpışan Sumo 3D</option>
-          <option value="kafatopu.html">⚽ Süper Kafa Futbolu</option>
-          <option value="diskfutbol.html">⚽ Disk Futbol Arena</option>
-          <option value="penalti3d.html">⚽ 3D Penaltı Stadyumu</option>
-          <option value="uwufufu.html">🎬 Klip Turnuvası</option>
-          <option value="parolla.html">🔤 Harf Çarkı</option>
-          <option value="acikarttirma.html">🔨 Açık Arttırma</option>
-          <option value="omubumu.html">⚖️ O mu Bu mu?</option>
-          <option value="karaoke-yeni.html">🎤 Karaoke Gecesi</option>
-        </select>
-        <button class="w-spin" id="btnSqLaunch" type="button" style="width:auto;padding:0 12px;font-size:12px;background:linear-gradient(135deg,#22c55e,#16a34a)">🚀 Odayı Çek</button>
+      <div style="font-size:11.5px;font-weight:800;color:#fbbf24;text-align:left;margin-bottom:4px">🗳️ Oyun Oylaması (oy vermek isteğe bağlı)</div>
+      <input class="sq-inp sq-search" id="sqGameSearch" type="search" placeholder="Oyun ara..." aria-label="Oyun ara">
+      <div class="sq-games" id="sqGameList"></div>
+      <button class="w-spin" id="btnSqFinish" type="button" style="font-size:12.5px;margin-top:8px;background:linear-gradient(135deg,#22c55e,#16a34a)">🏁 Oylamayı Bitir, Kazananı Başlat</button>
+      <div class="sq-reacts" style="margin-top:8px">
+        <button class="sq-rbtn" id="btnSqLink" type="button">🔗 Davet linkini kopyala</button>
+        <button class="sq-rbtn" id="btnSqLeave" type="button">🚪 Odadan ayrıl</button>
       </div>
 
       <div class="sq-chat" id="sqChat"></div>
@@ -3844,6 +3831,8 @@ const GAMES = {
       icon:'<path d="M12 3a7 7 0 0 0-7 7v5l3-2 4 3 4-3 3 2v-5a7 7 0 0 0-7-7z" fill="#fff"/><circle cx="9.5" cy="10" r="1.2" fill="#dc2626"/><circle cx="14.5" cy="10" r="1.2" fill="#dc2626"/>' },
     { href:"turnuva.html", title:"En İyisi Turnuva", sub:"40+ kategori bracket", players:"1-16", c1:"#fbbf24", c2:"#ea580c", lip:"#a83c07",
       icon:'<path d="M9 3h6v4a3 3 0 0 1-6 0z" fill="#fff"/><path d="M9 5H6a1.5 1.5 0 0 0-1.5 1.5v1A6 6 0 0 0 9 13" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M15 5h3a1.5 1.5 0 0 1 1.5 1.5v1A6 6 0 0 1 15 13" fill="none" stroke="#fff" stroke-width="1.4"/><rect x="10.5" y="13" width="3" height="5" fill="#fff"/><rect x="7" y="18" width="10" height="3" rx="1" fill="#fff"/>' },
+    { featured:true, badge:"YENİ", href:"dilucu.html", title:"Dilucu", sub:"Sesle bil: 1v1, 2v2, turnuva & lig", players:"1-8", c1:"#2dd4bf", c2:"#0f766e", lip:"#134e4a",
+      icon:'<path d="M4 5h16v11H11l-5 4v-4H4z" fill="#fff"/><path d="M8 9v3M11 8v5M14 9v3M17 10v1" stroke="#0f766e" stroke-width="1.6" stroke-linecap="round"/>' },
     { href:"taklit.html", title:"Taklit Yarışması", sub:"Mikrofonla taklit yap", players:"2-10", c1:"#818cf8", c2:"#4f46e5", lip:"#312e81",
       icon:'<rect x="9" y="2" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 10a6.5 6.5 0 0 0 13 0" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="11" y="16.5" width="2" height="3.5" fill="#fff"/><rect x="7.5" y="20.5" width="9" height="1.6" rx="0.8" fill="#fff"/>' },
     { is3d:true, badge:"YENİ 3D", href:"mezat.html", title:"Çılgın Mezat", sub:"Absürt eşyaya pey sür", players:"2-10", c1:"#fb923c", c2:"#e11d48", lip:"#9f1239",
@@ -3932,7 +3921,7 @@ window.BV_DYNAMIC = (function(){
     'blokkir.html':'🧱','yilan.html':'🐍','karpuz.html':'🍉','refleks.html':'⚡','reels.html':'📱',
     'uwufufu.html':'🎬','omubumu.html':'⚖️','acikarttirma.html':'🔨','halisaha.html':'🏟️','mahkeme.html':'👨‍⚖️',
     'karaoke-yeni.html':'🎤','caps.html':'😂','redflag.html':'🚩','korsiralama.html':'🙈','imposter-yeni.html':'🕵️',
-    'vampir.html':'🧛','turnuva.html':'🏆','taklit.html':'🎭','mezat.html':'🏷️','eniyimezat.html':'💎',
+    'vampir.html':'🧛','turnuva.html':'🏆','taklit.html':'🎭','dilucu.html':'🗣️','mezat.html':'🏷️','eniyimezat.html':'💎',
     'sarkiemoji.html':'🎵','uydur.html':'✍️','milyoner.html':'💎','parolla.html':'🔤','kelime5.html':'🟩',
     'kimdedi.html':'💬','fiyat.html':'🏷️','quiz.html':'🧠','ciz.html':'🎨','frekans.html':'📡',
     'kelimeavi.html':'🔎','yasak-yeni.html':'🚫','emoji.html':'😎','hangimiz-yeni.html':'👉','secim-yeni.html':'🔀',
@@ -4502,8 +4491,9 @@ render();
       gsFrame.src = href;
       gameStage.classList.add('open');
       document.body.style.overflow = 'hidden';
-      saveRecent(href, title || href);
-      if(typeof window.__bvTrackGameOpen === 'function') window.__bvTrackGameOpen(href, title || href);
+      const base = href.split('?')[0];   // oda parametreleri geçmişe kaydedilmez
+      saveRecent(base, title || base);
+      if(typeof window.__bvTrackGameOpen === 'function') window.__bvTrackGameOpen(base, title || base);
       try{ history.pushState({bvStage:true}, ''); }catch(e){}
     }
     window.openInSite = openInSite;
@@ -5371,149 +5361,289 @@ render();
     if(qm) qm.addEventListener('click', e => { if(e.target === qm) qm.classList.remove('open'); });
     renderQuests();
 
-    // --- Live PeerJS Squad Room ---
-    let sqPeer = null, sqConns = [], sqMembersMap = {};
-    const sqStatus = document.getElementById('sqStatus');
-    const sqLiveArea = document.getElementById('sqLiveArea');
-    const sqMembersEl = document.getElementById('sqMembers');
-    const sqChatEl = document.getElementById('sqChat');
+    // --- Live PeerJS Squad Room (host-authoritative: üyeler + oylama) ---
+    const SQ_ONLINE = ['sumo3d.html','halisaha.html','turbofutbol3d.html','okey3d.html','penalti3d.html'];
+    const SQ_MAX = 16;
+    let sqPeer = null, sqConns = [], sqMembersMap = {}, sqVotes = {};
+    let sqRole = '', sqCode = '', sqMyId = '', sqHostConn = null, sqLaunchTimer = 0, sqCounts = {};
+    const $sq = id => document.getElementById(id);
+    const sqStatus = $sq('sqStatus');
+    const sqLiveArea = $sq('sqLiveArea');
+    const sqMembersEl = $sq('sqMembers');
+    const sqChatEl = $sq('sqChat');
+    const sqListEl = $sq('sqGameList');
+    const sqGames = new Map((typeof ALL_GAMES !== 'undefined' ? ALL_GAMES : []).map(g => [g.href, g.title]));
+    SQ_ONLINE.forEach(h => { if(!sqGames.has(h)) sqGames.set(h, h.replace('.html','')); });
+
+    const sqText = (v, max) => (typeof v === 'string' ? v : '').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0, max);
+    const sqNum = v => Number.isFinite(v) ? Math.max(0, Math.min(1e9, Math.floor(v))) : 0;
+    const sqMember = i => ({ nick: sqText(i && i.nick, 20) || 'Oyuncu', pts: sqNum(i && i.pts), coins: sqNum(i && i.coins) });
 
     function mySquadInfo(){
       const e = readEco();
-      const nickEl = document.getElementById('nickTxt');
-      return {
-        nick: (nickEl && nickEl.textContent.trim()) || 'Oyuncu',
-        pts: e.pts || 0,
-        coins: e.coins || 500,
-        badge: e.equipped || 'Üye'
-      };
+      const nickEl = $sq('nickTxt');
+      return sqMember({ nick: nickEl && nickEl.textContent, pts: e.pts || 0, coins: e.coins || 500 });
     }
 
     function addSqChat(who, msg){
       if(!sqChatEl) return;
       const d = document.createElement('div');
-      d.innerHTML = `<b style="color:#fbbf24"></b> <span></span>`;
-      d.children[0].textContent = who + ':';
-      d.children[1].textContent = msg;
+      const b = document.createElement('b'); b.style.color = '#fbbf24'; b.textContent = who + ': ';
+      const s = document.createElement('span'); s.textContent = msg;
+      d.append(b, s);
       sqChatEl.appendChild(d);
+      while(sqChatEl.childElementCount > 60) sqChatEl.firstChild.remove();
       sqChatEl.scrollTop = sqChatEl.scrollHeight;
     }
 
     function renderSqMembers(){
       if(!sqMembersEl) return;
-      const list = Object.values(sqMembersMap).sort((a,b) => b.pts - a.pts);
+      const list = Object.entries(sqMembersMap).sort((a,b) => b[1].pts - a[1].pts);
       sqMembersEl.innerHTML = '';
-      list.forEach((m, i) => {
+      list.forEach(([id, m], i) => {
         const row = document.createElement('div');
-        row.className = 'lb-row' + (m.isMe ? ' me' : '');
-        row.innerHTML = `<div class="lb-left"><div class="lb-rank">#${i+1}</div><span class="lb-dot"></span><div class="lb-nick"></div></div><div class="lb-right"><div class="lb-score">${m.pts} ⭐</div><div class="lb-c">🪙 ${m.coins}</div></div>`;
-        row.querySelector('.lb-nick').textContent = m.nick;
+        row.className = 'lb-row' + (id === sqMyId ? ' me' : '');
+        row.innerHTML = `<div class="lb-left"><div class="lb-rank">#${i+1}</div><span class="lb-dot"></span><div class="lb-nick"></div></div><div class="lb-right"><div class="lb-score">${sqNum(m.pts)} ⭐</div><div class="lb-c">🪙 ${sqNum(m.coins)}</div></div>`;
+        row.querySelector('.lb-nick').textContent = (m.host ? '👑 ' : '') + m.nick + (sqVotes[id] ? ' ✓' : '');
         sqMembersEl.appendChild(row);
       });
     }
 
-    function broadcastSq(payload){
-      sqConns.forEach(c => { if(c.open) try{ c.send(payload); }catch(e){} });
+    function sqTally(){
+      const c = {};
+      Object.values(sqVotes).forEach(h => { c[h] = (c[h] || 0) + 1; });
+      return c;
     }
 
-    function bindSqConn(c){
+    function renderSqGames(){
+      if(!sqListEl) return;
+      sqCounts = sqRole === 'host' ? sqTally() : sqCounts;
+      const q = ($sq('sqGameSearch').value || '').trim().toLocaleLowerCase('tr');
+      const mine = sqVotes[sqMyId];
+      const rank = h => (sqCounts[h] || 0) * 10 + (SQ_ONLINE.includes(h) ? 1 : 0);
+      const keep = sqListEl.scrollTop;
+      sqListEl.innerHTML = '';
+      [...sqGames].filter(([, t]) => t.toLocaleLowerCase('tr').includes(q))
+        .sort((a, b) => rank(b[0]) - rank(a[0]))
+        .forEach(([href, title]) => {
+          const row = document.createElement('div');
+          row.className = 'sq-game' + (mine === href ? ' voted' : '');
+          row.dataset.href = href;
+          const name = document.createElement('span'); name.className = 'sq-gname'; name.textContent = title;
+          if(SQ_ONLINE.includes(href)){
+            const tag = document.createElement('em'); tag.textContent = 'ONLINE'; name.appendChild(tag);
+          }
+          const num = document.createElement('b'); num.textContent = sqCounts[href] ? sqCounts[href] + ' oy' : '';
+          const vote = document.createElement('button');
+          vote.type = 'button'; vote.className = 'sq-rbtn sq-vote';
+          vote.textContent = mine === href ? '✓ Oyum' : 'Oy Ver';
+          vote.setAttribute('aria-pressed', String(mine === href));
+          vote.onclick = () => sqCastVote(mine === href ? '' : href);
+          row.append(name, num, vote);
+          if(sqRole === 'host'){
+            const go = document.createElement('button');
+            go.type = 'button'; go.className = 'sq-rbtn sq-go'; go.textContent = '▶';
+            go.title = 'Bu oyunu başlat'; go.setAttribute('aria-label', title + ' oyununu başlat');
+            go.onclick = () => sqStartGame(href);
+            row.appendChild(go);
+          }
+          sqListEl.appendChild(row);
+        });
+      sqListEl.scrollTop = keep;
+      $sq('btnSqFinish').style.display = sqRole === 'host' ? '' : 'none';
+    }
+
+    function renderSq(){ renderSqMembers(); renderSqGames(); }
+
+    function broadcastSq(payload, except){
+      sqConns.forEach(c => { if(c !== except && c.open && sqMembersMap[c.peer]) try{ c.send(payload); }catch(e){} });
+    }
+
+    // Sadece oda kuran: tek doğru durum onda, herkese gönderilir
+    function sqSync(){
+      sqCounts = sqTally();
+      broadcastSq({ t:'state', members: sqMembersMap, votes: sqVotes });
+      renderSq();
+    }
+
+    function sqCastVote(href){
+      uiSfx('tap');
+      if(sqRole === 'host'){
+        if(href) sqVotes[sqMyId] = href; else delete sqVotes[sqMyId];
+        sqSync();
+      } else if(sqHostConn && sqHostConn.open){
+        sqHostConn.send({ t:'vote', href });
+      }
+    }
+
+    function sqSendChat(msg){
+      if(!sqRole) return;
+      const who = mySquadInfo().nick;
+      addSqChat(who, msg);
+      if(sqRole === 'host') broadcastSq({ t:'chat', who, msg });
+      else if(sqHostConn && sqHostConn.open) sqHostConn.send({ t:'chat', msg });
+    }
+
+    function sqOpenGame(href, role){
+      const title = sqGames.get(href);
+      let url = href;
+      if(SQ_ONLINE.includes(href)) url += '?oda=' + encodeURIComponent(sqCode) + '&rol=' + role + '&ad=' + encodeURIComponent(mySquadInfo().nick);
+      $sq('squadModal').classList.remove('open');
+      if(typeof window.openInSite === 'function') window.openInSite(url, title);
+      else location.href = url;
+    }
+
+    function sqStartGame(href){
+      if(sqRole !== 'host' || !sqGames.has(href)) return;
+      uiSfx('tap');
+      broadcastSq({ t:'launch', href });
+      addSqChat('🚀 Sistem', `Oda "${sqGames.get(href)}" oyununa gidiyor!`);
+      sqVotes = {};
+      sqSync();
+      sqOpenGame(href, 'host');
+    }
+
+    function sqFinishVote(){
+      const c = sqTally();
+      const top = Math.max(0, ...Object.values(c));
+      if(!top){ sqStatus.textContent = 'Henüz oy yok. ▶ ile istediğin oyunu başlatabilirsin.'; return; }
+      const best = Object.keys(c).filter(h => c[h] === top);   // eşitlikte kura
+      sqStartGame(best[Math.floor(Math.random() * best.length)]);
+    }
+
+    function sqReset(msg){
+      const p = sqPeer;
+      sqPeer = null; sqHostConn = null; sqConns = []; sqMembersMap = {}; sqVotes = {}; sqCounts = {};
+      sqRole = ''; sqCode = ''; sqMyId = '';
+      clearTimeout(sqLaunchTimer);
+      if(p) try{ p.destroy(); }catch(e){}
+      sqLiveArea.style.display = 'none';
+      sqStatus.textContent = msg;
+    }
+
+    // Oda kuran tarafı: misafirden gelen her şey doğrulanır
+    function bindSqGuest(c){
+      let last = 0;
       sqConns.push(c);
-      c.on('open', () => {
-        c.send({t:'hello', info: mySquadInfo()});
-      });
       c.on('data', d => {
-        if(!d) return;
-        if(d.t === 'hello' && d.info){
-          sqMembersMap[c.peer] = {...d.info, isMe:false};
-          renderSqMembers();
-          addSqChat('🔔 Sistem', `${d.info.nick} odaya katıldı!`);
+        if(!d || typeof d !== 'object') return;
+        const m = sqMembersMap[c.peer];
+        if(d.t === 'hello'){
+          if(!m && Object.keys(sqMembersMap).length >= SQ_MAX){ c.close(); return; }
+          sqMembersMap[c.peer] = sqMember(d.info);
+          if(!m) addSqChat('🔔 Sistem', `${sqMembersMap[c.peer].nick} odaya katıldı!`);
+          sqSync();
+        } else if(!m){
+          return;
+        } else if(d.t === 'vote'){
+          if(d.href === '') delete sqVotes[c.peer];
+          else if(sqGames.has(d.href)) sqVotes[c.peer] = d.href;
+          else return;
+          sqSync();
         } else if(d.t === 'chat'){
-          addSqChat(d.who || 'Arkadaş', d.msg);
-        } else if(d.t === 'launch' && d.href){
-          addSqChat('🚀 Sistem', `${d.who || 'Oda Lideri'} herkesi "${d.title || d.href}" oyununa çekti!`);
-          const modal = document.getElementById('squadModal');
-          if(modal) modal.classList.remove('open');
-          if(typeof window.openInSite === 'function') window.openInSite(d.href, d.title || d.href);
-          else location.href = d.href;
+          const msg = sqText(d.msg, 120);
+          if(!msg || Date.now() - last < 500) return;
+          last = Date.now();
+          addSqChat(m.nick, msg);
+          broadcastSq({ t:'chat', who: m.nick, msg }, c);
         }
       });
+      c.on('close', () => {
+        sqConns = sqConns.filter(x => x !== c);
+        const m = sqMembersMap[c.peer];
+        if(!m) return;
+        delete sqMembersMap[c.peer]; delete sqVotes[c.peer];
+        addSqChat('🔔 Sistem', `${m.nick} ayrıldı.`);
+        sqSync();
+      });
     }
 
-    const btnSqHost = document.getElementById('btnSqHost');
-    const btnSqJoin = document.getElementById('btnSqJoin');
-    if(btnSqHost) btnSqHost.addEventListener('click', () => {
+    // Katılan taraf: yalnızca oda kurandan gelen veri kabul edilir
+    function onSqHostData(d){
+      if(!d || typeof d !== 'object') return;
+      if(d.t === 'state' && d.members && typeof d.members === 'object'){
+        sqMembersMap = {}; sqVotes = {}; sqCounts = {};
+        Object.keys(d.members).slice(0, SQ_MAX).forEach(id => {
+          if(id === '__proto__') return;
+          sqMembersMap[id] = { ...sqMember(d.members[id]), host: !!(d.members[id] && d.members[id].host) };
+          const v = d.votes && d.votes[id];
+          if(sqGames.has(v)){ sqVotes[id] = v; sqCounts[v] = (sqCounts[v] || 0) + 1; }
+        });
+        sqStatus.textContent = `✅ ${sqCode} odasındasın. Oyuna oy verebilirsin.`;
+        sqLiveArea.style.display = 'block';
+        renderSq();
+      } else if(d.t === 'chat'){
+        addSqChat(sqText(d.who, 20) || 'Arkadaş', sqText(d.msg, 120));
+      } else if(d.t === 'launch' && sqGames.has(d.href)){
+        addSqChat('🚀 Sistem', `Oda "${sqGames.get(d.href)}" oyununa gidiyor!`);
+        clearTimeout(sqLaunchTimer);
+        // oda kuranın oyunu önce açılsın
+        sqLaunchTimer = setTimeout(() => sqOpenGame(d.href, 'katil'), 1200);
+      }
+    }
+
+    function sqHost(tries){
       if(typeof Peer === 'undefined'){ sqStatus.textContent = 'PeerJS yükleniyor, 2 sn sonra tekrar dene.'; return; }
-      const code = 'BV' + Math.floor(10 + Math.random() * 89);
-      sqStatus.textContent = 'Oda kuruluyor...';
+      sqReset('Oda kuruluyor...');
+      const abc = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
+      const code = 'BV' + Array.from({length:4}, () => abc[Math.floor(Math.random() * abc.length)]).join('');
       try{
-        if(sqPeer) sqPeer.destroy();
-        sqPeer = new Peer('babavance-sq-' + code);
-        sqPeer.on('open', id => {
-          sqStatus.textContent = `✅ Oda Aktif! Kod: ${code} — Arkadaşlarına bu kodu ver!`;
-          sqMembersMap = {[id]: {...mySquadInfo(), isMe:true}};
+        const peer = sqPeer = new Peer('babavance-sq-' + code);
+        peer.on('open', id => {
+          if(peer !== sqPeer || sqRole) return;
+          sqRole = 'host'; sqCode = code; sqMyId = id;
+          sqMembersMap = {[id]: {...mySquadInfo(), host:true}};
+          sqStatus.textContent = `✅ Oda Aktif! Kod: ${code} — Arkadaşlarına bu kodu veya linki ver!`;
           sqLiveArea.style.display = 'block';
-          renderSqMembers();
+          sqSync();
           addSqChat('👑 Sistem', `${code} kodlu oda açıldı!`);
         });
-        sqPeer.on('connection', c => bindSqConn(c));
-        sqPeer.on('error', () => { sqStatus.textContent = 'Bağlantı hatası, tekrar dene.'; });
-      }catch(e){ sqStatus.textContent = 'Oda açılamadı.'; }
-    });
-
-    if(btnSqJoin) btnSqJoin.addEventListener('click', () => {
-      if(typeof Peer === 'undefined'){ sqStatus.textContent = 'PeerJS yükleniyor...'; return; }
-      const code = (document.getElementById('sqCodeInp').value || '').trim().toUpperCase();
-      if(!code) return;
-      sqStatus.textContent = `${code} odasına bağlanılıyor...`;
-      try{
-        if(sqPeer) sqPeer.destroy();
-        sqPeer = new Peer();
-        sqPeer.on('open', id => {
-          const c = sqPeer.connect('babavance-sq-' + code);
-          sqMembersMap = {[id]: {...mySquadInfo(), isMe:true}};
-          bindSqConn(c);
-          c.on('open', () => {
-            sqStatus.textContent = `✅ ${code} Odasına Bağlandın!`;
-            sqLiveArea.style.display = 'block';
-            renderSqMembers();
-          });
+        peer.on('connection', c => { if(peer === sqPeer) bindSqGuest(c); });
+        peer.on('disconnected', () => { if(peer === sqPeer && !peer.destroyed) try{ peer.reconnect(); }catch(e){} });
+        peer.on('error', err => {
+          if(peer !== sqPeer) return;
+          if(err && err.type === 'unavailable-id' && tries < 3) sqHost(tries + 1);
+          else if(!sqRole) sqReset('Bağlantı hatası, tekrar dene.');
         });
-        sqPeer.on('error', () => { sqStatus.textContent = 'Oda bulunamadı.'; });
-      }catch(e){ sqStatus.textContent = 'Bağlantı kurulamadı.'; }
-    });
-
-    document.querySelectorAll('.sq-rbtn').forEach(b => {
-      b.addEventListener('click', () => {
-        const msg = b.dataset.sqmsg;
-        const me = mySquadInfo();
-        addSqChat(me.nick, msg);
-        broadcastSq({t:'chat', who: me.nick, msg});
-        uiSfx('tap');
-      });
-    });
-
-    const btnSqLaunch = document.getElementById('btnSqLaunch');
-    if(btnSqLaunch){
-      btnSqLaunch.addEventListener('click', () => {
-        const sel = document.getElementById('sqGameSel');
-        if(!sel) return;
-        const href = sel.value;
-        const rawText = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : href;
-        const foundG = (typeof ALL_GAMES !== 'undefined') ? ALL_GAMES.find(g => g.href === href) : null;
-        const title = foundG ? foundG.title : rawText;
-        const me = mySquadInfo();
-        broadcastSq({ t: 'launch', href, title, who: me.nick });
-        addSqChat('🚀 Sistem', `Oda "${title}" oyununa çekildi!`);
-        uiSfx('tap');
-        document.getElementById('squadModal').classList.remove('open');
-        if(typeof window.openInSite === 'function') window.openInSite(href, title);
-        else {
-          const a = document.createElement('a');
-          a.href = href; a.dataset.gameTitle = title;
-          document.body.appendChild(a); a.click(); a.remove();
-        }
-      });
+      }catch(e){ sqReset('Oda açılamadı.'); }
     }
+
+    function sqJoin(raw){
+      if(typeof Peer === 'undefined'){ sqStatus.textContent = 'PeerJS yükleniyor, tekrar dene.'; return; }
+      const code = String(raw || '').trim().toUpperCase();
+      if(!/^[A-Z0-9]{3,8}$/.test(code)){ sqStatus.textContent = 'Geçerli bir oda kodu yaz.'; return; }
+      sqReset(`${code} odasına bağlanılıyor...`);
+      try{
+        const peer = sqPeer = new Peer();
+        peer.on('open', id => {
+          if(peer !== sqPeer || sqHostConn) return;
+          sqRole = 'katil'; sqCode = code; sqMyId = id;
+          const c = sqHostConn = peer.connect('babavance-sq-' + code, { reliable:true });
+          c.on('open', () => { if(peer === sqPeer) c.send({ t:'hello', info: mySquadInfo() }); });
+          c.on('data', d => { if(peer === sqPeer) onSqHostData(d); });
+          c.on('close', () => { if(peer === sqPeer) sqReset('Oda kapandı.'); });
+        });
+        peer.on('error', () => { if(peer === sqPeer) sqReset('Oda bulunamadı veya bağlantı koptu.'); });
+      }catch(e){ sqReset('Bağlantı kurulamadı.'); }
+    }
+
+    const sqOn = (id, fn) => { const el = $sq(id); if(el) el.addEventListener('click', fn); };
+    sqOn('btnSqHost', () => sqHost(0));
+    sqOn('btnSqJoin', () => sqJoin($sq('sqCodeInp').value));
+    sqOn('btnSqFinish', sqFinishVote);
+    sqOn('btnSqLeave', () => sqReset('Odadan ayrıldın.'));
+    sqOn('btnSqLink', () => {
+      const link = location.origin + location.pathname + '?oda=' + sqCode;
+      const show = () => addSqChat('🔗 Davet', link);
+      if(navigator.clipboard) navigator.clipboard.writeText(link).then(() => { sqStatus.textContent = 'Davet linki kopyalandı!'; }, show);
+      else show();
+    });
+    const sqSearch = $sq('sqGameSearch');
+    if(sqSearch) sqSearch.addEventListener('input', renderSqGames);
+
+    document.querySelectorAll('.sq-rbtn[data-sqmsg]').forEach(b => {
+      b.addEventListener('click', () => { sqSendChat(b.dataset.sqmsg); uiSfx('tap'); });
+    });
 
     const wsSquad = document.getElementById('wsSquad');
     if(wsSquad) wsSquad.addEventListener('click', () => { uiSfx('tap'); document.getElementById('squadModal').classList.add('open'); });
@@ -5521,6 +5651,13 @@ render();
     if(btnCloseSquad) btnCloseSquad.addEventListener('click', () => document.getElementById('squadModal').classList.remove('open'));
     const sm = document.getElementById('squadModal');
     if(sm) sm.addEventListener('click', e => { if(e.target === sm) sm.classList.remove('open'); });
+
+    // Davet linki: index.html?oda=KOD
+    const sqInvite = new URLSearchParams(location.search).get('oda');
+    if(sqInvite){
+      const go = () => { $sq('sqCodeInp').value = sqInvite.slice(0, 8); sm.classList.add('open'); sqJoin(sqInvite); };
+      if(document.readyState === 'complete') go(); else window.addEventListener('load', go);
+    }
   })();
 
 
@@ -6455,21 +6592,6 @@ render();
           el.previousElementSibling.textContent = String(totalG);
         }
       });
-      const sel = document.getElementById('sqGameSel');
-      if(sel){
-        const curVal = sel.value;
-        sel.innerHTML = '';
-        const grp3d = document.createElement('optgroup'); grp3d.label = '🧊 3D Oyunlar ('+total3d+')';
-        const grpOther = document.createElement('optgroup'); grpOther.label = '🎮 Parti, Arcade & Bilgi';
-        ALL_GAMES.forEach(g=>{
-          const opt = document.createElement('option');
-          opt.value = g.href;
-          opt.textContent = (g.is3d ? '🧊 ' : '🎮 ') + g.title;
-          (g.is3d ? grp3d : grpOther).appendChild(opt);
-        });
-        sel.append(grp3d, grpOther);
-        if(curVal) sel.value = curVal;
-      }
     }
 
     // 3. Keyboard shortcuts (F fullscreen, R reload, M mute, Escape clear search)
