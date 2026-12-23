@@ -213,6 +213,11 @@ button.sh{width:100%}.sh.sec2{border-color:var(--sari)}.sh.b0{border-color:var(-
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 <style>html:not([data-tema="koyu"]),html:not([data-tema="koyu"]) body{--m-box:#e9f6fd;--m-card:#fff;--m-field:#fff;--m-edge:#cfe6f3}</style>
+<style>.yv small.uy{font-size:9.5px;font-weight:700;opacity:.75;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rk{cursor:pointer}
+.kdr{position:fixed;inset:0;z-index:2000;overflow:auto;padding:14px;background:var(--m-bg,#b4dcf0);color:var(--m-ink,#0f3048)}.kdrk{position:sticky;top:0;z-index:2;display:block;margin:0 0 10px auto}
+.kdrc{background:var(--m-card,#fff);border-radius:22px;padding:12px 14px}.kdrc h3{margin:0 0 8px;font-size:16px}.kdrl{list-style:none;margin:0;padding:0}
+.kdrl li:not(:has(em)){display:block}.kdrl li:has(em){display:grid;grid-template-columns:52px 1fr auto;gap:0 8px;padding:6px 0;border-top:1px solid var(--m-edge,#cfe6f3);font-size:13.5px}.kdrl em{grid-row:span 2;font-style:normal;font-size:11px;opacity:.7;align-self:center}
+.kdrl span{grid-column:2;font-size:12px;opacity:.75}.kdrl i{grid-column:3;grid-row:1/span 2;align-self:center;font-style:normal;font-weight:800}</style>
 </head>
 <body>
 <section class="ek on" id="eMenu"><div class="stad" aria-hidden="true"><b class="proj"></b><b class="proj p2"></b><i class="tr1"></i><i class="tr2"></i><i class="cim"></i></div><div class="giris">
@@ -777,7 +782,7 @@ const MODLAR = [['acik', 'Açık artırma', 'Futbolcu açık, herkes fiyat yüks
 const HAVUZ = [
   ['karisik', 'Karışık', 'Bütün ligler', p => p[2] !== 'EF'], ['tr', 'Süper Lig', 'Türkiye', p => p[2] === 'TR'],
   ['avrupa', 'Avrupa', '5 büyük lig', p => /EN|ES|IT|DE|FR/.test(p[2])], ['ada', 'Premier Lig', 'İngiltere', p => p[2] === 'EN'],
-  ['iberya', 'La Liga ve Serie A', 'İspanya, İtalya', p => /ES|IT/.test(p[2])], ['efsane', 'Efsaneler', 'Unutulmazlar', p => p[2] === 'EF'],
+  ['iberya', 'La Liga ve Serie A', 'İspanya, İtalya', p => /ES|IT/.test(p[2])], ['plig1', 'Premier ve Ligue 1', 'İngiltere, Fransa', p => /EN|FR/.test(p[2])], ['pllaliga', 'Premier ve La Liga', 'İngiltere, İspanya', p => /EN|ES/.test(p[2])], ['italman', 'Serie A ve Bundesliga', 'İtalya, Almanya', p => /IT|DE/.test(p[2])], ['trpl', 'Süper Lig ve Premier', 'Türkiye, İngiltere', p => /TR|EN/.test(p[2])], ['efsane', 'Efsaneler', 'Unutulmazlar', p => p[2] === 'EF'],
   ['genc', 'Genç yetenekler', '23 yaş ve altı', p => p[4] > 0 && p[4] <= 23], ['hepsi', 'Hepsi bir arada', 'Efsaneler de var', () => true]];
 const KASA = 500, KILIT = 5, VERGI = 200;
 const BOTLAR = ['Hoca Rıza', 'Menajer Suat', 'Başkan Ayten', 'Scout Kemal', 'Koç Nermin', 'Patron Vedat', 'Analist Defne'];
@@ -850,7 +855,8 @@ function baslat(){
     if (a.length < iyi) { ek = true; a = a.concat(kar(TUM.filter(i => P(i)[3] === m && !kult(P(i)) && !a.includes(i)))); }
     const y = a.slice(0, Math.max(q * 2, 10)).sort((x, z) => P(z)[6] - P(x)[6]).slice(0, Math.min(yz, iyi)), o = a.filter(i => !y.includes(i)), orta = [...o.filter(i => P(i)[6] < 84), ...o.filter(i => P(i)[6] >= 84)].slice(0, iyi - y.length);
     const k = kar(TUM.filter(i => P(i)[3] === m && kult(P(i))));
-    sira.push(...y, ...orta, ...[...k.filter(i => f(P(i))), ...k.filter(i => !f(P(i)))].slice(0, kz));
+    const zayif = k.filter(i => f(P(i))).slice(0, kz); if (zayif.length < kz) zayif.push(...a.filter(i => !y.includes(i) && !orta.includes(i)).sort((x, z) => P(x)[6] - P(z)[6]).slice(0, kz - zayif.length));
+    sira.push(...y, ...orta, ...zayif);
   }
   kar(sira); const MS = Object.keys(ADET); sira.sort((a, b) => MS.indexOf(P(a)[3]) - MS.indexOf(P(b)[3]));   // mevki mevki: önce kaleciler, en son forvetler
   const ort = sira.reduce((t, i) => t + P(i)[7], 0) / sira.length;
@@ -957,17 +963,19 @@ function kapanis(){
 /* ===================== Maç ===================== */
 /* Kimya: sahada komşu iki oyuncu arasında takım 3, ülke 2, lig 1 bağ. Defans ve forvetlerin yeri en iyi kimyaya göre seçilir. */
 let ligYok = false;                       // tek liglik pazarda aynı lig bağı sayılmaz
+const CIFT = []; for (let i = 0; i < 7; i++) for (let j = i + 1; j < 7; j++) CIFT.push([i, j]);
+const KIMYA_TAM = 24;
 function bag(a, b){ if (!a || !b || alty(a) || alty(b)) return 0; if (a[1] === b[1]) return 3; if (a[5] === b[5]) return 2; return a[2] === b[2] && a[2] !== 'WO' && !ligYok ? 1 : 0; }
 function dizilis(k){
   const g = m => k.filter(x => P(x.p)[3] === m), [kl, df, dO, oo, fv] = ['KL', 'DF', 'DO', 'OO', 'FV'].map(g); let iyi = null;
-  for (const d of [[0, 1], [1, 0]]) for (const f of [[0, 1], [1, 0]]) { const Y = [kl[0], df[d[0]], df[d[1]], dO[0], oo[0], fv[f[0]], fv[f[1]]], n = Y.map(x => x && P(x.p)), t = BAGLAR.reduce((s, q) => s + bag(n[q[0]], n[q[1]]), 0); if (!iyi || t > iyi.t) iyi = { Y, t }; }
+  for (const d of [[0, 1], [1, 0]]) for (const f of [[0, 1], [1, 0]]) { const Y = [kl[0], df[d[0]], df[d[1]], dO[0], oo[0], fv[f[0]], fv[f[1]]], n = Y.map(x => x && P(x.p)), t = CIFT.reduce((s, q) => s + bag(n[q[0]], n[q[1]]), 0); if (!iyi || t > iyi.t) iyi = { Y, t }; }
   return iyi;
 }
-const kimya = k => Math.min(100, Math.round(dizilis(k).t / 13 * 100));
+const kimya = k => Math.min(100, Math.round(dizilis(k).t / KIMYA_TAM * 100));
 const BAGAD = ['', 'aynı lig', 'aynı ülke', 'aynı takım'], BAGR = ['rgba(255,255,255,.16)', '#ffd43f', '#ffb35c', '#7ff0c8'];
 function kimyaEtki(k, i){                 // bu oyuncu alınırsa kimya kaç artar, kimlerle bağ kurar
-  const y = dizilis([...k, { p: i }]), n = y.Y.findIndex(x => x && x.p === i), L = []; BAGLAR.forEach(q => { const d = q[0] === n ? q[1] : q[1] === n ? q[0] : -1; if (d < 0 || !y.Y[d]) return; const v = bag(P(i), P(y.Y[d].p)); if (v) L.push([v, kitle(P(y.Y[d].p)[0])]); });
-  return { art: Math.min(100, Math.round(y.t / 13 * 100)) - kimya(k), L: L.sort((a, b) => b[0] - a[0]) };
+  const y = dizilis([...k, { p: i }]), n = y.Y.findIndex(x => x && x.p === i), L = []; CIFT.forEach(q => { const d = q[0] === n ? q[1] : q[1] === n ? q[0] : -1; if (d < 0 || !y.Y[d]) return; const v = bag(P(i), P(y.Y[d].p)); if (v) L.push([v, kitle(P(y.Y[d].p)[0])]); });
+  return { art: Math.min(100, Math.round(y.t / KIMYA_TAM * 100)) - kimya(k), L: L.sort((a, b) => b[0] - a[0]) };
 }
 /* Bu pazardaki ortalama fiyat: oyuncunun değeri, havuzun pahalılığı ve gücü */
 const ortFiyat = (p, piyasa) => Math.max(KILIT, Math.round((p[7] * piyasa * .62 + 62 * Math.max(.2, (p[6] - 62) / 20)) * .78 / 5) * 5);
@@ -1017,8 +1025,8 @@ function lotCiz(s, yeni){
   if (oyn && bi >= 0) { const f = bi ? SR[0][1] - SR[bi][1] : SR[0][1] - SR[1][1]; N.append(el('strong', '', bi === 0 ? (f ? f + ' puan öndesin' : 'Liderlik ortak') : f ? 'Lidere ' + f + ' puan' : 'Liderlik ortak')); }
   if (s.faz === 'tanitim') N.append('Hazırlan'); else if (!oyn) N.append(L ? MAD[L.m] + ' seçiliyor' : 'Pazar sürüyor');
   if (b) { const p = $('gPara'); p.textContent = M(b.para); if (sonPara !== b.para) { p.classList.remove('art'); void p.offsetWidth; p.classList.add('art'); sonPara = b.para; } }
-  const R = $('gRak'); R.textContent = '';
-  SR.forEach(([o, pu], si) => { const d = el('div', 'rk' + (oyn && pu === SR[0][1] ? ' bir' : '') + (L && L.lider === o.id ? ' lider' : '') + (L && (L.pas.includes(o.id) || !L.kim.includes(o.id)) ? ' pas' : '')), t = el('b'); t.append(el('span', '', o.ad + (o.id === benId ? ' (sen)' : '')), el('span', '', o.para)); const n = el('div', 'n'); for (let i = 0; i < 7; i++) n.append(el('i', i < o.kad.length ? 'd' : '')); const q = el('p'), pb = el('b', '', pu), es = sonPuan[o.id] || 0; q.append(si + 1 + '.', pb, 'puan'); if (pu !== es) { sonPuan[o.id] = pu; artis[o.id] = [pu - es, Date.now()]; } if (artis[o.id] && Date.now() - artis[o.id][1] < 2300 && artis[o.id][0] > 0) { pb.className = 'art'; q.append(el('em', '', '+' + artis[o.id][0])); } d.dataset.id = o.id; d.append(t, q, n); if (L && L.ver && L.ver.includes(o.id) && s.faz === 'lot') t.lastChild.textContent = 'verdi'; R.append(d); });
+  const R = $('gRak'); R.textContent = ''; R.onclick = e => { const d = e.target.closest('.rk'); kadrolarAc(d ? d.dataset.id : benId); };
+  SR.forEach(([o, pu], si) => { const d = el('div', 'rk' + (oyn && pu === SR[0][1] ? ' bir' : '') + (L && L.lider === o.id ? ' lider' : '') + (L && (L.pas.includes(o.id) || !L.kim.includes(o.id)) ? ' pas' : '')), t = el('b'); d.dataset.id = o.id; d.title = 'Kadrosunu gör'; t.append(el('span', '', o.ad + (o.id === benId ? ' (sen)' : '')), el('span', '', o.para)); const n = el('div', 'n'); for (let i = 0; i < 7; i++) n.append(el('i', i < o.kad.length ? 'd' : '')); const q = el('p'), pb = el('b', '', pu), es = sonPuan[o.id] || 0; q.append(si + 1 + '.', pb, 'puan'); if (pu !== es) { sonPuan[o.id] = pu; artis[o.id] = [pu - es, Date.now()]; } if (artis[o.id] && Date.now() - artis[o.id][1] < 2300 && artis[o.id][0] > 0) { pb.className = 'art'; q.append(el('em', '', '+' + artis[o.id][0])); } d.dataset.id = o.id; d.append(t, q, n); if (L && L.ver && L.ver.includes(o.id) && s.faz === 'lot') t.lastChild.textContent = 'verdi'; R.append(d); });
   kadromCiz(b, L && s.faz === 'lot' ? L.m : null); kontCiz(s, L); altCiz(s, yeni);
   if (!L) { K.textContent = ''; $('gKim').textContent = ''; kimIz = ''; $('gFiyat').textContent = ''; $('gLider').textContent = ''; $('gBilgi').textContent = s.ek ? 'Bu havuzda eksik kalan mevkiler diğer liglerden tamamlandı.' : ''; $('gAlt').textContent = ''; return; }
   if (yeni && s.faz === 'lot') {
@@ -1107,7 +1115,7 @@ function kimCiz(s, b){
   if (s.faz === 'lot' && !s.kont[L.m] && b && eksik(b, L.m) > 0) K.append(el('span', 'kotu', 'Almazsan altyapıdan gelir'));
   if (b && s.faz === 'lot' && L.kim.includes(benId) && b.kad.length && K.childElementCount < 2) { const e = kimyaEtki(b.kad, L.p); if (e.L.length) K.append(el('span', 'iyi2', 'Kimya +' + e.art + ', ' + e.L[0][1] + ' ile ' + BAGAD[e.L[0][0]])); }
 }
-function baglar(Y){ const n = Y.map(x => x && P(x.p)); return '<svg class="bag" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + BAGLAR.map(q => { const a = YER[q[0]], b = YER[q[1]], v = bag(n[q[0]], n[q[1]]); return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + BAGR[v] + '"/>'; }).join('') + '</svg>'; }
+function baglar(Y){ const n = Y.map(x => x && P(x.p)); return '<svg class="bag" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + CIFT.filter(q => BAGLAR.some(z => z[0] === q[0] && z[1] === q[1]) || bag(n[q[0]], n[q[1]])).map(q => { const a = YER[q[0]], b = YER[q[1]], v = bag(n[q[0]], n[q[1]]); return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" stroke="' + BAGR[v] + '"/>'; }).join('') + '</svg>'; }
 function satildi(s, L, K){
   const b0 = ben(), r = L.sonuc, k = K.querySelector('.kart'); $('gAlt').textContent = ''; $('gLider').textContent = r.kim ? oyAd(r.kim) + ' aldı' : 'Alıcı çıkmadı'; $('gFiyat').textContent = r.kim ? M(r.f) : ''; $('gBilgi').textContent = s.haber || (r.vergi ? M(r.vergi) + ' lüks vergisi dahil' : '');
   const yor = r.kim && OYUNCULAR[L.p] ? fiyatYorum(r.f, ortFiyat(P(L.p), s.piyasa))[0] : ''; const damga = () => { const d = el('div', 'damga ' + (r.kakala ? 'kakd' : yor), !r.kim ? 'Satılmadı' : r.kakala ? 'Kakalandı' : yor === 'ucuz' ? 'Kelepir' : yor === 'pah' ? 'Pahalı' : 'Satıldı'); if (r.kim) d.append(el('small', '', oyAd(r.kim))); K.append(d); S_.cekic(); setTimeout(() => yor === 'ucuz' ? S_.iyi() : yor === 'pah' ? S_.kotu() : 0, 380); if (navigator.vibrate && r.kim === benId) navigator.vibrate([30, 40, 60]); };
@@ -1116,9 +1124,19 @@ function satildi(s, L, K){
   if (s.mod === 'kor' && k && OYUNCULAR[L.p]) { k.firstChild.replaceWith(kartHtml(P(L.p))); k.classList.remove('gel', 'ters'); S_.kart(); setTimeout(damga, 900); kutla(2000); const t = el('div', 'acl'); (L.teklifler || []).forEach(x => t.append(el('span', x[0] === r.kim ? 'k' : '', oyAd(x[0]) + ' ' + (x[1] ? x[1] : 'pas')))); $('gAlt').append(t); if (r.kim === benId && b0) kakaCiz(s, b0, $('gAlt'), H ? H.teklif[benId] : r.f - r.vergi); }
   else { damga(); kutla(750); setTimeout(() => { const d = K.querySelector('.damga'), h = [...$('gRak').children].find(x => x.dataset.id === r.kim); if (!k || !k.isConnected || !h) return; const a = K.getBoundingClientRect(), z = h.getBoundingClientRect(); k.classList.remove('gel'); k.classList.add('git'); k.style.transform = 'translate(' + (z.left + z.width / 2 - a.left - a.width / 2) + 'px,' + (z.top + z.height / 2 - a.top - a.height / 2) + 'px) scale(.12) rotate(14deg)'; if (d) d.remove(); }, iko ? 3500 : 2200); }
 }
+function kadrolarAc(id){
+  const s = S(); if (!s || !s.oy) return; let m = $('kdr'); if (m) m.remove();
+  m = el('div', 'kdr'); m.id = 'kdr'; const kapat = el('button', 'b kdrk', 'Kapat'); kapat.type = 'button'; kapat.onclick = () => m.remove(); const g = el('div', 'sahalar');
+  [...s.oy].sort((a, b) => (b.id === id) - (a.id === id)).forEach(o => {
+    const c = el('div', 'kdrc'), L = el('ul', 'kdrl'); c.append(el('h3', '', o.ad + (o.id === benId ? ' (sen)' : '') + ' · ' + M(o.para) + ' kaldı · Kimya ' + (o.kad.length ? kimya(o.kad) : 0)));
+    [...o.kad].sort((x, y) => Object.keys(ADET).indexOf(P(x.p)[3]) - Object.keys(ADET).indexOf(P(y.p)[3])).forEach(k => { const p = P(k.p), li = el('li'); li.append(el('em', '', MKISA[p[3]]), el('b', '', p[0]), el('span', '', p[5] + ' · ' + p[1]), el('i', '', M(k.f))); L.append(li); });
+    if (!o.kad.length) L.append(el('li', '', 'Henüz topçu almadı')); c.append(L); g.append(c);
+  });
+  m.append(kapat, g); document.body.append(m);
+}
 function kadromCiz(b, hedef){
   const K = $('gKadro'); if (!b) { K.textContent = ''; return; } const y = dizilis(b.kad).Y; let isaret = false; K.innerHTML = baglar(y); K.prepend(el('span', 'kbas2', 'Kimya ' + kimya(b.kad)));
-  YUVA.forEach((m, i) => { const k = y[i], d = el('div', 'yv' + (k ? ' d' : '')); d.style.setProperty('--x', YER[i][0] + '%'); d.style.setProperty('--y', YER[i][1] + '%'); if (k) { d.innerHTML = forma(P(k.p)); d.append(el('span', '', kitle(P(k.p)[0]))); d.title = P(k.p)[0] + ', ' + (k.alt ? 'altyapı' : M(k.f)); if (k.alt) d.classList.add('al'); } else { if (m === hedef && !isaret) { d.classList.add('hedef'); isaret = true; } d.append(el('span', '', MKISA[m])); const n = S().kont && S().kont[m]; if (n != null) d.append(el('small', n < arayan(S(), m) ? 'az' : '', n ? n + ' kart' : 'bitti')); } K.append(d); });
+  YUVA.forEach((m, i) => { const k = y[i], d = el('div', 'yv' + (k ? ' d' : '')); d.style.setProperty('--x', YER[i][0] + '%'); d.style.setProperty('--y', YER[i][1] + '%'); if (k) { d.innerHTML = forma(P(k.p)); d.append(el('span', '', kitle(P(k.p)[0])), el('small', 'uy', P(k.p)[5])); d.title = P(k.p)[0] + ', ' + (k.alt ? 'altyapı' : M(k.f)); if (k.alt) d.classList.add('al'); } else { if (m === hedef && !isaret) { d.classList.add('hedef'); isaret = true; } d.append(el('span', '', MKISA[m])); const n = S().kont && S().kont[m]; if (n != null) d.append(el('small', n < arayan(S(), m) ? 'az' : '', n ? n + ' kart' : 'bitti')); } K.append(d); });
 }
 /* --- kakalama: önce düğme, sonra kime --- */
 function kakaCiz(s, b, K, v){
@@ -1186,7 +1204,7 @@ Net.init('kadro'); const uk = Net.codeFromUrl(); if (uk) $('iKod').value = uk;
 const hata = m => { $('hata').textContent = m || ''; };
 function odaDurum(){ return { faz: 'oda', cfg, oy: solo ? [{ id: 'ben', ad: adim() }] : Net.players().map(p => ({ id: p.peer, ad: TEMIZ(p.name) })) }; }
 function odaYay(){ if (solo) return al(odaDurum()); if (Net.isHost()) { const d = odaDurum(); Net.publish(d); al(d); } }
-function odayaDon(){ SPK.m = null; clearTimeout(zaman); if (H) Object.values(H.bot).forEach(clearTimeout); H = null; sonFaz = sonLot = sahaIz = ''; odaYay(); }
+function odayaDon(){ if ($('kdr')) $('kdr').remove(); SPK.m = null; clearTimeout(zaman); if (H) Object.values(H.bot).forEach(clearTimeout); H = null; sonFaz = sonLot = sahaIz = ''; odaYay(); }
 $('btnHost').onclick = async () => { hata(); adYaz(); $('btnHost').disabled = true; try { solo = false; await Net.host(adim(), String(1000 + rnd(9000))); benId = Net.me(); cfg.bot = 0; odaYay(); } catch (e) { hata(e.message || 'Oda kurulamadı.'); } $('btnHost').disabled = false; };
 $('btnJoin').onclick = async () => { hata(); adYaz(); $('btnJoin').disabled = true; try { solo = false; await Net.join($('iKod').value, adim()); benId = Net.me(); if (Net.state()) al(Net.state()); } catch (e) { hata(e.message || 'Katılınamadı.'); } $('btnJoin').disabled = false; };
 $('btnSolo').onclick = () => { adYaz(); solo = true; benId = 'ben'; cfg.bot = 3; odaYay(); };
@@ -1195,7 +1213,7 @@ $('btnBasla').onclick = () => { const h = baslat(); $('odaNot').textContent = h 
 const IKMOD = {
   acik: '<svg viewBox="0 0 90 90" aria-hidden="true"><ellipse cx="45" cy="80" rx="32" ry="6" fill="#0f3048" opacity=".14"/><rect x="14" y="66" width="44" height="11" rx="5.500" fill="#8a5327"/><rect x="42" y="14" width="22" height="34" rx="7" transform="rotate(42 53 31)" fill="#c47f3e"/><rect x="40" y="17" width="7" height="28" rx="3" transform="rotate(42 53 31)" fill="#ffd43f"/><path d="M45 42L18 64" stroke="#8a5327" stroke-width="8" stroke-linecap="round"/><path d="M68 56l7 5M62 63l3 8M72 47l9-1" stroke="#ff9c6b" stroke-width="4" stroke-linecap="round"/></svg>',
   kor: '<svg viewBox="0 0 90 90" aria-hidden="true"><ellipse cx="45" cy="81" rx="30" ry="5.500" fill="#0f3048" opacity=".14"/><rect x="13" y="16" width="38" height="54" rx="9" transform="rotate(-12 32 43)" fill="#6fd3c1"/><rect x="36" y="13" width="41" height="59" rx="10" transform="rotate(8 56 42)" fill="#134c6e"/><rect x="41" y="18" width="31" height="49" rx="6" transform="rotate(8 56 42)" fill="none" stroke="#ffd43f" stroke-width="3"/><text x="57" y="55" text-anchor="middle" transform="rotate(8 56 42)" font-family="Baloo 2,sans-serif" font-weight="800" font-size="36" fill="#fff">?</text></svg>' };
-const HFORMA = { karisik: '#4', tr: 'Galatasaray', avrupa: 'Barcelona', ada: 'Arsenal', iberya: 'Real Madrid', efsane: 'Milan', genc: '#5', hepsi: '#2' };
+const HFORMA = { karisik: '#4', tr: 'Galatasaray', avrupa: 'Barcelona', ada: 'Arsenal', iberya: 'Real Madrid', plig1: 'Paris Saint-Germain', pllaliga: 'Liverpool', italman: 'Bayern Münih', trpl: 'Fenerbahçe', efsane: 'Milan', genc: '#5', hepsi: '#2' };
 function secCiz(id, L, sec, f, ac, resim){ const K = $(id), iz = sec + '|' + ac; if (K.dataset.iz === iz) return; K.dataset.iz = iz; K.textContent = ''; L.forEach(x => { const b = el('button'); b.type = 'button'; b.innerHTML = resim(x[0]); const t = el('span', '', x[1]); t.append(el('small', '', x[2])); t.lastChild.style.display = 'block'; b.append(t); b.setAttribute('aria-pressed', String(sec === x[0])); b.disabled = !ac; b.onclick = () => { S_.kart(); f(x[0]); }; K.append(b); }); }
 let sahaIz = '';
 function siraCiz(s, a, c){
