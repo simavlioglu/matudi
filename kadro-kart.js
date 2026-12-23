@@ -11,6 +11,8 @@ const KARTLAR = {
   son:     ['⏱️', '90+5', 'Maç sonunda önde değilsen bir atak daha. Gol garanti değil.'],
   takas:   ['🔀', 'Takas', 'Rakip seç. O bir topçusunu kilitler, sen birini kendi topçunla kalıcı değiştirirsin. Kilitliyi istersen kart yanar.']
 };
+/* her kartın kendi rengi ve türü: [açık, koyu, etiket] */
+const KART_RENK = { sigorta: ['#4fc3f7', '#10467a', 'Koruma'], tuzak: ['#ff7a6b', '#6e1430', 'Sabotaj'], indirim: ['#5fe0a8', '#0b5c49', 'Pazar'], hemseri: ['#ffb45e', '#8a3b12', 'Kimya'], kiralik: ['#a58bff', '#34207a', 'Kadro'], krampon: ['#ffd84a', '#8a5a00', 'Güç'], var: ['#6fe3e8', '#0d4f66', 'Maç'], son: ['#ff8fc0', '#731a52', 'Maç'], takas: ['#b6e35a', '#2f5d17', 'Kadro'] };
 const ART_K = ['sigorta', 'tuzak', 'indirim'], MAC_K = ['hemseri', 'kiralik', 'krampon', 'var', 'son', 'takas'];
 const kAd = k => KARTLAR[k] ? KARTLAR[k][0] + ' ' + KARTLAR[k][1] : '';
 const guct = k => P(k.p)[6] + (k.ek || 0);
@@ -148,7 +150,7 @@ function sorCiz(s, C) {
       const g = el('div', q.tip === 'kart' ? 'skartlar' : 'sorl');
       q.sec.forEach((x, n) => {
         const b = el('button', q.tip === 'kart' ? 'skart' : 'b'); b.type = 'button';
-        if (q.tip === 'kart') { const k = KARTLAR[x.v]; b.style.animationDelay = n * .25 + 's'; const ic = el('span', 'kic'), on = el('span', 'on'); ic.style.animationDelay = .7 + n * .3 + 's'; on.append(el('i', '', k[0]), el('b', '', k[1]), el('small', '', k[2])); ic.append(el('span', 'ar', '★'), on); b.append(ic); }
+        if (q.tip === 'kart') { const k = KARTLAR[x.v]; b.style.animationDelay = n * .25 + 's'; const ic = el('span', 'kic'), on = el('span', 'on'), r = KART_RENK[x.v], am = el('span', 'kam'), ar = el('span', 'ar'); b.style.setProperty('--a', r[0]); b.style.setProperty('--k', r[1]); ic.style.animationDelay = .7 + n * .3 + 's'; am.append(el('i', '', k[0])); on.append(el('em', '', r[2]), am, el('b', '', k[1]), el('small', '', k[2]), el('span', 'kpar')); ar.append(el('i', '', '★'), el('b', '', 'TRANSFER GECESİ')); ic.append(ar, on); b.append(ic); b.onpointermove = e => { if (b.disabled || e.pointerType === 'touch') return; const q = b.getBoundingClientRect(); b.style.setProperty('--ry', ((e.clientX - q.left) / q.width - .5) * 16 + 'deg'); b.style.setProperty('--rx', (.5 - (e.clientY - q.top) / q.height) * 12 + 'deg'); }; b.onpointerleave = () => { b.style.removeProperty('--rx'); b.style.removeProperty('--ry'); }; }
         else b.textContent = x.t;
         b.onclick = () => { if (q.tip === 'kart') { b.classList.add('sec3'); S_.kart(); } else S_.teklif(); g.querySelectorAll('button').forEach(z => { z.disabled = true; }); yolla({ t: 'sec', v: x.v }); };
         g.append(b);
@@ -188,15 +190,23 @@ function tuzakGoster(s) {
 .sorp{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:12px 4px;width:100%;min-height:calc(100dvh - 60px);justify-content:center}
 .sorsn{font-weight:800;font-size:1.3rem;opacity:.75}
 .sorl{display:grid;gap:8px;width:min(440px,100%)}
-.skartlar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:min(520px,100%);perspective:900px}
-.skart{border:0;background:none;padding:0;height:min(270px,58dvh);cursor:pointer;transform-style:preserve-3d;overflow:visible;outline-offset:6px;border-radius:16px;animation:kgel .5s cubic-bezier(.2,1.3,.4,1) backwards;font:inherit}
+.skartlar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2.4vw,22px);width:min(640px,100%);perspective:1100px}
+.skart{--a:#ffd43f;--k:#134c6e;border:0;background:none;padding:0;height:min(320px,56dvh);cursor:pointer;transform-style:preserve-3d;overflow:visible;outline-offset:6px;border-radius:20px;animation:kgel .5s cubic-bezier(.2,1.3,.4,1) backwards;font:inherit;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s}
 .skart .kic{display:block;position:relative;height:100%;transform-style:preserve-3d;animation:kdon .6s ease both}
-.skart .ar,.skart .on{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 8px 20px rgba(10,30,50,.28)}
-.skart .ar{background:repeating-linear-gradient(45deg,#134c6e 0 12px,#17597f 12px 24px);color:#ffd43f;font-size:44px;border:3px solid #ffd43f;transform:rotateY(180deg)}
-.skart .on{background:#fffdf7;color:#123044;padding:8px 6px;border:3px solid #6fd3c1}
-.skart i{font-style:normal;font-size:38px;line-height:1}.skart b{font-size:1rem;line-height:1.1}.skart small{font-size:.72rem;line-height:1.25}
-.skart.sec3 .on{border-color:#ffd43f;background:#fff3c4;box-shadow:0 0 34px #ffd43f}
+.skart .ar,.skart .on{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.45),0 0 26px color-mix(in srgb,var(--a) 45%,transparent)}
+.skart .ar{justify-content:center;gap:10px;background:radial-gradient(circle at 50% 45%,#1d6c96 0 18%,transparent 19%),repeating-conic-gradient(from 0deg at 50% 45%,#134c6e 0 10deg,#17597f 10deg 20deg);border:4px solid #ffd43f;color:#ffd43f;transform:rotateY(180deg)}
+.skart .ar i{font-style:normal;font-size:48px;line-height:1;text-shadow:0 0 18px #ffd43f}.skart .ar b{font-family:var(--m-fb,inherit);font-size:.7rem;letter-spacing:.14em;text-align:center}
+.skart .on{justify-content:flex-start;gap:8px;padding:12px 8px 10px;color:#fff;background:linear-gradient(165deg,var(--a) 0%,var(--k) 62%);border:3px solid transparent;border-image:none;outline:3px solid color-mix(in srgb,var(--a) 70%,#fff);outline-offset:-7px}
+.skart .on::before{content:"";position:absolute;left:50%;top:32%;width:240%;aspect-ratio:1;transform:translate(-50%,-50%);background:repeating-conic-gradient(rgba(255,255,255,.17) 0 9deg,transparent 9deg 22deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 36%);mask:radial-gradient(circle,#000 8%,transparent 36%);animation:kisin 16s linear infinite}
+.skart .on>*{position:relative}.skart em{font-style:normal;font-weight:800;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;background:rgba(0,0,0,.34);border-radius:99px;padding:3px 10px}
+.skart .kam{display:grid;place-items:center;width:clamp(58px,17vw,104px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#fff4cf 55%,var(--a));border:4px solid #ffe58a;box-shadow:0 8px 18px rgba(0,0,0,.35),inset 0 -6px 12px rgba(0,0,0,.14);margin-top:4px}
+.skart .kam i{font-style:normal;font-size:clamp(30px,9vw,54px);line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+.skart .on>b{font-family:var(--m-fb,inherit);font-size:clamp(.95rem,3.6vw,1.35rem);line-height:1.05;text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.45);margin-top:4px}
+.skart small{font-size:clamp(.66rem,2.4vw,.78rem);line-height:1.28;text-align:center;background:rgba(8,20,32,.46);border-radius:12px;padding:6px 7px;margin-top:auto;width:100%;font-weight:700}
+.skart .kpar{position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.42) 50%,transparent 58%);transform:translateX(-70%);animation:kpar 3.2s ease-in-out infinite;pointer-events:none}
+.skart.sec3 .on{outline-color:#ffd43f;box-shadow:0 0 0 4px #ffd43f,0 0 44px #ffd43f}
 .skart.buyu{animation:kbuyu .6s ease forwards}.skart.yan{animation:kyan .7s ease forwards}
+@keyframes kisin{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes kpar{55%,100%{transform:translateX(70%)}}
 @keyframes kgel{from{transform:translateY(70vh) rotate(18deg)}}
 @keyframes kdon{from{transform:rotateY(180deg)}to{transform:rotateY(0)}}
 @keyframes kbuyu{to{transform:scale(1.1) translateY(-8px)}}
@@ -209,6 +219,6 @@ function tuzakGoster(s) {
 .tzk i{font-style:normal;font-size:84px}.tzk b{font-size:clamp(2rem,9vw,3.6rem);line-height:1.05;color:#ffd43f}
 .tzk.ben{background:rgba(150,24,24,.9);animation:titre .5s ease 3}
 @keyframes kbuyu2{from{opacity:0}}@keyframes titre{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
-@media (prefers-reduced-motion:reduce){.skart,.skart .kic,.tzk.ben{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.skart,.skart .kic,.tzk.ben,.skart .on::before,.skart .kpar{animation:none}}`;
   document.head.append(c);
 })();
