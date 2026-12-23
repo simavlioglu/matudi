@@ -79,7 +79,7 @@ function kartIslem(o, a) {
   } else if (o.k1 === 'indirim') { if (L.zarf) return; H.ind[o.id] = true; o.k1d = 'kuruldu'; o.k1no = A.no; }
   else if (o.k1 === 'deger') {
     if (L.zarf || !OYUNCULAR[H.p] || o.k1no === A.no) return; o.k1no = A.no; if (--o.k1n <= 0) o.k1d = 'bitti';
-    const y = { p: A.no, s: 'Gerçek değeri ' + M(ortFiyat(P(H.p), H.piyasa)) }; if (o.id === benId) fisilti(y); else Net.whisper(o.id, y);
+    const y = { p: A.no, s: 'Gerçek değeri ' + M(ortFiyat(P(H.p), H.piyasa)) }; fisla(o.id, y);
   } else if (o.k1 === 'pisman') {
     const i = o.kad.findIndex(k => k.p === Number(a.p)), k = o.kad[i]; if (L.zarf || !k || !k.f) return;
     o.kad.splice(i, 1); o.para += Math.floor(k.f / 2); o.k1d = 'bitti'; H.sira.unshift(k.p); A.top++; kontSay(); anons('↩️', o.ad + ' pişman oldu', P(k.p)[0] + ' yeniden pazara çıkıyor');
@@ -218,7 +218,7 @@ function sorCiz(s, C) {
   sorAlt(s, C);
 }
 function sorAlt(s, C) { let p = C.querySelector('.sorsay'); if (!p) { p = el('p', 'bilgi sorsay'); C.firstChild.append(p); } p.textContent = s.verdi.length + ' / ' + Object.keys(s.iste).length + ' kişi seçti'; }
-setInterval(() => { const s = S(), d = document.querySelector('.sorsn'); if (s && s.faz === 'sor' && d) d.textContent = Math.max(0, Math.ceil((sure - Date.now()) / 1000)) + ' sn'; }, 200);
+setInterval(() => { const s = S(), d = document.querySelector('.sorsn'); if (s && (s.faz === 'sor' || s.faz === 'draft') && d) d.textContent = Math.max(0, Math.ceil((sure - Date.now()) / 1000)) + ' sn'; }, 200);
 
 /* açık artırma sırasında elindeki kart */
 let kartIz = '', tuzakIz = 0;
