@@ -252,9 +252,11 @@ button.sh{width:100%}.sh.sec2{border-color:var(--sari)}.sh.b0{border-color:var(-
       <p><b>Kimya:</b> sahada yan yana duran iki oyuncu aynı takımdansa 3, aynı ülkedense 2, aynı ligdense 1 bağ kurar. Süper Lig gibi tek liglik pazarlarda aynı lig sayılmaz. Kimya yükseldikçe takım daha güçlü oynar.</p>
       <p><b>Piyasa değeri:</b> satıştan önce yalnızca bir aralık görünür, örneğin 35-55 milyon. Biri alınca gerçek değeri açılır: altına aldıysa kelepir, çok üstüne aldıysa kazık.</p>
       <p><b>Canlı puan:</b> her oyuncunun 60 üstündeki gücü ve kimyanın yarısı kadro puanını yapar. Kupada seri başlarını bu puan belirler.</p>
-      <p><b>Kupa:</b> 4 kişide yarı final ve final, 8 kişide önce çeyrek final oynanır. Berabere biten maç penaltılara gider. Kupayı alan oyunu kazanır.</p>
-      <p><b>Mini lig:</b> herkes herkesle oynar, 4 kişiye kadar rövanş da var. Maçlar kısadır, lig şampiyonu oyunu kazanır.</p>
-      <p><b>Taktik:</b> maç sürerken istediğin an değiştirirsin, sıradaki atakta işler. Agresif ve pres takımı yorar, enerjin bitince etkisi düşer. Kontra, agresif ve presi cezalandırır. Agresif otobüsü deler, pres dengeliyi boğar, kontra kapalı rakibe karşı zayıftır.</p>
+      <p><b>Kupa:</b> 4 kişide yarı final ve final, 8 kişide önce çeyrek final. Maçlar sırayla oynanır, oynamayan izler. Beraberlikte penaltılar var. Kupayı alan oyunu kazanır.</p>
+      <p><b>Mini lig:</b> herkes herkesle oynar, 4 kişiye kadar rövanş da var. Maçlar aynı anda ve daha kısa, lig şampiyonu oyunu kazanır.</p>
+      <p><b>Net pozisyon:</b> karşı karşıya, serbest vuruş ve penaltıda vuran köşeyi, rakip kalecinin yönünü seçer. Aynı yönü seçerseniz kaleci büyük ihtimalle kurtarır. Süren 4,5 saniye.</p>
+      <p><b>Kartlar ve ceza:</b> kırmızı gören takım maçı 6 kişi bitirir. Kırmızı gören ya da turnuvada ikinci sarısını alan topçu sonraki maç oynayamaz, yerine altyapıdan biri çıkar.</p>
+      <p><b>Taktik:</b> maç sürerken istediğin an değiştirirsin. Agresif ve pres takımı yorar, dengeli ve otobüs dinlendirir. Kontra, agresif ve presi cezalandırır; agresif otobüsü, pres dengeliyi zorlar.</p>
       <p><b>Kartlar:</b> Başlarken bir kart seçersin (Sigorta, Tuzak ya da İndirim). Maça geçerken 3 maç kartı gelir, birini seçersin. Her kart 1 kez işler.</p>
       <p><b>Kasa:</b> boş her mevki için 5 milyon kilitli kalır. 200 milyonun üstüne yüzde 10 lüks vergisi eklenir. Her 6 satışta bir, en zayıf kadroya 20 milyon sponsor parası gelir.</p>
     </details>
@@ -916,6 +918,7 @@ function botDus(o){
 function islem(id, a){
   if (!H || !a || typeof a !== 'object') return; const A = H.acik, o = A.oy.find(x => x.id === id), L = A.lot; if (!o) return;
   if (a.t === 'sec' || a.t === 'oyna') return kartIslem(o, a);
+  if (a.t === 'karar') return A.faz === 'mac' ? kararIslem(o, a) : undefined;
   if (a.t === 'taktik') return A.faz === 'mac' || A.faz === 'kadro' ? taktikIslem(o, String(a.v)) : undefined;
   if (A.faz === 'lot' && L.kim.includes(id)) {
     if (a.t === 'teklif' && A.mod === 'acik') {
@@ -1034,54 +1037,6 @@ function altCiz(s, yeni){
 }
 (window.BVHileler = window.BVHileler || []).push(() => { const s = S(); if (!s || !s.lot || !OYUNCULAR[s.lot.p]) return; const p = OYUNCULAR[s.lot.p]; return [p[0], 'Gerçek piyasa değeri: ' + M(ortFiyat(p, s.piyasa))]; });
 
-/* ===== Spiker: coşkulu Türkçe maç anlatımı (tarayıcı sesi, kendi repliklerimiz) ===== */
-const SPK = { acik: (() => { try { return localStorage.getItem('bv_spiker') !== '0'; } catch (e) { return true; } })(), ses: null };
-const para = v => v + ' milyon yuro';
-/* aynı cümle arka arkaya gelmesin */
-const onceki = {};
-const sec = (k, a) => { let i = Math.floor(Math.random() * a.length); if (i === onceki[k]) i = (i + 1) % a.length; onceki[k] = i; return a[i]; };
-const SOZ = {
-  yeni: (p, m) => sec('yeni', [`Ve sahneye... ${p}!`, `Evet sayın seyirciler, sırada ${p} var.`, `Bakın kim geliyor... ${p}!`, `${m} arayanlar, kulak versin. ${p}!`, `Hadi bakalım. ${p}, masada!`, `Şimdi dikkat! ${p} geliyor.`]),
-  ucuz: (p, a, f) => sec('ucuz', [`Aman Allah'ım! ${p}! ${para(f)}! Bu resmen hırsızlık!`, `Kelepire bak, kelepire! ${a}, yaşadın!`, `Yok böyle bir iş! ${p} yok pahasına gitti!`, `${a} köşeyi döndü! Helal olsun!`]),
-  pahali: (p, a, f) => sec('pahali', [`Ne yaptın sen ${a}? Ne yaptın! ${para(f)}!`, `Eyvah eyvah! Kasa boşaldı, kasa!`, `Bu paraya mı? Vallahi helal olsun satana!`, `Başkan duymasın! ${para(f)} gitti!`]),
-  normal: (p, a, f) => sec('normal', [`Ve imzalar atıldı. ${p}, hayırlı olsun!`, `Tamamdır bu iş! ${a} aldı götürdü.`, `Çekiç indi! ${p}, ${para(f)}.`, `Güzel alışveriş. Ne çok ne az.`]),
-  kakala: (p, a) => sec('kakala', [`Oyuna geldin ${a}! Fena oyuna geldin!`, `Yedi! Kazığı yedi! ${p} elinde kaldı!`, `Ah be ${a}... Göz göre göre!`]),
-  yok: p => sec('yok', [`Alan yok, satan üzgün. ${p} ortada kaldı.`, `Sessizlik... ${p} için tek teklif yok.`]),
-  altyapi: () => sec('altyapi', [`Para bitti, iş altyapıya kaldı. Hayırlı olsun!`, `Gençler ısınsın! Altyapıdan takviye geliyor.`]),
-  duduk: () => sec('duduk', [`Sayın seyirciler, iyi akşamlar! Ve düdük çaldı!`, `Tribünler hazır, takımlar sahada. Başlıyoruz!`]),
-  gol: (o, t) => sec('gol', [`Goool! Goool! ${o}!`, `Top ağlarda! ${o}! Tribünler yıkılıyor!`, `Aman Allah'ım, bu nasıl bir gol! ${o}!`, `${o} vurdu... ve gol! ${t} ayakta!`, `İşte bu! İşte bu! ${o} affetmedi!`, `Kaleci bakakaldı! ${o}, müthiş!`]),
-  bitti: () => sec('bitti', [`Ve maç bitti! Ne geceydi ama, ne geceydi!`, `Son düdük geldi. Kazanan sevinsin, kaybeden kusura bakmasın.`])
-};
-function sesBul(){ const L = window.speechSynthesis ? speechSynthesis.getVoices().filter(v => /^tr/i.test(v.lang)) : [];
-  const puan = v => (/natural|neural|enhanced|premium|geliştirilmiş/i.test(v.name) ? 8 : 0) + (/online|google|siri/i.test(v.name) ? 4 : 0) + (/ahmet|cem|erkek|male|tolga/i.test(v.name) ? 2 : 0);
-  SPK.ses = L.sort((a, b) => puan(b) - puan(a))[0] || null; }
-if (window.speechSynthesis) { sesBul(); speechSynthesis.onvoiceschanged = sesBul; }
-function spik(t, cos, kes){
-  if (!SPK.acik || !window.speechSynthesis) return;
-  if (kes) speechSynthesis.cancel(); else if (speechSynthesis.pending) return;
-  /* cümle cümle söylenince arada nefes alır, daha az robot gibi olur */
-  (t.match(/[^.!?]+[.!?]*/g) || [t]).forEach(c => {
-    const u = new SpeechSynthesisUtterance(c.trim()), unlem = /!$/.test(c.trim()); u.lang = 'tr-TR'; if (SPK.ses) u.voice = SPK.ses;
-    u.rate = cos && unlem ? 1.14 : 1.02; u.pitch = cos && unlem ? 1.12 : 1; speechSynthesis.speak(u);
-  });
-}
-/* kendi kadrona göre uyarı: herkes kendi telefonunda kendi uyarısını duyar */
-function uyari(s, m, b){
-  if (!b || !eksik(b, m)) return '';
-  const kalan = s.kont[m] || 0, rakip = s.oy.reduce((t, o) => t + eksik(o, m), 0);
-  if (!kalan) return ' ' + sec('son', [`Bu son şans! Almazsan altyapı topçusu alırsın, haberin olsun!`, `Son tren bu! Kaçırırsan altyapıdan başkanın yeğeni gelir.`, `Elini çabuk tut! Yoksa altyapıya mahkumsun.`]);
-  if (kalan + 1 < rakip) return ' ' + sec('az', [`Mal az, talip çok. Almazsan altyapıdan toplarsın!`, `Dikkat! Herkese yetmeyecek bu mevki.`]);
-  if (b.para < 90) return ' ' + sec('para', [`Kasa suyunu çekti, ayağını denk al!`, `Cepte az kaldı, hesabını iyi yap.`]);
-  return '';
-}
-function spikerDugme(){
-  const c = $('gCik'); if (!c || $('gSpk')) return;
-  const b = document.createElement('button'); b.type = 'button'; b.id = 'gSpk';
-  const yaz = () => { b.textContent = SPK.acik ? '🎙️' : '🔇'; b.setAttribute('aria-label', SPK.acik ? 'Spikeri sustur' : 'Spikeri aç'); b.setAttribute('aria-pressed', String(SPK.acik)); };
-  b.onclick = () => { SPK.acik = !SPK.acik; try { localStorage.setItem('bv_spiker', SPK.acik ? '1' : '0'); } catch (e) {} if (!SPK.acik && window.speechSynthesis) speechSynthesis.cancel(); else spik('Spiker yayında!', true, true); yaz(); };
-  b.style.cssText = 'min-width:44px;min-height:44px;border:0;border-radius:99px;background:var(--m-field);cursor:pointer;font-size:18px;margin-left:6px'; yaz(); c.after(b);
-}
-spikerDugme();
 let kimIz = '';
 function kimCiz(s, b){
   const K = $('gKim'), L = s.lot, p = OYUNCULAR[L.p]; if (!p) { K.textContent = ''; kimIz = ''; return; }
@@ -1166,11 +1121,11 @@ Net.init('kadro'); const uk = Net.codeFromUrl(); if (uk) $('iKod').value = uk;
 const hata = m => { $('hata').textContent = m || ''; };
 function odaDurum(){ return { faz: 'oda', cfg, oy: solo ? [{ id: 'ben', ad: adim() }] : Net.players().map(p => ({ id: p.peer, ad: TEMIZ(p.name) })) }; }
 function odaYay(){ if (solo) return al(odaDurum()); if (Net.isHost()) { const d = odaDurum(); Net.publish(d); al(d); } }
-function odayaDon(){ macKapat(); if (H && H.deneme) { clearTimeout(zaman); H = null; gelen = null; return denemeEkrani(); } delete $('gIc').dataset.sor; delete $('gIc').dataset.tur; if ($('kdr')) $('kdr').remove(); SPK.m = null; clearTimeout(zaman); if (H) Object.values(H.bot).forEach(clearTimeout); H = null; sonFaz = sonLot = sahaIz = ''; odaYay(); }
+function odayaDon(){ macKapat(); macDur(); if (H && H.deneme) { clearTimeout(zaman); H = null; gelen = null; return denemeEkrani(); } delete $('gIc').dataset.sor; delete $('gIc').dataset.tur; if ($('kdr')) $('kdr').remove(); clearTimeout(zaman); if (H) Object.values(H.bot).forEach(clearTimeout); H = null; sonFaz = sonLot = sahaIz = ''; odaYay(); }
 $('btnHost').onclick = async () => { hata(); adYaz(); $('btnHost').disabled = true; try { solo = false; await Net.host(adim(), String(1000 + rnd(9000))); benId = Net.me(); cfg.bot = 0; odaYay(); } catch (e) { hata(e.message || 'Oda kurulamadı.'); } $('btnHost').disabled = false; };
 $('btnJoin').onclick = async () => { hata(); adYaz(); $('btnJoin').disabled = true; try { solo = false; await Net.join($('iKod').value, adim()); benId = Net.me(); if (Net.state()) al(Net.state()); } catch (e) { hata(e.message || 'Katılınamadı.'); } $('btnJoin').disabled = false; };
 $('btnSolo').onclick = () => { adYaz(); solo = true; benId = 'ben'; cfg.bot = 3; odaYay(); };
-$('btnCik').onclick = $('gCik').onclick = () => { if (S() && S().faz !== 'oda' && !confirm('Oyundan çıkmak istiyor musun?')) return; clearTimeout(zaman); macKapat(); const dn = H && H.deneme; H = null; gelen = null; if (dn) return denemeEkrani(); Net.leave(); solo = false; goster('eMenu'); };
+$('btnCik').onclick = $('gCik').onclick = () => { if (S() && S().faz !== 'oda' && !confirm('Oyundan çıkmak istiyor musun?')) return; clearTimeout(zaman); macKapat(); macDur(); const dn = H && H.deneme; H = null; gelen = null; if (dn) return denemeEkrani(); Net.leave(); solo = false; goster('eMenu'); };
 $('btnBasla').onclick = () => { const h = baslat(); $('odaNot').textContent = h || ''; };
 const IKMOD = {
   kupa: '<svg viewBox="0 0 90 90" aria-hidden="true"><ellipse cx="45" cy="82" rx="28" ry="5" fill="#0f3048" opacity=".14"/><path fill="none" stroke="#f0b429" stroke-width="6" d="M24 20H12c0 15 6 21 15 23M66 20h12c0 15-6 21-15 23"/><path fill="#ffd43f" d="M23 13h44v24a22 22 0 0 1-44 0z"/><path fill="#f0b429" d="M40 57h10v12H40zM28 69h34v10H28z"/><path fill="#fff" opacity=".6" d="M30 19h6v18a12 12 0 0 1-6-9z"/></svg>',
@@ -1259,6 +1214,7 @@ function sevinc(p, ad){ const d = el('div', 'sev' + (ikonik(p) ? ' iko' : '')); 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');</script>
 <script src="kadro-kart.js"></script>
+<script src="kadro-motor.js"></script>
 <script src="kadro-saha.js"></script>
 <script src="kadro-mac.js"></script>
 <script src="bv-oda.js"></script>
