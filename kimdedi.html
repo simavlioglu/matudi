@@ -44,6 +44,19 @@
   .opt:active:not(:disabled){transform:scale(.96)}
   .opt.correct{background:var(--t-green-fill);border-color:var(--t-green);box-shadow:none}
   .opt.wrong{background:var(--t-red-fill);border-color:var(--t-red)}
+  .opts .opt{position:relative;transition:background-color .2s,color .2s,border-color .2s,opacity .2s,transform .15s}
+  .opts .opt.correct{background:#2f9e5f;border-color:#1f7a47;color:#fff;animation:okz .5s cubic-bezier(.2,1.700,.4,1)}
+  .opts .opt.wrong{background:#d9432f;border-color:#a92d1d;color:#fff;animation:sars .45s}
+  .opts.bitti .opt:not(.correct):not(.wrong){opacity:.35}
+  .opt .em{position:absolute;top:-15px;right:-7px;font-size:32px;line-height:1;animation:emj .5s cubic-bezier(.2,1.800,.4,1)}
+  @keyframes okz{40%{transform:scale(1.07)}}
+  @keyframes sars{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+  @keyframes emj{from{transform:scale(0) rotate(-40deg)}}
+  .yag{position:fixed;left:0;top:0;z-index:60;font-size:34px;line-height:1;pointer-events:none;animation:yag 1.300s cubic-bezier(.2,.7,.4,1) forwards}
+  @keyframes yag{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.150) rotate(var(--r));opacity:0}}
+  .cak{position:fixed;inset:0;z-index:30;pointer-events:none;animation:cak .6s forwards}@keyframes cak{from{opacity:.38}to{opacity:0}}
+  .q-src.iyi{color:#1f7a47;font-weight:900;font-size:19px}.q-src.kotu{color:#b8321f;font-weight:900;font-size:19px}
+  html[data-tema="koyu"] .q-src.iyi{color:#7ff0a8}html[data-tema="koyu"] .q-src.kotu{color:#ff9d8c}
   .opt.elim{opacity:.18;pointer-events:none}
 
   .modal-bg{position:fixed;inset:0;z-index:40;background:var(--m-back);backdrop-filter:none;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -233,7 +246,7 @@ function loadQ(){
   document.getElementById('qSrc').textContent='';
 
   const box=document.getElementById('opts');
-  box.innerHTML='';
+  box.innerHTML=''; box.classList.remove('bitti'); document.getElementById('qSrc').className='q-src';
   shuffle(item.opts).forEach(opt=>{
     const b=document.createElement('button');
     b.className='opt'; b.textContent=opt;
@@ -257,6 +270,19 @@ function updateTimerUI(){
   document.getElementById('tRing').setAttribute('stroke-dashoffset', off.toFixed(1));
 }
 
+const IYI=['😎','🥳','🔥','👏','🤩','🎉'], KOTU=['😂','🤦','💀','😬','🫠','🙈'];
+/* şıkkın rengi, köşesine emoji, ekrana kısa renk ve emoji yağmuru */
+function tepki(btn, ok){
+  document.getElementById('opts').classList.add('bitti');
+  const L=ok?IYI:KOTU, r=btn?btn.getBoundingClientRect():{left:innerWidth/2,top:innerHeight*.6,width:0,height:0}, x=r.left+r.width/2, y=r.top+r.height/2;
+  if(btn){ const e=document.createElement('span'); e.className='em'; e.textContent=ok?'✅':'❌'; btn.append(e); }
+  const c=document.createElement('div'); c.className='cak'; c.style.background=ok?'#2f9e5f':'#d9432f'; document.body.append(c); setTimeout(()=>c.remove(),650);
+  for(let i=0;i<9;i++){ const e=document.createElement('span'); e.className='yag'; e.textContent=L[Math.floor(Math.random()*L.length)]; e.style.cssText=`left:${x}px;top:${y}px;--dx:${(Math.random()-.5)*300}px;--dy:${ok?-90-Math.random()*240:60+Math.random()*150}px;--r:${(Math.random()-.5)*80}deg;animation-delay:${i*.03}s`; document.body.append(e); setTimeout(()=>e.remove(),1700); }
+  if(!ok) document.querySelectorAll('.opt.correct').forEach(o=>{ const e=document.createElement('span'); e.className='em'; e.textContent='✅'; o.append(e); });
+  document.getElementById('qSrc').className='q-src '+(ok?'iyi':'kotu');
+  if(navigator.vibrate) try{ navigator.vibrate(ok?40:[60,50,90]); }catch(_){}
+}
+
 function pick(btn, ans){
   if(locked) return;
   locked=true; clearInterval(timerId);
@@ -268,24 +294,24 @@ function pick(btn, ans){
     const pts=(80 + timeLeft*6)*mult;
     score+=pts;
     sfxOk(); spawnConfetti('#34d399');
-    document.getElementById('qSrc').textContent=`Doğru! +${pts} Puan`;
+    document.getElementById('qSrc').textContent=`Doğru! +${pts} puan`; tepki(btn,true);
   } else {
     btn.classList.add('wrong');
     streak=0;
     sfxBad();
     document.querySelectorAll('.opt').forEach(o=>{ if(o.dataset.ok==='1') o.classList.add('correct'); });
-    document.getElementById('qSrc').textContent=`Doğru cevap: ${ans}`;
+    document.getElementById('qSrc').textContent=`Yanlış. Doğrusu: ${ans}`; tepki(btn,false);
   }
   document.getElementById('stScore').textContent=score;
-  setTimeout(()=>{ qIdx++; loadQ(); }, 1350);
+  setTimeout(()=>{ qIdx++; loadQ(); }, 1900);
 }
 
 function timeoutQ(ans){
   if(locked) return;
   locked=true; streak=0; sfxBad();
   document.querySelectorAll('.opt').forEach(o=>{ if(o.dataset.ok==='1') o.classList.add('correct'); });
-  document.getElementById('qSrc').textContent=`Süre doldu! Cevap: ${ans}`;
-  setTimeout(()=>{ qIdx++; loadQ(); }, 1350);
+  document.getElementById('qSrc').textContent=`Süre doldu. Cevap: ${ans}`; tepki(null,false);
+  setTimeout(()=>{ qIdx++; loadQ(); }, 1900);
 }
 
 function endGame(){
