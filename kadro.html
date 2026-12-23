@@ -1040,14 +1040,56 @@ function kontCiz(s, L){
 let altZ = [];
 function altCiz(s, yeni){
   const K = $('gAltY'); if (s.faz !== 'altyapi') { K.hidden = true; altZ.forEach(clearTimeout); altZ = []; return; } if (!yeni) return;
-  K.hidden = false; K.textContent = ''; const mv = [...new Set(s.alt.map(x => P(x[1])[3]))].map(m => MAD[m]); K.append(el('h2', '', mv.join(', ') + ' bitti'), el('p', '', 'Kapamayana altyapıdan geldi'));
+  K.hidden = false; K.textContent = ''; spik(SOZ.altyapi(), false, false); const mv = [...new Set(s.alt.map(x => P(x[1])[3]))].map(m => MAD[m]); K.append(el('h2', '', mv.join(', ') + ' bitti'), el('p', '', 'Kapamayana altyapıdan geldi'));
   s.alt.forEach(([id, i], n) => { const p = P(i), d = el('div', 'als'); d.innerHTML = forma(p, NO(p)); const t = el('span', '', oyAd(id) + (id === benId ? ' (sen)' : '')); t.append(el('b', '', p[0])); d.append(t, el('em', '', p[6])); d.style.animationDelay = .3 + n * .5 + 's'; K.append(d); altZ.push(setTimeout(S_.eyvah, 300 + n * 500)); });
 }
 (window.BVHileler = window.BVHileler || []).push(() => { const s = S(); if (!s || !s.lot || !OYUNCULAR[s.lot.p]) return; const p = OYUNCULAR[s.lot.p]; return [p[0], 'Gerçek piyasa değeri: ' + M(ortFiyat(p, s.piyasa))]; });
+
+/* ===== Spiker: coşkulu Türkçe maç anlatımı (tarayıcı sesi, kendi repliklerimiz) ===== */
+const SPK = { acik: (() => { try { return localStorage.getItem('bv_spiker') !== '0'; } catch (e) { return true; } })(), ses: null };
+const para = v => v + ' milyon yuro';
+/* aynı cümle arka arkaya gelmesin */
+const onceki = {};
+const sec = (k, a) => { let i = Math.floor(Math.random() * a.length); if (i === onceki[k]) i = (i + 1) % a.length; onceki[k] = i; return a[i]; };
+const SOZ = {
+  yeni: (p, m) => sec('yeni', [`Ve sahneye... ${p}!`, `Evet sayın seyirciler, sırada ${p} var.`, `Bakın kim geliyor... ${p}!`, `${m} arayanlar, kulak versin. ${p}!`, `Hadi bakalım. ${p}, masada!`, `Şimdi dikkat! ${p} geliyor.`]),
+  ucuz: (p, a, f) => sec('ucuz', [`Aman Allah'ım! ${p}! ${para(f)}! Bu resmen hırsızlık!`, `Kelepire bak, kelepire! ${a}, yaşadın!`, `Yok böyle bir iş! ${p} yok pahasına gitti!`, `${a} köşeyi döndü! Helal olsun!`]),
+  pahali: (p, a, f) => sec('pahali', [`Ne yaptın sen ${a}? Ne yaptın! ${para(f)}!`, `Eyvah eyvah! Kasa boşaldı, kasa!`, `Bu paraya mı? Vallahi helal olsun satana!`, `Başkan duymasın! ${para(f)} gitti!`]),
+  normal: (p, a, f) => sec('normal', [`Ve imzalar atıldı. ${p}, hayırlı olsun!`, `Tamamdır bu iş! ${a} aldı götürdü.`, `Çekiç indi! ${p}, ${para(f)}.`, `Güzel alışveriş. Ne çok ne az.`]),
+  kakala: (p, a) => sec('kakala', [`Oyuna geldin ${a}! Fena oyuna geldin!`, `Yedi! Kazığı yedi! ${p} elinde kaldı!`, `Ah be ${a}... Göz göre göre!`]),
+  yok: p => sec('yok', [`Alan yok, satan üzgün. ${p} ortada kaldı.`, `Sessizlik... ${p} için tek teklif yok.`]),
+  altyapi: () => sec('altyapi', [`Para bitti, iş altyapıya kaldı. Hayırlı olsun!`, `Gençler ısınsın! Altyapıdan takviye geliyor.`]),
+  duduk: () => sec('duduk', [`Sayın seyirciler, iyi akşamlar! Ve düdük çaldı!`, `Tribünler hazır, takımlar sahada. Başlıyoruz!`]),
+  gol: (o, t) => sec('gol', [`Goool! Goool! ${o}!`, `Top ağlarda! ${o}! Tribünler yıkılıyor!`, `Aman Allah'ım, bu nasıl bir gol! ${o}!`, `${o} vurdu... ve gol! ${t} ayakta!`, `İşte bu! İşte bu! ${o} affetmedi!`, `Kaleci bakakaldı! ${o}, müthiş!`]),
+  bitti: () => sec('bitti', [`Ve maç bitti! Ne geceydi ama, ne geceydi!`, `Son düdük geldi. Kazanan sevinsin, kaybeden kusura bakmasın.`])
+};
+function sesBul(){ const L = window.speechSynthesis ? speechSynthesis.getVoices().filter(v => /^tr/i.test(v.lang)) : [];
+  const puan = v => (/natural|neural|enhanced|premium|geliştirilmiş/i.test(v.name) ? 8 : 0) + (/online|google|siri/i.test(v.name) ? 4 : 0) + (/ahmet|cem|erkek|male|tolga/i.test(v.name) ? 2 : 0);
+  SPK.ses = L.sort((a, b) => puan(b) - puan(a))[0] || null; }
+if (window.speechSynthesis) { sesBul(); speechSynthesis.onvoiceschanged = sesBul; }
+function spik(t, cos, kes){
+  if (!SPK.acik || !window.speechSynthesis) return;
+  if (kes) speechSynthesis.cancel(); else if (speechSynthesis.pending) return;
+  /* cümle cümle söylenince arada nefes alır, daha az robot gibi olur */
+  (t.match(/[^.!?]+[.!?]*/g) || [t]).forEach(c => {
+    const u = new SpeechSynthesisUtterance(c.trim()), unlem = /!$/.test(c.trim()); u.lang = 'tr-TR'; if (SPK.ses) u.voice = SPK.ses;
+    u.rate = cos && unlem ? 1.14 : 1.02; u.pitch = cos && unlem ? 1.12 : 1; speechSynthesis.speak(u);
+  });
+}
+function spikerDugme(){
+  const c = $('gCik'); if (!c || $('gSpk')) return;
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'gSpk';
+  const yaz = () => { b.textContent = SPK.acik ? '🎙️' : '🔇'; b.setAttribute('aria-label', SPK.acik ? 'Spikeri sustur' : 'Spikeri aç'); b.setAttribute('aria-pressed', String(SPK.acik)); };
+  b.onclick = () => { SPK.acik = !SPK.acik; try { localStorage.setItem('bv_spiker', SPK.acik ? '1' : '0'); } catch (e) {} if (!SPK.acik && window.speechSynthesis) speechSynthesis.cancel(); else spik('Spiker yayında!', true, true); yaz(); };
+  b.style.cssText = 'min-width:44px;min-height:44px;border:0;border-radius:99px;background:var(--m-field);cursor:pointer;font-size:18px;margin-left:6px'; yaz(); c.after(b);
+}
+spikerDugme();
 let kimIz = '';
 function kimCiz(s, b){
   const K = $('gKim'), L = s.lot, p = OYUNCULAR[L.p]; if (!p) { K.textContent = ''; kimIz = ''; return; }
   const o = ortFiyat(p, s.piyasa), v = s.faz === 'satildi' && L.sonuc.kim ? L.sonuc.f : 0, ar = aralik(s, L.p), y = ['', 'Piyasa değeri ' + ar[0] + '-' + M(ar[1])], iz = [s.no, s.faz, v, L.sonuc && L.sonuc.kakala].join(); if (iz === kimIz) return; const ayni = kimIz.split(',')[0] === String(s.no); kimIz = iz; K.textContent = '';
+  if (s.faz === 'lot' && !ayni) spik(s.mod === 'kor' ? `Kapalı kutu geliyor! ${MAD[L.m]}. Var mı cesareti olan?` : SOZ.yeni(p[0], MAD[L.m]), false, false);
+  else if (s.faz === 'satildi') { const R = L.sonuc, q = R.kim ? fiyatYorum(R.f, o)[0] : '', t = !R.kim ? SOZ.yok(p[0]) : R.kakala ? SOZ.kakala(p[0], oyAd(R.kim)) : SOZ[q === 'ucuz' ? 'ucuz' : q === 'pah' ? 'pahali' : 'normal'](p[0], oyAd(R.kim), R.f); setTimeout(() => spik(t, !!q || !!R.kakala, true), s.mod === 'kor' && !R.kakala ? 900 : 150); }
   if (v) { const q = fiyatYorum(v, o)[0], d = el('div', 'hukum ' + (q || 'nor'), q ? M(Math.abs(v - o)) + (q === 'ucuz' ? ' ucuza' : ' fazlaya') : 'Tam fiyatına'); d.append(el('small', '', (q === 'ucuz' ? 'Kelepir. ' : q === 'pah' ? 'Kazık yedi. ' : '') + 'Gerçek değeri ' + M(o))); d.style.animationDelay = s.mod === 'kor' && !L.sonuc.kakala ? '.9s' : '.1s'; K.append(d); return; }
   if (s.faz === 'satildi') return;
   const f = el('span', (y[0] === 'ucuz' ? 'iyi2' : y[0] === 'pah' ? 'kotu' : '') + (ayni ? ' art2' : ''), y[1]); K.append(f);
@@ -1119,8 +1161,8 @@ function macCiz(s){
   const C = $('gIc'); if (C.dataset.tur === String(s.turNo) && sonFaz === 'mac') return; C.dataset.tur = s.turNo; clearInterval(macZ); C.textContent = '';
   C.append(el('h2', '', s.turTop > 1 ? s.turNo + 1 + '. hafta' : 'Büyük maç')); const g = el('div', 'maclar'), K = [...s.mac].sort((x, y) => (y.a === benId || y.b === benId) - (x.a === benId || x.b === benId)).map(m => { const d = el('div', 'mc'), k = el('div', 'sk'), b = el('b', '', '0 - 0'), dk = el('div', 'dk', "0'"), u = el('ul'); k.append(el('span', '', oyAd(m.a)), b, el('span', '', oyAd(m.b))); const cs = el('div', 'gcim'); d.append(dk, k, cs, u); g.append(d); return { m, d, b, dk, u, cs, i: 0, g: [0, 0] }; });
   C.append(g); if (s.turTop > 1) { const t = el('table'), h = el('tr'); ['Puan durumu', 'Gol', 'Puan'].forEach(x => h.append(el('th', '', x))); t.append(h); [...s.oy].sort((a, b) => s.puan[b.id].p - s.puan[a.id].p || (s.puan[b.id].a - s.puan[b.id].y) - (s.puan[a.id].a - s.puan[a.id].y)).forEach(o => { const q = s.puan[o.id], y = el('tr', o.id === benId ? 'ben' : ''); [o.ad, q.a + '-' + q.y, q.p].forEach(x => y.append(el('td', '', x))); t.append(y); }); C.append(t); }
-  S_.duduk(); const t0 = Date.now(); let bitti = false;
-  macZ = setInterval(() => { const dk = Math.min(90, Math.floor((Date.now() - t0) / 9000 * 90)); K.forEach(k => { k.dk.textContent = dk >= 90 ? 'Bitti' : dk + "'"; while (k.i < k.m.ol.length && k.m.ol[k.i][0] <= dk) { const o = k.m.ol[k.i++]; k.g[o[1]]++; k.b.textContent = k.g[0] + ' - ' + k.g[1]; k.u.append(el('li', '', o[0] + "' " + o[2] + ' (' + oyAd(o[1] ? k.m.b : k.m.a) + ')')); k.d.classList.add('gol'); setTimeout(() => k.d.classList.remove('gol'), 700); if (OYUNCULAR[o[3]]) { const v = sevinc(P(o[3]), true); v.classList.add(o[1] ? 'sag' : 'sol'); k.cs.textContent = ''; k.cs.append(v); clearTimeout(k.z); k.z = setTimeout(() => v.remove(), 2600); } S_.gol(); } }); if (dk >= 90 && !bitti) { bitti = true; clearInterval(macZ); S_.duduk(); } }, 90);
+  S_.duduk(); spik(SOZ.duduk(), true, true); const t0 = Date.now(); let bitti = false;
+  macZ = setInterval(() => { const dk = Math.min(90, Math.floor((Date.now() - t0) / 9000 * 90)); K.forEach(k => { k.dk.textContent = dk >= 90 ? 'Bitti' : dk + "'"; while (k.i < k.m.ol.length && k.m.ol[k.i][0] <= dk) { const o = k.m.ol[k.i++]; k.g[o[1]]++; k.b.textContent = k.g[0] + ' - ' + k.g[1]; k.u.append(el('li', '', o[0] + "' " + o[2] + ' (' + oyAd(o[1] ? k.m.b : k.m.a) + ')')); k.d.classList.add('gol'); setTimeout(() => k.d.classList.remove('gol'), 700); spik(SOZ.gol(o[2], oyAd(o[1] ? k.m.b : k.m.a)), true, true); if (OYUNCULAR[o[3]]) { const v = sevinc(P(o[3]), true); v.classList.add(o[1] ? 'sag' : 'sol'); k.cs.textContent = ''; k.cs.append(v); clearTimeout(k.z); k.z = setTimeout(() => v.remove(), 2600); } S_.gol(); } }); if (dk >= 90 && !bitti) { bitti = true; clearInterval(macZ); S_.duduk(); spik(SOZ.bitti(), false, false); } }, 90);
 }
 function konfeti(){ const k = el('div', 'konf'); for (let i = 0; i < 70; i++) { const x = el('i'); x.style.cssText = 'left:' + rnd(100) + '%;background:' + ['#ffd43f', '#6fd3c1', '#ff9c6b', '#ffb3c4', '#8ec9f5'][i % 5] + ';animation-duration:' + (2.4 + Math.random() * 2.4) + 's;animation-delay:' + Math.random() * 1.2 + 's'; k.append(x); } document.body.append(k); setTimeout(() => k.remove(), 6500); }
 setInterval(() => { const s = S(); if (!s || s.faz !== 'lot') { $('gHal').style.display = 'none'; return; } const h = $('gHal'), top = s.mod === 'kor' ? 16 : 11, k = Math.max(0, (sure - Date.now()) / 1000), n = Math.ceil(k); h.style.display = ''; h.style.setProperty('--p', Math.min(1, k / top)); $('gSn').textContent = n; h.classList.toggle('son', n <= 3); if (n !== sonSn) { sonSn = n; if (n <= 3 && n > 0) S_.tik(); } }, 100);
