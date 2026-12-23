@@ -852,7 +852,7 @@ function baslat(){
     const k = kar(TUM.filter(i => P(i)[3] === m && kult(P(i))));
     sira.push(...y, ...orta, ...[...k.filter(i => f(P(i))), ...k.filter(i => !f(P(i)))].slice(0, kz));
   }
-  kar(sira); const ilk = sira.findIndex(i => P(i)[6] >= 84); if (ilk > 0) sira.unshift(sira.splice(ilk, 1)[0]);
+  kar(sira); const MS = Object.keys(ADET); sira.sort((a, b) => MS.indexOf(P(a)[3]) - MS.indexOf(P(b)[3]));   // mevki mevki: önce kaleciler, en son forvetler
   const ort = sira.reduce((t, i) => t + P(i)[7], 0) / sira.length;
   H = { sira, ic: {}, bitis: 0, bot: {}, piyasa: Math.max(1, KASA * .8 / 7 / ort), satis: 0,
     acik: { faz: 'tanitim', mod: cfg.mod, ek, ligYok, piyasa: Math.max(1, KASA * .8 / 7 / ort), oy, no: 0, top: sira.length, lot: null, haber: '', mac: null, alt: [] } };
@@ -868,6 +868,7 @@ function altyapidan(m){ const al = new Set(H.acik.oy.flatMap(o => o.kad.map(k =>
 function altyapi(hepsi){ const A = H.acik, L = []; for (const m in ADET) if (hepsi || !H.sira.some(i => P(i)[3] === m)) A.oy.forEach(o => { while (eksik(o, m) > 0) { const i = altyapidan(m); if (i == null) return; o.kad.push({ p: i, f: 0, alt: true }); L.push([o.id, i]); } }); return L; }
 const alici = m => H.acik.oy.filter(o => eksik(o, m) > 0 && tavan(o) >= KILIT);
 
+const SIRADA = { KL: 'kalecilerde', DF: 'defanslarda', DO: 'ön liberolarda', OO: 'on numaralarda', FV: 'forvetlerde' };
 function siradaki(){
   const A = H.acik; A.haber = '';
   const bos = altyapi(false); if (bos.length) { A.faz = 'altyapi'; A.lot = null; A.alt = bos; kontSay(); return gec(2800 + bos.length * 600, siradaki); }
@@ -876,6 +877,7 @@ function siradaki(){
   if (i == null || A.oy.every(o => !bosta(o))) return kapanis();
   if (!H.ekHak && A.no >= Math.ceil(A.top / 2)) { H.ekHak = true; const son = siraL(A.oy.filter(bosta)).pop(); if (son) { son[0].kak++; A.haber = son[0].ad + ' son sırada, 1 kakalama hakkı daha aldı'; } }
   const p = P(i), ac = Math.max(KILIT, Math.round(p[7] * .5 / 5) * 5); H.p = i; H.teklif = {}; H.pas = {};
+  if (H.mv !== p[3]) { H.mv = p[3]; A.haber = (A.haber ? A.haber + '. ' : '') + 'Şimdi sıra ' + SIRADA[p[3]]; }
   A.lot = { m: p[3], pas: [], sonuc: null, kim: alici(p[3]).map(o => o.id) };
   A.faz = 'lot';
   if (A.mod === 'kor') Object.assign(A.lot, { p: null, lig: p[2], yas: p[4] ? (p[4] < 22 ? '21 ve altı' : p[4] < 26 ? '22-25' : p[4] < 30 ? '26-29' : p[4] < 34 ? '30-33' : '34 ve üstü') : p[2] === 'EF' ? 'Efsane' : '34 ve üstü', ver: [], ipucu: [] });
@@ -1076,6 +1078,15 @@ function spik(t, cos, kes){
     u.rate = cos && unlem ? 1.14 : 1.02; u.pitch = cos && unlem ? 1.12 : 1; speechSynthesis.speak(u);
   });
 }
+/* kendi kadrona göre uyarı: herkes kendi telefonunda kendi uyarısını duyar */
+function uyari(s, m, b){
+  if (!b || !eksik(b, m)) return '';
+  const kalan = s.kont[m] || 0, rakip = s.oy.reduce((t, o) => t + eksik(o, m), 0);
+  if (!kalan) return ' ' + sec('son', [`Bu son şans! Almazsan altyapı topçusu alırsın, haberin olsun!`, `Son tren bu! Kaçırırsan altyapıdan başkanın yeğeni gelir.`, `Elini çabuk tut! Yoksa altyapıya mahkumsun.`]);
+  if (kalan + 1 < rakip) return ' ' + sec('az', [`Mal az, talip çok. Almazsan altyapıdan toplarsın!`, `Dikkat! Herkese yetmeyecek bu mevki.`]);
+  if (b.para < 90) return ' ' + sec('para', [`Kasa suyunu çekti, ayağını denk al!`, `Cepte az kaldı, hesabını iyi yap.`]);
+  return '';
+}
 function spikerDugme(){
   const c = $('gCik'); if (!c || $('gSpk')) return;
   const b = document.createElement('button'); b.type = 'button'; b.id = 'gSpk';
@@ -1088,7 +1099,7 @@ let kimIz = '';
 function kimCiz(s, b){
   const K = $('gKim'), L = s.lot, p = OYUNCULAR[L.p]; if (!p) { K.textContent = ''; kimIz = ''; return; }
   const o = ortFiyat(p, s.piyasa), v = s.faz === 'satildi' && L.sonuc.kim ? L.sonuc.f : 0, ar = aralik(s, L.p), y = ['', 'Piyasa değeri ' + ar[0] + '-' + M(ar[1])], iz = [s.no, s.faz, v, L.sonuc && L.sonuc.kakala].join(); if (iz === kimIz) return; const ayni = kimIz.split(',')[0] === String(s.no); kimIz = iz; K.textContent = '';
-  if (s.faz === 'lot' && !ayni) spik(s.mod === 'kor' ? `Kapalı kutu geliyor! ${MAD[L.m]}. Var mı cesareti olan?` : SOZ.yeni(p[0], MAD[L.m]), false, false);
+  if (s.faz === 'lot' && !ayni) { const bas = SPK.m !== L.m ? `Şimdi sıra ${SIRADA[L.m]}! ` : ''; SPK.m = L.m; spik(bas + (s.mod === 'kor' ? `Kapalı kutu geliyor! Var mı cesareti olan?` : SOZ.yeni(p[0], MAD[L.m])) + uyari(s, L.m, b), false, false); }
   else if (s.faz === 'satildi') { const R = L.sonuc, q = R.kim ? fiyatYorum(R.f, o)[0] : '', t = !R.kim ? SOZ.yok(p[0]) : R.kakala ? SOZ.kakala(p[0], oyAd(R.kim)) : SOZ[q === 'ucuz' ? 'ucuz' : q === 'pah' ? 'pahali' : 'normal'](p[0], oyAd(R.kim), R.f); setTimeout(() => spik(t, !!q || !!R.kakala, true), s.mod === 'kor' && !R.kakala ? 900 : 150); }
   if (v) { const q = fiyatYorum(v, o)[0], d = el('div', 'hukum ' + (q || 'nor'), q ? M(Math.abs(v - o)) + (q === 'ucuz' ? ' ucuza' : ' fazlaya') : 'Tam fiyatına'); d.append(el('small', '', (q === 'ucuz' ? 'Kelepir. ' : q === 'pah' ? 'Kazık yedi. ' : '') + 'Gerçek değeri ' + M(o))); d.style.animationDelay = s.mod === 'kor' && !L.sonuc.kakala ? '.9s' : '.1s'; K.append(d); return; }
   if (s.faz === 'satildi') return;
@@ -1175,7 +1186,7 @@ Net.init('kadro'); const uk = Net.codeFromUrl(); if (uk) $('iKod').value = uk;
 const hata = m => { $('hata').textContent = m || ''; };
 function odaDurum(){ return { faz: 'oda', cfg, oy: solo ? [{ id: 'ben', ad: adim() }] : Net.players().map(p => ({ id: p.peer, ad: TEMIZ(p.name) })) }; }
 function odaYay(){ if (solo) return al(odaDurum()); if (Net.isHost()) { const d = odaDurum(); Net.publish(d); al(d); } }
-function odayaDon(){ clearTimeout(zaman); if (H) Object.values(H.bot).forEach(clearTimeout); H = null; sonFaz = sonLot = sahaIz = ''; odaYay(); }
+function odayaDon(){ SPK.m = null; clearTimeout(zaman); if (H) Object.values(H.bot).forEach(clearTimeout); H = null; sonFaz = sonLot = sahaIz = ''; odaYay(); }
 $('btnHost').onclick = async () => { hata(); adYaz(); $('btnHost').disabled = true; try { solo = false; await Net.host(adim(), String(1000 + rnd(9000))); benId = Net.me(); cfg.bot = 0; odaYay(); } catch (e) { hata(e.message || 'Oda kurulamadı.'); } $('btnHost').disabled = false; };
 $('btnJoin').onclick = async () => { hata(); adYaz(); $('btnJoin').disabled = true; try { solo = false; await Net.join($('iKod').value, adim()); benId = Net.me(); if (Net.state()) al(Net.state()); } catch (e) { hata(e.message || 'Katılınamadı.'); } $('btnJoin').disabled = false; };
 $('btnSolo').onclick = () => { adYaz(); solo = true; benId = 'ben'; cfg.bot = 3; odaYay(); };
