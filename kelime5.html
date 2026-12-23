@@ -45,10 +45,16 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--m-pri);outline-offs
 .cell[data-tip]:empty::after{content:attr(data-tip);color:var(--m-soft);opacity:.6}
 .cell.flip{animation:flip .5s ease}
 @keyframes flip{48%,52%{transform:rotateX(90deg)}}
-.ok{--c:var(--t-green-fill);--k:var(--t-green-on)}
-.near{--c:var(--m-tab);--k:var(--m-tink)}
+.ok{--c:#2f9e5f;--k:#fff}
+.near{--c:#f5c21b;--k:#3a2c00}
 .no{--c:var(--no-bg);--k:var(--no-ink)}
-.cell:is(.ok,.near,.no),.key:is(.ok,.near,.no),.mini i{background:var(--c);color:var(--k);border-color:var(--c)}
+.cell:is(.ok,.near,.no),.key:is(.ok,.near,.no),.mini i{background:var(--c)!important;color:var(--k)!important;border-color:var(--c)!important}
+@media (orientation:landscape) and (max-height:520px){
+.app{max-width:980px}
+#game{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:14px}
+#game>.info{grid-column:2}#game>.boardwrap{grid-column:1;grid-row:1/4}#game>.lej{grid-column:2;grid-row:2;align-self:end}#game>.kb{grid-column:2;grid-row:3}#game>.keyhelp{display:none}
+}
+.lej{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:13px;font-weight:800;padding-bottom:4px}.lej span{display:flex;align-items:center;gap:6px}.lej i{width:15px;height:15px;border-radius:5px;background:var(--c)}
 
 .kb{display:flex;flex-direction:column;gap:6px;padding-top:6px}
 .kbrow{display:flex;justify-content:center;gap:4px}
@@ -93,6 +99,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--m-pri);outline-offs
   <div id="game" hidden>
     <div class="info"><div class="toast" id="toast" role="status"></div><button class="tip" id="btnTip">İpucu</button></div>
     <div class="boardwrap" id="wrap"><div class="board" id="board"></div></div>
+    <div class="lej"><span><i class="ok"></i>Harf doğru yerde</span><span><i class="near"></i>Harf var, yeri yanlış</span></div>
     <div class="kb" id="kb"></div>
     <p class="note keyhelp">Klavyeden yazabilirsin. Enter gönderir, Backspace siler, Esc modlara döner.</p>
   </div>
