@@ -43,6 +43,18 @@
       [].forEach.call(document.querySelectorAll('p,div,.hint,.sub,.muted'), function(p){
       if (p.children.length === 0 && /kodu arkadaş|oda kur|kodunu gir|yeni bir oda|odayı kur/i.test(yazi(p))) gizle(p);
     });
+    var sayfa = location.pathname.split('/').pop().replace('.html', '');
+    if (/^(imposter-yeni|ciz|bomba3d)$/.test(sayfa) && !document.querySelector('.bv-bot')) {
+      var ark = document.querySelector('.bv-ark'), asil = [].filter.call(document.querySelectorAll('button'), function(e){ return /^\W*oda kur\W*$/i.test(yazi(e)); })[0];
+      if (ark && asil) {
+        var bb = dugme(), yeni = bb.cloneNode(true); yeni.className = 'bv-ark bv-bot'; yeni.textContent = 'Botlarla dene';
+        yeni.addEventListener('click', function(){
+          var i = ark.parentNode.querySelector('input'); if (i && !i.value) { i.value = 'Oyuncu'; i.dispatchEvent(new Event('input', { bubbles: true })); }
+          solo = 1; asil.click();
+        });
+        ark.after(yeni);
+      }
+    }
     /* kutuda tek başına oynanacak bir şey kalmadıysa ad alanı ve açıklaması da gider */
     var a = document.querySelector('.bv-ark'); if (!a) return;
     var k = a.closest('.card,.panel,.box,section'); if (!k) return;
@@ -68,8 +80,11 @@
     while ((n = w.nextNode())) if (kod && !n.closest('.bv-yok') && yazi(n).replace(/\s+/g, '') === kod) L.push(n);
     L.forEach(kart);
   }
-  var bekle = 0;
-  function calis(){ bekle = 0; if (oda) odada(); else tek(); }
+  var bekle = 0, solo = 0;
+  function sakla(){   /* botla denemede oda kodu kartı gereksiz */
+    [].forEach.call(document.querySelectorAll('body *'), function(e){ if (!e.children.length && /^oda kodu$/i.test(yazi(e)) && acik(e)) gizle(e.parentNode); });
+  }
+  function calis(){ bekle = 0; if (oda) odada(); else { tek(); if (solo) sakla(); } }
   function basla(){ calis(); new MutationObserver(function(){ if (!bekle) bekle = setTimeout(calis, 120); }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', basla); else basla();
 })();

@@ -425,6 +425,7 @@ function onUpdate(fn){ if (ONLINE) Net.onUpdate(fn); else localUpdateListeners.p
 function onWhisperFn(fn){ if (ONLINE) Net.onWhisper(fn); else localSecretListeners.push(fn); }
 
 /* ---------------------- Host tarafı oyun motoru ---------------------- */
+(window.BVHileler = window.BVHileler || []).push(function(){ var q = HOST.questions && HOST.questions[HOST.qIndex]; return q && ['Cevap: ' + q.choices[q.correct]]; });
 var HOST = {
   active: false,
   catKey: null,

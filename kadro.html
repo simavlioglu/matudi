@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script src="bv-ses.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10282a">
 <title>Transfer Gecesi</title>
@@ -1042,6 +1043,7 @@ function altCiz(s, yeni){
   K.hidden = false; K.textContent = ''; const mv = [...new Set(s.alt.map(x => P(x[1])[3]))].map(m => MAD[m]); K.append(el('h2', '', mv.join(', ') + ' bitti'), el('p', '', 'Kapamayana altyapıdan geldi'));
   s.alt.forEach(([id, i], n) => { const p = P(i), d = el('div', 'als'); d.innerHTML = forma(p, NO(p)); const t = el('span', '', oyAd(id) + (id === benId ? ' (sen)' : '')); t.append(el('b', '', p[0])); d.append(t, el('em', '', p[6])); d.style.animationDelay = .3 + n * .5 + 's'; K.append(d); altZ.push(setTimeout(S_.eyvah, 300 + n * 500)); });
 }
+(window.BVHileler = window.BVHileler || []).push(() => { const s = S(); if (!s || !s.lot || !OYUNCULAR[s.lot.p]) return; const p = OYUNCULAR[s.lot.p]; return [p[0], 'Gerçek piyasa değeri: ' + M(ortFiyat(p, s.piyasa))]; });
 let kimIz = '';
 function kimCiz(s, b){
   const K = $('gKim'), L = s.lot, p = OYUNCULAR[L.p]; if (!p) { K.textContent = ''; kimIz = ''; return; }

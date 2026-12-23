@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><script src="bv-ses.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Test odası</title>
+<style>
+body{margin:0;padding:12px;background:#0f2433;color:#fff;font:700 14px system-ui}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+select,button,a{font:800 14px system-ui;min-height:44px;border-radius:99px;border:0;padding:0 16px}
+button{background:#ffd766;color:#3a2c00;cursor:pointer}a{display:flex;align-items:center;background:#fff;color:#0f2433;text-decoration:none}
+#alan{display:flex;flex-wrap:wrap;gap:12px}figure{margin:0}figcaption{margin-bottom:6px}
+iframe{width:360px;height:700px;border:0;border-radius:18px;background:#fff}
+</style></head><body>
+<header><a href="index.html">Siteye dön</a><select id="oyun" aria-label="Oyun"></select>
+<select id="kisi" aria-label="Oyuncu sayısı"><option value="2">2 oyuncu</option><option value="3">3 oyuncu</option><option value="4">4 oyuncu</option></select>
+<button id="baslat">Test odasını kur</button><span id="durum"></span></header>
+<div id="alan"></div>
+<script>
+const OYUNLAR = ['okey3d.html','halisaha.html','turbofutbol3d.html','penalti3d.html','sumo3d.html','kadro.html','dilucu.html','vampir.html','imposter-yeni.html','ciz.html','kodadi.html','tavla3d.html','bilardo.html','bomba3d.html','bowling3d.html','caps.html','dart3d.html','emoji.html','eniyimezat.html','frekans.html','hangimiz-yeni.html','karaoke-yeni.html','korsiralama.html','kule3d.html','quiz.html','redflag.html','sarkiemoji.html','secim-yeni.html','taklit.html','turnuva.html','uydur.html','yalan3.html','yasak-yeni.html'];
+const AD = ['Kurucu','Ali','Berk','Cem'], $ = id => document.getElementById(id);
+if (localStorage.getItem('bv_admin') === null) location.replace('index.html');
+OYUNLAR.forEach(f => $('oyun').add(new Option(f.replace('.html','').replace(/-yeni|3d/g,''), f)));
+let zaman = [];
+$('baslat').onclick = () => {
+  zaman.forEach(clearTimeout); zaman = []; $('alan').textContent = '';
+  const kod = String(1000 + Math.floor(Math.random() * 9000)), n = +$('kisi').value, f = $('oyun').value;
+  $('durum').textContent = 'Oda ' + kod;
+  for (let i = 0; i < n; i++) zaman.push(setTimeout(() => {
+    const g = document.createElement('figure'), y = document.createElement('figcaption'), c = document.createElement('iframe');
+    y.textContent = AD[i] + (i ? '' : ' (oda kuran)'); c.allow = 'microphone; autoplay';
+    c.src = f + '?oda=' + kod + '&rol=' + (i ? 'katil' : 'host') + '&ad=' + AD[i] + '&kisi=' + n;
+    g.append(y, c); $('alan').append(g);
+  }, i ? 1200 + i * 700 : 0));
+};
+</script></body></html>

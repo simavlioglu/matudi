@@ -126,3 +126,5 @@
     };
   });
 })();
+/* yönetici modu: ana sayfada giriş için her zaman, oyunlarda yalnız açıksa yüklenir */
+(function(){ try { if (/(^|\/)(index\.html)?$/.test(location.pathname) || localStorage.getItem('bv_admin')) { var s = document.createElement('script'); s.src = 'bv-admin.js'; document.head.appendChild(s); } } catch (e) {} })();

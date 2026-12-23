@@ -141,7 +141,7 @@
     if (!k || !L[r.i]) return;
     const no = ++tur; $('oyunModal').classList.remove('open'); $('oyBolum').classList.remove('open');
     sonucSil(); donuyor = true; const M = $('masa'); M.classList.add('doner'); titres(15);
-    const g = 360 / n, bas = don % 360, hedef = ((k.aci - r.i * g) % 360 + 360) % 360;
+    const g = 360 / n, bas = don % 360, hedef = ((-r.i * g) % 360 + 360) % 360;   // seçilen dilim hep üstteki okun altında durur
     const yol = ((hedef - bas) % 360 + 360) % 360 + 360 * r.tur, t0 = performance.now(), sure = 4200;
     const isik = [...M.querySelectorAll('.kol:not(.bos)')]; let son = Math.floor(bas / g);
     const az = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -150,7 +150,7 @@
       const p = az ? 1 : Math.min(1, (t - t0) / sure), e = 1 - Math.pow(1 - p, 3.4);
       don = bas + yol * e; M.style.setProperty('--don', don + 'deg');
       const s = Math.floor(don / g);
-      if (s !== son) { son = s; tik(300 + 260 * (1 - p), .09, .05); if (isik.length > 1) isik.forEach((x, i) => x.classList.toggle('isik', i === s % isik.length)); }
+      if (s !== son) { son = s; const ok = M.querySelector('.carkok'); if (ok.animate) ok.animate([{ rotate: '-18deg' }, { rotate: '0deg' }], { duration: 130 }); tik(300 + 260 * (1 - p), .09, .05); if (isik.length > 1) isik.forEach((x, i) => x.classList.toggle('isik', i === s % isik.length)); }
       if (p < 1) return requestAnimationFrame(kare);
       don %= 360; M.style.setProperty('--don', don + 'deg'); donuyor = false; M.classList.remove('doner'); isik.forEach(x => x.classList.remove('isik'));
       sonuc = { i: r.i, href: L[r.i], id: r.id, ad: k.kisi.ad, ben: !!k.kisi.ben };
@@ -173,7 +173,7 @@
   function oyunAc(h, s){
     const G = byHref.get(h); if (!G) return;
     const o = oda(), host = o && o.rol() === 'host', benAcar = !s || s.ben || host || !o, K = $('oyunIc');
-    $('oyunBas').textContent = s ? (s.ben ? 'Masa senin önünde durdu' : s.ad + ' seçildi') : 'Oyun';
+    $('oyunBas').textContent = s ? (s.ben ? 'Sıra sende, sen aç' : s.ad + ' açacak') : 'Oyun';
     K.innerHTML = '';
     const k = el('div', 'osay'); k.style.setProperty('--l', renkOf(h)); k.innerHTML = BVIkon(h, 92);
     k.append(el('b', '', G.title), el('span', '', G.sub), el('span', '', G.players + ' kişi' + (ONLINE.includes(h) ? ', odayla online' : '')));
@@ -289,7 +289,7 @@
     document.querySelectorAll('[data-oda-kur]').forEach(b => b.textContent = o ? 'Oda ' + o.kod() + ', ' + o.uyeler().length + ' kişi' : 'Oda Kur');
     document.querySelectorAll('[data-oda-kod]').forEach(b => b.textContent = o ? 'Davet et' : 'Kodla Katıl');
     $('odaForm').hidden = !!o;
-    $('masaAlt').textContent = o ? (o.rol() === 'host' ? 'Oyuna dokunup oy verin ya da masayı döndürün.' : 'Oyuna dokunup oy ver ya da masayı döndür.') : 'Önündeki oyunu o kişi açar.';
+    $('masaAlt').textContent = o ? (o.rol() === 'host' ? 'Oyuna dokunup oy verin ya da masayı döndürün.' : 'Oyuna dokunup oy ver ya da masayı döndür.') : 'Ok hangi oyunu gösterirse, seçilen kişi açar.';
   }
   window.BVMasa = {
     yenile(){ if (donuyor) bekleyen = true; else ciz(); odaYaz(); oylama(); }, cevir, cekilis, liste: Object.assign(() => liste(), { kendi: () => [...masa] }), uyar,

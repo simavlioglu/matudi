@@ -206,6 +206,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--m-pri);outline-offs
 
   function start(daily){
     timers.forEach(clearTimeout); timers = []; busy = false;
+    if(!window.__bvh){ window.__bvh = 1; (window.BVHileler = window.BVHileler || []).push(() => g && ['Kelime: ' + g.target]); }
     let n, level, target, saved = null;
     if(daily){
       n = 5; level = 1; target = dailyWord();

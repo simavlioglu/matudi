@@ -712,6 +712,7 @@ var OkeyLogic = (function(){
   let okeyTile = null;
   let rackSlots = new Array(RACK_SLOTS).fill(null);
   let bots = [[], [], []];
+  (window.BVHileler = window.BVHileler || []).push(() => { if (!bots.some(b => b.length)) return; const tas = t => t.fake ? 'sahte okey' : ({red:'K',blue:'M',black:'S',yellow:'Sr'}[t.color] || t.color) + t.num; return bots.map((h, i) => ['Tarık','Kemal','Ayşe'][i] + ': ' + h.filter(Boolean).map(tas).join(' ')); });
   let discards = [[], [], [], []]; // 0=player right, 1=Tarık, 2=Kemal, 3=Ayşe (left of player)
   let turn = 0;
   let phase = 'discard';
@@ -962,6 +963,7 @@ var OkeyLogic = (function(){
   const BOT_NAMES = ['Sen', 'Tarık', 'Kemal Abi', 'Ayşe'];
   let mode = 'solo';
   let G = null;
+  (window.BVHileler = window.BVHileler || []).push(() => { if (!G || !G.hands) return; const tas = t => t.fake ? 'sahte okey' : ({red:'K',blue:'M',black:'S',yellow:'Sr'}[t.color] || t.color) + t.num; return G.hands.map((h, i) => (i + 1) + '. oyuncu: ' + h.map(tas).join(' ')); });
   let ctrl = ['me', null, null, null]; // 'me' | bağlantı | null (bot)
   let myName = 'Sen';
   let roomCode = '';
