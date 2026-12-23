@@ -358,57 +358,6 @@
   }
   .cam-pill.free { border-color: rgba(255,255,255,0.22); color: var(--muted); }
 
-  /* Desktop Control Hint */
-  .controls-hint {
-    position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom));
-    padding: 8px 13px; border-radius: 12px; background: rgba(8, 12, 24, 0.65);
-    border: 1px solid rgba(255,255,255,0.12); font-size: 11px; color: var(--muted);
-    backdrop-filter: blur(8px); pointer-events: none; z-index: 18;
-    line-height: 1.55;
-  }
-  .controls-hint b { color: #fff; background: rgba(255,255,255,0.12); padding: 1px 5px; border-radius: 4px; font-size: 10px; }
-
-  /* Mobile Virtual Controls */
-  .mobile-controls {
-    position: fixed; inset: 0; pointer-events: none; z-index: 22; display: none;
-  }
-  .mobile-controls.active { display: block; }
-  .joy-zone {
-    position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: max(20px, env(safe-area-inset-bottom));
-    width: 144px; height: 144px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(255,255,255,0.08), rgba(0, 212, 255, 0.14));
-    border: 2px solid rgba(255,255,255,0.24);
-    pointer-events: auto; touch-action: none;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .joy-knob {
-    width: 58px; height: 58px; border-radius: 50%;
-    background: radial-gradient(circle at 32% 32%, #74e9ff, #0c78d8);
-    border: 2px solid rgba(255,255,255,0.7);
-    box-shadow: 0 4px 18px rgba(0, 174, 255, 0.55);
-    transform: translate(0, 0); pointer-events: none;
-  }
-  .mobile-actions {
-    position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(136px, calc(env(safe-area-inset-bottom) + 122px));
-    display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
-    pointer-events: auto;
-  }
-  .m-btn-row { display: flex; gap: 10px; }
-  .m-btn {
-    min-width: 78px; height: 52px; padding: 0 12px; border-radius: 16px;
-    border: 2px solid rgba(255,255,255,0.28);
-    background: rgba(12, 18, 36, 0.78); color: #fff;
-    font-size: 12px; font-weight: 900; letter-spacing: 0.4px;
-    display: flex; align-items: center; justify-content: center; gap: 4px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.45);
-    touch-action: none; cursor: pointer;
-  }
-  .m-btn.boost { background: linear-gradient(135deg, rgba(255, 115, 0, 0.88), rgba(255, 196, 0, 0.88)); color: #1a0c00; border-color: #ffe28a; }
-  .m-btn.jump { background: linear-gradient(135deg, rgba(0, 150, 255, 0.88), rgba(0, 229, 255, 0.88)); color: #021426; border-color: #9ff3ff; }
-  .m-btn.cam { min-width: 82px; height: 40px; font-size: 11px; }
-  .m-btn.drift { min-width: 78px; height: 40px; font-size: 11px; background: linear-gradient(135deg, rgba(168, 85, 247, 0.85), rgba(59, 130, 246, 0.85)); border-color: #d8b4fe; }
-  .m-btn.pressed { transform: scale(0.92); filter: brightness(1.2); }
-
   /* Modals */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 40;
@@ -526,14 +475,21 @@
     .event-banner { top: 88px; font-size: 17px; padding: 8px 18px; }
     .boost-ring-wrap { width: 90px; height: 90px; }
     .boost-num { font-size: 26px; }
-    .controls-hint { display: none; }
     .choice-grid.three { grid-template-columns: 1fr; }
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
   }
+  /* kontrol katmanı: turbo göstergesi tuşların altında kalmasın */
+  @media (min-width:761px){ .boost-hud{bottom:96px} }
+  body.tf-mob .boost-hud{top:64px;right:8px;bottom:auto;transform:scale(.68);transform-origin:top right}
+  .section-lbl,.modal-badge,.modal-title,.cta-btn,.stat-name{text-transform:none!important;letter-spacing:0!important}
+  .cta-btn{background:var(--m-pri)!important;color:var(--m-prink)!important;border-radius:99px!important;box-shadow:0 5px 0 var(--m-prid)!important;font-family:var(--m-f)!important}
+  .shop-open-btn{background:var(--m-field)!important;color:var(--m-ink)!important;border:0!important;border-radius:99px!important;font-family:var(--m-f)!important}
+  .shop-open-btn span{color:var(--m-ink)!important}
 </style>
 <link rel="stylesheet" href="bv-tema.css">
 <link rel="stylesheet" href="bv-menu.css">
 <script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 
@@ -621,38 +577,18 @@
   <div class="cam-pill" id="cam-pill">🎥 TOP KAMERASI</div>
 </div>
 
-<!-- Desktop Controls Hint -->
-<div class="controls-hint" id="controls-hint">
-  <b>WASD</b> Sürüş &amp; Duvar Sürüşü &nbsp;·&nbsp; <b>Havada S + Sol Tık/Shift</b> Uçuş &nbsp;·&nbsp; <b>Space / Sağ Tık</b> Zıpla (Duvardan Zıpla / 2x Takla) &nbsp;·&nbsp; <b>F</b> Tek Tuş Takla &nbsp;·&nbsp; <b>Q/Ctrl</b> Drift &nbsp;·&nbsp; <b>C</b> Kamera
-</div>
 
-<!-- Mobile Virtual Controls -->
-<div class="mobile-controls" id="mobile-controls">
-  <div class="joy-zone" id="joy-zone">
-    <div class="joy-knob" id="joy-knob"></div>
-  </div>
-  <div class="mobile-actions">
-    <div class="m-btn-row">
-      <button class="m-btn drift" id="m-drift">💨 DRİFT</button>
-      <button class="m-btn cam" id="m-cam">🎥 KAMERA</button>
-    </div>
-    <div class="m-btn-row">
-      <button class="m-btn jump" id="m-jump">⬆️ ZIPLA</button>
-      <button class="m-btn boost" id="m-boost">🚀 TURBO</button>
-    </div>
-  </div>
-</div>
 
 <!-- Start Modal -->
 <div class="modal-backdrop" id="start-modal">
   <div class="modal-card">
-    <div class="modal-badge">⚡ 3D NEON KUBBE ARENASI</div>
-    <h1 class="modal-title">3D TURBO FUTBOL</h1>
+    <div class="modal-badge">3D neon kubbe arenası</div>
+    <h1 class="modal-title">3D Turbo Futbol</h1>
     <p class="modal-sub">Roket motorlu savaş arabanla dev metalik topu kontrol et, turbo pedlerini topla, havada takla atıp süper goller kaydet!</p>
 
     <div class="rank-card" id="menu-rank-card">
       <div class="rank-card-top">
-        <span class="rank-pill" id="menu-rank-pill">🥉 Bronz II</span>
+        <span class="rank-pill" id="menu-rank-pill">Bronz II</span>
         <span class="rank-meta" id="menu-rank-meta">150 RP · 0G - 0M</span>
       </div>
       <div class="rank-bar-track"><div class="rank-bar-fill" id="menu-rank-bar" style="width:50%"></div></div>
@@ -661,67 +597,68 @@
     <div class="section-lbl">Takım Formatı</div>
     <div class="choice-grid three" id="mode-choices">
       <button class="choice-btn selected" data-mode="1v1">
-        <span class="choice-title">⚔️ 1v1 Düello</span>
+        <span class="choice-title">1v1 Düello</span>
         <span class="choice-desc">Birebir hızlı arena kapışması</span>
       </button>
       <button class="choice-btn" data-mode="2v2">
-        <span class="choice-title">🤝 2v2 Takım Maçı</span>
+        <span class="choice-title">2v2 Takım Maçı</span>
         <span class="choice-desc">Akıllı takım arkadaşıyla stratejik maç</span>
       </button>
       <button class="choice-btn" data-mode="freeplay">
-        <span class="choice-title">🎯 Antrenman (Serbest)</span>
+        <span class="choice-title">Antrenman (Serbest)</span>
         <span class="choice-desc">Sınırsız turbo, duvar &amp; hava şutu pratiği</span>
       </button>
     </div>
 
-    <div class="section-lbl">🏎️ Araç Seçimi (Garaj)</div>
+    <div class="section-lbl">Araç Seçimi (Garaj)</div>
     <div class="pill-row" id="car-choices">
-      <button class="pill-btn selected" data-car="simsek">⚡ Kırmızı Şimşek #95</button>
-      <button class="pill-btn" data-car="aygir">🐎 İtalyan GT</button>
-      <button class="pill-btn" data-car="boga">🐂 Boğa V12</button>
-      <button class="pill-btn" data-car="formula">🏎️ Turbo F1</button>
-      <button class="pill-btn" data-car="roket">🚀 Klasik Roket</button>
+      <button class="pill-btn selected" data-car="simsek">Kırmızı Şimşek #95</button>
+      <button class="pill-btn" data-car="aygir">İtalyan GT</button>
+      <button class="pill-btn" data-car="boga">Boğa V12</button>
+      <button class="pill-btn" data-car="formula">Turbo F1</button>
+      <button class="pill-btn" data-car="roket">Klasik Roket</button>
     </div>
     <div class="selector-desc" id="car-desc">Yuvarlatılmış pist yarışçısı, sarı şimşek şeridi ve #95 numara çıkartması!</div>
 
     <div class="section-lbl">Oyun Modu</div>
     <div class="pill-row" id="rule-choices">
-      <button class="pill-btn selected" data-rule="classic">⚽ Klasik Maç</button>
-      <button class="pill-btn" data-rule="lowgrav">🌙 Uzay</button>
-      <button class="pill-btn" data-rule="turbo">🔥 Sınırsız Turbo</button>
-      <button class="pill-btn" data-rule="giantball">🔮 Dev Zıpzıp Top</button>
-      <button class="pill-btn" data-rule="golden3">⚡ Altın 3 Gol</button>
+      <button class="pill-btn selected" data-rule="classic">Klasik Maç</button>
+      <button class="pill-btn" data-rule="lowgrav">Uzay</button>
+      <button class="pill-btn" data-rule="turbo">Sınırsız Turbo</button>
+      <button class="pill-btn" data-rule="giantball">Dev Zıpzıp Top</button>
+      <button class="pill-btn" data-rule="golden3">Altın 3 Gol</button>
     </div>
     <div class="selector-desc" id="rule-desc">Standart 2 dakikalık maç + beraberlikte Altın Gol uzatması.</div>
 
     <div class="section-lbl">Stadyum Haritası</div>
     <div class="pill-row" id="theme-choices">
-      <button class="pill-btn selected" data-theme="neon">🌌 Neon Stadyum</button>
-      <button class="pill-btn" data-theme="desert">🏜️ Altın Çöl Kubbesi</button>
-      <button class="pill-btn" data-theme="glacier">❄️ Buzul Arenası</button>
-      <button class="pill-btn" data-theme="volcano">🌋 Volkan Krateri</button>
-      <button class="pill-btn" data-theme="cyber">🏙️ Siber Çatı</button>
-      <button class="pill-btn" data-theme="classic">🌿 Klasik Stadyum</button>
-      <button class="pill-btn special" data-theme="random">🎲 Rastgele</button>
-      <button class="pill-btn special" data-theme="sequential">🔁 Sırayla</button>
+      <button class="pill-btn selected" data-theme="neon">Neon Stadyum</button>
+      <button class="pill-btn" data-theme="desert">Altın Çöl Kubbesi</button>
+      <button class="pill-btn" data-theme="glacier">Buzul Arenası</button>
+      <button class="pill-btn" data-theme="volcano">Volkan Krateri</button>
+      <button class="pill-btn" data-theme="cyber">Siber Çatı</button>
+      <button class="pill-btn" data-theme="classic">Klasik Stadyum</button>
+      <button class="pill-btn special" data-theme="random">Rastgele</button>
+      <button class="pill-btn special" data-theme="sequential">Sırayla</button>
     </div>
     <div class="selector-desc" id="theme-desc">Elektrikli gece kubbesi, camgöbeği ve turuncu neon çizgiler.</div>
 
-    <div class="section-lbl">📣 Tribün &amp; Tezahürat</div>
+    <div class="section-lbl">Tribün &amp; Tezahürat</div>
     <div class="pill-row" id="tribun-choices">
-      <button class="pill-btn selected" data-tribun="aslan">🦁 Sarı-Kırmızı</button>
-      <button class="pill-btn" data-tribun="kanarya">🐦 Sarı-Lacivert</button>
-      <button class="pill-btn" data-tribun="kartal">🦅 Siyah-Beyaz</button>
-      <button class="pill-btn" data-tribun="kop">🔴 Kızıl Kop</button>
+      <button class="pill-btn selected" data-tribun="aslan">Sarı-Kırmızı</button>
+      <button class="pill-btn" data-tribun="kanarya">Sarı-Lacivert</button>
+      <button class="pill-btn" data-tribun="kartal">Siyah-Beyaz</button>
+      <button class="pill-btn" data-tribun="kop">Kızıl Kop</button>
     </div>
     <div class="selector-desc" id="tribun-desc">Aslan Tribünü: 3 vuruşlu davul, borazan fanfarı ve sarı-kırmızı dalgalanan bayraklar!</div>
 
     <button class="shop-open-btn" id="btn-open-shop" type="button">
-      <span>🛍️ Gol Sevinci Mağazası (<span id="shop-equipped-lbl">💥 Klasik</span>)</span>
-      <span id="shop-coin-badge">🪙 0 BB</span>
+      <span>Gol Sevinci Mağazası (<span id="shop-equipped-lbl">Klasik</span>)</span>
+      <span id="shop-coin-badge">0 BB</span>
     </button>
 
-    <button class="cta-btn" id="btn-start-match">🚀 MAÇA BAŞLA</button>
+    <button class="cta-btn" id="btn-start-match">Maça başla</button>
+    <button class="btn-secondary" id="btn-friends" type="button" style="width:100%;margin-top:10px">Arkadaşlarla oyna</button>
     <a class="secondary-link" href="index.html">← Oyun Salonuna Dön</a>
   </div>
 </div>
@@ -729,20 +666,20 @@
 <!-- Goal Celebration BB Coin Shop Modal -->
 <div class="modal-backdrop hidden" id="goal-shop-modal">
   <div class="modal-card">
-    <div class="modal-badge">🛍️ GOL SEVİNCİ MAĞAZASI · <span id="shop-modal-coins">🪙 0 BB</span></div>
-    <h2 class="modal-title" style="font-size:24px;">GOL PATLAMALARI</h2>
+    <div class="modal-badge">Gol sevinci mağazası · <span id="shop-modal-coins">0 BB</span></div>
+    <h2 class="modal-title" style="font-size:24px;">Gol patlamaları</h2>
     <p class="modal-sub" style="margin-bottom:10px;">BB Coin ile epik gol patlamaları aç ve Mavi takım gollerinde stadyumu salla!</p>
     <div class="shop-grid" id="goal-shop-list"></div>
-    <button class="cta-btn" id="btn-close-shop" style="margin-top:8px;">← GERİ DÖN</button>
+    <button class="cta-btn" id="btn-close-shop" style="margin-top:8px;">← Geri dön</button>
   </div>
 </div>
 
 <!-- Match Over Modal -->
 <div class="modal-backdrop hidden" id="end-modal">
   <div class="modal-card">
-    <div class="modal-badge" id="end-badge">🏆 MAÇ SONUCU</div>
-    <h2 class="modal-title" id="end-title">ZAFER!</h2>
-    <p class="modal-sub" id="end-score-line">MAVİ 3 — 1 TURUNCU</p>
+    <div class="modal-badge" id="end-badge">MAÇ SONUCU</div>
+    <h2 class="modal-title" id="end-title">Zafer!</h2>
+    <p class="modal-sub" id="end-score-line">Mavi 3 — 1 Turuncu</p>
 
     <div class="stats-grid">
       <div class="stat-box">
@@ -765,14 +702,14 @@
 
     <div class="rank-card" id="end-rank-card">
       <div class="rank-card-top">
-        <span class="rank-pill" id="end-rank-pill">🥉 Bronz II</span>
+        <span class="rank-pill" id="end-rank-pill">Bronz II</span>
         <span class="rank-delta up" id="end-rank-delta">▲ +32 RP</span>
       </div>
       <div class="rank-bar-track"><div class="rank-bar-fill" id="end-rank-bar" style="width:50%"></div></div>
-      <div class="rank-promo-banner" id="end-rank-promo">🎉 LİG ATLADIN!</div>
+      <div class="rank-promo-banner" id="end-rank-promo">LİG ATLADIN!</div>
     </div>
 
-    <button class="cta-btn" id="btn-rematch">🔄 TEKRAR OYNA</button>
+    <button class="cta-btn" id="btn-rematch">TEKRAR OYNA</button>
     <a class="secondary-link" href="index.html">← Ana Menüye Dön</a>
   </div>
 </div>
@@ -819,26 +756,27 @@ window.BVRoom = window.BVRoom || function (opts) {
     '.bvr button,.bvr-open{margin:5px 0;padding:11px 14px;border-radius:10px;border:0;background:#2563eb;color:#fff;font-weight:800;font-size:14px;cursor:pointer}' +
     '.bvr button{width:100%}.bvr button.alt{background:#334155}.bvr-code{font-size:30px;font-weight:900;letter-spacing:6px;color:#facc15;user-select:all}' +
     '.bvr li{list-style:none;padding:5px;margin:4px 0;background:#1b2745;border-radius:8px}.bvr ul{padding:0}.bvr-msg{min-height:18px;font-size:13px;color:#fca5a5}' +
-    '.bvr-open{position:fixed;right:10px;bottom:10px;z-index:1999;box-shadow:0 6px 18px rgba(0,0,0,.5)}';
+    '.bvr-open{position:fixed;right:10px;bottom:10px;z-index:1999;box-shadow:0 6px 18px rgba(0,0,0,.5)}' +
+    'body:has(#start-modal:not(.hidden)) .bvr-open,body:has(#end-modal:not(.hidden)) .bvr-open,body:has(#goal-shop-modal:not(.hidden)) .bvr-open{display:none!important}';
   document.head.appendChild(css);
   const el = (tag, props, parent) => { const e = Object.assign(document.createElement(tag), props || {}); if (parent) parent.appendChild(e); return e; };
   const root = el('div', { className: 'bvr' }, document.body);
   const card = el('div', { className: 'bvr-card' }, root);
-  el('h3', { textContent: '🌐 Arkadaşlarla Online' }, card);
+  el('h3', { textContent: 'Arkadaşlarla oyna' }, card);
   const form = el('div', {}, card);
   const nameIn = el('input', { placeholder: 'Adın', maxLength: 14 }, form);
   const hostBtn = el('button', { textContent: 'Oda Kur' }, form);
-  const codeIn = el('input', { placeholder: 'Oda kodu', maxLength: 8 }, form);
+  const codeIn = el('input', { placeholder: '4 haneli oda kodu', maxLength: 4, inputMode: 'numeric' }, form);
   const joinBtn = el('button', { textContent: 'Katıl' }, form);
   const lobby = el('div', { hidden: true }, card);
   const codeEl = el('div', { className: 'bvr-code' }, lobby);
   const list = el('ul', {}, lobby);
   const info = el('div', {}, lobby);
   R.extra = el('div', {}, lobby);
-  const startBtn = el('button', { textContent: '▶ Maçı Başlat' }, lobby);
+  const startBtn = el('button', { textContent: 'Maçı başlat' }, lobby);
   const msgEl = el('div', { className: 'bvr-msg' }, card);
   const closeBtn = el('button', { className: 'alt', textContent: 'Kapat' }, card);
-  const openBtn = el('button', { className: 'bvr-open', type: 'button', textContent: '🌐 Online Oda' }, document.body);
+  const openBtn = el('button', { className: 'bvr-open', type: 'button', textContent: 'Arkadaşlarla oyna' }, document.body);
   try { nameIn.value = clean(localStorage.getItem('bv_online_name')); } catch (e) {}
 
   ['keydown', 'keyup', 'pointerdown', 'touchstart'].forEach(t => root.addEventListener(t, e => e.stopPropagation()));
@@ -868,7 +806,7 @@ window.BVRoom = window.BVRoom || function (opts) {
     codeEl.hidden = fromUrl;
     codeEl.textContent = R.code;
     list.textContent = '';
-    R.players.forEach(p => el('li', { textContent: (p.slot + 1) + '. ' + p.name + (p.slot === R.slot ? ' (sen)' : '') + (p.slot === 0 ? ' 👑' : '') }, list));
+    R.players.forEach(p => el('li', { textContent: (p.slot + 1) + '. ' + p.name + (p.slot === R.slot ? ' (sen)' : '') + (p.slot === 0 ? ' · kurucu' : '') }, list));
     info.textContent = R.role === 'host' ? 'Boş yerler botla dolacak.' + (fromUrl ? '' : ' Kodu arkadaşlarına gönder.') : (R.started ? '' : fromUrl ? 'Oda kuran başlatıyor…' : 'Kurucunun başlatması bekleniyor…');
     startBtn.hidden = R.role !== 'host';
     autoStart();
@@ -943,10 +881,9 @@ window.BVRoom = window.BVRoom || function (opts) {
     if (busy || R.role !== 'off') return; busy = true; msg('Oda kuruluyor…');
     try {
       await loadPeer();
-      const abc = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
       let c = cleanCode(code), tries = 5;
       for (;;) {
-        const k = c || Array.from({ length: 4 }, () => abc[Math.random() * abc.length | 0]).join('');
+        const k = c || String(1000 + Math.floor(Math.random() * 9000));
         try { peer = await makePeer(pid(k)); c = k; break; }
         catch (e) {
           if (e && e.type === 'unavailable-id' && --tries > 0) { if (code) await new Promise(r => setTimeout(r, 1500)); continue; }
@@ -956,7 +893,7 @@ window.BVRoom = window.BVRoom || function (opts) {
       R.role = 'host'; R.slot = 0; R.code = c; R.players = [{ slot: 0, name: clean(name) || 'Kurucu' }];
       peer.on('connection', accept);
       peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
-      openBtn.textContent = '🌐 ' + c;
+      openBtn.textContent = 'Oda ' + c;
       msg(''); render(); if (opts.onRoom) opts.onRoom();
     } catch (e) { fromUrl = false; R.button(true); msg(e.message); }
     busy = false;
@@ -964,7 +901,7 @@ window.BVRoom = window.BVRoom || function (opts) {
 
   function lost(text) {
     R.role = 'off'; R.started = false; fromUrl = false; autoOff = true; render(); msg(text); R.show(); R.button(true);
-    openBtn.textContent = '🌐 Online Oda';
+    openBtn.textContent = 'Arkadaşlarla oyna';
     try { if (peer) peer.destroy(); } catch (e) {}
     peer = hostConn = null;
     if (opts.onClosed) opts.onClosed();
@@ -1011,7 +948,7 @@ window.BVRoom = window.BVRoom || function (opts) {
         catch (e) { last = e; if (e.final) break; msg('Kurucu bekleniyor… (' + (i + 1) + ')'); await new Promise(r => setTimeout(r, 1500)); }
       }
       if (last) throw last;
-      openBtn.textContent = '🌐 ' + k;
+      openBtn.textContent = 'Oda ' + k;
       msg(''); render(); if (opts.onRoom) opts.onRoom();
     } catch (e) { try { if (peer) peer.destroy(); } catch (x) {} peer = null; fromUrl = false; R.button(true); msg(e && e.message || 'Bağlanılamadı.'); }
     busy = false;
@@ -4505,83 +4442,23 @@ var camBank = 0;
     if (e.button === 0) mouseBoost = false;
   });
 
-  // Mobile Touch Detection & Virtual Joystick
-  var mobileControlsEl = document.getElementById('mobile-controls');
-  var isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-  if (isTouchDevice) mobileControlsEl.classList.add('active');
-  window.addEventListener('touchstart', function () {
-    mobileControlsEl.classList.add('active');
-  }, { once: true, passive: true });
-
-  var joyZone = document.getElementById('joy-zone');
-  var joyKnob = document.getElementById('joy-knob');
-  var joyTouchId = null;
-  var joyRadius = 50;
-
-  function updateJoystick(clientX, clientY) {
-    var rect = joyZone.getBoundingClientRect();
-    var cx = rect.left + rect.width * 0.5;
-    var cy = rect.top + rect.height * 0.5;
-    var dx = clientX - cx;
-    var dy = clientY - cy;
-    var dist = Math.hypot(dx, dy);
-    if (dist > joyRadius) {
-      dx = (dx / dist) * joyRadius;
-      dy = (dy / dist) * joyRadius;
-    }
-    joyKnob.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
-    mobileInput.steer = -(dx / joyRadius);
-    mobileInput.throttle = -(dy / joyRadius);
-  }
-
-  joyZone.addEventListener('pointerdown', function (e) {
-    e.preventDefault();
-    unlockAudio();
-    joyTouchId = e.pointerId;
-    joyZone.setPointerCapture(e.pointerId);
-    updateJoystick(e.clientX, e.clientY);
+  // Telefon tuşları + bilgisayar kısayolları (ortak katman)
+  var K = BVKontrol({
+    yatay: true,
+    joy: function (x, y, aktif) {
+      mobileInput.steer = -x;
+      // yana iterken de araç yürüsün; geri için aşağı çek
+      mobileInput.throttle = !aktif ? 0 : (y < -0.4 ? y : Math.min(1, Math.hypot(x, y)));
+    },
+    tuslar: [
+      { ad: 'Turbo', bas: function () { unlockAudio(); mobileInput.boost = true; }, birak: function () { mobileInput.boost = false; } },
+      { ad: 'Zıpla', renk: 'iki', bas: function () { unlockAudio(); mobileInput.jump = true; playerJumpQueue = Math.min(2, playerJumpQueue + 1); }, birak: function () { mobileInput.jump = false; } },
+      { ad: 'Drift', bas: function () { unlockAudio(); mobileInput.drift = true; }, birak: function () { mobileInput.drift = false; } }
+    ],
+    kisayol: [['WASD', 'Sür'], ['Shift|Sol tık', 'Turbo'], ['Boşluk|Sağ tık', 'Zıpla'], ['F', 'Takla'], ['Q', 'Drift'], ['C', 'Kamera'], ['R', 'Topu çağır (antrenman)'], ['M', 'Ses']]
   });
-  joyZone.addEventListener('pointermove', function (e) {
-    if (e.pointerId !== joyTouchId) return;
-    e.preventDefault();
-    updateJoystick(e.clientX, e.clientY);
-  });
-  function resetJoystick(e) {
-    if (e.pointerId !== joyTouchId) return;
-    joyTouchId = null;
-    joyKnob.style.transform = 'translate(0px, 0px)';
-    mobileInput.steer = 0;
-    mobileInput.throttle = 0;
-  }
-  joyZone.addEventListener('pointerup', resetJoystick);
-  joyZone.addEventListener('pointercancel', resetJoystick);
-
-  function bindHoldButton(id, field) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener('pointerdown', function (e) {
-      e.preventDefault(); unlockAudio();
-      mobileInput[field] = true;
-      el.classList.add('pressed');
-    });
-    var up = function (e) {
-      e.preventDefault();
-      mobileInput[field] = false;
-      el.classList.remove('pressed');
-    };
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
-    el.addEventListener('pointerleave', up);
-  }
-  bindHoldButton('m-boost', 'boost');
-  bindHoldButton('m-jump', 'jump');
-  document.getElementById('m-jump').addEventListener('pointerdown', function () {
-    playerJumpQueue = Math.min(2, playerJumpQueue + 1);
-  });
-  bindHoldButton('m-drift', 'drift');
-  document.getElementById('m-cam').addEventListener('pointerdown', function (e) {
-    e.preventDefault(); unlockAudio(); toggleBallCam();
-  });
+  K.goster(false);
+  if (K.mobil()) document.body.classList.add('tf-mob');
 
   function getPlayerControls() {
     var throttle = 0;
@@ -5933,9 +5810,9 @@ var camBank = 0;
     if (net) net.button(true);
     var score = Math.max(50, (win ? 500 : 120) + blueGoals * 150 + stats.goals * 100 + stats.saves * 90 + stats.demos * 80 + stats.touches * 10);
 
-    document.getElementById('end-badge').textContent = win ? '🏆 ŞAMPİYON PERFORMANS' : '⚡ MAÇ TAMAMLANDI';
-    document.getElementById('end-title').textContent = win ? 'ZAFER SENİN!' : 'MAÇ BİTTİ';
-    document.getElementById('end-score-line').textContent = 'MAVİ ' + blueGoals + ' — ' + orangeGoals + ' TURUNCU';
+    document.getElementById('end-badge').textContent = win ? 'Şampiyon performans' : 'Maç tamamlandı';
+    document.getElementById('end-title').textContent = win ? 'Zafer senin!' : 'Maç bitti';
+    document.getElementById('end-score-line').textContent = 'Mavi ' + blueGoals + ' — ' + orangeGoals + ' Turuncu';
     document.getElementById('stat-goals').textContent = String(stats.goals);
     document.getElementById('stat-saves').textContent = String(stats.saves);
     document.getElementById('stat-touches').textContent = String(stats.touches);
@@ -6818,6 +6695,7 @@ var camBank = 0;
     });
   });
 
+  (function () { var b = document.getElementById('btn-friends'); b.addEventListener('click', function () { if (net) net.show(); }); if(new URLSearchParams(location.search).get('oda')) b.hidden = true; })();
   document.getElementById('btn-start-match').addEventListener('click', function () { this.blur(); startNewMatch(); });
   document.getElementById('btn-rematch').addEventListener('click', function () { this.blur(); startNewMatch(); });
   document.getElementById('btn-mute').addEventListener('click', function () { this.blur(); unlockAudio(); toggleMute(); });
@@ -6860,6 +6738,7 @@ var camBank = 0;
 
   function animate(now) {
     requestAnimationFrame(animate);
+    K.goster(gameState === 'playing' || gameState === 'countdown' || gameState === 'goal');
     var rawDt = Math.min(0.04, (now - prevTime) / 1000);
     prevTime = now;
 

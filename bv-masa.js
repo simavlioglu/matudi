@@ -222,7 +222,7 @@
     const a = el('a'), m = liste().includes(g.href); a.href = g.href; a.dataset.gameTitle = g.title; a.style.setProperty('--l', LOK[i % 6]);
     a.innerHTML = BVIkon(g.href, buyuk ? 60 : 54);
     const d = el('div'); d.append(el('b', '', buyuk ? g.title : ad(g)), el('small', '', g.sub));
-    if (ONLINE.includes(g.href)) d.append(el('span', 'on', 'Online'));
+    if (ONLINE.includes(g.href)) d.append(el('span', 'on', 'Arkadaşlarla'));
     const p = el('button', 'art' + (m ? ' var' : '')); p.type = 'button'; p.innerHTML = m ? TIK : ARTI; p.setAttribute('aria-label', g.title + (m ? ' masada, kaldır' : ' oyununu masaya koy'));
     p.onclick = e => { e.preventDefault(); e.stopPropagation(); if (oda() && oda().rol() !== 'host') return uyar('Masayı oda kuran hazırlar'); const kok = a.parentElement; masaDegis(g.href); const yeni = kok && kok.querySelector('a[href="' + g.href + '"] .art'); if (yeni) yeni.focus({ preventScroll: true }); };
     a.append(d, p);
@@ -248,6 +248,11 @@
   function oylama(){
     const o = oda(), B = $('oyBolum'), oylar = o ? o.oylar() : {}, top = Object.values(oylar).reduce((a, b) => a + b, 0);
     document.querySelectorAll('[data-oy]').forEach(b => { b.textContent = top ? 'Oy ver (' + top + ')' : 'Oy ver'; });
+    const S = $('oySerit'); S.hidden = !top; S.innerHTML = '';
+    if (top) { const kimler = o.oyVerenler(); Object.entries(oylar).sort((a, b) => b[1] - a[1]).slice(0, 3).forEach(([h, n]) => {
+      const b = el('button'); b.type = 'button'; b.innerHTML = BVIkon(h, 34); const t = el('b', '', ad(byHref.get(h))); t.append(el('small', '', (kimler[h] || []).join(', '))); b.append(t, el('em', '', n));
+      b.onclick = () => oyunAc(h); S.append(b);
+    }); }
     if (!B.classList.contains('open')) return;
     $('oyOdasiz').hidden = !!o; $('oyIc').hidden = !o; $('oyAlt').hidden = !o; if (!o) return;
     const benim = o.oyum(), kim = o.oyVerenler(), L = liste(), q = norm(oyAra.trim()), K = $('oyListe'), yer = K.scrollTop;
@@ -259,7 +264,7 @@
       const G = byHref.get(h), b = el('button', 'oykart' + (benim === h ? ' benim' : '') + (oylar[h] ? ' var' : '')); b.type = 'button'; b.dataset.h = h;
       b.style.setProperty('--l', LOK[(i + Math.floor(i / 6) * 2) % 6]); b.setAttribute('aria-pressed', String(benim === h));
       b.innerHTML = BVIkon(h, 52); b.append(el('b', '', ad(G)));
-      const v = el('span', 'veren'); (kim[h] || []).slice(0, 4).forEach(n => { const e = el('i', '', n.slice(0, 1).toLocaleUpperCase('tr')); e.title = n; v.append(e); });
+      const v = el('span', 'veren'); if (oylar[h]) v.title = (kim[h] || []).join(', '); (kim[h] || []).slice(0, 4).forEach(n => { const e = el('i', '', n.slice(0, 1).toLocaleUpperCase('tr')); e.title = n; v.append(e); });
       if ((kim[h] || []).length > 4) v.append(el('i', '', '+' + (kim[h].length - 4)));
       b.append(v); b.onclick = () => { titres(10); tik(560, .1, .09); o.oyVer(benim === h ? '' : h); }; K.append(b);
     });

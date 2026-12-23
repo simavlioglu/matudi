@@ -87,12 +87,6 @@
   #powerBox.charging{opacity:1;border-color:rgba(251,191,36,.55)}
   #powerFill{width:0%;background:linear-gradient(90deg,#22c55e,#eab308,#ef4444)}
 
-  .hint-keys{
-    font-size:11px;font-weight:700;color:rgba(241,245,249,.68);
-    background:rgba(6,12,18,.62);padding:3px 10px;border-radius:999px;
-    white-space:nowrap;
-  }
-
   /* GOAL / EVENT BANNER */
   .goal-banner{
     position:fixed;top:36%;left:50%;transform:translate(-50%,-50%) scale(.65);
@@ -108,66 +102,6 @@
     font-size:clamp(13px,2.5vw,18px);font-weight:800;color:#fff;
     background:rgba(0,0,0,.65);display:inline-block;padding:4px 14px;border-radius:999px;
     margin-top:4px;border:1px solid rgba(251,191,36,.4);
-  }
-
-  /* TOUCH CONTROLS */
-  .touch-ui{display:none}
-  body.is-touch .touch-ui{display:block}
-  body.is-touch .hint-keys{display:none}
-  @media (pointer:coarse),(max-width:820px){
-    .touch-ui{display:block}
-    .hint-keys{display:none}
-  }
-  .joy-zone{
-    position:fixed;left:18px;bottom:max(22px,env(safe-area-inset-bottom));z-index:24;
-    width:124px;height:124px;border-radius:50%;
-    background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.22);
-    touch-action:none;display:flex;align-items:center;justify-content:center;
-    backdrop-filter:blur(4px);
-  }
-  .joy-knob{
-    width:48px;height:48px;border-radius:50%;
-    background:radial-gradient(circle at 32% 32%,#60a5fa,#0284c7);
-    box-shadow:0 6px 18px rgba(56,189,248,.5);pointer-events:none;
-    border:2px solid rgba(255,255,255,.5);
-  }
-  .act-zone{
-    position:fixed;right:16px;bottom:max(22px,env(safe-area-inset-bottom));z-index:24;
-    display:flex;gap:10px;align-items:flex-end;
-  }
-  .act-col{display:flex;flex-direction:column;gap:8px;align-items:center}
-  .kbtn{
-    border:none;border-radius:50%;font-weight:900;color:#fff;cursor:pointer;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    box-shadow:0 8px 22px rgba(0,0,0,.5);transition:transform .08s,box-shadow .1s;
-    touch-action:none;line-height:1.1;text-align:center;
-  }
-  .kbtn:active,.kbtn.pressed{transform:scale(.9)}
-  .kbtn-shoot{
-    width:86px;height:86px;
-    background:linear-gradient(145deg,#fbbf24,#ea580c);color:#111;font-size:12px;
-    border:3px solid #fef08a;
-  }
-  .kbtn-shoot.charging{box-shadow:0 0 26px rgba(251,191,36,.9);transform:scale(.93)}
-  .kbtn-pass{
-    width:64px;height:64px;
-    background:linear-gradient(145deg,#38bdf8,#0284c7);font-size:10px;
-    border:2px solid #bae6fd;
-  }
-  .kbtn-sprint{
-    width:58px;height:58px;
-    background:linear-gradient(145deg,#10b981,#047857);font-size:10px;
-    border:2px solid #6ee7b7;
-  }
-  .kbtn-feint{
-    width:54px;height:54px;
-    background:linear-gradient(145deg,#a855f7,#7e22ce);font-size:9.5px;
-    border:2px solid #e9d5ff;
-  }
-  .kbtn-cam{
-    width:52px;height:52px;
-    background:linear-gradient(145deg,#475569,#1e293b);font-size:9px;
-    border:2px solid #94a3b8;
   }
 
   /* FIRST-PERSON RETICLE & CURVED POWER ARC */
@@ -240,7 +174,7 @@
   .modal p{font-size:12.5px;color:var(--muted);line-height:1.45;margin-bottom:14px}
 
   .opt-section{text-align:left;margin-bottom:13px}
-  .opt-title{font-size:11px;font-weight:800;color:#cbd5e1;text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px}
+  .opt-title{font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:6px}
   .opt-row{display:flex;gap:7px;flex-wrap:wrap}
   .opt-btn{
     flex:1;min-width:90px;border:1.5px solid rgba(255,255,255,.14);
@@ -286,10 +220,15 @@
   }
   .stat-v{font-size:18px;font-weight:900;color:var(--gold)}
   .stat-l{font-size:10px;color:var(--muted);font-weight:700;margin-top:2px}
+  /* kontrol katmanı (bv-kontrol) ile çakışmasın */
+  body.is-touch .ctrl-card{display:none}
+  .hud-bottom-center{bottom:64px}
+  body.is-touch .hud-bottom-center{bottom:auto;top:96px}
 </style>
 <link rel="stylesheet" href="bv-tema.css">
 <link rel="stylesheet" href="bv-menu.css">
 <script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 <canvas id="c3d"></canvas>
@@ -350,37 +289,19 @@
       <div class="meter-track"><div class="meter-fill" id="powerFill"></div></div>
     </div>
   </div>
-  <div class="hint-keys" id="hintKeys">WASD: Koş &amp; Sür • Fare: Bak/Nişan • Sol Tık (Basılı Tut): Şut • Sağ Tık: Pas • Q/E: Çalım • Shift: Depar • V: Kamera</div>
-</div>
-
-<!-- MOBILE TOUCH CONTROLS -->
-<div class="touch-ui">
-  <div class="joy-zone" id="joyZone"><div class="joy-knob" id="joyKnob"></div></div>
-  <div class="act-zone">
-    <div class="act-col">
-      <button class="kbtn kbtn-cam" id="btnCamMob">🎥<br>KAMERA</button>
-      <button class="kbtn kbtn-feint" id="btnFeint">💨<br>ÇALIM</button>
-    </div>
-    <div class="act-col">
-      <button class="kbtn kbtn-sprint" id="btnSprint">⚡<br>DEPAR</button>
-      <button class="kbtn kbtn-pass" id="btnPass">🎯<br>PAS</button>
-    </div>
-    <button class="kbtn kbtn-shoot" id="btnShoot">🔥<br>ŞUT<br><span style="font-size:9px;opacity:.8">(Basılı Tut)</span></button>
-  </div>
 </div>
 
 <!-- START MODAL -->
 <div class="modal-bg" id="startModal">
   <div class="modal">
-    <div style="font-size:44px;margin-bottom:4px">🏟️</div>
     <h1>3D Halı Saha Maçı</h1>
     <p>Tel örgülü kafes sahada duvar pasları, roket şutlar ve 2 dakikalık kıran kırana maç! Beraberlikte Altın Gol!</p>
 
     <div class="opt-section">
       <div class="opt-title">Maç Formatı</div>
       <div class="opt-row" id="fmtRow">
-        <button class="opt-btn active" data-fmt="3">⚽ 3v3 Klasik</button>
-        <button class="opt-btn" data-fmt="4">🏟️ 4v4 Büyük Maç</button>
+        <button class="opt-btn active" data-fmt="3">3v3 Klasik</button>
+        <button class="opt-btn" data-fmt="4">4v4 Büyük Maç</button>
       </div>
     </div>
 
@@ -392,9 +313,9 @@
     <div class="opt-section">
       <div class="opt-title">Saha Atmosferi</div>
       <div class="opt-row" id="themeRow">
-        <button class="opt-btn" data-theme="night">🌙 Gece</button>
-        <button class="opt-btn" data-theme="sunset">🌅 Gün Batımı</button>
-        <button class="opt-btn" data-theme="rain">🌧️ Yağmurlu</button>
+        <button class="opt-btn" data-theme="night">Gece</button>
+        <button class="opt-btn" data-theme="sunset">Gün Batımı</button>
+        <button class="opt-btn" data-theme="rain">Yağmurlu</button>
       </div>
     </div>
 
@@ -405,14 +326,15 @@
       <b>Sağ Tık:</b> Takım arkadaşına pas • <b>Q / E:</b> Ani Çalım! • <b>Tab:</b> Oyuncu Değiş • <b>V:</b> Yayın Kamerası
     </div>
 
-    <button class="btn-main" id="btnStart">⚽ Santra Yap ve Başla</button>
+    <button class="btn-main" id="btnStart">Santra Yap ve Başla</button>
+    <button class="btn-secondary" id="btnFriends" type="button" style="width:100%;margin-top:10px">Arkadaşlarla oyna</button>
   </div>
 </div>
 
 <!-- END MODAL -->
 <div class="modal-bg hide" id="endModal">
   <div class="modal">
-    <div style="font-size:48px;margin-bottom:6px" id="endIco">🏆</div>
+    <div style="font-size:48px;margin-bottom:6px" id="endIco"></div>
     <h1 id="endTitle">Maç Bitti!</h1>
     <p id="endDesc">Skor: 0 - 0</p>
     <div class="stats-grid">
@@ -421,8 +343,8 @@
       <div class="stat-box"><div class="stat-v" id="stPoints">0</div><div class="stat-l">Puan</div></div>
     </div>
     <div style="display:flex;gap:8px">
-      <button class="btn-main" style="background:linear-gradient(135deg,#334155,#1e293b);box-shadow:none" id="btnMenu">⚙️ Ayarlar</button>
-      <button class="btn-main" id="btnAgain">🔥 Rövanş Maçı</button>
+      <button class="btn-main" style="background:linear-gradient(135deg,#334155,#1e293b);box-shadow:none" id="btnMenu">Ayarlar</button>
+      <button class="btn-main" id="btnAgain">Rövanş Maçı</button>
     </div>
   </div>
 </div>
@@ -457,26 +379,27 @@ window.BVRoom = window.BVRoom || function (opts) {
     '.bvr button,.bvr-open{margin:5px 0;padding:11px 14px;border-radius:10px;border:0;background:#2563eb;color:#fff;font-weight:800;font-size:14px;cursor:pointer}' +
     '.bvr button{width:100%}.bvr button.alt{background:#334155}.bvr-code{font-size:30px;font-weight:900;letter-spacing:6px;color:#facc15;user-select:all}' +
     '.bvr li{list-style:none;padding:5px;margin:4px 0;background:#1b2745;border-radius:8px}.bvr ul{padding:0}.bvr-msg{min-height:18px;font-size:13px;color:#fca5a5}' +
-    '.bvr-open{position:fixed;right:10px;bottom:10px;z-index:1999;box-shadow:0 6px 18px rgba(0,0,0,.5)}';
+    '.bvr-open{position:fixed;right:10px;bottom:10px;z-index:1999;box-shadow:0 6px 18px rgba(0,0,0,.5)}' +
+    'body:has(#startModal:not(.hide)) .bvr-open,body:has(#endModal:not(.hide)) .bvr-open{display:none!important}';
   document.head.appendChild(css);
   const el = (tag, props, parent) => { const e = Object.assign(document.createElement(tag), props || {}); if (parent) parent.appendChild(e); return e; };
   const root = el('div', { className: 'bvr' }, document.body);
   const card = el('div', { className: 'bvr-card' }, root);
-  el('h3', { textContent: '🌐 Arkadaşlarla Online' }, card);
+  el('h3', { textContent: 'Arkadaşlarla oyna' }, card);
   const form = el('div', {}, card);
   const nameIn = el('input', { placeholder: 'Adın', maxLength: 14 }, form);
   const hostBtn = el('button', { textContent: 'Oda Kur' }, form);
-  const codeIn = el('input', { placeholder: 'Oda kodu', maxLength: 8 }, form);
+  const codeIn = el('input', { placeholder: '4 haneli oda kodu', maxLength: 4, inputMode: 'numeric' }, form);
   const joinBtn = el('button', { textContent: 'Katıl' }, form);
   const lobby = el('div', { hidden: true }, card);
   const codeEl = el('div', { className: 'bvr-code' }, lobby);
   const list = el('ul', {}, lobby);
   const info = el('div', {}, lobby);
   R.extra = el('div', {}, lobby);
-  const startBtn = el('button', { textContent: '▶ Maçı Başlat' }, lobby);
+  const startBtn = el('button', { textContent: 'Maçı başlat' }, lobby);
   const msgEl = el('div', { className: 'bvr-msg' }, card);
   const closeBtn = el('button', { className: 'alt', textContent: 'Kapat' }, card);
-  const openBtn = el('button', { className: 'bvr-open', type: 'button', textContent: '🌐 Online Oda' }, document.body);
+  const openBtn = el('button', { className: 'bvr-open', type: 'button', textContent: 'Arkadaşlarla oyna' }, document.body);
   try { nameIn.value = clean(localStorage.getItem('bv_online_name')); } catch (e) {}
 
   ['keydown', 'keyup', 'pointerdown', 'touchstart'].forEach(t => root.addEventListener(t, e => e.stopPropagation()));
@@ -506,7 +429,7 @@ window.BVRoom = window.BVRoom || function (opts) {
     codeEl.hidden = fromUrl;
     codeEl.textContent = R.code;
     list.textContent = '';
-    R.players.forEach(p => el('li', { textContent: (p.slot + 1) + '. ' + p.name + (p.slot === R.slot ? ' (sen)' : '') + (p.slot === 0 ? ' 👑' : '') }, list));
+    R.players.forEach(p => el('li', { textContent: (p.slot + 1) + '. ' + p.name + (p.slot === R.slot ? ' (sen)' : '') + (p.slot === 0 ? ' · kurucu' : '') }, list));
     info.textContent = R.role === 'host' ? 'Boş yerler botla dolacak.' + (fromUrl ? '' : ' Kodu arkadaşlarına gönder.') : (R.started ? '' : fromUrl ? 'Oda kuran başlatıyor…' : 'Kurucunun başlatması bekleniyor…');
     startBtn.hidden = R.role !== 'host';
     autoStart();
@@ -581,10 +504,9 @@ window.BVRoom = window.BVRoom || function (opts) {
     if (busy || R.role !== 'off') return; busy = true; msg('Oda kuruluyor…');
     try {
       await loadPeer();
-      const abc = 'ABCDEFGHJKLMNPRSTUVYZ23456789';
       let c = cleanCode(code), tries = 5;
       for (;;) {
-        const k = c || Array.from({ length: 4 }, () => abc[Math.random() * abc.length | 0]).join('');
+        const k = c || String(1000 + Math.floor(Math.random() * 9000));
         try { peer = await makePeer(pid(k)); c = k; break; }
         catch (e) {
           if (e && e.type === 'unavailable-id' && --tries > 0) { if (code) await new Promise(r => setTimeout(r, 1500)); continue; }
@@ -594,7 +516,7 @@ window.BVRoom = window.BVRoom || function (opts) {
       R.role = 'host'; R.slot = 0; R.code = c; R.players = [{ slot: 0, name: clean(name) || 'Kurucu' }];
       peer.on('connection', accept);
       peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
-      openBtn.textContent = '🌐 ' + c;
+      openBtn.textContent = 'Oda ' + c;
       msg(''); render(); if (opts.onRoom) opts.onRoom();
     } catch (e) { fromUrl = false; R.button(true); msg(e.message); }
     busy = false;
@@ -602,7 +524,7 @@ window.BVRoom = window.BVRoom || function (opts) {
 
   function lost(text) {
     R.role = 'off'; R.started = false; fromUrl = false; autoOff = true; render(); msg(text); R.show(); R.button(true);
-    openBtn.textContent = '🌐 Online Oda';
+    openBtn.textContent = 'Arkadaşlarla oyna';
     try { if (peer) peer.destroy(); } catch (e) {}
     peer = hostConn = null;
     if (opts.onClosed) opts.onClosed();
@@ -649,7 +571,7 @@ window.BVRoom = window.BVRoom || function (opts) {
         catch (e) { last = e; if (e.final) break; msg('Kurucu bekleniyor… (' + (i + 1) + ')'); await new Promise(r => setTimeout(r, 1500)); }
       }
       if (last) throw last;
-      openBtn.textContent = '🌐 ' + k;
+      openBtn.textContent = 'Oda ' + k;
       msg(''); render(); if (opts.onRoom) opts.onRoom();
     } catch (e) { try { if (peer) peer.destroy(); } catch (x) {} peer = null; fromUrl = false; R.button(true); msg(e && e.message || 'Bağlanılamadı.'); }
     busy = false;
@@ -1908,6 +1830,15 @@ let shotCharge = 0;
 const MAX_CHARGE_TIME = 0.65;
 
 const touchInput = { x:0, z:0, sprint:false };
+let K = null; // BVKontrol
+
+// Telefonda hafif nişan yardımı: kaleye ~35° içinde bakılıyorsa şut kaleye döner
+function shotAim(player){
+  const d = getAimDirection(player);
+  if(!K || !K.mobil()) return d;
+  const gx = HALF_W * attackSign() - player.pos.x, gz = -player.pos.z, g = Math.hypot(gx, gz) || 1;
+  return (d.x * gx + d.z * gz) / g > 0.82 ? { x: gx/g, z: gz/g, dist: g } : d;
+}
 
 function updateMouseWorld(clientX, clientY){
   const rect = renderer.domElement.getBoundingClientRect();
@@ -1998,7 +1929,7 @@ function releaseShot(){
 
   if(online){
     kickAnim = 1.0; kickIsPass = pwr < 0.22; kickFootSide = 1;
-    const d = getAimDirection(activePlayer);
+    const d = shotAim(activePlayer);
     netAct({ k:'shoot', pw: pwr, dx: d.x, dz: d.z, pitch: cameraMode === 'fp' ? fpPitch : null, lat: getLateralInput() });
     return;
   }
@@ -2009,7 +1940,7 @@ function releaseShot(){
   kickFootSide = (Math.random() < 0.8) ? 1 : -1;
 
   if(distToBall < 2.25 && ball.pos.y < 1.75){
-    const dir = getAimDirection(activePlayer);
+    const dir = pwr < 0.22 ? getAimDirection(activePlayer) : shotAim(activePlayer);
     const isQuickTap = pwr < 0.22;
     const speed = isQuickTap ? (15.5 + pwr * 14) : (19.0 + pwr * 20.0);
 
@@ -2815,7 +2746,7 @@ function startMatch(){
   updateFPHudState();
   onResize();
   sfxWhistle(true);
-  showTicker('SANTRA YAPILDI! 1. ŞAHIS MAÇ BAŞLADI!', true);
+  showTicker('SANTRA YAPILDI! MAÇ BAŞLADI!', true);
 }
 
 function endMatch(){
@@ -3090,6 +3021,7 @@ function animate(now){
   lastTime = now;
 
   netRec = online && !!net && net.role === 'host';
+  if(K) K.goster(gameState === 'playing' || gameState === 'goal_pause');
   if(isClient()){
     clientFrame(dt);
   }else if(gameState === 'playing'){
@@ -3451,6 +3383,7 @@ function setupUI(){
   };
 
   document.getElementById('btnStart').onclick = ()=>{ ensureAudio(); startMatch(); };
+  { const b = document.getElementById('btnFriends'); b.onclick = ()=>{ if(net) net.show(); }; if(new URLSearchParams(location.search).get('oda')) b.hidden = true; }
   document.getElementById('btnAgain').onclick = ()=>{ ensureAudio(); if(online) matchId++; startMatch(); };
   document.getElementById('btnMenu').onclick = ()=>{
     if(document.pointerLockElement){ try{ document.exitPointerLock(); }catch(e){} }
@@ -3603,91 +3536,22 @@ function setupUI(){
   touchLookZone.addEventListener('pointerup', endTouchLook);
   touchLookZone.addEventListener('pointercancel', endTouchLook);
 
-  // Mobile Virtual Joystick
-  const joyZone = document.getElementById('joyZone');
-  const joyKnob = document.getElementById('joyKnob');
-  let joyPid = null;
-  function updateJoy(cx, cy){
-    const r = joyZone.getBoundingClientRect();
-    const dx = cx - (r.left + r.width/2);
-    const dy = cy - (r.top + r.height/2);
-    const maxR = 42;
-    const d = Math.hypot(dx, dy);
-    const cl = Math.min(maxR, d);
-    const a = Math.atan2(dy, dx);
-    joyKnob.style.transform = `translate(${Math.cos(a)*cl}px,${Math.sin(a)*cl}px)`;
-    touchInput.x = d > 6 ? (Math.cos(a)*cl/maxR) : 0;
-    touchInput.z = d > 6 ? (Math.sin(a)*cl/maxR) : 0;
-  }
-  joyZone.addEventListener('pointerdown', e=>{
-    e.preventDefault();
-    document.body.classList.add('is-touch');
-    joyPid = e.pointerId;
-    joyZone.setPointerCapture(e.pointerId);
-    updateJoy(e.clientX, e.clientY);
-  });
-  joyZone.addEventListener('pointermove', e=>{
-    if(joyPid === e.pointerId) updateJoy(e.clientX, e.clientY);
-  });
-  function endJoy(e){
-    if(joyPid === e.pointerId){
-      joyPid = null;
-      touchInput.x = 0; touchInput.z = 0;
-      joyKnob.style.transform = '';
-    }
-  }
-  joyZone.addEventListener('pointerup', endJoy);
-  joyZone.addEventListener('pointercancel', endJoy);
-
-  // Mobile Shoot (Hold to Charge, Release to Fire)
-  const btnShoot = document.getElementById('btnShoot');
-  btnShoot.addEventListener('pointerdown', e=>{
-    e.preventDefault();
-    document.body.classList.add('is-touch');
-    if(gameState !== 'playing') return;
-    chargingShot = true;
-    shotCharge = 0.08;
-    btnShoot.classList.add('charging');
-  });
-  function endTouchShoot(e){
-    e.preventDefault();
-    btnShoot.classList.remove('charging');
-    releaseShot();
-  }
-  btnShoot.addEventListener('pointerup', endTouchShoot);
-  btnShoot.addEventListener('pointercancel', endTouchShoot);
-
-  // Mobile Pass / Switch
-  document.getElementById('btnPass').addEventListener('pointerdown', e=>{
-    e.preventDefault();
-    document.body.classList.add('is-touch');
-    doPassOrSwitch(false);
-  });
-
-  // Mobile Feint (Çalım)
+  // Telefon tuşları + bilgisayar kısayolları (ortak katman)
   let mobFeintSide = 1;
-  document.getElementById('btnFeint').addEventListener('pointerdown', e=>{
-    e.preventDefault();
-    document.body.classList.add('is-touch');
-    const dir = (Math.abs(touchInput.x) > 0.2) ? Math.sign(touchInput.x) : mobFeintSide;
-    mobFeintSide = -dir;
-    doFeint(dir);
+  K = BVKontrol({
+    yatay: true,
+    joy: (x, y)=>{ touchInput.x = x; touchInput.z = -y; },
+    tuslar: [
+      { ad:'Şut', bas(){ if(gameState !== 'playing') return; chargingShot = true; shotCharge = 0.08; }, birak(){ releaseShot(); } },
+      { ad:'Pas', renk:'iki', bas(){ doPassOrSwitch(false); } },
+      { ad:'Çalım', bas(){ const dir = (Math.abs(touchInput.x) > 0.2) ? Math.sign(touchInput.x) : mobFeintSide; mobFeintSide = -dir; doFeint(dir); } },
+      { ad:'Depar', bas(){ touchInput.sprint = true; }, birak(){ touchInput.sprint = false; } }
+    ],
+    kisayol: [['WASD','Koş'],['Fare','Nişan'],['Boşluk|Sol tık','Şut (basılı tut)'],['Sağ tık','Pas'],['Tab','Oyuncu değiş'],['Q|E','Çalım'],['Shift','Depar'],['V','Kamera']]
   });
-
-  // Mobile Camera Toggle
-  document.getElementById('btnCamMob').addEventListener('pointerdown', e=>{
-    e.preventDefault();
-    document.body.classList.add('is-touch');
-    toggleCamera();
-  });
-
-  // Mobile Sprint
-  const btnSprint = document.getElementById('btnSprint');
-  btnSprint.addEventListener('pointerdown', e=>{ e.preventDefault(); touchInput.sprint = true; btnSprint.classList.add('pressed'); });
-  const endSp = ()=>{ touchInput.sprint = false; btnSprint.classList.remove('pressed'); };
-  btnSprint.addEventListener('pointerup', endSp);
-  btnSprint.addEventListener('pointercancel', endSp);
-  btnSprint.addEventListener('pointerleave', endSp);
+  K.goster(false);
+  // Telefonda topu izleyen yayın kamerasıyla başla: bakış için ikinci parmak gerekmez
+  if(K.mobil()){ document.body.classList.add('is-touch'); setCameraMode('broadcast'); }
 }
 
 /* =========================================================

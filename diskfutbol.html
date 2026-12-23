@@ -250,116 +250,6 @@
     text-shadow: none;
   }
 
-  /* Bottom Control Hint (Desktop) */
-  .controls-hint {
-    position: fixed;
-    bottom: max(10px, env(safe-area-inset-bottom));
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 15;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: rgba(7, 16, 28, 0.68);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    font-size: 12px;
-    color: #cbd5e1;
-    pointer-events: none;
-    backdrop-filter: blur(8px);
-    white-space: nowrap;
-  }
-
-  .kbd {
-    display: inline-block;
-    padding: 1px 6px;
-    border-radius: 5px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    color: #fff;
-    font-weight: 700;
-    font-size: 11px;
-  }
-
-  /* Mobile Touch Controls */
-  #touch-controls {
-    position: fixed;
-    inset: 0;
-    z-index: 18;
-    pointer-events: none;
-    display: none;
-  }
-
-  #touch-controls.active {
-    display: block;
-  }
-
-  #joystick-zone {
-    position: absolute;
-    left: max(18px, env(safe-area-inset-left));
-    bottom: max(18px, env(safe-area-inset-bottom));
-    width: 136px;
-    height: 136px;
-    pointer-events: auto;
-    touch-action: none;
-  }
-
-  .joy-base {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(15, 23, 42, 0.45) 100%);
-    border: 2px solid rgba(255, 255, 255, 0.26);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  }
-
-  .joy-thumb {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 54px;
-    height: 54px;
-    margin-left: -27px;
-    margin-top: -27px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #cbd5e1 65%, #94a3b8 100%);
-    border: 2px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-    transition: transform 0.05s linear;
-  }
-
-  #kick-btn {
-    position: absolute;
-    right: max(22px, env(safe-area-inset-right));
-    bottom: max(24px, env(safe-area-inset-bottom));
-    width: 108px;
-    height: 108px;
-    border-radius: 50%;
-    border: 3px solid rgba(255, 255, 255, 0.85);
-    background: radial-gradient(circle at 35% 30%, #fbbf24 0%, #f59e0b 55%, #b45309 100%);
-    color: #0f172a;
-    font-size: 18px;
-    font-weight: 900;
-    letter-spacing: 0.5px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    box-shadow: 0 10px 28px rgba(245, 158, 11, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.6);
-    pointer-events: auto;
-    touch-action: none;
-    cursor: pointer;
-    transition: transform 0.08s ease, box-shadow 0.08s ease;
-  }
-
-  #kick-btn.pressed {
-    transform: scale(0.91);
-    box-shadow: 0 0 28px rgba(255, 255, 255, 0.85), inset 0 2px 10px rgba(0, 0, 0, 0.25);
-    background: radial-gradient(circle at 35% 30%, #fef08a 0%, #fbbf24 60%, #d97706 100%);
-  }
-
   /* Modals */
   .modal-backdrop {
     position: fixed;
@@ -561,12 +451,12 @@
     .sb-mid { padding: 3px 8px; min-width: 58px; }
     .sb-time { font-size: 13px; }
     .btn-hud .hud-lbl { display: none; }
-    .controls-hint { display: none; }
   }
 </style>
 <link rel="stylesheet" href="bv-tema.css">
 <link rel="stylesheet" href="bv-menu.css">
 <script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 <div id="game-wrap">
@@ -606,23 +496,6 @@
 
   <!-- Live Event Toast -->
   <div id="event-toast">⚽ GOOOOL!</div>
-
-  <!-- Desktop Control Hint -->
-  <div class="controls-hint" id="controls-hint">
-    <span>🔴 P1: <span class="kbd">WASD</span> + <span class="kbd">Space</span> / <span class="kbd">X</span> / <span class="kbd">Sol Tık</span></span>
-  </div>
-
-  <!-- Mobile Touch Controls -->
-  <div id="touch-controls">
-    <div id="joystick-zone">
-      <div class="joy-base"></div>
-      <div class="joy-thumb" id="joy-thumb"></div>
-    </div>
-    <button id="kick-btn" type="button">
-      <span style="font-size:24px;line-height:1;">⚡</span>
-      <span>ŞUT</span>
-    </button>
-  </div>
 
   <!-- Start / Menu Modal -->
   <div class="modal-backdrop" id="start-modal">
@@ -1048,23 +921,6 @@
   var touchJoy = { id: null, dx: 0, dy: 0, active: false };
   var touchKickDown = false;
 
-  var isCoarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  var touchControlsEl = document.getElementById('touch-controls');
-  var joyZoneEl = document.getElementById('joystick-zone');
-  var joyThumbEl = document.getElementById('joy-thumb');
-  var kickBtnEl = document.getElementById('kick-btn');
-
-  function enableTouchUI() {
-    if (!touchActive) {
-      touchActive = true;
-      touchControlsEl.classList.add('active');
-    }
-  }
-  if (isCoarsePointer || 'ontouchstart' in window) {
-    // Show touch controls automatically on touch devices when playing
-    if (isCoarsePointer) enableTouchUI();
-  }
-
   window.addEventListener('keydown', function (e) {
     var code = e.code;
     if (
@@ -1089,7 +945,6 @@
     touchJoy.dy = 0;
     touchJoy.active = false;
     touchJoy.id = null;
-    if (joyThumbEl) joyThumbEl.style.transform = 'translate(0px, 0px)';
   });
 
   var canvas = document.getElementById('arena-canvas');
@@ -1104,99 +959,15 @@
     if (e.button === 0) mouseKickDown = false;
   });
 
-  // Touch Virtual Joystick
-  function updateJoyFromPoint(clientX, clientY) {
-    var rect = joyZoneEl.getBoundingClientRect();
-    var cx = rect.left + rect.width * 0.5;
-    var cy = rect.top + rect.height * 0.5;
-    var maxR = rect.width * 0.38;
-    var dx = clientX - cx;
-    var dy = clientY - cy;
-    var dist = Math.hypot(dx, dy);
-    if (dist > maxR) {
-      dx = (dx / dist) * maxR;
-      dy = (dy / dist) * maxR;
-    }
-    joyThumbEl.style.transform = 'translate(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px)';
-    var norm = Math.min(1, dist / maxR);
-    if (norm < 0.14) {
-      touchJoy.dx = 0;
-      touchJoy.dy = 0;
-    } else {
-      touchJoy.dx = dx / maxR;
-      touchJoy.dy = dy / maxR;
-    }
-  }
-
-  joyZoneEl.addEventListener('touchstart', function (e) {
-    e.preventDefault();
-    enableTouchUI();
-    ensureAudio();
-    if (touchJoy.id === null && e.changedTouches.length > 0) {
-      var t = e.changedTouches[0];
-      touchJoy.id = t.identifier;
-      touchJoy.active = true;
-      updateJoyFromPoint(t.clientX, t.clientY);
-    }
-  }, { passive: false });
-
-  window.addEventListener('touchmove', function (e) {
-    if (touchJoy.id === null) return;
-    for (var i = 0; i < e.changedTouches.length; i++) {
-      var t = e.changedTouches[i];
-      if (t.identifier === touchJoy.id) {
-        updateJoyFromPoint(t.clientX, t.clientY);
-        break;
-      }
-    }
-  }, { passive: true });
-
-  function endJoyTouch(e) {
-    if (touchJoy.id === null) return;
-    for (var i = 0; i < e.changedTouches.length; i++) {
-      if (e.changedTouches[i].identifier === touchJoy.id) {
-        touchJoy.id = null;
-        touchJoy.active = false;
-        touchJoy.dx = 0;
-        touchJoy.dy = 0;
-        joyThumbEl.style.transform = 'translate(0px, 0px)';
-        break;
-      }
-    }
-  }
-  window.addEventListener('touchend', endJoyTouch, { passive: true });
-  window.addEventListener('touchcancel', endJoyTouch, { passive: true });
-
-  // Touch Kick Button
-  kickBtnEl.addEventListener('touchstart', function (e) {
-    e.preventDefault();
-    enableTouchUI();
-    ensureAudio();
-    touchKickDown = true;
-    kickBtnEl.classList.add('pressed');
-    if (navigator.vibrate) {
-      try { navigator.vibrate(14); } catch (_) {}
-    }
-  }, { passive: false });
-
-  function endKickTouch() {
-    touchKickDown = false;
-    kickBtnEl.classList.remove('pressed');
-  }
-  kickBtnEl.addEventListener('touchend', endKickTouch, { passive: true });
-  kickBtnEl.addEventListener('touchcancel', endKickTouch, { passive: true });
-  kickBtnEl.addEventListener('mousedown', function () {
-    touchKickDown = true;
-    kickBtnEl.classList.add('pressed');
+  // Telefon tuşları + bilgisayar kısayolları (ortak katman)
+  var K = BVKontrol({
+    yatay: true,
+    joy: function (x, y, aktif) { ensureAudio(); touchJoy.active = aktif; touchJoy.dx = x; touchJoy.dy = -y; },
+    tuslar: [{ ad: 'Şut', bas: function () { ensureAudio(); touchKickDown = true; }, birak: function () { touchKickDown = false; } }],
+    kisayol: [['WASD', 'Hareket'], ['Boşluk|X|Sol tık', 'Şut'], ['◀▲▼▶|Enter', '2. oyuncu']]
   });
-  window.addEventListener('mouseup', function () {
-    if (touchKickDown) endKickTouch();
-  });
-
-  // Reveal touch UI if user touches canvas directly on a touch device
-  canvas.addEventListener('touchstart', function () {
-    enableTouchUI();
-  }, { passive: true });
+  K.goster(false);
+  var touchActive = K.mobil();
 
   /* =========================================================
    * 4. UI ELEMENTS & TOASTS
@@ -1206,7 +977,6 @@
   var timerEl = document.getElementById('match-timer');
   var badgeEl = document.getElementById('match-badge');
   var toastEl = document.getElementById('event-toast');
-  var hintEl = document.getElementById('controls-hint');
   var startModalEl = document.getElementById('start-modal');
   var endModalEl = document.getElementById('end-modal');
   var modalLegendEl = document.getElementById('modal-legend');
@@ -1244,16 +1014,10 @@
 
   function updateControlLegends() {
     if (config.mode === '2p') {
-      hintEl.innerHTML =
-        '<span>🔴 P1: <span class="kbd">WASD</span> + <span class="kbd">Space</span></span>' +
-        '<span style="opacity:.4">|</span>' +
-        '<span>🔵 P2: <span class="kbd">Ok Tuşları</span> + <span class="kbd">Enter</span> / <span class="kbd">M</span></span>';
       modalLegendEl.innerHTML =
         '<strong>🔴 Oyuncu 1:</strong> <span class="kbd">WASD</span> + <span class="kbd">Space</span> / <span class="kbd">X</span> / <span class="kbd">Shift</span><br>' +
         '<strong>🔵 Oyuncu 2:</strong> <span class="kbd">Ok Tuşları</span> + <span class="kbd">Enter</span> / <span class="kbd">M</span>';
     } else {
-      hintEl.innerHTML =
-        '<span>🔴 P1: <span class="kbd">WASD</span> / <span class="kbd">Oklar</span> + <span class="kbd">Space</span> / <span class="kbd">X</span> / <span class="kbd">Sol Tık</span></span>';
       modalLegendEl.innerHTML =
         '<strong>Kontroller:</strong> <span class="kbd">WASD</span> veya <span class="kbd">Ok Tuşları</span> ile hareket et, <span class="kbd">Space</span> / <span class="kbd">X</span> / <span class="kbd">Shift</span> / <span class="kbd">Sol Tık</span> ile beyaz şut halkasını yakıp topa vur!';
     }
@@ -2548,7 +2312,7 @@
     var worldH = st.pitchH + st.apronY * 2 + 24;
 
     var topSafe = 62;
-    var bottomSafe = touchActive ? 120 : 40;
+    var bottomSafe = touchActive ? (viewH > viewW ? 150 : 40) : 64;
     var availW = Math.max(200, viewW - 20);
     var availH = Math.max(160, viewH - topSafe - bottomSafe);
 
@@ -2640,6 +2404,7 @@
       accumulator -= FIXED_DT;
     }
 
+    K.goster(state.phase === 'playing' || state.phase === 'goal_pause');
     render();
     requestAnimationFrame(loop);
   }

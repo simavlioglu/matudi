@@ -569,82 +569,6 @@
     margin-top: 2px;
   }
 
-  /* Mobile Tactile Controls */
-  #mobile-controls {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 30;
-    display: none;
-    align-items: flex-end;
-    justify-content: space-between;
-    padding: 12px max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
-    pointer-events: none;
-    touch-action: none;
-  }
-
-  #mobile-controls.visible {
-    display: flex;
-  }
-
-  .touch-group {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    pointer-events: auto;
-    touch-action: none;
-  }
-
-  .touch-btn {
-    width: 68px;
-    height: 68px;
-    border-radius: 22px;
-    border: 2px solid rgba(255, 255, 255, 0.28);
-    background: rgba(10, 20, 40, 0.58);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: #fff;
-    font-size: 24px;
-    font-weight: 900;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    touch-action: none;
-    transition: transform 0.08s ease, background 0.08s ease, border-color 0.08s ease;
-  }
-
-  .touch-btn.action {
-    width: 76px;
-    height: 76px;
-    border-radius: 50%;
-    font-size: 13px;
-    line-height: 1.15;
-    gap: 2px;
-  }
-
-  .touch-btn.action span.ico {
-    font-size: 22px;
-  }
-
-  .touch-btn.jump {
-    background: rgba(14, 116, 144, 0.62);
-    border-color: rgba(103, 232, 249, 0.55);
-  }
-
-  .touch-btn.kick {
-    background: rgba(234, 88, 12, 0.68);
-    border-color: rgba(253, 186, 116, 0.65);
-  }
-
-  .touch-btn.pressed {
-    transform: scale(0.92);
-    background: rgba(56, 239, 125, 0.55);
-    border-color: #fff;
-  }
-
   @media (max-width: 640px) {
     .scoreboard {
       min-width: 210px;
@@ -675,16 +599,6 @@
     }
     .pill-btn .btn-txt {
       display: none;
-    }
-    .touch-btn {
-      width: 60px;
-      height: 60px;
-      font-size: 21px;
-    }
-    .touch-btn.action {
-      width: 68px;
-      height: 68px;
-      font-size: 11px;
     }
   }
 
@@ -774,14 +688,6 @@
     color: #fde047;
     text-shadow: 0 1px 4px rgba(0,0,0,0.85);
   }
-  .touch-btn.ulti {
-    background: linear-gradient(135deg, rgba(250,204,21,0.9), rgba(249,115,22,0.9));
-    color: #140b02;
-    border-color: #fef08a;
-  }
-  .touch-btn.ulti:not(.ready) {
-    opacity: 0.45;
-  }
   @media (max-width: 560px) {
     .seg-row.four { grid-template-columns: repeat(2, 1fr); }
     .ulti-bar-wrap { width: 88px; }
@@ -790,6 +696,7 @@
 <link rel="stylesheet" href="bv-tema.css">
 <link rel="stylesheet" href="bv-menu.css">
 <script src="bv-tema.js"></script>
+<script src="bv-kontrol.js"></script>
 </head>
 <body>
 <div id="stage-wrap">
@@ -843,19 +750,6 @@
 <div id="event-banner">
   <div class="banner-title" id="banner-title">GOOOOL!</div>
   <div class="banner-sub" id="banner-sub">SÜPER GOL</div>
-</div>
-
-<!-- Mobile Tactile Controls -->
-<div id="mobile-controls">
-  <div class="touch-group" id="touch-dpad">
-    <button class="touch-btn" id="tb-left" aria-label="Sol">◀</button>
-    <button class="touch-btn" id="tb-right" aria-label="Sağ">▶</button>
-  </div>
-  <div class="touch-group">
-    <button class="touch-btn action ulti" id="tb-ulti" aria-label="Süper Şut"><span class="ico">🌟</span>ULTİ</button>
-    <button class="touch-btn action jump" id="tb-jump" aria-label="Zıpla"><span class="ico">⬆️</span>ZIPLA</button>
-    <button class="touch-btn action kick" id="tb-kick" aria-label="Şut"><span class="ico">⚡</span>ŞUT</button>
-  </div>
 </div>
 
 <!-- Start / Menu Overlay -->
@@ -1438,7 +1332,6 @@
   var menuOverlay = document.getElementById('menu-overlay');
   var pauseOverlay = document.getElementById('pause-overlay');
   var finishOverlay = document.getElementById('finish-overlay');
-  var mobileControls = document.getElementById('mobile-controls');
 
   var sbP1Badge = document.getElementById('sb-p1-badge');
   var sbP2Badge = document.getElementById('sb-p2-badge');
@@ -1722,9 +1615,9 @@
   var touchInput = { left: false, right: false, jump: false, kick: false, ulti: false };
   var isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 
+  // Telefonda 2 kişilik (klavye) modunda tuş gösterilmez
   function updateMobileControlsVisibility() {
-    var shouldShow = (isTouchDevice || window.innerWidth <= 820) && settings.mode === '1p' && (state.phase === 'playing' || state.phase === 'goal');
-    mobileControls.classList.toggle('visible', shouldShow);
+    if (K) K.goster((state.phase === 'playing' || state.phase === 'goal') && (settings.mode === '1p' || !K.mobil()));
   }
 
   window.addEventListener('keydown', function (e) {
@@ -1754,30 +1647,22 @@
     touchInput.ulti = false;
   });
 
-  function bindTouchBtn(el, prop) {
-    function setOn(e) {
-      e.preventDefault();
-      AudioFX.unlock();
-      isTouchDevice = true;
-      touchInput[prop] = true;
-      el.classList.add('pressed');
-    }
-    function setOff(e) {
-      e.preventDefault();
-      touchInput[prop] = false;
-      el.classList.remove('pressed');
-    }
-    el.addEventListener('pointerdown', setOn, { passive: false });
-    el.addEventListener('pointerup', setOff, { passive: false });
-    el.addEventListener('pointercancel', setOff, { passive: false });
-    el.addEventListener('pointerleave', setOff, { passive: false });
+  // Telefon tuşları + bilgisayar kısayolları (ortak katman)
+  function tus(prop) {
+    return { bas: function () { AudioFX.unlock(); touchInput[prop] = true; }, birak: function () { touchInput[prop] = false; } };
   }
-
-  bindTouchBtn(document.getElementById('tb-left'), 'left');
-  bindTouchBtn(document.getElementById('tb-right'), 'right');
-  bindTouchBtn(document.getElementById('tb-jump'), 'jump');
-  bindTouchBtn(document.getElementById('tb-kick'), 'kick');
-  bindTouchBtn(document.getElementById('tb-ulti'), 'ulti');
+  var K = BVKontrol({
+    yatay: true,
+    joyYatay: true,
+    joy: function (x) { touchInput.left = x < -0.2; touchInput.right = x > 0.2; },
+    tuslar: [
+      Object.assign({ ad: 'Şut' }, tus('kick')),
+      Object.assign({ ad: 'Zıpla', renk: 'iki' }, tus('jump')),
+      Object.assign({ ad: 'Ulti' }, tus('ulti'))
+    ],
+    kisayol: [['A|D', 'Koş'], ['W', 'Zıpla'], ['Boşluk', 'Şut'], ['Q', 'Ulti'], ['◀|▶|▲|Enter', '2. oyuncu'], ['P', 'Duraklat']]
+  });
+  K.goster(false);
 
   function getPlayerControls(playerId) {
     if (playerId === 1) {
@@ -2093,7 +1978,6 @@
     var f2 = document.getElementById('ulti-p2-fill');
     var l1 = document.getElementById('ulti-p1-lbl');
     var l2 = document.getElementById('ulti-p2-lbl');
-    var tb = document.getElementById('tb-ulti');
     if (f1) {
       f1.style.width = Math.min(100, Math.round(p1.ulti)) + '%';
       f1.classList.toggle('ready', p1.ulti >= 100 || p1.ultiActiveTimer > 0);
@@ -2104,7 +1988,7 @@
     }
     if (l1) l1.textContent = p1.ultiActiveTimer > 0 ? 'ULTİ!' : (p1.ulti >= 100 ? 'Q HAZIR' : 'O1 ' + Math.round(p1.ulti) + '%');
     if (l2) l2.textContent = (settings.mode === '1p' ? 'AI ' : 'O2 ') + Math.round(p2.ulti) + '%';
-    if (tb) tb.classList.toggle('ready', p1.ulti >= 100 || p1.ultiActiveTimer > 0);
+    if (K) K.bekle(2, p1.ultiActiveTimer > 0 ? 1 : p1.ulti / 100);
   }
 
   function addUltiCharge(pl, amount) {
@@ -3816,6 +3700,7 @@
     lastTime = now;
 
     updateGame(dt);
+    updateMobileControlsVisibility();
     render(now * 0.001);
     requestAnimationFrame(loop);
   }
