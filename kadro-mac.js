@@ -37,6 +37,8 @@ function sonrakiTur() {
   else {
     if (H.kalan.length === 1) { A.sirala = [H.kalan[0], ...H.elenen]; return bitir(); }
     for (let i = 0; i < H.kalan.length; i += 2) if (H.kalan[i] && H.kalan[i + 1]) es.push([H.kalan[i], H.kalan[i + 1]]);
+    const oncelik = m => (m.includes(benId) ? 8 : 0) + m.filter(id => { const o = oyuncu(id); return !o.bot && !o.gitti; }).length;
+    es.sort((x, y) => oncelik(y) - oncelik(x));   // gerçek oyuncuların maçı önce: kimse botları bekleyip maç başlamıyor sanmasın
     A.turAd = TURAD(H.kalan.length); H.kuyruk = es.map(m => [m]);   // kupada maçlar sırayla
   }
   H.turKaz = {}; macAc();
