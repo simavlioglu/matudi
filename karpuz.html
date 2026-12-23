@@ -36,13 +36,13 @@
 <div class="hud">
   <a class="back-btn" href="index.html">← Lobi</a>
   <div class="pills">
-    <div class="next-box">SIRADAKİ: <span id="nextEmoji" style="font-size:18px">🍒</span></div>
-    <div class="pill" style="color:#fbbf24" id="scorePill">0 PUAN</div>
-    <div class="pill" style="color:#4ade80" id="bestPill">REKOR: 0</div>
+    <div class="next-box">Sıradaki: <span id="nextEmoji" style="font-size:18px">🍒</span></div>
+    <div class="pill" style="color:#fbbf24" id="scorePill">0 Puan</div>
+    <div class="pill" style="color:#4ade80" id="bestPill">Rekor: 0</div>
   </div>
 </div>
 
-<div class="banner" id="banner">🍉 DEV KARPUZ!</div>
+<div class="banner" id="banner">🍉 Dev Karpuz!</div>
 <div class="evo">🍒→🍓→🍇→🍊→🍎→🍐→🍑→🍍→🍈→🍉</div>
 
 <div class="overlay" id="overlay">
@@ -200,7 +200,7 @@ if(typeof THREE==='undefined'){
     { emoji:'🍑', name:'Şeftali', r:1.42, col:0xfb7185, hi:0xffe4e6, pts:120 },
     { emoji:'🍍', name:'Ananas', r:1.64, col:0xeab308, hi:0xfef08a, pts:180 },
     { emoji:'🍈', name:'Kavun', r:1.88, col:0x22c55e, hi:0xbbf7d0, pts:260 },
-    { emoji:'🍉', name:'DEV KARPUZ', r:2.15, col:0x15803d, hi:0x4ade80, pts:500 }
+    { emoji:'🍉', name:'Dev Karpuz', r:2.15, col:0x15803d, hi:0x4ade80, pts:500 }
   ].map((f, idx)=>{
     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
     const x = c.getContext('2d');
@@ -242,7 +242,7 @@ if(typeof THREE==='undefined'){
   const nextEmoji = document.getElementById('nextEmoji');
   const banner = document.getElementById('banner');
   const overlay = document.getElementById('overlay');
-  bestPill.textContent = 'REKOR: ' + best;
+  bestPill.textContent = 'Rekor: ' + best;
 
   function showBanner(t){
     banner.textContent = t;
@@ -251,9 +251,9 @@ if(typeof THREE==='undefined'){
   }
 
   function updateHUD(){
-    scorePill.textContent = score + ' PUAN';
+    scorePill.textContent = score + ' Puan';
     if(score > best){ best = score; localStorage.setItem('bv_karpuz3d_best', best); }
-    bestPill.textContent = 'REKOR: ' + best;
+    bestPill.textContent = 'Rekor: ' + best;
     nextEmoji.textContent = LEVELS[nextLvl].emoji;
   }
 
@@ -323,9 +323,9 @@ if(typeof THREE==='undefined'){
         window.parent.postMessage({ type:'bv_finish', game:'karpuz', title:'3D Karpuz Birleştir', score, win: score >= 350 }, '*');
       }
     }catch(e){}
-    document.getElementById('ovTitle').textContent = '🍉 TANK DOLDU!';
+    document.getElementById('ovTitle').textContent = '🍉 Tank Doldu!';
     document.getElementById('ovDesc').textContent = `Harika birleştirmeler! Toplam skorun: ${score} puan (Rekor: ${best})`;
-    document.getElementById('startBtn').textContent = 'TEKRAR OYNA';
+    document.getElementById('startBtn').textContent = 'Tekrar Oyna';
     overlay.classList.remove('hide');
   }
 

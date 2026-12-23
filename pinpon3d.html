@@ -32,20 +32,20 @@
 <div class="hud">
   <a class="back-btn" href="index.html">← Lobi</a>
   <div class="score-board">
-    <span class="sc-p" id="pSc">SEN 0</span>
+    <span class="sc-p" id="pSc">Sen 0</span>
     <span style="opacity:.4">:</span>
-    <span class="sc-e" id="eSc">0 BOT</span>
+    <span class="sc-e" id="eSc">0 Bot</span>
   </div>
-  <div class="rally" id="rallyPill">RALLİ: 0</div>
+  <div class="rally" id="rallyPill">Ralli: 0</div>
 </div>
 
-<div class="banner" id="banner">SAYI!</div>
+<div class="banner" id="banner">Sayı!</div>
 
 <div class="overlay" id="overlay">
   <div class="card">
-    <h1 id="ovTitle">🏓 3D MASA TENİSİ</h1>
+    <h1 id="ovTitle">3D Masa Tenisi</h1>
     <p id="ovDesc">Parmağını veya fareni kaydırarak 3D raketi kontrol et! Köşelere kesme vuruşlar yap, 7 sayıya ilk ulaşan maçı kazanır.</p>
-    <button class="start-btn" id="startBtn">MAÇA BAŞLA</button>
+    <button class="start-btn" id="startBtn">Maça Başla</button>
   </div>
 </div>
 
@@ -193,9 +193,9 @@ if(typeof THREE==='undefined'){
     setTimeout(()=>banner.classList.remove('show'), 800);
   }
   function updateHUD(){
-    pScEl.textContent = 'SEN ' + pScore;
-    eScEl.textContent = eScore + ' BOT';
-    rallyPill.textContent = 'RALLİ: ' + rally;
+    pScEl.textContent = 'Sen ' + pScore;
+    eScEl.textContent = eScore + ' Bot';
+    rallyPill.textContent = 'Ralli: ' + rally;
   }
 
   function resetServe(toPlayer){
@@ -222,16 +222,16 @@ if(typeof THREE==='undefined'){
         window.parent.postMessage({ type:'bv_finish', game:'pinpon3d', title:'3D Masa Tenisi', score, win: won }, '*');
       }
     }catch(e){}
-    document.getElementById('ovTitle').textContent = won ? '🏆 MAÇI KAZANDIN!' : '🏓 BOT KAZANDI!';
+    document.getElementById('ovTitle').textContent = won ? '🏆 Maçı Kazandın!' : '🏓 Bot Kazandı!';
     document.getElementById('ovDesc').textContent = `Skor: ${pScore} - ${eScore} • En uzun ralli: ${bestRally} • Toplam: ${score} puan`;
-    document.getElementById('startBtn').textContent = 'RÖVANŞ MAÇI';
+    document.getElementById('startBtn').textContent = 'Rövanş Maçı';
     overlay.classList.remove('hide');
   }
 
   function award(playerWon){
     sfx('point');
-    if(playerWon){ pScore++; showBanner('🔥 SAYI SENİN!', '#4ade80'); }
-    else { eScore++; showBanner('🤖 BOT SAYISI', '#f43f5e'); }
+    if(playerWon){ pScore++; showBanner('🔥 Sayı Senin!', '#4ade80'); }
+    else { eScore++; showBanner('🤖 Bot Sayısı', '#f43f5e'); }
     updateHUD();
     if(pScore >= 7) finishGame(true);
     else if(eScore >= 7) finishGame(false);

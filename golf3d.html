@@ -108,7 +108,7 @@ html,body{height:100%; background:var(--bg); color:#fff; font-family:'Segoe UI',
 <canvas id="canvas3d"></canvas>
 
 <div class="bottom-hud">
-  <div class="pwr-pill" id="pwrPill">GÜÇ: 0%</div>
+  <div class="pwr-pill" id="pwrPill">Güç: 0%</div>
   <div class="hint-pill" id="hintPill">⛳ Ekranda geri çekip bırakarak vur!</div>
 </div>
 
@@ -117,8 +117,8 @@ html,body{height:100%; background:var(--bg); color:#fff; font-family:'Segoe UI',
     <h1 id="endTitle">6 Delik Tamamlandı! 🏆</h1>
     <p id="endSub"></p>
     <div class="btn-row">
-      <button class="btn btn-gold" id="btnDynamic" type="button">🎲 Yeni Dinamik Parkur</button>
-      <button class="btn btn-sec" id="btnDaily" type="button">📅 Günün Parkurunu Tekrarla</button>
+      <button class="btn btn-gold" id="btnDynamic" type="button">Yeni Dinamik Parkur</button>
+      <button class="btn btn-sec" id="btnDaily" type="button">Günün Parkurunu Tekrarla</button>
     </div>
   </div>
 </div>
@@ -523,7 +523,7 @@ canvas.addEventListener("pointermove", e => {
     aimGroup.visible = true;
     const pct = Math.round(aimPower * 100);
     const pill = document.getElementById("pwrPill");
-    pill.textContent = "GÜÇ: " + pct + "%";
+    pill.textContent = "Güç: " + pct + "%";
     pill.classList.add("show");
   } else {
     aimGroup.visible = false;
@@ -702,7 +702,7 @@ function loop(now) {
       spawnParticles(curHole.cup.x, 0.12, curHole.cup.z, 0xffcf40, 24);
       if (navigator.vibrate) navigator.vibrate([15, 25, 30]);
       totalPar += curHole.par;
-      const lbl = strokes === 1 ? "HOLE IN ONE!! 🏆" : strokes < curHole.par ? "BIRDIE! 🔥" : strokes === curHole.par ? "PAR! 👍" : ("+" + (strokes - curHole.par));
+      const lbl = strokes === 1 ? "Hole in One!! 🏆" : strokes < curHole.par ? "Birdie! 🔥" : strokes === curHole.par ? "Par! 👍" : ("+" + (strokes - curHole.par));
       showToast("Deliğe girdi! " + lbl);
       setTimeout(() => {
         if (holeIdx + 1 < HOLES.length) {

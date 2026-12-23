@@ -72,7 +72,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div class="hud-top">
   <div class="hl">
     <a class="pbtn" href="index.html">← Babavance</a>
-    <button class="pbtn" id="btnCam" type="button">🎥 Kamera</button>
+    <button class="pbtn" id="btnCam" type="button">Kamera</button>
   </div>
   <div class="score-bar">
     <span class="me">Sen: <b id="scMe">0</b></span>
@@ -90,7 +90,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 </div>
 
 <div class="pisti-pop" id="pistiPop">
-  <h2 id="popTitle">🔥 PİŞTİ!</h2>
+  <h2 id="popTitle">Pişti!</h2>
   <p id="popSub">+10 Puan</p>
 </div>
 
@@ -102,13 +102,13 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div class="ov show" id="startOv">
   <div class="card-ov">
     <div style="font-size:46px">♥️</div>
-    <h2>3D PİŞTİ</h2>
+    <h2>3D Pişti</h2>
     <p>Gerçek 3D kahvehane masası, ince belli çay, uçan 3D kartlar ve tam Pişti kuralları (♣2 = 2p, ♦10 = 3p, Pişti = 10p, Vale Pişti = 20p).</p>
     <div class="modes">
       <button class="mbtn on" data-m="quick" type="button"><b>⚡</b><span>Hızlı El</span><small>Tek deste (52 kart)</small></button>
       <button class="mbtn" data-m="101" type="button"><b>🏆</b><span>101 Turnuva</span><small>101 puana ilk ulaşan</small></button>
     </div>
-    <button class="btn-go" id="btnStart" type="button">🃏 Masaya Otur</button>
+    <button class="btn-go" id="btnStart" type="button">Masaya Otur</button>
   </div>
 </div>
 
@@ -117,7 +117,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     <div style="font-size:46px" id="endEm">🏆</div>
     <h2 id="endTitle">El Bitti!</h2>
     <div class="sum-box" id="endSum"></div>
-    <button class="btn-go" id="btnNext" type="button">🔄 Tekrar Oyna</button>
+    <button class="btn-go" id="btnNext" type="button">Tekrar Oyna</button>
   </div>
 </div>
 
@@ -182,7 +182,7 @@ function makeFeltTex(){
   x.strokeStyle = 'rgba(251,191,36,0.22)'; x.lineWidth = 3;
   x.beginPath(); x.arc(512, 512, 165, 0, Math.PI*2); x.stroke();
   x.fillStyle = 'rgba(253,224,71,0.25)'; x.font = 'bold 34px system-ui'; x.textAlign = 'center';
-  x.fillText('BABAVANCE 3D PİŞTİ', 512, 745);
+  x.fillText('Babavance 3D Pişti', 512, 745);
   const tex = new THREE.CanvasTexture(c);
   tex.encoding = THREE.sRGBEncoding;
   return tex;
@@ -389,7 +389,7 @@ function renderHandUI(){
     b.type = 'button';
     b.className = 'hcard' + (isRed ? ' red' : '') + (isMatch && myTurn ? ' match' : '');
     b.disabled = !myTurn || busy;
-    b.innerHTML = (isPisti && myTurn ? '<span class="match-tag">🔥 PİŞTİ!</span>' : (isMatch && myTurn ? '<span class="match-tag">✨ ALIR</span>' : '')) +
+    b.innerHTML = (isPisti && myTurn ? '<span class="match-tag">🔥 Pişti!</span>' : (isMatch && myTurn ? '<span class="match-tag">✨ Alır</span>' : '')) +
       `<div class="tl">${c.r}${c.s}</div><div class="mid">${c.s}</div><div class="br">${c.r}${c.s}</div>`;
     b.onclick = () => playCard('me', idx);
     row.appendChild(b);
@@ -466,11 +466,11 @@ function playCard(who, idx){
         if(isValePisti){
           if(who==='me') pistiMe += 20; else pistiBot += 20;
           sfxPisti(); spawnPistiBurst();
-          showPop('👑 VALE PİŞTİ!', `${who==='me'?'Sen':'Kaan'} +20 Puan!`);
+          showPop('👑 Vale Pişti!', `${who==='me'?'Sen':'Kaan'} +20 Puan!`);
         } else if(isPisti){
           if(who==='me') pistiMe += 10; else pistiBot += 10;
           sfxPisti(); spawnPistiBurst();
-          showPop('🔥 PİŞTİ!', `${who==='me'?'Sen':'Kaan'} +10 Puan!`);
+          showPop('🔥 Pişti!', `${who==='me'?'Sen':'Kaan'} +10 Puan!`);
         } else {
           sfxSweep();
         }
@@ -552,7 +552,7 @@ function finishRound(){
   const matchOver = (mode === 'quick') || totalMe >= 101 || totalBot >= 101;
   const won = totalMe >= totalBot;
   document.getElementById('endEm').textContent = won ? '🏆' : '🤖';
-  document.getElementById('endTitle').textContent = matchOver ? (won ? 'MASAYI SÜPÜRDÜN!' : 'Kaan Kazandı!') : 'El Tamamlandı!';
+  document.getElementById('endTitle').textContent = matchOver ? (won ? 'Masayı Süpürdün!' : 'Kaan Kazandı!') : 'El Tamamlandı!';
   document.getElementById('endSum').innerHTML =
     `<div><b>Sen:</b> +${rMe} puan (${capMe.length} kart · Pişti: +${pistiMe}) → <b>Toplam ${totalMe}</b></div>` +
     `<div><b>Kaan:</b> +${rBot} puan (${capBot.length} kart · Pişti: +${pistiBot}) → <b>Toplam ${totalBot}</b></div>`;

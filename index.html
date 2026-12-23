@@ -912,6 +912,7 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
       try{ history.pushState({bvStage:true}, ''); }catch(e){}
     }
     window.openInSite = openInSite;
+    window.closeInSite = () => closeInSite();
     function closeInSite(){
       if(!gameStage || !gameStage.classList.contains('open')) return;
       gameStage.classList.remove('open', 'yan');
@@ -1359,9 +1360,7 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
       gsFinish.addEventListener('click', () => {
         const secs = Math.floor((Date.now() - stageOpenedAt) / 1000);
         const gs = document.getElementById('gameStage');
-        if(gs) gs.classList.remove('open');
-        if(gsFrame) gsFrame.src = 'about:blank';
-        document.body.style.overflow = '';
+        if(gs) window.closeInSite();
         if(!rewardedForCurrentSession && secs >= 30 && lastPlayedTitle){
           triggerPostGame(lastPlayedTitle, 40, false);
         }
@@ -1801,7 +1800,7 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
     const SQ_ONLINE = ['okey3d.html','halisaha.html','turbofutbol3d.html','penalti3d.html','sumo3d.html','kadro.html','dilucu.html','vampir.html','imposter-yeni.html','ciz.html','kodadi.html','tavla3d.html','bilardo.html','bomba3d.html','bowling3d.html','caps.html','dart3d.html','emoji.html','eniyimezat.html','frekans.html','hangimiz-yeni.html','karaoke-yeni.html','korsiralama.html','kule3d.html','quiz.html','redflag.html','sarkiemoji.html','secim-yeni.html','taklit.html','turnuva.html','uydur.html','yalan3.html','yasak-yeni.html'];
     const SQ_MAX = 12;
     window.BV_ONLINE = SQ_ONLINE;
-    let sqMasa = null, sqSonDon = null, sqDonSon = 0;
+    let sqMasa = null, sqSonDon = null, sqDonSon = 0, sqOyunda = '';
     let sqPeer = null, sqConns = [], sqMembersMap = {}, sqVotes = {};
     let sqRole = '', sqCode = '', sqMyId = '', sqHostConn = null, sqLaunchTimer = 0, sqCounts = {};
     const $sq = id => document.getElementById(id);
@@ -1934,6 +1933,7 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
     function sqStartGame(href){
       if(sqRole !== 'host' || !sqGames.has(href)) return;
       uiSfx('tap');
+      sqOyunda = href;
       broadcastSq({ t:'launch', href });
       addSqChat('🚀 Sistem', `Oda "${sqGames.get(href)}" oyununa gidiyor!`);
       sqVotes = {};
@@ -1972,6 +1972,8 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
           sqMembersMap[c.peer] = sqMember(d.info);
           if(!m) addSqChat('🔔 Sistem', `${sqMembersMap[c.peer].nick} odaya katıldı!`);
           sqSync();
+          // oyun sürerken gelen de aynı oyuna girer
+          if(!m && sqOyunda && $sq('gameStage').classList.contains('open')) c.send({ t:'launch', href: sqOyunda });
         } else if(!m){
           return;
         } else if(d.t === 'vote'){

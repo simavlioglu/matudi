@@ -32,18 +32,18 @@
   <a class="back-btn" href="index.html">← Lobi</a>
   <div class="pills">
     <div class="pill" style="color:#38bdf8" id="timePill">⏱️ 45s</div>
-    <div class="pill" style="color:#fbbf24" id="scorePill">0 PUAN</div>
-    <div class="pill" style="color:#4ade80" id="accPill">%100 İSABET</div>
+    <div class="pill" style="color:#fbbf24" id="scorePill">0 Puan</div>
+    <div class="pill" style="color:#4ade80" id="accPill">%100 İsabet</div>
   </div>
 </div>
 
-<div class="combo" id="comboTxt">⚡ x5 SERİ!</div>
+<div class="combo" id="comboTxt">⚡ x5 Seri!</div>
 
 <div class="overlay" id="overlay">
   <div class="card">
-    <h1 id="ovTitle">🎯 3D REFLEKS POLİGONU</h1>
+    <h1 id="ovTitle">3D Refleks Poligonu</h1>
     <p id="ovDesc">45 saniyede ışıklı 3D hedefleri vur! Mavi hedefler +20, hızlı Altın hedefler +50 puan verir. Kırmızı tuzak hedeflere dokunma!</p>
-    <button class="start-btn" id="startBtn">POLİGONA GİR</button>
+    <button class="start-btn" id="startBtn">Poligona Gir</button>
   </div>
 </div>
 
@@ -148,13 +148,13 @@ if(typeof THREE==='undefined'){
 
   function updateHUD(){
     timePill.textContent = '⏱️ ' + Math.ceil(timeLeft) + 's';
-    scorePill.textContent = score + ' PUAN';
+    scorePill.textContent = score + ' Puan';
     const acc = clicks > 0 ? Math.round((hits/clicks)*100) : 100;
-    accPill.textContent = `%${acc} İSABET`;
+    accPill.textContent = `%${acc} İsabet`;
   }
 
   function showCombo(n){
-    comboTxt.textContent = `⚡ x${n} SERİ!`;
+    comboTxt.textContent = `⚡ x${n} Seri!`;
     comboTxt.classList.add('show');
     setTimeout(()=>comboTxt.classList.remove('show'), 650);
   }
@@ -201,9 +201,9 @@ if(typeof THREE==='undefined'){
         window.parent.postMessage({ type:'bv_finish', game:'refleks', title:'3D Refleks Poligonu', score, win: score >= 300 }, '*');
       }
     }catch(e){}
-    document.getElementById('ovTitle').textContent = '🎯 SÜRE DOLDU!';
+    document.getElementById('ovTitle').textContent = '🎯 Süre Doldu!';
     document.getElementById('ovDesc').textContent = `Skor: ${score} puan • İsabet Oranı: %${acc} (${hits}/${clicks})`;
-    document.getElementById('startBtn').textContent = 'TEKRAR OYNA';
+    document.getElementById('startBtn').textContent = 'Tekrar Oyna';
     overlay.classList.remove('hide');
   }
 

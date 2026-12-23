@@ -768,9 +768,10 @@ function islem(id, a){
       o.para -= KILIT; L.ipucu.push(id); const g = P(H.p)[6], y = { p: A.no, s: g >= 86 ? 'Yıldız oyuncu' : g >= 80 ? 'İyi oyuncu' : g >= 74 ? 'Orta seviye' : 'Mütevazı oyuncu' };
       if (id === benId) fisilti(y); else Net.whisper(id, y); yayin();
     }
-  } else if (A.faz === 'oyla' && a.t === 'oy' && !o.bot && a.id !== id && A.oy.some(x => x.id === a.id)) { H.oylar[id] = a.id; A.oyveren = Object.keys(H.oylar); if (A.oyveren.length >= A.oy.filter(x => !x.bot && !x.gitti).length) gec(500, bitir); else yayin(); }
+  } else if (A.faz === 'oyla' && a.t === 'oy' && !o.bot && a.id !== id && A.oy.some(x => x.id === a.id)) { H.oylar[id] = a.id; A.oyveren = Object.keys(H.oylar); if (herkesOyVerdi()) gec(500, bitir); else yayin(); }
   else if (A.faz === 'kadro' && a.t === 'hazir') { if (!A.hazir.includes(id)) A.hazir.push(id); if (A.oy.filter(x => !x.bot && !x.gitti).every(x => A.hazir.includes(x.id))) gec(100, macGunu); else yayin(); }
 }
+const herkesOyVerdi = () => H.acik.oy.filter(x => !x.bot && !x.gitti).every(x => x.id in H.oylar);
 function tekKaldi(){ const L = H.acik.lot, k = L.kim.filter(i => !L.pas.includes(i)); if (!k.length || (k.length === 1 && k[0] === L.lider)) { gec(650, kapat); return true; } return false; }
 function kapat(){
   Object.values(H.bot).forEach(clearTimeout); const A = H.acik, L = A.lot; if (A.faz !== 'lot') return;
@@ -813,7 +814,7 @@ let sonLot = '', sonFaz = '', sonFiyat = 0, sonPara = 0, ipucu = null, sonSn = 0
 function fisilti(y){ if (y && typeof y === 'object') { ipucu = { p: Number(y.p), s: TEMIZ(y.s, 24) }; if (S()) lotCiz(S(), false); } }
 function al(s){
   if (!s || !Array.isArray(s.oy)) return; gelen = s; sure = Date.now() + (Number(s.kalan) || 0);
-  if (s.faz === 'oda') { odaCiz(); goster('eOda'); return; }
+  if (s.faz === 'oda') { ipucu = null; korIz = ''; odaCiz(); goster('eOda'); return; }
   goster('eOyun'); const acikFaz = s.faz === 'lot' || s.faz === 'satildi' || s.faz === 'tanitim', yeni = s.faz !== sonFaz; $('duz').hidden = !acikFaz; $('gIc').hidden = acikFaz;
   if (acikFaz) { const k = s.no + s.faz; const y = k !== sonLot; sonLot = k; lotCiz(s, y); } else icCiz(s, yeni);
   sonFaz = s.faz;
@@ -840,7 +841,7 @@ function lotCiz(s, yeni){
   if (s.faz === 'lot') {
     if (s.mod === 'acik') { const f = $('gFiyat'); f.textContent = M(L.fiyat); if (sonFiyat && sonFiyat !== L.fiyat) { f.classList.remove('art'); void f.offsetWidth; f.classList.add('art'); S_.teklif(); } sonFiyat = L.fiyat; $('gLider').textContent = L.lider ? (L.lider === benId ? 'Teklif sende' : oyAd(L.lider) + ' önde') : 'Açılış fiyatı'; $('gBilgi').textContent = L.lider === benId && L.fiyat > VERGI ? 'Lüks vergisi ile ' + M(bedel(L.fiyat)) : ''; }
     else { $('gFiyat').textContent = L.ver.length + ' / ' + L.kim.length; $('gLider').textContent = 'teklif verdi'; $('gBilgi').textContent = ipucu && ipucu.p === s.no ? 'İpucu: ' + ipucu.s : ''; }
-    if (!yeni) kontrol(s, b);
+    if (!yeni && !korAyni(s, b)) kontrol(s, b);
   } else if (yeni) satildi(s, L, K);
 }
 function satildi(s, L, K){
@@ -854,7 +855,9 @@ function kadromCiz(b, hedef){
   YUVA.forEach(m => { const j = kul.findIndex(k => P(k.p)[3] === m), k = j >= 0 ? kul.splice(j, 1)[0] : null, d = el('div', 'yv' + (k ? ' d' : '')); if (k) { d.innerHTML = forma(P(k.p)); d.append(el('span', '', kitle(P(k.p)[0]))); d.title = P(k.p)[0] + ', ' + M(k.f); } else { if (m === hedef && !isaret) { d.classList.add('hedef'); isaret = true; } d.append(el('span', '', MKISA[m])); } K.append(d); });
 }
 /* --- alt düğmeler --- */
-let korV = 0, korNo = -1;
+let korV = 0, korNo = -1, korIz = '';
+/* kör modda başkası teklif verince kaydırıcı yeniden kurulmasın */
+function korAyni(s, b){ if (s.mod !== 'kor' || !b) return false; const L = s.lot, iz = [s.no, L.ver.includes(benId), L.ipucu.includes(benId), b.para].join(); const ayni = iz === korIz && $('gAlt').childElementCount > 0; korIz = iz; return ayni; }
 function yolla(a){ if (host()) islem(benId, a); else Net.act(a); }
 function kontrol(s, b){
   const K = $('gAlt'), L = s.lot; K.textContent = ''; if (!b) { K.append(el('p', 'bilgi', 'İzliyorsun')); return; }
@@ -920,8 +923,9 @@ function odaCiz(){
   const d = (k, v) => { cfg[k] = v; odaYay(); }; secCiz('sMod', MODLAR, c.mod, v => d('mod', v), a); secCiz('sHavuz', HAVUZ, c.havuz, v => d('havuz', v), a); secCiz('sBot', [0, 1, 2, 3].map(n => [n, String(n)]), c.bot, v => d('bot', v), a);
   $('btnBasla').hidden = !a; $('odaNot').textContent = a ? (s.oy.length + c.bot < 2 ? 'Başlamak için bir arkadaşını bekle ya da bot ekle.' : '') : 'Oda kuran pazarı açınca başlayacak.';
 }
-Net.onUpdate(() => { if (solo) return; if (Net.isHost()) { if (!H) odaYay(); } else if (Net.state()) al(Net.state()); });
-Net.onAction((id, a) => { if (!Net.isHost() || !H) return; if (a.t === '_leave') { const o = H.acik.oy.find(x => x.id === id); if (o) { o.bot = true; o.gitti = true; o.ad = o.ad.slice(0, 10) + ' (bot)'; if (H.acik.faz === 'lot' && H.acik.mod === 'acik') botDusYeni(o); else if (H.acik.faz === 'lot') islem(id, { t: 'kor', v: 0 }); if (H.acik.faz === 'kadro') islem(id, { t: 'hazir' }); yayin(); } return; } if (a.t !== '_join') islem(id, a); });
+let uyeIz = '';
+Net.onUpdate(() => { if (solo) return; if (Net.isHost()) { const iz = Net.players().map(p => p.peer + p.name).join(); if (iz !== uyeIz) { uyeIz = iz; if (!H) odaYay(); } } else if (Net.state()) al(Net.state()); });
+Net.onAction((id, a) => { if (!Net.isHost() || !H) return; if (a.t === '_leave') { const o = H.acik.oy.find(x => x.id === id); if (o) { o.bot = true; o.gitti = true; o.ad = o.ad.slice(0, 10) + ' (bot)'; if (H.acik.faz === 'lot' && H.acik.mod === 'acik') botDusYeni(o); else if (H.acik.faz === 'lot') islem(id, { t: 'kor', v: 0 }); if (H.acik.faz === 'kadro') islem(id, { t: 'hazir' }); if (H.acik.faz === 'oyla' && herkesOyVerdi()) gec(500, bitir); else yayin(); } return; } if (a.t !== '_join') islem(id, a); });
 function botDusYeni(o){ H.ic[o.id] = Math.min(tavan(o), Math.round(P(H.p)[7] * H.piyasa / 5) * 5); botDus(o); }
 Net.onWhisper(fisilti); Net.on('tunel', () => { if (!Net.isHost()) tunel(); });
 Net.onClose(m => { gelen = null; goster('eMenu'); hata(m); });

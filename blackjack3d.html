@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html data-bv3 lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -96,6 +96,9 @@ kbd{font:800 10px ui-monospace,monospace;background:rgba(0,0,0,.35);border:1px s
 .mcard small{font-size:11px;color:var(--muted)}
 .note-virtual{font-size:11px;color:#94a3b8;margin-top:10px}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-menu.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <div id="canvasWrap"></div>
@@ -123,7 +126,7 @@ kbd{font:800 10px ui-monospace,monospace;background:rgba(0,0,0,.35);border:1px s
 <div class="score-badge pscore" id="playerScore2">El 2: 0</div>
 
 <div class="result-banner" id="resBanner">
-  <h2 id="resTitle">21! SÜPER EL!</h2>
+  <h2 id="resTitle">21! Süper El!</h2>
   <p id="resSub">+750 Sanal Çip</p>
 </div>
 
@@ -148,17 +151,17 @@ kbd{font:800 10px ui-monospace,monospace;background:rgba(0,0,0,.35);border:1px s
     </div>
     <div class="act-row">
       <button class="abtn ghost" id="btnClearBet" type="button">↺ Temizle<kbd>C</kbd></button>
-      <button class="abtn ghost" id="btnRebet" type="button">🔁 Aynı<kbd>R</kbd></button>
-      <button class="abtn deal" id="btnDeal" type="button" disabled>🃏 DAĞIT<kbd>␣</kbd></button>
+      <button class="abtn ghost" id="btnRebet" type="button">Aynı<kbd>R</kbd></button>
+      <button class="abtn deal" id="btnDeal" type="button" disabled>Dağıt<kbd>␣</kbd></button>
     </div>
   </div>
 
   <div id="playControls" style="width:100%;display:none;flex-direction:column;align-items:center;gap:8px">
     <div class="act-row">
-      <button class="abtn hit" id="btnHit" type="button">➕ Kart Çek<kbd>H</kbd></button>
-      <button class="abtn stand" id="btnStand" type="button">✋ Dur<kbd>S</kbd></button>
-      <button class="abtn dbl" id="btnDouble" type="button">⚡ 2x Katla<kbd>D</kbd></button>
-      <button class="abtn spl" id="btnSplit" type="button" style="display:none">✂️ Böl<kbd>P</kbd></button>
+      <button class="abtn hit" id="btnHit" type="button">Kart Çek<kbd>H</kbd></button>
+      <button class="abtn stand" id="btnStand" type="button">Dur<kbd>S</kbd></button>
+      <button class="abtn dbl" id="btnDouble" type="button">2x Katla<kbd>D</kbd></button>
+      <button class="abtn spl" id="btnSplit" type="button" style="display:none">Böl<kbd>P</kbd></button>
     </div>
   </div>
 </div>
@@ -166,23 +169,23 @@ kbd{font:800 10px ui-monospace,monospace;background:rgba(0,0,0,.35);border:1px s
 <div class="ov" id="startOv">
   <div class="ov-card">
     <div style="font-size:44px;margin-bottom:4px">🃏</div>
-    <h1>3D 21 MASASI</h1>
+    <h1>3D 21 Masası</h1>
     <p>Gerçek 3D kadife masa, uçan 3D kartlar, üst üste dizilen 3D çipler ve tam 21 kuralları (2x Katla, Böl & Sigorta).</p>
     <div class="mode-grid">
       <button class="mcard on" data-mode="solo" type="button"><b>🎯</b><span>Solo Masa</span><small>Krupiyeye karşı hızlı 1v1</small></button>
       <button class="mcard" data-mode="bots" type="button"><b>🤖</b><span>Botlarla Masa</span><small>Kaan & Merve de masada</small></button>
     </div>
-    <button class="abtn deal" id="btnStartGame" type="button" style="width:100%;padding:14px">🎰 Masaya Otur</button>
-    <button class="abtn ghost" id="btnHelpFromMenu" type="button" style="width:100%;margin-top:8px;justify-content:center">❓ Nasıl Oynanır & Kısayollar</button>
+    <button class="abtn deal" id="btnStartGame" type="button" style="width:100%;padding:14px">Masaya Otur</button>
+    <button class="abtn ghost" id="btnHelpFromMenu" type="button" style="width:100%;margin-top:8px;justify-content:center">Nasıl Oynanır & Kısayollar</button>
     <div class="note-virtual">⚖️ Yasal Uyarı: Tamamen sanal eğlence puanlarıyla oynanır. Gerçek para, kumar veya nakdi ödül yoktur.</div>
   </div>
 </div>
 
 <div class="ov hide" id="helpOv">
   <div class="ov-card">
-    <h1>NASIL OYNANIR</h1>
+    <h1>Nasıl Oynanır</h1>
     <ul class="help-list">
-      <li>Çip seç, <b>DAĞIT</b>. Amaç 21'i geçmeden krupiyeden yükseğe ulaşmak.</li>
+      <li>Çip seç, <b>Dağıt</b>. Amaç 21'i geçmeden krupiyeden yükseğe ulaşmak.</li>
       <li>İlk iki kartla 21 = <b>Süper El</b>, 3:2 öder. Krupiye 17'de durur.</li>
       <li><b>2x Katla</b>: bahsi ikiye katla, tek kart al, dur.</li>
       <li><b>Böl</b>: aynı değerli iki kartı iki ayrı ele ayır (ek bahis).</li>
@@ -304,18 +307,18 @@ function makeFeltTexture(){
   let [tx, ty] = P(0, -0.5);
   x.fillStyle = 'rgba(253,224,71,0.55)';
   x.font = 'bold 22px system-ui, sans-serif';
-  x.fillText("SÜPER EL (21) 3:2 ÖDER", tx, ty);
+  x.fillText("Süper El (21) 3:2 Öder", tx, ty);
   [tx, ty] = P(0, -0.2);
   x.font = 'bold 17px system-ui, sans-serif';
-  x.fillText("KRUPİYE 17'DE DURUR", tx, ty);
+  x.fillText("Krupiye 17'de Durur", tx, ty);
   [tx, ty] = P(0, INS_Z + 0.02);
   x.font = 'bold 19px system-ui, sans-serif';
   x.fillStyle = 'rgba(253,224,71,0.38)';
-  x.fillText('SİGORTA 2:1 ÖDER', tx, ty);
+  x.fillText('Sigorta 2:1 Öder', tx, ty);
   [tx, ty] = P(0, -2.25);
   x.font = '900 24px system-ui, sans-serif';
   x.fillStyle = 'rgba(253,224,71,0.3)';
-  x.fillText('BABAVANCE 3D 21 MASASI', tx, ty);
+  x.fillText('Babavance 3D 21 Masası', tx, ty);
 
   // Betting circles: player (center) + bot seats — same coordinates the chips use
   const circleR = 0.34 / 5.6 * 512;
@@ -327,7 +330,7 @@ function makeFeltTexture(){
     if(main){
       x.fillStyle = 'rgba(251,191,36,0.12)'; x.fill();
       x.fillStyle = 'rgba(253,224,71,0.5)';
-      x.font = 'bold 15px system-ui'; x.fillText('PUAN', cx, cy + circleR + 16);
+      x.font = 'bold 15px system-ui'; x.fillText('Puan', cx, cy + circleR + 16);
     }
   });
   // Split seats (faint)
@@ -431,7 +434,7 @@ function init3D(){
   const feltMat = new THREE.MeshStandardMaterial({map:makeFeltTexture(), roughness:0.86, metalness:0.05});
   const felt = new THREE.Mesh(feltGeo, feltMat);
   felt.position.set(0, -0.13, FELT_Z);
-  // HATA DÜZELTME: silindir kapağının UV'si 90° dönük; döndürmeden önce "PUAN" halkası
+  // HATA DÜZELTME: silindir kapağının UV'si 90° dönük; döndürmeden önce "Puan" halkası
   // masanın soluna, yazılar yan yatık düşüyordu (jetonlar halkanın dışında kalıyordu).
   felt.rotation.y = Math.PI / 2;
   felt.receiveShadow = true;
@@ -1261,10 +1264,10 @@ function settleHands(){
   handsPlayed++;
   const sub = notes.length ? ' · ' + notes.join(' · ') : '';
 
-  if(anyBJ){ streak++; sfxBJ(); window._bjMood = 'win'; window._bjMoodTimer = 2.6; confetti(60); showBanner('👑 21! SÜPER EL!', `+${net.toLocaleString('tr-TR')} Sanal Çip (3:2)`, 2300); }
-  else if(net > 0){ streak++; sfxWin(); window._bjMood = 'win'; window._bjMoodTimer = 2.2; confetti(28); showBanner('🏆 KAZANDIN!', `+${net.toLocaleString('tr-TR')} Sanal Çip${sub}`, 2000); }
-  else if(net === 0){ window._bjMood = 'idle'; showBanner(insBet > 0 && dEv.bj ? '🛡️ SİGORTA KURTARDI' : anyWin ? '🤝 ÖDEŞTİN' : '🤝 BERABERE', insBet > 0 && dEv.bj ? 'Krupiye 21 yaptı, sigorta 2:1 ödedi' : `Puanın iade edildi${sub}`, 1900); }
-  else { streak = 0; sfxLose(); window._bjMood = 'lose'; window._bjMoodTimer = 2.0; showBanner(dEv.bj ? '🔥 KRUPİYE 21!' : '💥 KRUPİYE KAZANDI', `${net.toLocaleString('tr-TR')} Sanal Çip${sub}`, 1800); }
+  if(anyBJ){ streak++; sfxBJ(); window._bjMood = 'win'; window._bjMoodTimer = 2.6; confetti(60); showBanner('👑 21! Süper El!', `+${net.toLocaleString('tr-TR')} Sanal Çip (3:2)`, 2300); }
+  else if(net > 0){ streak++; sfxWin(); window._bjMood = 'win'; window._bjMoodTimer = 2.2; confetti(28); showBanner('🏆 Kazandın!', `+${net.toLocaleString('tr-TR')} Sanal Çip${sub}`, 2000); }
+  else if(net === 0){ window._bjMood = 'idle'; showBanner(insBet > 0 && dEv.bj ? '🛡️ Sigorta Kurtardı' : anyWin ? '🤝 Ödeştin' : '🤝 Berabere', insBet > 0 && dEv.bj ? 'Krupiye 21 yaptı, sigorta 2:1 ödedi' : `Puanın iade edildi${sub}`, 1900); }
+  else { streak = 0; sfxLose(); window._bjMood = 'lose'; window._bjMoodTimer = 2.0; showBanner(dEv.bj ? '🔥 Krupiye 21!' : '💥 Krupiye Kazandı', `${net.toLocaleString('tr-TR')} Sanal Çip${sub}`, 1800); }
 
   // Notify Babavance hub for BB Coin & Leaderboard every 3 hands or on Blackjack!
   if(anyBJ || handsPlayed % 3 === 0){

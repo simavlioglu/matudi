@@ -73,9 +73,9 @@
 <div class="hud-top">
   <a class="pill" href="index.html">← Lobi</a>
   <div class="dash">
-    <div class="dbox"><b id="stScore" style="color:#fde68a">0</b><span>PUAN</span></div>
-    <div class="dbox"><b id="stWave" style="color:#38bdf8">1</b><span>DALGA</span></div>
-    <div class="dbox" style="border-color:rgba(244,63,94,.45)"><b id="stHp" style="color:#fb7185">❤️❤️❤️</b><span>KALKAN</span></div>
+    <div class="dbox"><b id="stScore" style="color:#fde68a">0</b><span>Puan</span></div>
+    <div class="dbox"><b id="stWave" style="color:#38bdf8">1</b><span>Dalga</span></div>
+    <div class="dbox" style="border-color:rgba(244,63,94,.45)"><b id="stHp" style="color:#fb7185">❤️❤️❤️</b><span>Kalkan</span></div>
   </div>
   <div class="hud-right">
     <button class="pill theme-btn" id="btnTheme" title="Sektör Değiştir"><span id="themeIco">🌌</span><span class="tname" id="themeLbl">Nebula</span></button>
@@ -84,14 +84,14 @@
 </div>
 
 <div class="boss-hud" id="bossHud">
-  <div class="boss-top"><span id="bossName">👾 DREADNOUGHT BOSS</span><span id="bossHpTxt">100%</span></div>
+  <div class="boss-top"><span id="bossName">👾 Dreadnought Boss</span><span id="bossHpTxt">100%</span></div>
   <div class="boss-track"><div class="boss-fill" id="bossFill"></div></div>
 </div>
 
 <div class="buff-bar" id="buffBar"></div>
 
 <div class="wave-banner" id="waveBanner">
-  <b id="wbTitle">DALGA 1</b>
+  <b id="wbTitle">Dalga 1</b>
   <span id="wbSub">Sektör Temizliği</span>
 </div>
 
@@ -469,7 +469,7 @@ function spawnBoss(){
     spd:14, isBoss:true, phase:0, shootCd:1.2
   };
   enemies.push(activeBoss);
-  document.getElementById('bossName').textContent = `👾 DALGA ${wave} DREADNOUGHT BOSS`;
+  document.getElementById('bossName').textContent = `👾 Dalga ${wave} Dreadnought Boss`;
   document.getElementById('bossHud').classList.add('show');
   document.getElementById('buffBar').classList.add('under-boss');
   updateBossHud();
@@ -531,17 +531,17 @@ function triggerWave(w){
   lastWaveAnnounced = w;
   if(w%2===0){
     waveEvent='boss'; waveEventTimer=14;
-    showBanner(`⚠️ DALGA ${w} • BOSS SALDIRISI!`, 'Dreadnought yok edilene kadar ateş kesme!');
+    showBanner(`⚠️ Dalga ${w} • Boss Saldırısı!`, 'Dreadnought yok edilene kadar ateş kesme!');
     spawnBoss();
   } else if(w%3===0){
     waveEvent='asteroid'; waveEventTimer=10;
-    showBanner(`☄️ DALGA ${w} • ASTEROİT YAĞMURU`, 'Yüksek hızlı göktaşlarından kaç ve parçala!');
+    showBanner(`☄️ Dalga ${w} • Asteroit Yağmuru`, 'Yüksek hızlı göktaşlarından kaç ve parçala!');
   } else if(w>1){
     waveEvent='ambush'; waveEventTimer=10;
-    showBanner(`🛸 DALGA ${w} • FİLO PUSUSU`, 'Hızlı manevra yapan uzaylı filosu yaklaşıyor!');
+    showBanner(`🛸 Dalga ${w} • Filo Pususu`, 'Hızlı manevra yapan uzaylı filosu yaklaşıyor!');
   } else {
     waveEvent='normal'; waveEventTimer=0;
-    showBanner(`${SECTORS[sectorIdx].ico} ${SECTORS[sectorIdx].name.toUpperCase()}`, 'Dalga 1 • Görev Başladı!');
+    showBanner(`${SECTORS[sectorIdx].ico} ${SECTORS[sectorIdx].name}`, 'Dalga 1 • Görev Başladı!');
   }
 }
 
@@ -554,9 +554,9 @@ function updateHud(){
 function updateBuffHud(){
   const bar=document.getElementById('buffBar');
   let html='';
-  if(shieldTime>0 && shieldHits>0) html+=`<span class="buff-pill shield">🛡️ KALKAN ${Math.ceil(shieldTime)}s</span>`;
-  if(tripleTime>0) html+=`<span class="buff-pill triple">🔫 ÜÇLÜ LAZER ${Math.ceil(tripleTime)}s</span>`;
-  if(speedTime>0)  html+=`<span class="buff-pill speed">⚡ HIZ x1.5 ${Math.ceil(speedTime)}s</span>`;
+  if(shieldTime>0 && shieldHits>0) html+=`<span class="buff-pill shield">🛡️ Kalkan ${Math.ceil(shieldTime)}s</span>`;
+  if(tripleTime>0) html+=`<span class="buff-pill triple">🔫 Üçlü Lazer ${Math.ceil(tripleTime)}s</span>`;
+  if(speedTime>0)  html+=`<span class="buff-pill speed">⚡ Hız x1.5 ${Math.ceil(speedTime)}s</span>`;
   bar.innerHTML = html;
 }
 
@@ -765,7 +765,7 @@ function animate(){
               shakeT=0.4;
               spawnPower(e.m.position);
               activeBoss=null; updateBossHud();
-              showBanner('🏆 BOSS İMHA EDİLDİ!', `+${gain} Bonus Puan!`);
+              showBanner('🏆 Boss İmha Edildi!', `+${gain} Bonus Puan!`);
             } else if(Math.random()<0.17){
               spawnPower(e.m.position);
             }
@@ -797,15 +797,15 @@ function animate(){
           shieldTime=10.0; shieldHits=2;
           if(hp<3){ hp++; updateHud(); }
           explode(p.m.position,0x38bdf8,16);
-          showBanner('🛡️ ENERJİ KALKANI', '2 darbe koruma + kalkan yenileme!');
+          showBanner('🛡️ Enerji Kalkanı', '2 darbe koruma + kalkan yenileme!');
         } else if(p.kind==='triple'){
           tripleTime=8.0;
           explode(p.m.position,0x10b981,16);
-          showBanner('🔫 ÜÇLÜ PLAZMA LAZER', 'Geniş açılı 3x süper ateş!');
+          showBanner('🔫 Üçlü Plazma Lazer', 'Geniş açılı 3x süper ateş!');
         } else {
           speedTime=7.0;
           explode(p.m.position,0xfbbf24,16);
-          showBanner('⚡ HIZ PATLAMASI', '2x ateş hızı ve x1.5 puan!');
+          showBanner('⚡ Hız Patlaması', '2x ateş hızı ve x1.5 puan!');
         }
         enemiesGroup.remove(p.m); powers.splice(i,1); continue;
       }

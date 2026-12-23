@@ -37,19 +37,19 @@
   <a class="back-btn" href="index.html">← Lobi</a>
   <div class="pills">
     <div class="pill" id="arrowPill">🏹 10 OK</div>
-    <div class="pill" style="color:#38bdf8" id="windPill">💨 RÜZGAR: 0</div>
-    <div class="pill" style="color:#fbbf24" id="scorePill">0 PUAN</div>
+    <div class="pill" style="color:#38bdf8" id="windPill">💨 Rüzgar: 0</div>
+    <div class="pill" style="color:#fbbf24" id="scorePill">0 Puan</div>
   </div>
 </div>
 
-<div class="banner" id="banner">🎯 TAM 12'DEN!</div>
+<div class="banner" id="banner">🎯 Tam 12'den!</div>
 <div class="tip">Ekrana basılı tut & nişan al, bırakınca oku fırlat!</div>
 
 <div class="overlay" id="overlay">
   <div class="card">
-    <h1 id="ovTitle">🏹 3D OKÇULUK TURNUVASI</h1>
+    <h1 id="ovTitle">3D Okçuluk Turnuvası</h1>
     <p id="ovDesc">10 okta en yüksek puanı topla! Ekrana basılı tutarak yayı ger, rüzgar yönünü hesaba kat ve tam sarı merkeze nişan alıp bırak.</p>
-    <button class="start-btn" id="startBtn">YAYI GER</button>
+    <button class="start-btn" id="startBtn">Yayı Ger</button>
   </div>
 </div>
 
@@ -178,11 +178,11 @@ if(typeof THREE==='undefined'){
     targetZ = -13 - (10 - arrowsLeft) * 1.1;
     targetGroup.position.z = targetZ;
     const dir = wind > 0.2 ? '→' : (wind < -0.2 ? '←' : '•');
-    windPill.textContent = `💨 RÜZGAR: ${dir} ${Math.abs(wind)}`;
+    windPill.textContent = `💨 Rüzgar: ${dir} ${Math.abs(wind)}`;
   }
   function updateHUD(){
     arrowPill.textContent = `🏹 ${arrowsLeft} OK`;
-    scorePill.textContent = `${score} PUAN`;
+    scorePill.textContent = `${score} Puan`;
   }
 
   function makeArrowMesh(){
@@ -223,9 +223,9 @@ if(typeof THREE==='undefined'){
         window.parent.postMessage({ type:'bv_finish', game:'okculuk3d', title:'3D Okçuluk Turnuvası', score, win: score >= 60 }, '*');
       }
     }catch(e){}
-    document.getElementById('ovTitle').textContent = score >= 80 ? '🏆 ALTIN MADALYA!' : '🏹 TURNUVA BİTTİ!';
+    document.getElementById('ovTitle').textContent = score >= 80 ? '🏆 Altın Madalya!' : '🏹 Turnuva Bitti!';
     document.getElementById('ovDesc').textContent = `10 ok sonunda toplam puanın: ${score} / 100!`;
-    document.getElementById('startBtn').textContent = 'TEKRAR OYNA';
+    document.getElementById('startBtn').textContent = 'Tekrar Oyna';
     overlay.classList.remove('hide');
   }
 
@@ -296,7 +296,7 @@ if(typeof THREE==='undefined'){
             const pts = dist <= 0.45 ? 10 : dist <= 0.9 ? 8 : dist <= 1.35 ? 6 : dist <= 1.75 ? 4 : 2;
             score += pts;
             sfx('hit');
-            showBanner(pts===10 ? '🎯 TAM 10 PUAN!' : `+${pts} PUAN`, pts>=8 ? '#fbbf24' : '#38bdf8');
+            showBanner(pts===10 ? '🎯 Tam 10 Puan!' : `+${pts} Puan`, pts>=8 ? '#fbbf24' : '#38bdf8');
             flying.mesh.position.z = targetZ + 0.25;
             scene.remove(flying.mesh);
             flying.mesh.position.sub(targetGroup.position);
@@ -304,7 +304,7 @@ if(typeof THREE==='undefined'){
             stuckArrows.push(flying.mesh);
           } else {
             sfx('miss');
-            showBanner('ISKA!', '#ef4444');
+            showBanner('Iska!', '#ef4444');
             scene.remove(flying.mesh);
           }
           flying = null;

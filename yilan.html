@@ -34,9 +34,9 @@
 <div class="hud">
   <a class="back-btn" href="index.html">← Lobi</a>
   <div class="pills">
-    <div class="pill" style="color:#4ade80" id="lenPill">BOY: 4</div>
-    <div class="pill" style="color:#fbbf24" id="scorePill">0 PUAN</div>
-    <div class="pill" style="color:#38bdf8" id="bestPill">REKOR: 0</div>
+    <div class="pill" style="color:#4ade80" id="lenPill">Boy: 4</div>
+    <div class="pill" style="color:#fbbf24" id="scorePill">0 Puan</div>
+    <div class="pill" style="color:#38bdf8" id="bestPill">Rekor: 0</div>
   </div>
 </div>
 
@@ -181,7 +181,7 @@ if(typeof THREE==='undefined'){
   const scorePill = document.getElementById('scorePill');
   const bestPill = document.getElementById('bestPill');
   const overlay = document.getElementById('overlay');
-  bestPill.textContent = 'REKOR: ' + best;
+  bestPill.textContent = 'Rekor: ' + best;
 
   function gridToWorld(gx, gz){ return { x: gx - HALF + 0.5, z: gz - HALF + 0.5 }; }
 
@@ -245,10 +245,10 @@ if(typeof THREE==='undefined'){
   }
 
   function updateHUD(){
-    lenPill.textContent = 'BOY: ' + snake.length;
-    scorePill.textContent = score + ' PUAN';
+    lenPill.textContent = 'Boy: ' + snake.length;
+    scorePill.textContent = score + ' Puan';
     if(score > best){ best = score; localStorage.setItem('bv_yilan3d_best', best); }
-    bestPill.textContent = 'REKOR: ' + best;
+    bestPill.textContent = 'Rekor: ' + best;
   }
 
   function startGame(){

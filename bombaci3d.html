@@ -132,7 +132,7 @@ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:#07091
     <span class="hpill money" title="Maç İçi Nakit (1-5 ile anında yükselt)">💵 <span id="moneyVal">100</span></span>
     <span class="hpill coin" title="Kalıcı Atölye Altını">🪙 <span id="coinVal">0</span></span>
     <span class="hpill shield" id="shieldPill" style="display:none">🛡️ <span id="shieldVal">0</span></span>
-    <button class="hbtn shop" id="btnOpenShop" type="button">🛒 Atölye</button>
+    <button class="hbtn shop" id="btnOpenShop" type="button">Atölye</button>
     <button class="hbtn" id="btnMute" type="button">🔊</button>
   </div>
 </div>
@@ -143,8 +143,8 @@ html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:#07091
   <div class="mini-stat boost" id="turboStat" style="display:none">⚡ Turbo Hız: 8s</div>
 </div>
 
-<div class="combo-pop" id="comboPop">2× KOMBO!</div>
-<div class="banner" id="banner"><h2 id="banTitle">TUR 1</h2><p id="banSub">Sandıkları patlat, nakit topla, anında evrimleş!</p></div>
+<div class="combo-pop" id="comboPop">2× Kombo!</div>
+<div class="banner" id="banner"><h2 id="banTitle">Tur 1</h2><p id="banSub">Sandıkları patlat, nakit topla, anında evrimleş!</p></div>
 <div class="toast" id="toast">+45 💵</div>
 
 <!-- LIVE ON-SCREEN IN-GAME TYCOON BAR -->
@@ -926,7 +926,7 @@ function triggerCombo(bonusBase) {
   comboCount++; comboTimer = 3.2;
   if (comboCount >= 2) {
     const cp = document.getElementById('comboPop');
-    cp.textContent = comboCount >= 4 ? `🔥 ${comboCount}× MEGA KOMBO!` : `⚡ ${comboCount}× KOMBO!`;
+    cp.textContent = comboCount >= 4 ? `🔥 ${comboCount}× Mega Kombo!` : `⚡ ${comboCount}× Kombo!`;
     cp.classList.add('show');
     return Math.round(bonusBase * (1 + Math.min(4, comboCount - 1) * 0.25));
   }
@@ -966,7 +966,7 @@ function updateTycoonBar() {
   const setBtn = (id, lvTxt, cost, maxed, isReady) => {
     const btn = document.getElementById('tb-' + id);
     document.getElementById('tl-' + id).textContent = lvTxt;
-    document.getElementById('tc-' + id).textContent = maxed ? 'MAX' : `${cost} 💵`;
+    document.getElementById('tc-' + id).textContent = maxed ? 'Max' : `${cost} 💵`;
     btn.classList.toggle('maxed', maxed);
     btn.classList.toggle('ready', !maxed && isReady);
     btn.disabled = maxed || !isReady;
@@ -984,7 +984,7 @@ function updateTycoonBar() {
   if (!evo) {
     document.getElementById('ti-evo').textContent = '☢️';
     document.getElementById('tn-evo').textContent = 'Mega Max';
-    document.getElementById('tc-evo').textContent = 'MAX';
+    document.getElementById('tc-evo').textContent = 'Max';
     eb.classList.add('maxed'); eb.classList.remove('ready'); eb.disabled = true;
   } else {
     document.getElementById('ti-evo').textContent = evo.bt.icon;
@@ -1022,8 +1022,8 @@ function buyTycoon(act) {
   } else if (act === 'evo') {
     const evo = mCost.evo(); if (!evo || matchMoney < evo.cost) return;
     matchMoney -= evo.cost; p.bombType = evo.nextId;
-    msg = `${evo.bt.icon} EVRİM: ${evo.bt.name}!`; col = evo.bt.flame;
-    showBanner(`${evo.bt.icon} EVRİM!`, evo.bt.name + ' aktif!', 1100);
+    msg = `${evo.bt.icon} Evrim: ${evo.bt.name}!`; col = evo.bt.flame;
+    showBanner(`${evo.bt.icon} Evrim!`, evo.bt.name + ' aktif!', 1100);
   }
   sfx('buy');
   spawnBurst(p.x, 1.3, p.z, col, 16, 10);
@@ -1449,7 +1449,7 @@ function startRound() {
   document.getElementById('endOv').classList.add('hide');
   buildArena(); state = 'playing';
   updateTycoonBar();
-  showBanner('TUR ' + save.round, MAPS[curMapKey].name + ' — 6 Yıldız Dev Arena!', 1400);
+  showBanner('Tur ' + save.round, MAPS[curMapKey].name + ' — 6 Yıldız Dev Arena!', 1400);
 }
 
 document.querySelectorAll('#mapGrid .map-opt').forEach(b => {

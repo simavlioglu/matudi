@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html data-bv3 lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -61,6 +61,9 @@
   .act-btn.purple{background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff}
   .free-note{font-size:10.5px;color:var(--muted);text-align:center}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-menu.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <canvas id="c3d"></canvas>
@@ -69,19 +72,19 @@
   <a class="pill" href="index.html">← Lobi</a>
   <div style="display:flex;gap:6px;align-items:center">
     <div class="pill gold">🪙 <span id="balVal">1000</span> Puan</div>
-    <button class="pill" id="btnFinish" title="Skoru Liderlik Tablosuna Kaydet">🏆 Bitir</button>
+    <button class="pill" id="btnFinish" title="Skoru Liderlik Tablosuna Kaydet">Bitir</button>
     <button class="pill" id="btnSfx">🔊</button>
   </div>
 </div>
 
 <div class="mode-bar">
-  <button class="mtab active" data-mode="wheel">🎡 3D Çark</button>
-  <button class="mtab" data-mode="rocket">🚀 3D Roket</button>
-  <button class="mtab" data-mode="mines">💎 3D Hazine</button>
+  <button class="mtab active" data-mode="wheel">3D Çark</button>
+  <button class="mtab" data-mode="rocket">3D Roket</button>
+  <button class="mtab" data-mode="mines">3D Hazine</button>
 </div>
 
 <div class="center-hud" id="centerHud">
-  <div class="big-mult gold" id="bigMult">🎡 HAZIR</div>
+  <div class="big-mult gold" id="bigMult">Hazır</div>
   <div class="sub-status" id="subStatus">Renk seç ve 3D çarkı çevir!</div>
 </div>
 
@@ -443,7 +446,7 @@ function spinWheel(){
   balance-=stake; roundsPlayed++; updateBalanceUI();
   wheelSpinning=true;
   wheelVel = 12 + Math.random()*7;
-  setHUD('🎡 DÖNÜYOR...','Seçimin: '+COL_TR[wheelColor]+' ('+COL_MULT[wheelColor]+'x)','gold');
+  setHUD('🎡 Dönüyor...','Seçimin: '+COL_TR[wheelColor]+' ('+COL_MULT[wheelColor]+'x)','gold');
   renderModeControls();
 }
 
@@ -453,10 +456,10 @@ function resolveWheel(seg){
     const win=stake*COL_MULT[hit];
     balance+=win; updateBalanceUI();
     sfxWin(); burstFX(COL_HEX[hit],[0,0.4,0.4],44);
-    setHUD('+'+win+' PUAN!', '🎯 '+COL_TR[hit]+' geldi ('+COL_MULT[hit]+'x)!', 'green');
+    setHUD('+'+win+' Puan!', '🎯 '+COL_TR[hit]+' geldi ('+COL_MULT[hit]+'x)!', 'green');
   } else {
     sfxBoom();
-    setHUD(COL_TR[hit].toUpperCase(), 'Bu tur '+COL_TR[hit]+' geldi, tekrar dene!', 'red');
+    setHUD(COL_TR[hit], 'Bu tur '+COL_TR[hit]+' geldi, tekrar dene!', 'red');
   }
   renderModeControls();
 }
@@ -481,7 +484,7 @@ function cashoutRocket(){
   const win=Math.round(rocketBet*rocketMult);
   balance+=win; updateBalanceUI();
   sfxWin(); burstFX(0x34d399,[0,rocketGroup.position.y,0],40);
-  setHUD('+'+win+' PUAN!', `✅ ${rocketMult.toFixed(2)}x noktasında topladın!`,'green');
+  setHUD('+'+win+' Puan!', `✅ ${rocketMult.toFixed(2)}x noktasında topladın!`,'green');
   renderModeControls();
 }
 
@@ -523,7 +526,7 @@ function clickMine(idx){
     sfxBoom(); burstFX(0xf43f5e,[0,0.4,0],38);
     // reveal other bombs
     minesBoard.forEach((v,i)=>{ if(v==='bomb'){ cells[i].classList.add('bomb'); cells[i].textContent='💣'; cells[i].disabled=true; } });
-    setHUD('💥 MAYIN!','Tur bitti, yeni harita açabilirsin!','red');
+    setHUD('💥 Mayın!','Tur bitti, yeni harita açabilirsin!','red');
     renderModeControls();
   } else {
     cell.classList.add('gem'); cell.textContent='💎';
@@ -543,7 +546,7 @@ function cashoutMines(){
   const win=Math.round(minesBet*minesMult);
   balance+=win; updateBalanceUI();
   sfxWin(); burstFX(0x10b981,[0,0.4,0],40);
-  setHUD('+'+win+' PUAN!',`✅ ${minesRevealed} elmasla (${minesMult.toFixed(2)}x) topladın!`,'green');
+  setHUD('+'+win+' Puan!',`✅ ${minesRevealed} elmasla (${minesMult.toFixed(2)}x) topladın!`,'green');
   renderModeControls();
 }
 
@@ -578,19 +581,19 @@ function renderModeControls(){
     document.getElementById('btnSpin').onclick=spinWheel;
   } else if(mode==='rocket'){
     if(rocketRunning){
-      mc.innerHTML=`<button class="act-btn green" id="btnCash">💰 Dur & Topla (${Math.round(rocketBet*rocketMult)} Puan)</button>`;
+      mc.innerHTML=`<button class="act-btn green" id="btnCash">Dur & Topla (${Math.round(rocketBet*rocketMult)} Puan)</button>`;
       document.getElementById('btnCash').onclick=cashoutRocket;
     } else {
-      mc.innerHTML=`<button class="act-btn purple" id="btnLaunch">🚀 Roketi Fırlat (${stake} Puan)</button>`;
+      mc.innerHTML=`<button class="act-btn purple" id="btnLaunch">Roketi Fırlat (${stake} Puan)</button>`;
       document.getElementById('btnLaunch').onclick=launchRocket;
     }
   } else if(mode==='mines'){
     if(minesActive){
       const curWin=Math.round(minesBet*minesMult);
-      mc.innerHTML=`<button class="act-btn green" id="btnMCash" ${minesRevealed===0?'disabled':''}>💎 Puanı Al (${curWin})</button>`;
+      mc.innerHTML=`<button class="act-btn green" id="btnMCash" ${minesRevealed===0?'disabled':''}>Puanı Al (${curWin})</button>`;
       document.getElementById('btnMCash').onclick=cashoutMines;
     } else {
-      mc.innerHTML=`<button class="act-btn" id="btnMStart">💎 Yeni Hazine Haritası (${stake} Puan)</button>`;
+      mc.innerHTML=`<button class="act-btn" id="btnMStart">Yeni Hazine Haritası (${stake} Puan)</button>`;
       document.getElementById('btnMStart').onclick=startMines;
     }
   }
@@ -603,9 +606,9 @@ document.querySelectorAll('.mtab').forEach(btn=>{
     btn.classList.add('active');
     mode=btn.dataset.mode;
     switch3DScene(mode);
-    if(mode==='wheel') setHUD('🎡 HAZIR','Renk seç ve 3D çarkı çevir!','gold');
-    if(mode==='rocket') setHUD('🚀 HAZIR','Roketi fırlat, aşırı ısınmadan topla!','gold');
-    if(mode==='mines'){ renderMinesGrid(); setHUD('💎 HAZIR','5 mayından kaç, elmasları bul!','gold'); }
+    if(mode==='wheel') setHUD('Hazır','Renk seç ve 3D çarkı çevir!','gold');
+    if(mode==='rocket') setHUD('Hazır','Roketi fırlat, aşırı ısınmadan topla!','gold');
+    if(mode==='mines'){ renderMinesGrid(); setHUD('Hazır','5 mayından kaç, elmasları bul!','gold'); }
     renderModeControls();
   };
 });
@@ -620,7 +623,7 @@ document.querySelectorAll('#stakeRow .chip-btn[data-st]').forEach(b=>{
 });
 document.getElementById('btnRefill').onclick=()=>{
   balance+=500; updateBalanceUI(); sfxGem();
-  setHUD('+500 PUAN','Sanal puanın yenilendi!','green');
+  setHUD('+500 Puan','Sanal puanın yenilendi!','green');
 };
 document.getElementById('btnSfx').onclick=()=>{
   sfxOn=!sfxOn;

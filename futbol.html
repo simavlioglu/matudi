@@ -579,17 +579,17 @@
     <div class="hud-center">
       <div class="scoreboard">
         <div class="sb-item">
-          <span class="sb-label">GOL</span>
+          <span class="sb-label">Gol</span>
           <span class="sb-val green" id="ui-goals">0</span>
         </div>
         <div class="sb-div"></div>
         <div class="sb-item">
-          <span class="sb-label">PUAN</span>
+          <span class="sb-label">Puan</span>
           <span class="sb-val gold" id="ui-score">0</span>
         </div>
         <div class="sb-div"></div>
         <div class="sb-item">
-          <span class="sb-label">SERİ</span>
+          <span class="sb-label">Seri</span>
           <span class="sb-val cyan" id="ui-streak">x1</span>
         </div>
       </div>
@@ -610,14 +610,14 @@
 
   <!-- Center Event Banner -->
   <div id="banner">
-    <div class="banner-main" id="banner-main">GOL!</div>
-    <div class="banner-sub" id="banner-sub">+150 PUAN</div>
+    <div class="banner-main" id="banner-main">Gol!</div>
+    <div class="banner-sub" id="banner-sub">+150 Puan</div>
   </div>
 
   <!-- Bottom HUD -->
   <div class="hud-bottom">
     <div class="aim-meter" id="aim-meter">
-      <span style="font-size:11px;font-weight:800;color:#9eb3cc;">GÜÇ</span>
+      <span style="font-size:11px;font-weight:800;color:#9eb3cc;">Güç</span>
       <div class="pwr-track"><div class="pwr-fill" id="pwr-fill"></div></div>
       <span class="curve-label" id="curve-label">Düz Şut</span>
     </div>
@@ -628,7 +628,7 @@
   <!-- Start Menu Overlay -->
   <div class="overlay" id="start-overlay">
     <div class="modal">
-      <div class="modal-badge">⚽ AAA 3D STADYUM ARENASI</div>
+      <div class="modal-badge">⚽ 3D Stadyum Arenası</div>
       <h1>3D Serbest Vuruş</h1>
       <p class="desc">Barajı aş, falso ver, kaleciyi ters köşeye yatır ve 90'daki hareketli hedef halkasını vur!</p>
 
@@ -666,7 +666,7 @@
   <!-- Match End Overlay -->
   <div class="overlay hidden" id="end-overlay">
     <div class="modal">
-      <div class="modal-badge" id="end-badge">🏆 MAÇ SONUCU</div>
+      <div class="modal-badge" id="end-badge">🏆 Maç Sonucu</div>
       <h1 id="end-title">Harika Performans!</h1>
       <p class="desc" id="end-desc">Stadyumu ayağa kaldırdın!</p>
 
@@ -686,7 +686,7 @@
       </div>
 
       <div class="action-row">
-        <button class="btn-primary" id="btn-replay">🔄 Yeni Maç</button>
+        <button class="btn-primary" id="btn-replay">Yeni Maç</button>
         <button class="btn-secondary" id="btn-back-menu">Menü</button>
       </div>
     </div>
@@ -1194,7 +1194,7 @@ window.__startFutbol3D = function () {
     ctx.font = '900 44px Segoe UI, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const labels = ['BABAVANCE ARENA', '3D SERBEST VURUŞ', '90\'A AS +100', 'FALSO USTASI'];
+    const labels = ['Babavance Arena', '3D Serbest Vuruş', '90\'a As +100', 'Falso Ustası'];
     labels.forEach((txt, i) => {
       ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#ffd166';
       ctx.fillText(txt, i * 256 + 128, 66);
@@ -2280,7 +2280,7 @@ window.__startFutbol3D = function () {
           ball.spinY *= 0.2;
           game.camShake = 0.22;
           SFX.thud();
-          finishShot(false, 'BARAJDAN DÖNDÜ!', 'Üstünden aşırt veya falso ver', '#ff5c77');
+          finishShot(false, 'Barajdan Döndü!', 'Üstünden aşırt veya falso ver', '#ff5c77');
           return;
         }
       }
@@ -2301,7 +2301,7 @@ window.__startFutbol3D = function () {
         ball.vel.y = Math.max(2.5, ball.vel.y * 0.6);
         game.camShake = 0.25;
         SFX.thud();
-        finishShot(false, 'KALECİ KURTARDI!', 'Köşelere ve 90\'a nişan al!', '#facc15');
+        finishShot(false, 'Kaleci Kurtardı!', 'Köşelere ve 90\'a nişan al!', '#facc15');
         return;
       }
     }
@@ -2363,15 +2363,15 @@ window.__startFutbol3D = function () {
         const tags = [];
         if (hitBonus) {
           pts += 100;
-          tags.push('90\'A AS +100');
+          tags.push('90\'a As +100');
         }
         if (Math.abs(ball.spinY) > 0.55) {
           pts += 40;
-          tags.push('FALSO +40');
+          tags.push('Falso +40');
         }
         if (ball.hitPost) {
           pts += 50;
-          tags.push('DİREKTEN +50');
+          tags.push('Direkten +50');
         }
         game.score += pts;
 
@@ -2388,8 +2388,8 @@ window.__startFutbol3D = function () {
         SFX.netSwish();
         SFX.cheer(hitBonus || ball.hitPost);
 
-        const mainTitle = hitBonus ? '🎯 90\'A AS GOL!' : (ball.hitPost ? '🔥 DİREKTEN GOL!' : '⚽ GOOOL!');
-        const subText = `+${pts} PUAN` + (tags.length ? ` • ${tags.join(' • ')}` : '');
+        const mainTitle = hitBonus ? '🎯 90\'a As Gol!' : (ball.hitPost ? '🔥 Direkten Gol!' : '⚽ Goool!');
+        const subText = `+${pts} Puan` + (tags.length ? ` • ${tags.join(' • ')}` : '');
         finishShot(true, mainTitle, subText, hitBonus ? '#ffd166' : '#38ef7d');
       }
     }
@@ -2420,7 +2420,7 @@ window.__startFutbol3D = function () {
     // 7. Out of bounds / miss detection
     if (game.phase === 'flight' && !ball.scored) {
       if (ball.pos.z < -4.5 || Math.abs(ball.pos.x) > 22 || ball.flightTime > 2.6 || (ball.flightTime > 0.7 && ball.vel.length() < 1.5)) {
-        const msg = ball.hitPost ? 'DİREKTEN AUT!' : 'AUT!';
+        const msg = ball.hitPost ? 'Direkten Aut!' : 'Aut!';
         finishShot(false, msg, 'Bir sonraki şutta hedefi bul!', '#ff5c77');
       }
     }
@@ -2484,7 +2484,7 @@ window.__startFutbol3D = function () {
     }
 
     const win = Boolean(game.goals >= 5);
-    document.getElementById('end-badge').textContent = game.mode === 'daily' ? '⚔️ GÜNLÜK GÖREV SONUCU' : '🔥 10 ŞUTLUK DERBİ SONUCU';
+    document.getElementById('end-badge').textContent = game.mode === 'daily' ? '⚔️ Günlük Görev Sonucu' : '🔥 10 Şutluk Derbi Sonucu';
     document.getElementById('end-title').textContent = win ? '🏆 Stadyum Şampiyonu!' : '⚽ İyi Mücadele!';
     document.getElementById('end-desc').textContent = dailyBonus
       ? `Günlük görevi tamamladın (+${dailyBonus} Bonus Puan)!`

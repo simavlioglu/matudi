@@ -28,7 +28,7 @@ a.back{color:var(--muted); text-decoration:none; font-size:13px; display:inline-
 a.back:hover{color:var(--accent);}
 .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
 .logo{display:flex; align-items:center; gap:10px; font-weight:900; font-size:26px; letter-spacing:.5px;
-  background:linear-gradient(90deg,#ffd27a,#ff8fae); -webkit-background-clip:text; background-clip:text; color:transparent;}
+  color:var(--m-ink); font-family:var(--m-fb);}
 .iconbtn{background:var(--panel2); border:1px solid var(--glass-bd); color:var(--txt); border-radius:12px; width:40px; height:40px;
   display:flex; align-items:center; justify-content:center; cursor:pointer;}
 .iconbtn:active{transform:scale(.92);}
@@ -183,6 +183,9 @@ input[type=text]{width:100%; padding:14px; border-radius:12px; border:1px solid 
 }
 
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -790,7 +793,7 @@ function renderClosed(){
 }
 function topBarLogo(){
   const bar = document.createElement("div"); bar.className="topbar";
-  const logo = document.createElement("div"); logo.className="logo"; logo.textContent = "🎲 TAVLA";
+  const logo = document.createElement("div"); logo.className="logo"; logo.textContent = "Tavla";
   const right = document.createElement("div"); right.style.display="flex"; right.style.gap="8px";
   const mute = document.createElement("div"); mute.className="iconbtn"; mute.innerHTML = Snd.isMuted()?ICO.mute:ICO.unmute;
   mute.onclick = ()=>{ Snd.toggleMute(); render(); };
@@ -863,7 +866,7 @@ function renderLobby(){
 function renderJoinForm(){
   const card = document.createElement("div"); card.className="card";
   const h = document.createElement("h3"); h.textContent="Odaya Katıl";
-  const codeInput = document.createElement("input"); codeInput.type="text"; codeInput.placeholder="ODA KODU";
+  const codeInput = document.createElement("input"); codeInput.type="text"; codeInput.placeholder="Oda Kodu";
   codeInput.value = joinCodeInput; codeInput.style.textTransform="uppercase"; codeInput.style.marginBottom="10px";
   codeInput.oninput = e => joinCodeInput = e.target.value.toUpperCase();
   const btn = document.createElement("button"); btn.className="btn"; btn.textContent = busy ? "Bağlanıyor…" : "Katıl"; btn.disabled=busy;
@@ -1006,12 +1009,12 @@ function tavlaSpikerText(g, s) {
   }
   if (!g.rolled || g.rolled.length < 2) return "☕ Çaylar taze, zar atmayı bekliyoruz...";
   const [a, b] = g.rolled;
-  if (a === 6 && b === 6) return "🔥 DÜŞEŞ! Kahvehane ayağa kalktı, 4 hamle birden!";
-  if (a === 1 && b === 1) return "😂 HEP YEK! Nazar değdi kral, geçmiş olsun!";
-  if (a === 5 && b === 5) return "⚡ DÜBEŞ! Masada soğuk rüzgarlar esiyor!";
-  if (a === b) return `🎯 ÇİFT ${a}-${b}! 4 hamle geldi, rakip terliyor!`;
-  if ((a === 6 && b === 5) || (a === 5 && b === 6)) return "🚀 ŞEŞ BEŞ! Şahane zar, çayları tazeleyin!";
-  if (g.bar[1] > 0 || g.bar[2] > 0) return "💥 KIRILAN PUL VAR! Önce bardan çıkman lazım kral!";
+  if (a === 6 && b === 6) return "🔥 Düşeş! Kahvehane ayağa kalktı, 4 hamle birden!";
+  if (a === 1 && b === 1) return "😂 Hep Yek! Nazar değdi kral, geçmiş olsun!";
+  if (a === 5 && b === 5) return "⚡ Dübeş! Masada soğuk rüzgarlar esiyor!";
+  if (a === b) return `🎯 Çift ${a}-${b}! 4 hamle geldi, rakip terliyor!`;
+  if ((a === 6 && b === 5) || (a === 5 && b === 6)) return "🚀 Şeş Beş! Şahane zar, çayları tazeleyin!";
+  if (g.bar[1] > 0 || g.bar[2] > 0) return "💥 Kırılan Pul Var! Önce bardan çıkman lazım kral!";
   return `🎲 ${a} - ${b} geldi! Hamleni seç.`;
 }
 
@@ -1145,7 +1148,7 @@ function renderGameScreen(s, moveSender, isSolo){
   const bar3d = document.createElement("div"); bar3d.className = "mode3d-bar";
   const spiker = document.createElement("div"); spiker.className = "kahve-spiker"; spiker.textContent = tavlaSpikerText(g, s);
   const btn3d = document.createElement("button"); btn3d.className = "mode3d-pill"; btn3d.type = "button";
-  btn3d.textContent = is3DMode ? "🎲 3D: AÇIK" : "📐 2D";
+  btn3d.textContent = is3DMode ? "🎲 3D: Açık" : "📐 2D";
   btn3d.title = "3D/2D masa (T)";
   btn3d.onclick = () => { is3DMode = !is3DMode; try { localStorage.setItem("tavla_3d", is3DMode ? "1" : "0"); } catch(e){} if (!is3DMode) Dice3D.hide(); render(); };
   bar3d.append(spiker, btn3d);
@@ -1332,7 +1335,7 @@ function renderWinModal(g, s, isSolo, myPlayer){
   const bg = document.createElement("div"); bg.className="modal-bg center-modal";
   const m = document.createElement("div"); m.className="modal winmodal center";
   const winnerName = tnameOf(s, g.winner);
-  const typeTxt = g.winType === "backgammon" ? "Üç kat mars (backgammon)! 🔥" : (g.winType === "gammon" ? "MARS! Rakip tek pul çıkaramadı 🔥" : "Normal galibiyet");
+  const typeTxt = g.winType === "backgammon" ? "Üç kat mars (backgammon)! 🔥" : (g.winType === "gammon" ? "Mars! Rakip tek pul çıkaramadı 🔥" : "Normal galibiyet");
   const h = document.createElement("h1"); h.textContent = "🏆 " + winnerName + " kazandı!";
   const p = document.createElement("p"); p.textContent = typeTxt;
   m.append(h, p);

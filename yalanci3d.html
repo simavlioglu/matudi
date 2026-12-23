@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html data-bv3 lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -62,6 +62,9 @@
   .modal p{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:16px}
   .btn-main{width:100%;border:none;border-radius:14px;padding:13px;font-size:15px;font-weight:900;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#111;cursor:pointer}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-menu.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <canvas id="c3d"></canvas>
@@ -98,7 +101,7 @@
   <div class="modal">
     <div style="font-size:48px;margin-bottom:6px">🤥</div>
     <h1>3D Yalancı Masası</h1>
-    <p>Sıradaki kart değerini (A → 2 → 3 ... → K) kapalı olarak masaya at. Elinde yoksa blöf yap! Rakiplerin yalan attığını düşünüyorsan <b>YALANCI!</b> butonuna basıp kartları 3D açtır.</p>
+    <p>Sıradaki kart değerini (A → 2 → 3 ... → K) kapalı olarak masaya at. Elinde yoksa blöf yap! Rakiplerin yalan attığını düşünüyorsan <b>Yalancı!</b> butonuna basıp kartları 3D açtır.</p>
     <button class="btn-main" id="btnStart">Masaya Otur ve Başla</button>
   </div>
 </div>
@@ -375,7 +378,7 @@ function submitPlay(pid, cards){
   throwCards3D(cards.length, pid);
   sfxCard();
   ringColorTarget.setHex(0xfbbf24);
-  setClaim(`${NAMES[pid]}: "${cards.length} adet ${req}" attı!`, pid===0 ? 'Rakipler düşünüyor...' : 'İnanıyor musun yoksa YALANCI mı?');
+  setClaim(`${NAMES[pid]}: "${cards.length} adet ${req}" attı!`, pid===0 ? 'Rakipler düşünüyor...' : 'İnanıyor musun yoksa Yalancı mı?');
 
   if(pid===0){
     renderUI();
@@ -410,7 +413,7 @@ function resolveChallenge(challengerId){
     sfxTruth(); burstFX(0x10b981);
     st.hands[challengerId].push(...st.pile);
     sortHand(st.hands[challengerId]);
-    setClaim(`🟢 DOĞRUYMUŞ! (${lp.cards.map(c=>c.r+c.s).join(' ')})`, `${NAMES[challengerId]} tüm yığını (${st.pile.length} kart) aldı!`);
+    setClaim(`🟢 Doğruymuş! (${lp.cards.map(c=>c.r+c.s).join(' ')})`, `${NAMES[challengerId]} tüm yığını (${st.pile.length} kart) aldı!`);
   } else {
     // Liar caught!
     ringColorTarget.setHex(0xf43f5e);
@@ -418,7 +421,7 @@ function resolveChallenge(challengerId){
     if(challengerId===0) st.caughtCount++;
     st.hands[lp.pid].push(...st.pile);
     sortHand(st.hands[lp.pid]);
-    setClaim(`🔴 YALAN YAKALANDI! (${lp.cards.map(c=>c.r+c.s).join(' ')})`, `${NAMES[lp.pid]} tüm yığını (${st.pile.length} kart) aldı!`);
+    setClaim(`🔴 Yalan Yakalandı! (${lp.cards.map(c=>c.r+c.s).join(' ')})`, `${NAMES[lp.pid]} tüm yığını (${st.pile.length} kart) aldı!`);
   }
 
   st.pile=[];
@@ -509,8 +512,8 @@ function renderUI(){
   const ar=document.getElementById('actRow');
   if(st.waitingChallenge && st.lastPlay){
     ar.innerHTML=`
-      <button class="abtn abtn-liar" id="bLiar">🚨 YALANCI! (Kartları Aç)</button>
-      <button class="abtn abtn-pass" id="bPass">✓ İnan & Devam Et</button>
+      <button class="abtn abtn-liar" id="bLiar">Yalancı! (Kartları Aç)</button>
+      <button class="abtn abtn-pass" id="bPass">İnan & Devam Et</button>
     `;
     document.getElementById('bLiar').onclick=()=>resolveChallenge(0);
     document.getElementById('bPass').onclick=()=>advanceAfterPlay();

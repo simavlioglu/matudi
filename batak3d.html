@@ -70,7 +70,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div class="hud-top">
   <div class="hl">
     <a class="pbtn" href="index.html">← Babavance</a>
-    <button class="pbtn" id="btnCam" type="button">🎥 Kamera</button>
+    <button class="pbtn" id="btnCam" type="button">Kamera</button>
   </div>
   <div class="koz-pill" id="kozPill">İhale Bekleniyor</div>
   <div class="hr">
@@ -86,7 +86,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 </div>
 
 <div class="banner" id="banner">
-  <h2 id="banTitle">KOZ: ♠ MAÇA</h2>
+  <h2 id="banTitle">Koz: ♠ Maça</h2>
   <p id="banSub">İhale: 7 El</p>
 </div>
 
@@ -102,9 +102,9 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 <div class="ov show" id="startOv">
   <div class="card-ov">
     <div style="font-size:46px">♣️</div>
-    <h2>3D İHALELİ BATAK</h2>
+    <h2>3D İhaleli Batak</h2>
     <p>4 kişilik gerçek 3D kahvehane masası! İhaleyi aç, kozunu belirle, yükseltme ve koz çakma kurallarıyla rakipleri batır!</p>
-    <button class="btn-go" id="btnStart" type="button">🃏 Masaya Otur (13 Kart)</button>
+    <button class="btn-go" id="btnStart" type="button">Masaya Otur (13 Kart)</button>
   </div>
 </div>
 
@@ -113,7 +113,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
     <div style="font-size:46px" id="endEm">🏆</div>
     <h2 id="endTitle">El Tamamlandı!</h2>
     <div class="sum-box" id="endSum"></div>
-    <button class="btn-go" id="btnReplay" type="button">🔄 Yeni El Dağıt</button>
+    <button class="btn-go" id="btnReplay" type="button">Yeni El Dağıt</button>
   </div>
 </div>
 
@@ -172,7 +172,7 @@ function makeFeltTex(){
   x.fillStyle = g; x.fillRect(0,0,1024,1024);
   x.strokeStyle = 'rgba(251,191,36,0.34)'; x.lineWidth = 6; x.strokeRect(110,110,804,804);
   x.fillStyle = 'rgba(253,224,71,0.22)'; x.font = 'bold 34px system-ui'; x.textAlign = 'center';
-  x.fillText('BABAVANCE 3D BATAK', 512, 520);
+  x.fillText('Babavance 3D Batak', 512, 520);
   const tex = new THREE.CanvasTexture(c);
   tex.encoding = THREE.sRGBEncoding;
   return tex;
@@ -445,7 +445,7 @@ function askPlayerKoz(){
 
 function startPlayPhase(){
   phase = 'play'; turn = bidder;
-  showBanner(`KOZ: ${SUIT_NAMES[koz]}`, `İhale: ${bidVal} El (${NAMES[bidder]})`, 1700);
+  showBanner(`Koz: ${SUIT_NAMES[koz]}`, `İhale: ${bidVal} El (${NAMES[bidder]})`, 1700);
   updateHUD();
   if(turn !== 0) setTimeout(botPlay, 700);
 }
@@ -533,7 +533,7 @@ function finishHand(){
   if(batti) sfxBatak(); else sfxWin();
 
   document.getElementById('endEm').textContent = batti ? '💥' : (myRank === 1 ? '🏆' : '👏');
-  document.getElementById('endTitle').textContent = batti ? 'BATTIN! (-' + (bidVal*10) + ')' : (myRank === 1 ? 'ELİN LİDERİSİN!' : 'El Tamamlandı!');
+  document.getElementById('endTitle').textContent = batti ? 'Battın! (-' + (bidVal*10) + ')' : (myRank === 1 ? 'Elin Liderisin!' : 'El Tamamlandı!');
   document.getElementById('endSum').innerHTML = [0,1,2,3].map(i =>
     `<div><b>${NAMES[i]}${i===bidder?' (İhale '+bidVal+')':''}:</b> ${tricksWon[i]} el → <b>${roundPts[i]>=0?'+':''}${roundPts[i]}</b> (Toplam: ${totals[i]})</div>`
   ).join('');

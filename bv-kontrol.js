@@ -66,16 +66,17 @@
     function tusKur(){
       (o.tuslar || []).slice(0, 5).forEach(function(t, i){
         var b = el('button', 'bvk-t ' + (t.renk || (i === 0 ? 'ana' : ''))), s = el('span', '', t.ad), h = el('u'); b.type = 'button'; b.append(h, s); kok.appendChild(b);
-        var k = { el: b, ad: s, no: i, basili: false, kaydir: !t.surukle, bas: function(e){ if (k.basili) return; k.basili = true; b.classList.add('on'); if (navigator.vibrate) navigator.vibrate(8); if (t.bas) t.bas(e); }, birak: function(){ if (!k.basili) return; k.basili = false; b.classList.remove('on'); if (t.birak) t.birak(); } }, aktif = null; T.push(k);
-        b.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch (x) {} if (duzen) { aktif = 'tasi'; return; } aktif = k; k.bas(e); });
+        var k = { el: b, ad: s, no: i, basili: false, kaydir: !t.surukle, bas: function(e){ if (k.basili) return; k.basili = true; b.classList.add('on'); if (navigator.vibrate) navigator.vibrate(8); if (t.bas) t.bas(e); }, birak: function(){ if (!k.basili) return; k.basili = false; b.classList.remove('on'); if (t.birak) t.birak(); } }, parmak = {}; T.push(k);
+        b.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); try { b.setPointerCapture(e.pointerId); } catch (x) {} if (duzen) { parmak[e.pointerId] = 'tasi'; return; } if (k.basili) return; parmak[e.pointerId] = k; k.bas(e); });
         b.addEventListener('pointermove', function(e){
+          var aktif = parmak[e.pointerId];
           if (aktif === 'tasi') { konum[i] = [e.clientX / innerWidth, e.clientY / innerHeight]; diz(); return; }
           if (!aktif) return; if (t.surukle) { t.surukle(e); return; }
           // başparmak yandaki tuşa kayarsa o tuş basılır
           var y = T.filter(function(q){ if (q === aktif || !q.kaydir) return false; var c = q.el.getBoundingClientRect(); return Math.hypot(e.clientX - c.left - c.width / 2, e.clientY - c.top - c.height / 2) < c.width * .46; })[0];
-          if (y && !y.basili) { aktif.birak(); aktif = y; y.bas(e); }
+          if (y && !y.basili) { aktif.birak(); parmak[e.pointerId] = y; y.bas(e); }
         });
-        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function(n){ b.addEventListener(n, function(){ if (aktif === 'tasi') konumYaz(); else if (aktif) aktif.birak(); aktif = null; }); });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function(n){ b.addEventListener(n, function(e){ var q = parmak[e.pointerId]; delete parmak[e.pointerId]; if (q === 'tasi') konumYaz(); else if (q) q.birak(); }); });
         b.addEventListener('contextmenu', function(e){ e.preventDefault(); });
       });
     }

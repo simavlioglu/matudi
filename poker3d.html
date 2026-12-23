@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html data-bv3 lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -93,6 +93,9 @@
   .stat-box b{display:block;font-size:17px;color:var(--gold)}
   .stat-box span{font-size:11px;color:var(--muted)}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-menu.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <canvas id="c3d"></canvas>
@@ -388,9 +391,9 @@ function makeFeltTex(){
   ctx.beginPath(); ctx.ellipse(256,256,210,150,0,0,Math.PI*2); ctx.stroke();
   ctx.fillStyle='rgba(255,255,255,.045)';
   ctx.font='900 30px system-ui,sans-serif'; ctx.textAlign='center';
-  ctx.fillText('BABAVANCE 3D',256,246);
+  ctx.fillText('Babavance 3D',256,246);
   ctx.font='700 16px system-ui,sans-serif';
-  ctx.fillText('5 KART MASASI • SANAL PUAN',256,274);
+  ctx.fillText('5 Kart Masası • Sanal Puan',256,274);
   const t=new THREE.CanvasTexture(cv);
   t.encoding=THREE.sRGBEncoding;
   return t;
@@ -943,7 +946,7 @@ function renderUI(winIds=[]){
   const toCall=Math.max(0, state.curBet - me.bet);
 
   bar.innerHTML=`
-    <button class="btn btn-fold" id="bFold" ${myTurn?'':'disabled'}>✖ Çekil</button>
+    <button class="btn btn-fold" id="bFold" ${myTurn?'':'disabled'}>Çekil</button>
     <button class="btn btn-call" id="bCall" ${myTurn?'':'disabled'}>${toCall===0?'✓ Pas':'✓ Gör ('+Math.min(me.stack,toCall)+')'}</button>
     <button class="btn btn-raise" id="bRaise" ${myTurn && me.stack>toCall?'':'disabled'}>▲ +40 Artır</button>
     <button class="btn btn-allin" id="bAllIn" ${myTurn && me.stack>0?'':'disabled'}>🔥 Tümü</button>

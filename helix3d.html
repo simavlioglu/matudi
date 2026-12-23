@@ -32,12 +32,12 @@
 <div class="hud">
   <a class="back-btn" href="index.html">← Lobi</a>
   <div class="pills">
-    <div class="pill" id="lvlPill">KULE 1</div>
-    <div class="pill" style="color:#fbbf24" id="scorePill">0 PUAN</div>
+    <div class="pill" id="lvlPill">Kule 1</div>
+    <div class="pill" style="color:#fbbf24" id="scorePill">0 Puan</div>
   </div>
 </div>
 
-<div class="banner" id="banner">🔥 ATEŞ TOPU!</div>
+<div class="banner" id="banner">🔥 Ateş Topu!</div>
 
 <div class="overlay" id="overlay">
   <div class="card">
@@ -147,8 +147,8 @@ if(typeof THREE==='undefined'){
     setTimeout(()=>banner.classList.remove('show'), 800);
   }
   function updateHUD(){
-    lvlPill.textContent = 'KULE ' + level;
-    scorePill.textContent = score + ' PUAN';
+    lvlPill.textContent = 'Kule ' + level;
+    scorePill.textContent = score + ' Puan';
   }
 
   function buildTower(lvl){
@@ -250,7 +250,7 @@ if(typeof THREE==='undefined'){
           score += 200;
           level++;
           sfx('pass');
-          showBanner(`🎉 KULE ${level}!`);
+          showBanner(`🎉 Kule ${level}!`);
           buildTower(level);
           break;
         }
@@ -259,7 +259,7 @@ if(typeof THREE==='undefined'){
           combo++;
           score += 20 * combo;
           sfx('pass');
-          if(combo === 3) showBanner('🔥 ATEŞ TOPU AKTİF!');
+          if(combo === 3) showBanner('🔥 Ateş Topu Aktif!');
           tower.remove(f.grp);
           updateHUD();
         }
@@ -270,7 +270,7 @@ if(typeof THREE==='undefined'){
               score += 200;
               level++;
               sfx('pass');
-              showBanner(`🎉 KULE ${level}!`);
+              showBanner(`🎉 Kule ${level}!`);
               buildTower(level);
               break;
             } else if(combo >= 3){

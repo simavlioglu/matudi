@@ -184,13 +184,13 @@ input{user-select:text;}
 
 <div class="ctrl" id="ctrl">
   <div class="hint" id="hint">Sürükleyerek hedefi tut, doğru anda AT!<span class="desk-only"> · <span class="kbd">←↑↓→</span> nişan <span class="kbd">Boşluk</span> at</span></div>
-  <button class="btn btn-gold" id="btnThrow" type="button">🎯 DARTI AT</button>
+  <button class="btn btn-gold" id="btnThrow" type="button">Dartı At</button>
 </div>
 
 <!-- Lobby -->
 <div class="overlay open" id="lobbyOv">
   <div class="box">
-    <h1 class="logo">🎯 3D Dart</h1>
+    <h1 class="logo">3D Dart</h1>
     <p class="sub">Gerçek 3D tahta, 301 &amp; Yüksek Skor, Bot, aynı cihazda 2 kişi ve Online 1v1</p>
     <div class="fld">
       <label for="inpName">Oyuncu Adın</label>
@@ -201,7 +201,7 @@ input{user-select:text;}
       <button class="mbtn" id="mHigh" type="button">3 Tur Yüksek Skor</button>
     </div>
     <div class="stack">
-      <button class="btn btn-green" id="btnBot" type="button">🤖 Bot'a Karşı Oyna</button>
+      <button class="btn btn-green" id="btnBot" type="button">Bot'a Karşı Oyna</button>
       <div class="row2">
         <button class="btn btn-gold" id="btnSolo" type="button">Antrenman</button>
         <button class="btn btn-purple" id="btnLocal" type="button">2 Kişi (Aynı Cihaz)</button>
@@ -211,7 +211,7 @@ input{user-select:text;}
         <input id="inpCode" type="text" maxlength="4" placeholder="Kod" style="flex:1;min-width:0;text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:3px;background:rgba(0,0,0,.32);border:1px solid var(--line);color:#fff;border-radius:12px;padding:10px;">
         <button class="btn btn-sec" id="btnJoin" type="button" style="width:auto;padding:10px 16px;">Katıl</button>
       </div>
-      <button class="btn btn-sec" id="btnRules" type="button" style="padding:10px;font-size:13.5px;">❓ Nasıl Oynanır &amp; Kısayollar</button>
+      <button class="btn btn-sec" id="btnRules" type="button" style="padding:10px;font-size:13.5px;">Nasıl Oynanır &amp; Kısayollar</button>
     </div>
     <div id="hostWait" style="display:none;">
       <div class="code-pill" id="roomCodeTxt">----</div>
@@ -224,13 +224,13 @@ input{user-select:text;}
 <!-- Pause -->
 <div class="overlay" id="pauseOv">
   <div class="box" style="text-align:center;">
-    <h1>⏸ Duraklatıldı</h1>
+    <h1>Duraklatıldı</h1>
     <p class="sub" id="pauseSub">Maç seni bekliyor.</p>
     <div class="stack">
       <button class="btn btn-green" id="btnResume" type="button">▶ Devam Et</button>
-      <button class="btn btn-gold" id="btnRestart" type="button">🔄 Yeniden Başlat</button>
-      <button class="btn btn-sec" id="btnPauseRules" type="button">❓ Nasıl Oynanır &amp; Kısayollar</button>
-      <button class="btn btn-sec" id="btnPauseMenu" type="button">🏠 Ana Menü</button>
+      <button class="btn btn-gold" id="btnRestart" type="button">Yeniden Başlat</button>
+      <button class="btn btn-sec" id="btnPauseRules" type="button">Nasıl Oynanır &amp; Kısayollar</button>
+      <button class="btn btn-sec" id="btnPauseMenu" type="button">Ana Menü</button>
     </div>
   </div>
 </div>
@@ -254,7 +254,7 @@ input{user-select:text;}
     <h1>Nasıl Oynanır?</h1>
     <p class="rules">
       • Ekranda sürükleyerek nişangahı tahta üzerinde gezdir.<br>
-      • Elinin hafif doğal sallanmasını yakalayıp <b>DARTI AT</b> tuşuna bas.<br>
+      • Elinin hafif doğal sallanmasını yakalayıp <b>Dartı At</b> tuşuna bas.<br>
       • <b>Kırmızı Merkez (Bullseye):</b> 50 puan · <b>Yeşil Halka:</b> 25 puan · <b>İç İnce Halka:</b> 3× (Triple) · <b>Dış İnce Halka:</b> 2× (Double).<br>
       • <b>301 Modu:</b> 301'den tam 0'a ilk inen kazanır (0'ın altına inersen tur yanar, puanın tur başındaki değere döner!).<br>
       • <b>Yüksek Skor:</b> 3 turda (9 dart) en çok puanı toplayan kazanır.
@@ -508,12 +508,12 @@ function sectorIndexAt(x, y) {
 }
 function scoreBoardHit(x, y) {
   const r = Math.hypot(x, y) / PLAY_R;
-  if (r <= RING.bull) return { pts:50, label:"BULLSEYE! 50", short:"BULL", kind:"bull" };
+  if (r <= RING.bull) return { pts:50, label:"Bullseye! 50", short:"Bull", kind:"bull" };
   if (r <= RING.outerBull) return { pts:25, label:"Yeşil Merkez! 25", short:"25", kind:"obull" };
   if (r > RING.dbl) return { pts:0, label:"Dışarı! 0", short:"✗", kind:"miss" };
   const base = SECTORS[sectorIndexAt(x, y)];
-  if (r >= RING.dblIn) return { pts:base * 2, label:"DOUBLE " + base + "! (" + (base*2) + ")", short:"D" + base, kind:"double" };
-  if (r >= RING.tripIn && r <= RING.tripOut) return { pts:base * 3, label:"TRIPLE " + base + "! (" + (base*3) + ")", short:"T" + base, kind:"triple" };
+  if (r >= RING.dblIn) return { pts:base * 2, label:"Double " + base + "! (" + (base*2) + ")", short:"D" + base, kind:"double" };
+  if (r >= RING.tripIn && r <= RING.tripOut) return { pts:base * 3, label:"Triple " + base + "! (" + (base*3) + ")", short:"T" + base, kind:"triple" };
   return { pts:base, label:String(base) + " puan", short:String(base), kind:"single" };
 }
 // World point at the middle of a sector/ring (used by the bot)
@@ -637,7 +637,7 @@ function onDartLanded(tx, ty) {
   if (navigator.vibrate) navigator.vibrate(hit.kind === "miss" ? 6 : 14);
   shakeT = hit.kind === "miss" ? 0 : 0.18;
   if (hit.kind !== "miss") burst(tx, ty, hit.kind === "bull" || hit.kind === "triple" ? 22 : 10, hit.kind === "bull" ? 2 : 0);
-  popAt(tx, ty, hit.kind === "miss" ? "Dışarı!" : (hit.short === "BULL" ? "BULL 50!" : hit.short));
+  popAt(tx, ty, hit.kind === "miss" ? "Dışarı!" : (hit.short === "Bull" ? "Bull 50!" : hit.short));
   showToast(players[turn].name + ": " + hit.label);
   turnHits[turn].push(hit.short);
 
@@ -647,7 +647,7 @@ function onDartLanded(tx, ty) {
     if (next < 0) {
       bust = true;
       players[turn].score = turnStartScore;
-      showToast("BUST! 0'ın altına indi, tur yandı!", true);
+      showToast("Bust! 0'ın altına indi, tur yandı!", true);
       sfx.bust();
     } else {
       players[turn].score = next;

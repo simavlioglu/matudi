@@ -57,8 +57,8 @@
     <div class="pill biome-pill" id="biomePill">🏜️ Çöl Fırtınası</div>
   </div>
   <div class="stats">
-    <div class="pill" id="wavePill">DALGA 1</div>
-    <div class="pill" style="color:#fbbf24" id="scorePill">0 PUAN</div>
+    <div class="pill" id="wavePill">Dalga 1</div>
+    <div class="pill" style="color:#fbbf24" id="scorePill">0 Puan</div>
     <div class="pill" style="display:flex;align-items:center;gap:6px">❤️ <div class="hp-wrap"><div class="hp-bar" id="hpBar"></div><div class="sh-bar" id="shBar"></div></div></div>
   </div>
 </div>
@@ -71,7 +71,7 @@
 </div>
 
 <div class="wave-banner" id="waveBanner">
-  <div class="wave-title" id="waveTitle">DALGA 1</div>
+  <div class="wave-title" id="waveTitle">Dalga 1</div>
   <div class="wave-sub" id="waveSub"></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -806,25 +806,25 @@ if(typeof THREE==='undefined'){
 
   function spawnWave(w){
     wave = w;
-    wavePill.textContent = 'DALGA ' + w;
+    wavePill.textContent = 'Dalga ' + w;
 
     const isBossWave = (w % 3 === 0);
     // Pick wave modifier
     if(w === 1){
       currentMod = null;
       modPill.classList.remove('show');
-      showWave(`DALGA ${w}`, BIOMES[biomeIdx].name);
+      showWave(`Dalga ${w}`, BIOMES[biomeIdx].name);
     } else if(isBossWave){
       currentMod = (w >= 6 || Math.random() < 0.45) ? MODIFIERS[3] : MODIFIERS[Math.floor(Math.random()*3)];
       modPill.textContent = currentMod.label;
       modPill.classList.add('show');
-      showWave(`⚠️ BOSS DALGASI ${w}!`, `${currentMod.label} — ${currentMod.desc}`);
+      showWave(`⚠️ Boss Dalgası ${w}!`, `${currentMod.label} — ${currentMod.desc}`);
     } else {
       currentMod = MODIFIERS[(w - 2) % 3];
       if(w > 4) currentMod = MODIFIERS[Math.floor(Math.random()*3)];
       modPill.textContent = currentMod.label;
       modPill.classList.add('show');
-      showWave(`DALGA ${w}`, `${currentMod.label} — ${currentMod.desc}`);
+      showWave(`Dalga ${w}`, `${currentMod.label} — ${currentMod.desc}`);
     }
 
     const mod = currentMod || {speedMult:1, hpMult:1, bulletSpd:1, cdMult:1, doubleBoss:false, scoreMult:1, id:'normal'};
@@ -924,7 +924,7 @@ if(typeof THREE==='undefined'){
   function updateHUD(){
     hpBar.style.width = Math.max(0, Math.min(100, hp)) + '%';
     shBar.style.width = Math.max(0, Math.min(100, shield * 2)) + '%';
-    scorePill.textContent = score + ' PUAN';
+    scorePill.textContent = score + ' Puan';
 
     rapidPill.classList.toggle('show', rapidTimer > 0);
     if(rapidTimer > 0) rapidTxt.textContent = rapidTimer.toFixed(1) + 's';

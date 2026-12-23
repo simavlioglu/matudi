@@ -138,6 +138,9 @@ input[type=text]:focus{border-color:var(--gold);}
   .hud{grid-template-columns:1fr;}
 }
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <div class="topbar">
@@ -153,7 +156,7 @@ input[type=text]:focus{border-color:var(--gold);}
 
 <div class="modal-bg" id="rulesModal">
   <div class="modal">
-    <h2>🧱 3D Denge Kulesi Nasıl Oynanır?</h2>
+    <h2>3D Denge Kulesi Nasıl Oynanır?</h2>
     <ul>
       <li>Kule 14 katlı ve her katta 3 ahşap blok bulunur.</li>
       <li><b>Kamerayı döndür:</b> Parmağınla veya fareyle sürükleyerek 3D kuleye her açıdan bak.</li>
@@ -317,7 +320,7 @@ const DARES = [
   "En utanç verici halı saha veya okul anını 20 saniyede anlat!",
   "Bir sonraki turda sadece fısıldayarak konuşmak zorundasın!",
   "En son söylediğin yemeğin fiyatını ve kuryeyi kaç dakika izlediğini itiraf et!",
-  "Gruptaki birine aşırı ciddi bir şekilde 'IBAN atayım mı kanka?' diye seslen!",
+  "Gruptaki birine aşırı ciddi bir şekilde 'Iban atayım mı kanka?' diye seslen!",
   "Telefonundaki en son çektiğin (özel olmayan) fotoğrafın ne olduğunu anlat!",
   "En sevdiğin Türk dizisi repliğini dramatik ses tonuyla oku!",
   "Bir sonraki oyunun seçim hakkını gruptaki diğer oyunculara devret!"
@@ -411,7 +414,7 @@ function applyPull(st, playerId, y, x) {
     st.stability = 0;
     st.loserId = cur.id;
     st.dare = DARES[Math.floor(Math.random() * DARES.length)];
-    st.quip = `💥 GÜM! ${cur.name} kuleyi yıktı!`;
+    st.quip = `💥 Güm! ${cur.name} kuleyi yıktı!`;
   } else {
     // Place pulled block on top
     const top = st.layers[st.layers.length - 1];
@@ -713,15 +716,15 @@ function render() {
   if (mode === "lobby") {
     app.innerHTML = `
       <div class="card">
-        <h1>🧱 3D Denge Kulesi</h1>
+        <h1>3D Denge Kulesi</h1>
         <p>Ahşap blokları 3D kuleden sırayla çek, dengeyi bozma! Kuleyi yıkan kişi rastgele bir <b>eğlenceli doğaçlama görevi</b> çeker.</p>
         <div class="field">
           <label>Oyuncu Adın</label>
           <input type="text" id="inpName" maxlength="16" placeholder="Örn: Tahasonn" value="${esc(myName)}" />
         </div>
         <div class="row" style="margin-bottom:10px;">
-          <button class="btn" id="btnSolo">🤖 Tek Kişi (Botla 3D Oyna)</button>
-          <button class="btn sec" id="btnHost">🌐 Arkadaşlarla Oda Kur</button>
+          <button class="btn" id="btnSolo">Tek Kişi (Botla 3D Oyna)</button>
+          <button class="btn sec" id="btnHost">Arkadaşlarla Oda Kur</button>
         </div>
         <div class="row">
           <input type="text" id="inpCode" maxlength="6" placeholder="Oda Kodu (Örn: K7M2)" value="${esc(joinCode)}" style="flex:1; text-transform:uppercase;" />
@@ -760,14 +763,14 @@ function render() {
     const r = Net.roster();
     app.innerHTML = `
       <div class="card">
-        <h2>🌐 Oyun Odası</h2>
+        <h2>Oyun Odası</h2>
         <div class="codebox">
-          <div><div style="font-size:11px;color:var(--muted);">ODA KODU</div><div class="codeval">${esc(Net.code())}</div></div>
-          <button class="btn small sec" id="btnCopy">📋 Kodu Kopyala</button>
+          <div><div style="font-size:11px;color:var(--muted);">Oda Kodu</div><div class="codeval">${esc(Net.code())}</div></div>
+          <button class="btn small sec" id="btnCopy">Kodu Kopyala</button>
         </div>
         <div class="plist">${r.map(p => `<div class="pchip">${p.host ? "👑 " : ""}${esc(p.name)}</div>`).join("")}</div>
         <div class="row">
-          ${Net.isHost() ? `<button class="btn" id="btnStart">🧱 3D Kuleyi Başlat (${r.length} Kişi)</button>` : `<p>Ev sahibinin oyunu başlatması bekleniyor...</p>`}
+          ${Net.isHost() ? `<button class="btn" id="btnStart">3D Kuleyi Başlat (${r.length} Kişi)</button>` : `<p>Ev sahibinin oyunu başlatması bekleniyor...</p>`}
           <button class="btn sec small" id="btnLeave">Çık</button>
         </div>
       </div>`;
@@ -796,7 +799,7 @@ function render() {
         <div class="hud">
           <div class="turnbox" id="turnBox"></div>
           <div class="stabwrap">
-            <div class="stablbl">KULE DENGESİ: <b id="stabVal">100%</b></div>
+            <div class="stablbl">Kule Dengesi: <b id="stabVal">100%</b></div>
             <div class="stabbar"><div class="stabfill" id="stabFill"></div></div>
           </div>
         </div>
@@ -813,7 +816,7 @@ function render() {
         <div class="spiker" id="spikerTxt"></div>
         <div id="dareSlot"></div>
         <div class="row" style="margin-top:10px;">
-          <button class="btn sec small" id="btnAgain" style="display:none;">🔄 Yeni 3D Kule Kur</button>
+          <button class="btn sec small" id="btnAgain" style="display:none;">Yeni 3D Kule Kur</button>
           <button class="btn sec small" id="btnExitGame">← Lobiye Dön</button>
         </div>
       </div>`;
@@ -837,8 +840,8 @@ function render() {
   const tb = document.getElementById("turnBox");
   tb.className = "turnbox" + (isMe ? " me" : "");
   tb.textContent = S.phase === "collapsed"
-    ? "💥 KULE YIKILDI! (" + S.totalPulls + " hamle dayandı)"
-    : (isMe ? "🎯 SIRA SENDE! Bir 3D blok seç ve çek" : "⏳ Sıra: " + (cur ? cur.name : "...") + " (Çekilen: " + S.totalPulls + ")");
+    ? "💥 Kule Yıkıldı! (" + S.totalPulls + " hamle dayandı)"
+    : (isMe ? "🎯 Sıra Sende! Bir 3D blok seç ve çek" : "⏳ Sıra: " + (cur ? cur.name : "...") + " (Çekilen: " + S.totalPulls + ")");
 
   document.getElementById("stabVal").textContent = S.stability + "%";
   const sf = document.getElementById("stabFill");
@@ -856,7 +859,7 @@ function render() {
   const dareSlot = document.getElementById("dareSlot");
   const btnAgain = document.getElementById("btnAgain");
   if (S.phase === "collapsed") { if(!window.__bvSent){window.__bvSent=true;try{window.parent.postMessage({type:"bv_finish",game:"kule3d",title:"3D Denge Kulesi",score:Math.max(60,(S.totalPulls||1)*25),win:true},"*");}catch(_){}}
-    dareSlot.innerHTML = `<div class="dare-card"><div class="dare-title">🔥 KULEYİ YIKANIN GÖREVİ</div><div class="dare-txt">${esc(S.dare)}</div></div>`;
+    dareSlot.innerHTML = `<div class="dare-card"><div class="dare-title">🔥 Kuleyi Yıkanın Görevi</div><div class="dare-txt">${esc(S.dare)}</div></div>`;
     btnAgain.style.display = (soloMode || Net.isHost()) ? "inline-block" : "none";
   } else {
     dareSlot.innerHTML = "";

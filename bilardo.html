@@ -208,7 +208,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
           <div class="ball-tray" id="p0Tray"></div>
         </div>
       </div>
-      <div class="vs-pill">8-TOP</div>
+      <div class="vs-pill">8 Top</div>
       <div class="p-card right" id="p1Card">
         <div class="p-av">🤖</div>
         <div class="p-info">
@@ -228,9 +228,9 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
 
     <!-- 8 Top Bilardo Style Vertical Pull-Back Cue Bar -->
     <div class="power-dock" id="powerDock">
-      <div class="pwr-label">ÇEK</div>
+      <div class="pwr-label">Çek</div>
       <div class="pwr-track"><div class="pwr-fill" id="pwrFill"></div></div>
-      <div class="pwr-cue-handle" id="pwrHandle"><span>VUR</span></div>
+      <div class="pwr-cue-handle" id="pwrHandle"><span>Vur</span></div>
       <div class="pwr-pct" id="pwrPct">0%</div>
     </div>
 
@@ -238,15 +238,15 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
     <div class="side-tools">
       <button class="tool-btn" id="btnSpin" title="Falso Ver">
         <div class="spin-mini"><div class="spin-mini-dot" id="spinMiniDot"></div></div>
-        <span>FALSO</span>
+        <span>Falso</span>
       </button>
       <button class="tool-btn" id="btnCam" title="Kamera Açısı">
         <b>📐</b>
-        <span id="camTxt">ÜST</span>
+        <span id="camTxt">Üst</span>
       </button>
       <button class="tool-btn" id="btnReset" title="Yeni Oyun">
         <b>🔄</b>
-        <span>YENİ</span>
+        <span>Yeni</span>
       </button>
     </div>
   </div>
@@ -263,7 +263,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
 <!-- Spin / Falso Modal -->
 <div class="modal-bg" id="spinModal">
   <div class="modal">
-    <h2>🎯 Falso (Vuruş Noktası)</h2>
+    <h2>Falso (Vuruş Noktası)</h2>
     <p>Üst = ileri takip, Alt = geri çekme, Sağ/Sol = yan falso.</p>
     <div class="spin-pad" id="spinPad"><div class="spin-dot" id="spinDot"></div></div>
     <div class="m-btns">
@@ -276,7 +276,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
 <!-- Menu / Mode Modal -->
 <div class="modal-bg open" id="menuModal">
   <div class="modal">
-    <h2>🎱 3D Mobil Bilardo</h2>
+    <h2>3D Mobil Bilardo</h2>
     <p>8 Top Bilardo tarzı dokunmatik nişan, hayalet top çizgisi, falso ve çek-bırak ıstaka!</p>
     <div class="lobby-modes">
       <button class="mode-card pick" data-mode="bot">
@@ -298,7 +298,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
         <button class="btn gold" id="btnHost" style="width:100%">Oda Kur (Kod Al)</button>
       </div>
       <div class="room-row">
-        <input id="joinCode" placeholder="ODA KODU" maxlength="8">
+        <input id="joinCode" placeholder="Oda Kodu" maxlength="8">
         <button class="btn sec" id="btnJoin">Katıl</button>
       </div>
       <div id="netStatus" style="font-size:11px;color:var(--cyan);margin-top:6px;min-height:15px"></div>
@@ -312,7 +312,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
 <!-- Win Modal -->
 <div class="modal-bg" id="winModal">
   <div class="modal">
-    <h2 id="winTitle">🏆 Kazandın!</h2>
+    <h2 id="winTitle">Kazandın!</h2>
     <p id="winSub">Harika bir 8-top vuruşu!</p>
     <div class="m-btns">
       <button class="btn" id="btnAgain">Tekrar Oyna</button>
@@ -1016,8 +1016,8 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
       groups[turn] = firstPot <= 7 ? 'solid' : 'stripe';
       groups[1 - turn] = firstPot <= 7 ? 'stripe' : 'solid';
       showToast(turn === 0
-        ? `Sen: ${groups[0]==='solid'?'DÜZLER (1-7)':'ÇİZGİLİLER (9-15)'}!`
-        : `Rakip: ${groups[1]==='solid'?'DÜZLER (1-7)':'ÇİZGİLİLER (9-15)'}!`);
+        ? `Sen: ${groups[0]==='solid'?'Düzler (1-7)':'Çizgililer (9-15)'}!`
+        : `Rakip: ${groups[1]==='solid'?'Düzler (1-7)':'Çizgililer (9-15)'}!`);
     }
 
     let foul = cueScratched || firstHitNum === null;
@@ -1300,7 +1300,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
   // --- Camera / Sound / Menu Buttons ---
   document.getElementById('btnCam').addEventListener('click', () => {
     camMode = 1 - camMode;
-    document.getElementById('camTxt').textContent = camMode === 0 ? 'ÜST' : '3D';
+    document.getElementById('camTxt').textContent = camMode === 0 ? 'Üst' : '3D';
     resize();
   });
   document.getElementById('btnSound').addEventListener('click', e => {

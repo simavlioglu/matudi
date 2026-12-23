@@ -155,3 +155,34 @@ html[data-bv3]:not(#_) :is(.abtn,.act-btn,.ctrl > .btn):disabled{opacity:.55}
 html[data-bv3]:not(#_) :is(.ctrl,.power-dock,.bid-bar,.ins-bar){background:var(--m-box)!important;color:var(--m-ink)!important;border:0!important;border-radius:28px!important;box-shadow:0 8px 24px var(--m-shade)!important}
 html[data-bv3]:not(#_) :is(.ctrl,.power-dock,.bid-bar,.ins-bar) :is(label,.hint,.pwr-label,.pwr-pct,#bidPrompt){color:var(--m-ink)!important;text-shadow:none!important}
 html[data-bv3]:not(#_) :is(.back,.back-btn,a.pill,a.pbtn){flex:none;width:auto;padding-left:13px!important;padding-right:13px!important}
+/* oyuna özel renkli düğmeler: düz renk */
+html[data-bv3]:not(#_) :is(.col-btn,.cbtn){background-image:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important;border-radius:18px!important;min-height:48px;font-family:var(--m-f)!important;font-weight:800!important}
+html[data-bv3]:not(#_) :is(.col-red,.cbtn[data-col="r"]){background-color:#b3261e!important}
+html[data-bv3]:not(#_) :is(.col-blue,.cbtn[data-col="b"]){background-color:#1d4ed8!important}
+html[data-bv3]:not(#_) :is(.col-green,.cbtn[data-col="g"]){background-color:#047857!important}
+html[data-bv3]:not(#_) :is(.col-gold,.cbtn[data-col="y"]){background-color:#ffd766!important;color:#3a2c00!important;-webkit-text-fill-color:#3a2c00!important}
+html[data-bv3]:not(#_) .col-btn.sel{border-color:var(--m-ink)!important;box-shadow:none!important}
+html[data-bv3]:not(#_) .mode-bar{background:var(--m-box)!important;border:0!important;border-radius:99px!important;box-shadow:0 6px 18px var(--m-shade)!important}
+html[data-bv3]:not(#_) .deck{background:var(--m-box)!important;color:var(--m-ink)!important;border-radius:28px 28px 0 0}
+html[data-bv3]:not(#_) .deck :is(.row > span,.free-note){background:none!important;box-shadow:none!important;color:var(--m-ink)!important}
+html[data-bv3]:not(#_) .big-mult{display:inline-block;font-size:34px!important;padding:6px 22px!important;border-radius:28px!important;box-shadow:0 8px 24px var(--m-shade)!important}
+@media(max-width:430px){html[data-bv3]:not(#_) .topbar{gap:4px!important;padding-left:6px!important;padding-right:6px!important}
+  html[data-bv3]:not(#_) .topbar .pill{font-size:11.5px!important;padding-left:8px!important;padding-right:8px!important;white-space:nowrap}
+  html[data-bv3]:not(#_) .topbar .top-right{gap:4px!important}}
+/* yerleşim: büyüyen düğmelerle çakışmasın */
+@media(max-width:500px){html[data-bv3]:not(#_) .hud-stats{top:max(98px,calc(env(safe-area-inset-top) + 90px))!important}
+  html[data-bv3]:not(#_) .nitro-wrap:not(.hud-mid > *){top:max(70px,calc(env(safe-area-inset-top) + 62px))}}
+@media(pointer:coarse) and (orientation:portrait){html[data-bv3]:not(#_) .tycoon-bar{bottom:calc(244px + env(safe-area-inset-bottom))!important}}
+/* oyuna özel HUD parçaları */
+html[data-bv3]:not(#_) :is(.ibtn,.pill,.hbtn,.pbtn) svg{fill:currentColor;color:inherit}
+html[data-bv3]:not(#_) :is(.pill,.hud-pill,.round-pill){white-space:nowrap}
+html[data-bv3]:not(#_) :is(.p-card,.vs-pill,.my-stack,.phase-lbl,.sl-row,.hint-chip,.telemetry .tag){background:var(--m-field)!important;color:var(--m-ink)!important;border-color:transparent!important;text-shadow:none!important}
+html[data-bv3]:not(#_) :is(.p-card,.vs-pill,.my-stack,.phase-lbl,.sl-row,.hint-chip,.telemetry .tag,.hint-txt) *{color:inherit!important;text-shadow:none!important}
+html[data-bv3]:not(#_) .p-card .p-av *{color:#fff!important}
+html[data-bv3]:not(#_) .p-card.active{background:var(--m-tab)!important;color:var(--m-tink)!important}
+html[data-bv3]:not(#_) :is(.my-stack,.phase-lbl){padding:3px 10px!important;border-radius:99px!important;width:max-content}
+html[data-bv3]:not(#_) .hint-txt{border-radius:99px!important;padding:8px 12px!important}
+html[data-bv3]:not(#_) .btn-fold{background:var(--m-field)!important;color:var(--m-ink)!important;box-shadow:0 5px 0 var(--m-shade)!important}
+@media(max-width:430px){html[data-bv3]:not(#_) #themePill.pill{max-width:120px;overflow:hidden;text-overflow:ellipsis;display:block;line-height:28px}
+  html[data-bv3]:not(#_) .hud .pills{gap:4px!important}}
+html[data-bv3]:not(#_) #btnPause svg *{fill:currentColor}

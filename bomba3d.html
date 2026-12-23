@@ -28,8 +28,8 @@
   a.back:hover{color:var(--accent);}
   .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
   .logo{display:flex; align-items:center; gap:10px; font-weight:800; font-size:26px; letter-spacing:.5px;
-    background:linear-gradient(90deg,#ffd400,#ff5a1a); -webkit-background-clip:text; background-clip:text; color:transparent;
-    filter:drop-shadow(0 2px 10px rgba(255,100,20,.35));}
+    color:var(--m-ink); font-family:var(--m-fb);
+  }
   .iconbtn{background:var(--panel2); border:1px solid var(--glass-bd); color:var(--txt); border-radius:12px; width:40px; height:40px;
     display:flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(8px);}
   .iconbtn:active{transform:scale(.92);}
@@ -100,6 +100,9 @@
 .bomb3d-stage canvas{width:100% !important; height:100% !important; display:block;}
 
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-parti.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -587,7 +590,7 @@ function renderClosed(){
 function topBarLogo(){
   const bar = document.createElement("div"); bar.className="topbar";
   const logo = document.createElement("div"); logo.className="logo";
-  logo.innerHTML = "💣 BOMBA";
+  logo.innerHTML = "Bomba";
   const right = document.createElement("div"); right.style.display="flex"; right.style.gap="8px";
   const mute = document.createElement("div"); mute.className="iconbtn"; mute.innerHTML = Snd.isMuted()?ICO.mute:ICO.unmute;
   mute.onclick = ()=>{ Snd.toggleMute(); render(); };
@@ -652,7 +655,7 @@ function renderLobby(){
 function renderJoinForm(){
   const card = document.createElement("div"); card.className="card";
   const h = document.createElement("h3"); h.textContent="Odaya Katıl";
-  const codeInput = document.createElement("input"); codeInput.type="text"; codeInput.placeholder="ODA KODU";
+  const codeInput = document.createElement("input"); codeInput.type="text"; codeInput.placeholder="Oda Kodu";
   codeInput.value = joinCodeInput; codeInput.style.marginBottom="10px";
   codeInput.oninput = e => joinCodeInput = e.target.value.toUpperCase();
   const btn = document.createElement("button"); btn.className="btn"; btn.textContent = busy ? "Bağlanıyor…" : "Katıl"; btn.disabled=busy;
@@ -871,7 +874,7 @@ function renderPlaying(s){
   const holderName = s.names[s.holder] || "?";
 
   const banner = document.createElement("div"); banner.className="card center";
-  banner.innerHTML = `<p class="muted">Tur ${s.round}</p><h2>${isHolder? "BOMBA SENDE!" : esc(holderName)+" bombayı tutuyor"}</h2>`;
+  banner.innerHTML = `<p class="muted">Tur ${s.round}</p><h2>${isHolder? "Bomba sende!" : esc(holderName)+" bombayı tutuyor"}</h2>`;
   app.appendChild(banner);
 
   const bw = document.createElement("div"); bw.className="bombwrap";
@@ -884,7 +887,7 @@ function renderPlaying(s){
   }
 
   const taskCard = document.createElement("div"); taskCard.className="taskbox center";
-  taskCard.innerHTML = `<p class="muted" style="margin-bottom:4px">GÖREV</p><h3 style="color:#ffd400">${s.task}</h3>`;
+  taskCard.innerHTML = `<p class="muted" style="margin-bottom:4px">Görev</p><h3 style="color:#ffd400">${s.task}</h3>`;
   app.appendChild(taskCard);
 
   if (isHolder){
@@ -944,7 +947,7 @@ function renderBoom(s){
   }
   const holderWasEliminated = true;
   const banner = document.createElement("div"); banner.className="card center";
-  banner.innerHTML = `<h1 style="font-size:46px">💥</h1><h2 style="color:var(--bad)">PATLADI!</h2>`;
+  banner.innerHTML = `<h1 style="font-size:46px">💥</h1><h2 style="color:var(--bad)">Patladı!</h2>`;
   app.appendChild(banner);
 
   const statusCard = document.createElement("div"); statusCard.className="card";
@@ -984,7 +987,7 @@ function renderBoom(s){
 function renderScores(s){
   if (prevPhaseForSound !== "scores"){ Snd.win(); prevPhaseForSound="scores"; confettiBurst(); try{window.parent.postMessage({type:"bv_finish",game:"bomba",title:"3D Bomba",score:150,win:true},"*");}catch(_){} }
   const banner = document.createElement("div"); banner.className="card center";
-  banner.innerHTML = `<h2>🏆 Oyun Bitti!</h2><p>En uzun hayatta kalanlar kazandı.</p>`;
+  banner.innerHTML = `<h2>Oyun Bitti!</h2><p>En uzun hayatta kalanlar kazandı.</p>`;
   app.appendChild(banner);
 
   const c = document.createElement("div"); c.className="card";

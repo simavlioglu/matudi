@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html data-bv3 lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -70,6 +70,9 @@
   .cbtn:active{transform:scale(.95)}
   .btn-main{width:100%;border:none;border-radius:14px;padding:13px;font-size:15px;font-weight:900;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#111;cursor:pointer}
 </style>
+<link rel="stylesheet" href="bv-tema.css">
+<link rel="stylesheet" href="bv-menu.css">
+<script src="bv-tema.js"></script>
 </head>
 <body>
 <canvas id="c3d"></canvas>
@@ -96,8 +99,8 @@
 
 <div class="bot-hud">
   <div class="bot-actions">
-    <button class="abtn abtn-draw" id="btnDraw">🃏 Kart Çek</button>
-    <button class="abtn abtn-last" id="btnLast" style="display:none">🔥 SON KART! (+50)</button>
+    <button class="abtn abtn-draw" id="btnDraw">Kart Çek</button>
+    <button class="abtn abtn-last" id="btnLast" style="display:none">Son Kart! (+50)</button>
     <div class="pill" style="font-size:11px">Elinde: <span id="myCount">7</span></div>
   </div>
   <div class="hand-scroll" id="myHand"></div>
@@ -106,12 +109,12 @@
 <!-- Wild Color Picker -->
 <div class="modal-bg hide" id="colorModal">
   <div class="modal">
-    <h1 style="font-size:20px">🌈 Yeni Renk Seç</h1>
+    <h1 style="font-size:20px">Yeni Renk Seç</h1>
     <div class="cgrid">
-      <button class="cbtn" style="background:linear-gradient(135deg,#ef4444,#b91c1c)" data-col="r">🔴 Kırmızı</button>
-      <button class="cbtn" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)" data-col="b">🔵 Mavi</button>
-      <button class="cbtn" style="background:linear-gradient(135deg,#10b981,#047857)" data-col="g">🟢 Yeşil</button>
-      <button class="cbtn" style="background:linear-gradient(135deg,#f59e0b,#b45309)" data-col="y">🟡 Sarı</button>
+      <button class="cbtn" style="background:linear-gradient(135deg,#ef4444,#b91c1c)" data-col="r">Kırmızı</button>
+      <button class="cbtn" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)" data-col="b">Mavi</button>
+      <button class="cbtn" style="background:linear-gradient(135deg,#10b981,#047857)" data-col="g">Yeşil</button>
+      <button class="cbtn" style="background:linear-gradient(135deg,#f59e0b,#b45309)" data-col="y">Sarı</button>
     </div>
   </div>
 </div>
@@ -571,7 +574,7 @@ document.getElementById('btnDraw').onclick=()=>{
 document.getElementById('btnLast').onclick=()=>{
   st.lastShouted=true; st.bonusScore+=50;
   sfxSpecial(); burstColor(0xf43f5e);
-  banner('🔥 SON KART! (+50 Bonus Puan)',1600);
+  banner('🔥 Son Kart! (+50 Bonus Puan)',1600);
   renderUI();
 };
 document.getElementById('btnStart').onclick=()=>{ ensureAudio(); startGame(); };

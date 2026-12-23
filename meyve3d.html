@@ -37,18 +37,18 @@
   <a class="back-btn" href="index.html">← Lobi</a>
   <div class="pills">
     <div class="pill" style="font-size:12px;color:#cbd5e1" id="themePill">🏯 Klasik Ahşap Dojo</div>
-    <div class="pill" style="color:#fbbf24" id="scorePill">0 PUAN</div>
+    <div class="pill" style="color:#fbbf24" id="scorePill">0 Puan</div>
     <div class="pill" id="livesPill">❤️❤️❤️</div>
   </div>
 </div>
 
-<div class="combo" id="comboTxt">3x KOMBO!</div>
+<div class="combo" id="comboTxt">3x Kombo!</div>
 
 <div class="overlay" id="overlay">
   <div class="card">
-    <h1 id="ovTitle">🍉 3D MEYVE DOĞRAMA</h1>
+    <h1 id="ovTitle">3D Meyve Doğrama</h1>
     <p id="ovDesc">Parmağını veya fareni kaydırarak havaya fırlayan 3D meyveleri katana ile ikiye böl! Siyah bombalardan kaçın, tek hamlede 3+ meyve keserek kombo bonusu kazan.</p>
-    <button class="start-btn" id="startBtn">KILICI ÇEK</button>
+    <button class="start-btn" id="startBtn">Kılıcı Çek</button>
   </div>
 </div>
 
@@ -350,12 +350,12 @@ if(typeof THREE==='undefined'){
   const overlay = document.getElementById('overlay');
 
   function updateHUD(){
-    scorePill.textContent = score + ' PUAN';
+    scorePill.textContent = score + ' Puan';
     livesPill.textContent = lives > 0 ? '❤️'.repeat(lives) : '💀';
   }
 
   function showCombo(n){
-    comboTxt.textContent = `🔥 ${n}x KOMBO! +${n*15}`;
+    comboTxt.textContent = `🔥 ${n}x Kombo! +${n*15}`;
     comboTxt.classList.add('show');
     sfx('combo');
     setTimeout(()=>comboTxt.classList.remove('show'), 800);
@@ -494,9 +494,9 @@ if(typeof THREE==='undefined'){
         window.parent.postMessage({ type:'bv_finish', game:'meyve3d', title:'3D Meyve Doğrama', score, win: score >= 150 }, '*');
       }
     }catch(e){}
-    document.getElementById('ovTitle').textContent = '🍉 OYUN BİTTİ!';
+    document.getElementById('ovTitle').textContent = '🍉 Oyun Bitti!';
     document.getElementById('ovDesc').textContent = `Harika kesimler! Toplam skorun: ${score} puan.`;
-    document.getElementById('startBtn').textContent = 'TEKRAR OYNA';
+    document.getElementById('startBtn').textContent = 'Tekrar Oyna';
     overlay.classList.remove('hide');
   }
 

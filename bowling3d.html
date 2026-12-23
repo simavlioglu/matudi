@@ -142,21 +142,21 @@ html,body{height:100%; background:var(--bg); color:var(--txt); font-family:'Sego
 
 <div class="ctrl" id="ctrl">
   <div class="sl-row">
-    <label for="posRng">KONUM</label>
+    <label for="posRng">Konum</label>
     <input id="posRng" type="range" min="-55" max="55" value="0">
     <span id="posVal">Orta</span>
   </div>
   <div class="sl-row">
-    <label for="spinRng">FALSO</label>
+    <label for="spinRng">Falso</label>
     <input id="spinRng" type="range" min="-40" max="40" value="0">
     <span id="spinVal">0°</span>
   </div>
   <div class="sl-row">
-    <label for="pwrRng">HIZ</label>
+    <label for="pwrRng">Hız</label>
     <input id="pwrRng" type="range" min="45" max="100" value="78">
     <span id="pwrVal">78%</span>
   </div>
-  <button class="btn btn-pink" id="btnBowl" type="button">🎳 TOPU FIRLAT</button>
+  <button class="btn btn-pink" id="btnBowl" type="button">Topu Fırlat</button>
 </div>
 
 <!-- Lobby -->
@@ -206,8 +206,8 @@ html,body{height:100%; background:var(--bg); color:var(--txt); font-family:'Sego
   <div class="box">
     <h1>Nasıl Oynanır?</h1>
     <p style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:14px;">
-      • Konum, Falso (kavis) ve Hız ayarlarını yapıp <b>TOPU FIRLAT</b>'a bas (veya ekranda sağa-sola sürükleyerek topu konumlandır).<br>
-      • İlk atışta 10 lobutu birden devirirsen <b>STRIKE (+15 bonus)</b>, 2 atışta hepsini devirirsen <b>SPARE (+5 bonus)</b> kazanırsın.<br>
+      • Konum, Falso (kavis) ve Hız ayarlarını yapıp <b>Topu Fırlat</b>'a bas (veya ekranda sağa-sola sürükleyerek topu konumlandır).<br>
+      • İlk atışta 10 lobutu birden devirirsen <b>Strike (+15 bonus)</b>, 2 atışta hepsini devirirsen <b>Spare (+5 bonus)</b> kazanırsın.<br>
       • Top pistin kenarından çıkarsa oluğa düşer!
     </p>
     <button class="btn btn-pink" id="btnCloseRules" type="button">Anladım</button>
@@ -389,10 +389,10 @@ function finishRoll() {
   let bonus = 0;
   if (rollInFrame === 1 && totalDown === 10) {
     bonus = 15;
-    showToast("STRIKE!! 10/10 (+15 Bonus!)");
+    showToast("Strike!! 10/10 (+15 Bonus!)");
   } else if (rollInFrame === 2 && totalDown === 10) {
     bonus = 5;
-    showToast("SPARE!! (+5 Bonus!)");
+    showToast("Spare!! (+5 Bonus!)");
   } else if (gained === 0) {
     showToast("Oluk! 0 lobut");
   } else {
