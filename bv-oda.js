@@ -14,9 +14,9 @@
   var k = document.createElement('div'), y = document.createElement('p'), koyu = false;
   try { koyu = localStorage.getItem('bv_tema') === 'koyu' || (!localStorage.getItem('bv_tema') && matchMedia('(prefers-color-scheme:dark)').matches); } catch (e) {}
   k.setAttribute('role', 'status');
-  k.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;text-align:center;font:800 19px Nunito,system-ui,sans-serif;' + (koyu ? 'background:#10282a;color:#fdf3c4' : 'background:#fff3b5;color:#123c36');
+  k.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;text-align:center;font:800 19px Nunito,system-ui,sans-serif;' + (koyu ? 'background:#10282a;color:#fdf3c4' : 'background:#eaf4f0;color:#123c36');
   var c = document.createElement('div');
-  c.style.cssText = 'width:92px;height:92px;border-radius:50%;background:conic-gradient(#ffd43f 0 60deg,#6fd3c1 0 120deg,#ff9c6b 0 180deg,#bfe66e 0 240deg,#ffb3c4 0 300deg,#8ec9f5 0);border:6px solid ' + (koyu ? '#ffd43f' : '#66cdbb');
+  c.style.cssText = 'width:92px;height:92px;border-radius:50%;background:conic-gradient(#ffd43f 0 60deg,#6fd3c1 0 120deg,#ff9c6b 0 180deg,#bfe66e 0 240deg,#ffb3c4 0 300deg,#8ec9f5 0);border:6px solid ' + (koyu ? '#ffd43f' : '#ffd766');
   if (c.animate) c.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 1200, iterations: Infinity });
   y.style.cssText = 'margin:0;color:inherit'; y.textContent = host ? 'Oyun odaya açılıyor' : 'Oyuna bağlanıyorsun';
   k.append(c, y); document.body.appendChild(k);

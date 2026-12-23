@@ -6,7 +6,7 @@
   function get(){ return root.getAttribute('data-tema') === 'koyu' ? 'koyu' : 'acik'; }
   function apply(t){
     root.setAttribute('data-tema', t);
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'koyu' ? '#10282a' : '#fff3b5';
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'koyu' ? '#10282a' : '#eaf4f0';
     document.querySelectorAll('[data-tema-btn]').forEach(function(b){ b.setAttribute('aria-checked', t === 'koyu' ? 'true' : 'false'); });
     subs.forEach(function(f){ try { f(t); } catch (e) {} });
   }
