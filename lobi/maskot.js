@@ -2,7 +2,7 @@
    var m = BVMaskot(); m.koy(id, hayvan) -> canvas ; m.tepki(id, 'gul') ; m.kapat()   Klipler: gul uzul sasir sevin alkis irkil selam */
 (function () {
 'use strict';
-var KOK = ((document.currentScript || {}).src || 'lobi/x').replace(/[^\/]*$/, ''), HAY = ['ayi', 'boga', 'kopek', 'kedi', 'tilki', 'baykus', 'dinozor', 'maymun'], TEK = { gul: 1, uzul: 1, sasir: 1, sevin: 1, irkil: 1, selam: 1, zipla: 1 };
+var KOK = ((document.currentScript || {}).src || 'lobi/x').replace(/[^\/]*$/, ''), HAY = ['ayi', 'boga', 'kopek', 'kedi', 'tilki', 'baykus', 'dinozor', 'maymun', 'tavsan', 'penguen', 'kapibara', 'kartal', 'kurbaga', 'kizilpanda'], TEK = { gul: 1, uzul: 1, sasir: 1, sevin: 1, irkil: 1, selam: 1, zipla: 1 };
 window.BVMaskot = function (o) {
   o = o || {}; var T = window.THREE, S = o.boy || 176, R, sahne, kam, M = {}, yukler = {}, kilit = null, bitti = false, son = 0; if (!T || !T.WebGLRenderer) return null;
   try { R = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }); } catch (e) { return null; }

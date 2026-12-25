@@ -2,6 +2,8 @@
 (function () {
   'use strict';
   if (window.__bvSes) return; window.__bvSes = 1;
+  /* uygulamada: ortak ses zinciri, oyun ilk sesi bağlamadan takılır (lobi/ses-ana.js) */
+  try { if (window.parent !== window && window.parent.BVSesAna) window.parent.BVSesAna.tak(window, true); } catch (e) {}
   const oku = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   let vol = Math.max(0, Math.min(1, parseFloat(oku('bv_vol', '1')) || 0));

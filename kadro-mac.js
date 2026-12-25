@@ -196,7 +196,7 @@ function uret(s) {
   if (!H || !H.ms.includes(s)) return; const A = H.acik, m = A.macs[s.i], M_ = s.mot, c = M_.ilerle(PARCA); macOner(m,c,s); m.ritim=macHiz(m,A.hiz||1); s.son = Math.max(Date.now(), s.son) + (c.s - c.t + (c.ek || 0)) * 1000 / m.ritim; bantYaz(s, m, c);
   const sonra = (ms, f) => { clearTimeout(s.z); s.z = setTimeout(() => { if (H && H.ms.includes(s)) f(); }, Math.max(0, ms)); }, V = HIZLAR[A.format];
   s.say = (s.say || 0) + 1; if (!(s.say % 5)) { botTaktik(s.i); botDegis(s.i); }
-  if (c.dur === 'gol') { const g_ = c.ol.find(e => e.tip === 'gol') || {}; M_.golSonrasi(); s.son += (g_.inc ? 5.5 : g_.iptal ? 2 : V.gol + (g_.kk === 1 ? 0 : 3.5)) * 1000 + 150;   // sevinç, sonra ağır çekim tekrar
+  if (c.dur === 'gol') { const g_ = c.ol.find(e => e.tip === 'gol') || {}; M_.golSonrasi(); s.son += (g_.inc ? 5.5 : g_.iptal ? 2 : V.gol + (g_.kk === 1 ? 0 : 3.5)) * 1000 - 250;   // sevinç, sonra ağır çekim tekrar
     macYay(); return sonra(300, () => uret(s)); }   // santra parçası hemen yollanır: tekrar bitince ekran beklemede donmasın
   if (c.dur === 'karar') { const k = M_.karar; if (!s.insan[0] && !s.insan[1]) { M_.kararVer(M_.rastV(), M_.rastK()); macYay(); return sonra(s.son - Date.now() - 1000, () => uret(s)); } kararAc(s, m, k, () => { M_.kararVer(s.sec.v, s.sec.k); s.son = Date.now(); uret(s); }); return macYay(); }
   if (c.dur === 'bitis') { macYay(); return sonra(s.son - Date.now() + 350, () => { if (A.format === 'kupa' && m.g[0] === m.g[1]) { m.pen = [[], []]; return penSira(s, m); } macBit(s, m); }); }

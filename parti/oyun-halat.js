@@ -66,7 +66,7 @@ PK.oyun({
       let guc = (.3 + .7 * g) * (tam ? 1.2 : 1); if (m.ev === 1 && m.evK === p.takim) guc *= .72;
       const hizlan = 1 + Math.max(0, O.t - m.t0 - 9) * .16;
       m.v += taraf(p.takim) * guc / adet * 2.6 * hizlan * (m.ev === 2 ? 1.25 : 1);
-      m.st[i] = Math.max(0, g - (tam ? .12 : .17)); O.olay('cek', [i, tam ? 2 : 1]);
+      m.st[i] = Math.max(0, g - (tam ? .12 : .17)); p.cekPuan=(p.cekPuan||0)+(tam?2:1); O.olay('cek', [i, tam ? 2 : 1]);
     } else {
       m.st[i] = Math.max(0, g - .12); if (m.ev === 2) m.v -= taraf(p.takim) * .12; O.olay('cek', [i, 0]);
     }

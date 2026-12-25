@@ -4,7 +4,8 @@
   'use strict';
   var q = new URLSearchParams(location.search), rol = q.get('rol');
   var oda = rol === 'host' || rol === 'katil';
-  if (!oda && location.search.length > 1) return;
+  var uygTek = window.parent !== window && q.has('ad'); /* uygulamada tek başına */
+  if (!oda && !uygTek && location.search.length > 1) return;
   var kod = String(q.get('oda') || '').toUpperCase(), ad = q.get('ad') || '';
   var KUR = /oda\s*(kur|oluştur)|odayı\s*(kur|aç)|arkadaşlarla oyna/i, KAT = /odaya\s*kat[ıi]l|^\W*kat[ıi]l\W*$/i;
   var st = document.createElement('style');

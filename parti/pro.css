@@ -1,0 +1,91 @@
+/* mod seçme: kart gibi, seçilen belli */
+.modlar{gap:10px}@media(max-height:1000px){.menu .logo{font-size:clamp(40px,7.4vh,76px)}.menu .mod{padding:8px 14px!important}.menu{gap:10px!important}}
+.menu .mod{position:relative;grid-template-columns:52px 1fr;column-gap:14px;align-items:center;border-left:0!important;border:3px solid #2a1840;border-radius:20px;padding:12px 16px;background:#fffaf0;box-shadow:0 6px 0 #2a1840;transition:transform .16s,background .2s}
+.menu .mod:hover{transform:translateX(6px)}
+.menu .mod .pro-ik{grid-row:span 3;width:52px;height:52px;border-radius:16px;display:grid;place-content:center;font-size:28px;font-style:normal;background:var(--r);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}
+.menu .mod b,.menu .mod>span{grid-column:2}
+.menu .mod .pro-cip{grid-column:2;display:flex;gap:6px;margin-top:5px}.pro-cip u{text-decoration:none;font-size:11.5px;font-weight:900;border-radius:99px;padding:2px 9px;background:rgba(42,24,64,.09)}
+.menu .mod em{position:absolute;right:12px;top:-10px;font-style:normal;font-size:11px;font-weight:900;letter-spacing:.08em;background:#ffd23f;border:2px solid #2a1840;border-radius:99px;padding:1px 9px}
+.menu .mod[aria-pressed=true]{background:linear-gradient(110deg,#fff6c9,#ffe27a);transform:translateX(10px);box-shadow:0 6px 0 #2a1840,0 0 0 4px var(--r),0 0 28px 4px var(--r)}
+.menu .mod[aria-pressed=true]::after{content:'✓';position:absolute;right:14px;top:50%;translate:0 -50%;width:30px;height:30px;border-radius:50%;background:#2a1840;color:#ffd23f;display:grid;place-content:center;font-weight:900}
+@media(max-height:560px){.menu .mod .pro-cip{display:none}.menu .mod .pro-ik{width:38px;height:38px;font-size:20px}.menu .mod{grid-template-columns:38px 1fr;padding:6px 12px}}
+/* raunt kartı */
+.pro-tur{position:fixed;left:0;right:0;top:16%;z-index:40;display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px;color:#fff;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(30,14,60,.9) 22%,rgba(30,14,60,.9) 78%,transparent);border-block:4px solid var(--r);font-family:'Baloo 2',Nunito,sans-serif;animation:pro-serit 2.9s cubic-bezier(.2,.9,.3,1) forwards}
+.pro-tur small{font-weight:900;letter-spacing:.24em;color:#ffd23f}.pro-tur b{font-size:clamp(34px,6vw,68px);line-height:1.05;text-shadow:0 5px 0 #2a1840}.pro-tur span{font-weight:800;opacity:.85}
+@keyframes pro-serit{0%{translate:-100% 0}12%,86%{translate:0 0}100%{translate:100% 0;opacity:0}}
+/* 3-2-1 */
+.pro-say{position:fixed;left:50%;top:56%;translate:-50% -50%;z-index:41;display:grid;place-content:center;pointer-events:none;--c:#ff6b57;font-family:'Baloo 2',Nunito,sans-serif}
+.pro-say.s2{--c:#ffd23f}.pro-say.s1{--c:#3fd6a8}
+.pro-say i{grid-area:1/1;width:min(230px,38vh);height:min(230px,38vh);border-radius:50%;border:14px solid var(--c);box-shadow:0 0 50px var(--c),inset 0 0 30px var(--c);background:rgba(30,14,60,.72);animation:pro-halka .95s ease-out forwards}
+.pro-say b{grid-area:1/1;place-self:center;font-size:min(160px,27vh);line-height:1;color:#fff;text-shadow:0 8px 0 var(--c),0 14px 24px rgba(0,0,0,.5);animation:pro-rakam .95s cubic-bezier(.2,1.6,.4,1) forwards}
+.pro-say.basla b{font-size:min(170px,22vw);color:#ffd23f;text-shadow:0 9px 0 #2a1840,0 0 40px #ffd23f;rotate:-5deg}
+@keyframes pro-rakam{0%{scale:2.6;opacity:0}35%{scale:1;opacity:1}80%{scale:1;opacity:1}100%{scale:.5;opacity:0}}
+@keyframes pro-halka{0%{scale:.3;opacity:0}30%{scale:1.05;opacity:1}100%{scale:1.45;opacity:0}}
+/* perde, konfeti, büyük duyuru */
+.pro-perde{position:fixed;inset:0;z-index:38;pointer-events:none;animation:pro-perde .9s ease-out forwards}
+.pro-perde.ak{background:radial-gradient(transparent 30%,rgba(255,255,255,.75))}.pro-perde.altin{box-shadow:inset 0 0 140px 30px rgba(255,200,40,.85)}.pro-perde.kirmizi{box-shadow:inset 0 0 180px 60px rgba(230,40,50,.9)}
+@keyframes pro-perde{to{opacity:0}}
+.pro-konfeti{position:fixed;inset:0;z-index:39;pointer-events:none;overflow:hidden}.pro-konfeti i{position:absolute;top:-16px;width:10px;height:16px;border-radius:3px;animation:pro-dus var(--d) ease-in forwards}
+@keyframes pro-dus{to{translate:var(--dx) 105vh;rotate:720deg}}
+.pro-dev{position:fixed;left:50%;top:30%;translate:-50% -50%;z-index:41;white-space:nowrap;pointer-events:none;font:900 clamp(34px,6vw,70px)/1 'Baloo 2',Nunito,sans-serif;color:#ffd23f;text-shadow:0 6px 0 #2a1840,0 0 26px rgba(0,0,0,.5);animation:pro-dev 1.7s cubic-bezier(.2,1.5,.4,1) forwards}
+.pro-dev.kotu{color:#ff6b57}
+@keyframes pro-dev{0%{scale:.3;opacity:0}18%{scale:1.1;opacity:1}28%,80%{scale:1;opacity:1}100%{opacity:0;translate:-50% -90%}}
+/* oyun içi sıralama listesi */
+#hud .liste:not(.takim){gap:7px;counter-reset:s}
+#hud .liste .op{position:relative;border-radius:16px;box-shadow:0 4px 0 rgba(20,8,40,.45);transition:filter .2s}
+#hud .liste .op[data-s]::before{content:attr(data-s);position:absolute;left:-7px;top:-7px;z-index:2;min-width:22px;height:22px;border-radius:99px;display:grid;place-content:center;font:900 13px 'Baloo 2',sans-serif;background:#fff;color:#2a1840;border:2px solid #2a1840}
+#hud .liste .op[data-s="1"]::before{background:#ffd23f}#hud .liste .op[data-s="2"]::before{background:#dfe6f0}#hud .liste .op[data-s="3"]::before{background:#f0a86a}
+#hud .liste .op.lider{box-shadow:0 0 0 3px #ffd23f,0 0 22px 4px rgba(255,210,63,.75);scale:1.04}
+#hud .liste .op.lider::after{content:'👑';position:absolute;right:-6px;top:-12px;font-size:20px;rotate:14deg}
+#hud .liste .op.ben{outline:3px solid #fff;outline-offset:1px}
+#hud .liste .op.art{animation:pro-art .5s}#hud .liste .op.azal{animation:pro-azal .45s}
+@keyframes pro-art{35%{scale:1.14;filter:brightness(1.35)}}
+@keyframes pro-azal{25%{translate:-7px 0;filter:brightness(1.3) saturate(2)}60%{translate:6px 0}}
+/* parkur canları */
+#proCan{position:fixed;left:50%;top:44px;translate:-50% 0;z-index:30;display:flex;align-items:center;gap:12px;background:rgba(30,14,60,.86);border:3px solid #fff;border-radius:99px;padding:4px 18px;color:#fff;font-family:'Baloo 2',sans-serif;pointer-events:none}
+#proCan b{font-size:16px;color:#ffd23f}#proCan span{font-size:22px;color:#ff6b7d;letter-spacing:2px;white-space:nowrap}
+#proCan.vur{animation:pro-azal .45s}
+
+/* altı mod: iki sütun */
+.menu .modlar{grid-template-columns:1fr 1fr;width:min(640px,calc(100vw - 32px));column-gap:16px}
+.menu .mod{min-width:0;padding:8px 12px!important;grid-template-columns:42px 1fr}.menu .mod .pro-ik{width:42px;height:42px;font-size:22px}.menu .mod b{font-size:18px}.menu .mod>span{font-size:12.5px;line-height:1.25}
+.menu .mod[aria-pressed=true]{transform:translateY(-2px)}.menu .mod:hover{transform:translateY(-3px)}.menu .mod[aria-pressed=true]::after{width:22px;height:22px;font-size:12px;right:8px;top:auto;bottom:6px;translate:none}
+@media(max-width:700px){.menu .modlar{grid-template-columns:1fr}}
+/* Yalnız Gelgit Limanı • katman yarış bittiğinde HUD ile kalkar. */
+#hud.liman .liste.ozel,#hud.liman .yolSeri{display:none}
+#hud.liman .yyol{top:30px;width:min(45vw,610px);height:9px;background:#133450e8;box-shadow:0 0 0 2px #fff1ce,0 4px 10px #072a4355}
+#hud.liman .yyol i{position:absolute;width:7px;height:14px;background:#ffbc43;top:-3px;border:1px solid #112938;border-radius:2px}
+#hud.liman .yeng{top:63px;background:#0c2946ed;border:1px solid #e0fcff80;font:800 clamp(13px,1.5vw,20px)/1.25 var(--fb);color:#fff6d8;padding:7px 20px;box-shadow:0 4px 12px #09284240}
+#hud.liman .yeng.uyari{background:#ffd156;color:#132c42}
+#hud.liman .yaris,.limanBilgi{position:absolute;background:#0b2944ec;color:#fff4d7;border-left:5px solid #59efcf;border-radius:3px 17px 17px 3px;box-shadow:0 6px 18px #07243338;left:2vw;padding:10px 18px}
+#hud.liman .yaris{top:auto;bottom:13vh;align-items:center;gap:12px;text-shadow:none;max-width:33vw}
+#hud.liman .ysira{font-size:clamp(42px,5vw,80px);color:#ffc04c}
+#hud.liman .ysure{font-size:clamp(18px,2vw,30px)}
+#hud.liman .yfark,#hud.liman .ystil{font-size:clamp(13px,1.1vw,18px);color:#8affeb}
+#hud.liman .yesya{left:auto;right:2vw;transform:none;bottom:13vh;font-size:clamp(13px,1.4vw,21px)}
+.limanBilgi{top:2.4vh;display:grid;font:800 clamp(13px,1.3vw,19px)/1.25 var(--fb);letter-spacing:.02em}
+.limanBilgi b{color:#ffd479;letter-spacing:.07em}.limanBilgi span{font-size:.88em}
+@media(max-width:790px){
+ #hud.liman .yyol{width:44vw;left:67%}
+ .limanBilgi{padding:5px 8px;font-size:12px}
+ #hud.liman .yaris{padding:5px 10px;bottom:16vh;gap:4px;max-width:48vw}
+ #hud.liman .yeng{top:72px}
+ #hud.liman .yfark{display:none}
+}
+
+
+/* Kıyı yarışı · parkurun rengine bağlı canlı yol ve final kartı */
+#hud.liman .limanBilgi,#hud.liman .yaris,#hud.liman .kiyiGorev{background:linear-gradient(122deg,#122742f5,#1c2349e8);border:1px solid #ffffff45;border-radius:14px;box-shadow:0 4px 0 #071b36a6,0 10px 25px #04162a3d;backdrop-filter:blur(7px)}
+#hud.liman .limanBilgi{border-top:4px solid var(--kiyi);top:2vh}
+#hud.liman .limanBilgi b,#hud.liman .ystil,#hud.liman .kiyiGorev small{color:var(--kiyi)}
+#hud.liman .yaris{border-left:5px solid var(--kiyi)}
+#hud.liman .yyol em{position:absolute;inset:0 auto 0 0;background:var(--kiyi);border-radius:99px;box-shadow:0 0 10px var(--kiyi)}
+#hud.liman .yyol .yuz{z-index:2}#hud.liman .yyol .ben{z-index:3}
+#hud.liman .yyol i{transform:rotate(38deg);background:#ffdd75;height:13px;width:10px;top:-2px}
+#hud.liman .kiyiGorev{position:absolute;right:2vw;top:2vh;text-align:right;display:grid;padding:8px 16px;color:white;font:800 clamp(14px,1.4vw,21px)/1.16 var(--fb)}
+#hud.liman .kiyiGorev small{font-size:.72em;letter-spacing:.14em}
+#hud.liman .yeng{border-bottom:3px solid var(--kiyi);max-width:66vw;text-align:center;white-space:normal}
+#hud.liman .yeng.uyari{border-color:#ef6b45}
+@media(max-width:790px){#hud.liman .kiyiGorev{display:none}#hud.liman .yeng{max-width:85vw;top:68px}}
+
+

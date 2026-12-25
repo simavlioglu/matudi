@@ -5,7 +5,7 @@ const SK = G.SK, TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos;
 const kis = SK.kis = (v, a, b) => v < a ? a : v > b ? b : v, lerp = SK.lerp = (a, b, t) => a + (b - a) * t;
 const aci = SK.aci = a => { a = (a + Math.PI) % TAU; return a < 0 ? a + Math.PI : a - Math.PI; };
 SK.zar = s => { s = (s >>> 0) || 1; const f = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.ar = (a, b) => a + (b - a) * f(); f.sec = a => a[Math.floor(f() * a.length)]; f.kar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(f() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }; return f; };
-const A = SK.A = { ADIM: .38, BOY: 1.58, HIZ: 4.9, EBE: 5.35, EGIK: 2.3, ESYA: 3.9, G: 21, SAKLA: 20, ARA: 90, DON: 3, HAK: 5, VUR: .6, MEN: 3.3, ALMEN: 3.4, DONUS: 3 };
+const A = SK.A = { ADIM: .38, BOY: 1.58, HIZ: 4.9, EBE: 5.35, EGIK: 2.3, ESYA: 3.9, G: 21, SAKLA: 20, ARA: 140, DON: 2, HAK: 10, VUR: .6, MEN: 3.6, ALMEN: 3.7, DONUS: 3 };
 const T = i => { const t = SK.TUR[SK.TURL[i]]; return { ad: t[0], r: t[1], h: t[2] }; }; SK.tip = T;
 const ybn = (o, x, z) => { const c = cos(o.rot), s = sin(o.rot); return [o.x + x * c + z * s, o.z - x * s + z * c]; }; SK.yerelden = ybn;
 
@@ -29,11 +29,11 @@ class Dunya {
     const r = SK.zar(tohum), L = [], bos = (x, y, z, R) => { for (const e of L) if (Math.abs(e[2] - y) < 1 && Math.hypot(e[1] - x, e[3] - z) < R + T(e[0]).r + .06) return false; return true; };
     const koy = (ad, x, y, z, a) => { L.push([SK.TURN[ad], +x.toFixed(2), +y.toFixed(2), +z.toFixed(2), +a.toFixed(2)]); };
     for (const s of this.yz) {
-      if (s.yer) { for (let n = 0; n < s.n; n++) for (let k = 0; k < 14; k++) { const ad = r.sec(s.tur), R = SK.TUR[ad][1], x = s.x + r.ar(-1, 1) * s.hw, z = s.z + r.ar(-1, 1) * s.hd; if (!bos(x, s.y, z, R) || !this.serbest(x, z, R * .9, s.y + .02, s.y + SK.TUR[ad][2])) continue; koy(ad, x, s.y, z, r() < .6 ? r.ar(-.35, .35) : r.ar(-3, 3)); break; } continue; }
+      if (s.yer) { for (let n = 0; n < Math.ceil(s.n * .65); n++) for (let k = 0; k < 14; k++) { const ad = r.sec(s.tur), R = SK.TUR[ad][1], x = s.x + r.ar(-1, 1) * s.hw, z = s.z + r.ar(-1, 1) * s.hd; if (!bos(x, s.y, z, R) || !this.serbest(x, z, R * .9, s.y + .02, s.y + SK.TUR[ad][2])) continue; koy(ad, x, s.y, z, r() < .6 ? r.ar(-.35, .35) : r.ar(-3, 3)); break; } continue; }
       const iki = s.hd > .62 ? 2 : 1, n = Math.max(1, Math.floor(s.hw * 2 / s.ar)); let once = '';
-      for (let i = 0; i < n; i++) for (let j = 0; j < iki; j++) { if (n > 2 && r() < .16) continue; let ad = r.sec(s.tur); if (ad === once) ad = r.sec(s.tur); once = ad; const R = SK.TUR[ad][1], u = ((i + .5) / n * 2 - 1) * s.hw + r.ar(-.12, .12), v = iki > 1 ? (j ? .5 : -.5) * s.hd + r.ar(-.1, .1) : r.ar(-.3, .3) * s.hd, [x, z] = ybn(s, u, v); if (bos(x, s.y, z, R * .8)) koy(ad, x, s.y, z, s.rot + (r() < .75 ? r.ar(-.2, .2) : r.ar(-.8, .8))); }
+      for (let i = 0; i < n; i++) for (let j = 0; j < iki; j++) { if (n > 1 && r() < .38) continue; let ad = r.sec(s.tur); if (ad === once) ad = r.sec(s.tur); once = ad; const R = SK.TUR[ad][1], u = ((i + .5) / n * 2 - 1) * s.hw + r.ar(-.12, .12), v = iki > 1 ? (j ? .5 : -.5) * s.hd + r.ar(-.1, .1) : r.ar(-.3, .3) * s.hd, [x, z] = ybn(s, u, v); if (bos(x, s.y, z, R * .8)) koy(ad, x, s.y, z, s.rot + (r() < .75 ? r.ar(-.2, .2) : r.ar(-.8, .8))); }
     }
-    const hep = [...new Set(this.h.yer.flatMap(q => q[5]))]; let ek = this.h.ekle; for (let k = 0; k < 900 && (ek > 0 || L.length < 48); k++) { const ad = r.sec(hep), R = SK.TUR[ad][1], x = r.ar(-1, 1) * (this.W / 2 - .7), z = r.ar(-1, 1) * (this.D / 2 - .7); if (!this.serbest(x, z, R + .05, .02, 1.2) || this.serbest(x, z, R + .7, .02, 1.2) && Math.abs(x) < this.W / 2 - 1.3 && Math.abs(z) < this.D / 2 - 1.3 || !bos(x, 0, z, R + .5) || this.dolap.some(d => Math.hypot(d.on[0] - x, d.on[1] - z) < 1.3) || this.perde.some(d => Math.hypot(d.x - x, d.z - z) < 1.2)) continue; koy(ad, x, 0, z, r.ar(-.4, .4)); ek--; }
+    const hep = [...new Set(this.h.yer.flatMap(q => q[5]))]; let ek = Math.ceil(this.h.ekle / 2); for (let k = 0; k < 900 && (ek > 0 || L.length < 30); k++) { const ad = r.sec(hep), R = SK.TUR[ad][1], x = r.ar(-1, 1) * (this.W / 2 - .7), z = r.ar(-1, 1) * (this.D / 2 - .7); if (!this.serbest(x, z, R + .05, .02, 1.2) || this.serbest(x, z, R + .7, .02, 1.2) && Math.abs(x) < this.W / 2 - 1.3 && Math.abs(z) < this.D / 2 - 1.3 || !bos(x, 0, z, R + .5) || this.dolap.some(d => Math.hypot(d.on[0] - x, d.on[1] - z) < 1.3) || this.perde.some(d => Math.hypot(d.x - x, d.z - z) < 1.2)) continue; koy(ad, x, 0, z, r.ar(-.4, .4)); ek--; }
     return L;
   }
   serbest(x, z, r, y0, y1) { if (Math.abs(x) > this.W / 2 - r || Math.abs(z) > this.D / 2 - r) return false; for (const b of this.kutu) { if (b.y1 <= y0 || b.y0 >= y1) continue; const dx = x - b.x, dz = z - b.z; if (dx * dx + dz * dz > (b.R + r) * (b.R + r)) continue; const lx = Math.abs(dx * b.c - dz * b.s) - b.hw, lz = Math.abs(dx * b.s + dz * b.c) - b.hd; if (lx < r && lz < r && (lx < 0 || lz < 0 || lx * lx + lz * lz < r * r)) return false; } return true; }
@@ -95,7 +95,7 @@ SK.yuru = function (p, g, dt, D, P, hiz) {
   if (!(isFinite(p.x) && isFinite(p.y) && isFinite(p.z))) { p.x = p.z = p.y = 0; p.vx = p.vy = p.vz = 0; }
 };
 SK.suzul = function (p, g, dt, D) { const v = 6.5, i = 1 - Math.exp(-dt * 5); p.vx += (g.x * v - p.vx) * i; p.vz += (g.z * v - p.vz) * i; p.vy += (((g.zipBas ? 1 : 0) - (g.egil ? 1 : 0)) * 4 - p.vy) * i; p.x = kis(p.x + p.vx * dt, -D.W / 2 + .4, D.W / 2 - .4); p.z = kis(p.z + p.vz * dt, -D.D / 2 + .4, D.D / 2 - .4); p.y = kis(p.y + p.vy * dt, .3, D.H - 2); p.yer = 0; p.egik = 0; };
-SK.yeniP = (b, i) => ({ i, hayvan: b.hayvan, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, egik: 0, yer: 1, tur: -1, rot: 0, kilit: 0, dolap: -1, durum: 'oyun', donuk: 0, donus: A.DONUS, isaret: 3, titretT: 0, vurT: 0, islikT: 99, hareket: 9, bulT: -1, itT: 9 });
+SK.yeniP = (b, i) => ({ i, hayvan: b.hayvan, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, egik: 0, yer: 1, tur: -1, rot: 0, kilit: 0, dolap: -1, durum: 'oyun', donuk: 0, donus: A.DONUS, isaret: 3, titretT: 0, vurT: 0, islikT: 99, hareket: 9, bulT: -1, itT: 9, bonus: 0, yakT: 0, alayT: 0 });
 
 /* ================= oyun: yalnız kurucuda çalışır ================= */
 class Oyun {
@@ -104,9 +104,9 @@ class Oyun {
     const k = this.kadro, n = k.length; k.forEach((b, i) => { b.i = i; b.puan = 0; b.elP = []; b.buldu = 0; b.kacti = 0; b.yanlis = 0; }); this.el = 0; this.elS = Math.min(3, Math.max(2, n)); const s = this.r.kar(k.map((b, i) => i)); /* insanlar önce ebe olsun */ s.sort((a, b) => (k[a].bot ? 1 : 0) - (k[b].bot ? 1 : 0)); this.sira = s; const h = this.r.kar(SK.HSIRA); this.hSira = i => this.haritaS === 'karisik' ? h[i % 3] : this.haritaS; this.elKur(); this.faz = 'kural'; this.kal = 40; this.hazir = {}; this.olay('faz');
   }
   elKur() {
-    this.harita = this.hSira(this.el); this.tohum = 1 + Math.floor(this.r() * 1e9); this.D = new Dunya(this.harita); this.esya = this.D.yerlestir(this.tohum); this.D.esyaKoy(this.esya); this.ebe = this.sira[this.el % this.sira.length]; const e = this.kadro[this.ebe]; this.hakT = A.HAK + (e.hayvan === 'ayi' ? 1 : 0) + (this.kadro.length > 5 ? 1 : 0); this.hak = this.hakT;
+    this.harita = this.hSira(this.el); this.tohum = 1 + Math.floor(this.r() * 1e9); this.D = new Dunya(this.harita); this.esya = this.D.yerlestir(this.tohum); this.D.esyaKoy(this.esya); this.ebe = this.sira[this.el % this.sira.length]; const e = this.kadro[this.ebe]; this.hakT = A.HAK + (e.hayvan === 'ayi' ? 1 : 0) + (this.kadro.length > 5 ? 1 : 0); this.hak = this.hakT; this.boo = 2; this.booT = 0;
     const g = this.D.agKur(), m = g.acik.filter(c => g.C[c] === 1).sort((a, b) => Math.hypot(...this.D.hx(a)) - Math.hypot(...this.D.hx(b))), yer = []; for (const c of m) { const q = this.D.hx(c); if (yer.every(y => Math.hypot(y[0] - q[0], y[1] - q[1]) > 1.25)) yer.push(q); if (yer.length >= this.kadro.length) break; }
-    this.P = this.kadro.map((b, i) => { const p = SK.yeniP(b, i), y = yer[i % yer.length]; p.x = y[0]; p.z = y[1]; p.y = g.Y[this.D.hc(y[0], y[1])]; p.yaw = Math.atan2(-p.x, -p.z); return p; }); const ep = this.P[this.ebe]; ep.ebe = 1; this.siraB = 0; this.sesler = []; this.B = {}; this.sonuc = null; this.araT = 0;
+    this.P = this.kadro.map((b, i) => { const p = SK.yeniP(b, i), y = yer[i % yer.length]; p.x = y[0]; p.z = y[1]; p.y = g.Y[this.D.hc(y[0], y[1])]; p.yaw = Math.atan2(-p.x, -p.z); return p; }); const ep = this.P[this.ebe]; ep.ebe = 1; this.siraB = 0; this.sesler = []; this.ipucuT = 0; this.titr = null; this.B = {}; this.sonuc = null; this.araT = 0;
   }
   fazGec(f, s) { this.faz = f; this.kal = s; this.olay('faz'); }
   saklananlar() { return this.P.filter(p => p.i !== this.ebe); }
@@ -122,16 +122,25 @@ class Oyun {
     this.kadro.forEach((b, i) => { if (b.bot && this.P[i]) this.bot(this.P[i], dt); });
     if (this.faz === 'sakla') { if (this.kal <= 0) { this.araT = 0; this.saklananlar().forEach((p, i) => { p.islikT = 14 + i * 3 + this.r() * 9; }); this.fazGec('ara', A.ARA); } return; }
     if (this.faz === 'ara') {
-      this.araT += dt; const S = this.saklananlar().filter(p => p.durum === 'oyun'); for (const p of S) { p.islikT -= dt; if (p.islikT <= 0) this.islik(p); }
+      this.araT += dt; this.booT -= dt; const S = this.saklananlar().filter(p => p.durum === 'oyun'); const eb = this.P[this.ebe]; for (const p of S) { p.alayT -= dt; /* ebenin dibinde durmak puan getirir */ if (this.araT > 3 && Math.abs(p.y - eb.y) < 1.6 && Math.hypot(p.x - eb.x, p.z - eb.z) < 3.4) { p.yakT += dt; if (p.yakT >= 2) { p.yakT = 0; this.cesaret(p, 5); } } p.islikT -= dt; if (p.islikT <= 0) this.islik(p); }
       if (this.mod === 'klasik') { const e = this.P[this.ebe]; for (const p of S) if (p.dolap < 0 && Math.abs(p.y - e.y) < 1.1 && Math.hypot(p.x - e.x, p.z - e.z) < boyut(p)[0] + boyut(e)[0] + .08 && this.D.gorur(e.x, e.y + 1.1, e.z, p.x, p.y + .6, p.z, 1)) this.bul(p); }
       if (this.faz === 'ara') { if (!S.length || !S.some(p => p.durum === 'oyun')) this.elBit('hepsi'); else if (this.mod === 'esya' && this.hak <= 0) this.elBit('hak'); else if (this.kal <= 0) this.elBit('sure'); }
     }
   }
   islik(p) { p.islikT = (this.kal < 32 ? 10 : 21) + this.r() * 6; this.olay('islik', [p.i]); const k = (SK.HAY[this.P[this.ebe].hayvan] || {}).koku ? .7 : 1; this.sesler.push({ x: p.x + (this.r() - .5) * 5 * k, z: p.z + (this.r() - .5) * 5 * k, t: this.t }); if (this.sesler.length > 6) this.sesler.shift(); }
+  /* cesaret puanı: el başına en çok 60 */
+  cesaret(p, n) { n = Math.min(n, 60 - p.bonus); if (n <= 0) return; p.bonus += n; this.olay('cesaret', [p.i, n, p.bonus]); }
+  /* ebe bağırır: yakındaki saklananlar irkilir; kilitli ya da kıpırdamayan yalnız çok yakındaysa */
+  bagir(p) {
+    if (this.boo <= 0 || this.booT > 0 || p.donuk > 0) return; this.boo--; this.booT = 6; const H = [], E = [];
+    for (const o of this.saklananlar()) { if (o.durum !== 'oyun') continue; const m = Math.hypot(o.x - p.x, o.z - p.z), sakin = o.kilit || o.dolap >= 0 || o.hareket > 1.5; if (m < (sakin ? 3.2 : 5.5)) H.push([o.i, o.dolap]); }
+    if (this.mod === 'esya') { const yk = []; this.esya.forEach((e, i) => { if (Math.hypot(e[1] - p.x, e[3] - p.z) < 5) yk.push(i); }); for (let k = 0; k < 3 && yk.length; k++) E.push(yk.splice(Math.floor(this.r() * yk.length), 1)[0]); }
+    this.olay('bagir', [p.i, +p.x.toFixed(2), +p.z.toFixed(2), H, E, this.boo]); return H;
+  }
   bul(p) { if (p.durum !== 'oyun' || p.i === this.ebe || this.faz !== 'ara') return; p.durum = 'hayalet'; p.dolap = -1; p.kilit = 0; p.bulT = this.araT; p.y += .6; p.tur = -1; this.siraB++; this.kadro[this.ebe].buldu++; this.olay('bul', [this.ebe, p.i, this.siraB, +p.x.toFixed(2), +p.y.toFixed(2), +p.z.toFixed(2)]); }
   elBit(neden) {
-    const S = this.saklananlar(), n = S.length || 1, b = S.filter(p => p.durum !== 'oyun').length, L = []; for (const p of S) { const k = p.durum === 'oyun'; if (k) this.kadro[p.i].kacti++; L.push([p.i, k ? 100 : Math.round(60 * kis((p.bulT < 0 ? A.ARA : p.bulT) / A.ARA, 0, 1)), k ? 1 : 0]); } L.push([this.ebe, Math.round(100 * b / n) + (b === n ? Math.round(30 * kis(1 - this.araT / A.ARA, 0, 1)) : 0), 2]);
-    L.forEach(q => { this.kadro[q[0]].puan += q[1]; this.kadro[q[0]].elP.push(q[1]); }); this.sonuc = { neden, L, b, n: S.length }; this.fazGec('son', 8);
+    const S = this.saklananlar(), n = S.length || 1, b = S.filter(p => p.durum !== 'oyun').length, L = []; for (const p of S) { const k = p.durum === 'oyun'; if (k) this.kadro[p.i].kacti++; L.push([p.i, (k ? 100 : Math.round(60 * kis((p.bulT < 0 ? A.ARA : p.bulT) / A.ARA, 0, 1))) + p.bonus, k ? 1 : 0, p.bonus]); } L.push([this.ebe, Math.round(100 * b / n) + (b === n ? Math.round(30 * kis(1 - this.araT / A.ARA, 0, 1)) : 0), 2]);
+    L.forEach(q => { this.kadro[q[0]].puan += q[1]; this.kadro[q[0]].elP.push(q[1]); }); this.sonuc = { neden, L, b, n: S.length }; this.fazGec('son', 11);
   }
   /* oyuncu eylemleri: her istemciden gelir, burada denetlenir */
   eylem(i, m) {
@@ -145,9 +154,12 @@ class Oyun {
       case 'coz': if (!oyn || p.tur < 0 || ebe) return; if (ara) return; p.tur = -1; p.kilit = 0; this.olay('don', [i, -1, p.donus]); break;
       case 'kilit': if (p.tur < 0) return; p.kilit = m.v ? 1 : 0; if (m.v && m.r != null) p.rot = num(m.r); this.olay('kilit', [i, p.kilit]); break;
       case 'dolap': { if (ebe || !oyn || p.tur >= 0 || !(sak || ara) || this.mod !== 'klasik') return; if (m.d == null || m.d < 0) { if (p.dolap < 0) return; const d = D.dolap[p.dolap]; p.x = d.on[0]; p.z = d.on[1]; p.dolap = -1; p.hareket = 0; this.olay('gir', [i, -1, D.dolap.indexOf(d)]); return; } const d = D.dolap[m.d]; if (!d || Math.hypot(d.on[0] - p.x, d.on[1] - p.z) > 2.6 || this.P.some(o => o.dolap === m.d && o.durum === 'oyun')) return; p.dolap = m.d; p.x = d.x; p.z = d.z; p.vx = p.vz = 0; p.egik = 0; this.olay('gir', [i, m.d, m.d]); break; }
-      case 'islik': if (!ara || ebe || !oyn || p.islikT > 26) return; this.islik(p); break;
-      case 'isaret': if (p.durum !== 'hayalet' || !ara || p.isaret <= 0) return; p.isaret--; { const a = this.r() * TAU, u = 1 + this.r() * 1.8; this.olay('isaret', [i, +(p.x + cos(a) * u).toFixed(1), +(p.z + sin(a) * u).toFixed(1), p.isaret]); if (this.kadro[this.ebe].bot) this.sesler.push({ x: p.x + cos(a) * u * 1.3, z: p.z + sin(a) * u * 1.3, t: this.t }); } break;
-      case 'titret': if (p.durum !== 'hayalet' || !ara || p.titretT > 0 || !m.h) return; p.titretT = 7; this.olay('titret', [m.h[0] === 'p' ? 'p' : 'e', m.h[1] | 0, i]); this.titr = { h: (m.h[0] === 'p' ? 'p' : 'e') + (m.h[1] | 0), t: this.t }; break;
+      case 'islik': { if (!ara || ebe || !oyn || p.alayT > 0) return; p.alayT = 7; const e = this.P[this.ebe], m = Math.hypot(e.x - p.x, e.z - p.z); this.islik(p); this.cesaret(p, m < 7 ? 15 : 6); break; }
+      case 'bagir': if (ebe && ara) this.bagir(p); break;
+      /* hayalet ipucu: bilerek silik. Ses gerçek yerden 4-7 m uzakta duyulur, ok ve ışık yok; bütün hayaletler için ortak bekleme var */
+      case 'isaret': if (p.durum !== 'hayalet' || !ara || p.isaret <= 0 || this.t < this.ipucuT) return; p.isaret--; this.ipucuT = this.t + 25; { const a = this.r() * TAU, u = 4 + this.r() * 3, x = +kis(p.x + cos(a) * u, -D.W / 2 + 1, D.W / 2 - 1).toFixed(1), z = +kis(p.z + sin(a) * u, -D.D / 2 + 1, D.D / 2 - 1).toFixed(1); this.olay('isaret', [i, x, z, p.isaret]); if (this.kadro[this.ebe].bot && this.r() < .5) this.sesler.push({ x, z, t: this.t }); } break;
+      /* titretme: seçilen şeyle birlikte çevresinden üç eşya daha kıpırdar, hangisi olduğu belli olmaz */
+      case 'titret': { if (p.durum !== 'hayalet' || !ara || p.titretT > 0 || !m.h) return; const tip = m.h[0] === 'p' ? 'p' : 'e', no = m.h[1] | 0, o = tip === 'p' ? this.P[no] : this.esya[no] && { x: this.esya[no][1], z: this.esya[no][3] }; if (!o) return; p.titretT = 12; const yakin = []; this.esya.forEach((e, k) => { if (!(tip === 'e' && k === no) && Math.hypot(e[1] - o.x, e[3] - o.z) < 5) yakin.push(k); }); const L = [[tip, no]]; while (L.length < 4 && yakin.length) L.push(['e', yakin.splice(Math.floor(this.r() * yakin.length), 1)[0]]); this.olay('titret', [this.r.kar(L), i]); break; }
     }
   }
   biri(i, bot) { const b = this.kadro[i]; if (!b) return; b.bot = bot; if (this.B) delete this.B[i]; }
@@ -182,6 +194,7 @@ class Oyun {
         b.yerlesti = 1; b.dur = b.r.ar(26, 60);
       } else this.don(p, b.yurY || p.yaw, dt, 9); return;
     }
+    if (ara && p.alayT <= 0 && dE > 6 && b.r() < dt * .012) this.eylem(p.i, { a: 'islik' });
     if (p.tur >= 0) { if (b.kilT > 0) { b.kilT -= dt; p.rot = L.yaw || 0; if (b.kilT <= 0) { p.vx = p.vz = 0; this.eylem(p.i, { a: 'kilit', v: 1, r: L.yaw || 0 }); } } if (ara) { b.dur -= dt; if (b.dur <= 0) { b.dur = b.r.ar(25, 50); if (dE > 9 && b.r() < .3 && !this.D.gorur(e.x, e.y + 1.4, e.z, p.x, p.y + .4, p.z)) { /* usulca kay */ this.eylem(p.i, { a: 'kilit', v: 0 }); b.plan = Object.assign({}, L, { x: p.x, z: p.z, hx: p.x + (b.r() - .5) * .5, hz: p.z + (b.r() - .5) * .5, hy: p.y, tur: null }); b.kay = .5; b.kd = b.r() * TAU; } } if (b.kay > 0) { b.kay -= dt; g.x = sin(b.kd) * .5; g.z = cos(b.kd) * .5; if (b.kay <= 0) this.eylem(p.i, { a: 'kilit', v: 1, r: p.rot }); } } return; }
     /* gövdesiyle saklanan: çömel, ebe görüp yaklaşırsa kaç */
     g.egil = L.dolap == null && !L.perde ? 1 : 0; if (L.yaw != null) this.don(p, L.yaw, dt, 5);
@@ -197,8 +210,8 @@ class Oyun {
         if (kisi && kisi.tur < 0) { b.hedef = { k: key, p: kisi, t: this.t + 7 }; return; } if (kisi && kisi.hareket < .25 && m < 8) { if (r() < .5) { b.sup[key] = [1, this.t]; } return; }
         const s = b.sup[key]; if (s && this.t - s[1] < 22) return; if (r() > (m < 3 ? .5 : m < 6 ? .2 : .07)) return; let v = r() * .62; if (kisi) v = .15 + D.garip(kisi.tur, o.x, o.y, o.z) * .62 + r() * .5; b.sup[key] = [v, this.t]; };
       for (const o of this.P) if (o.i !== p.i && o.durum === 'oyun' && o.dolap < 0) say('p' + o.i, { x: o.x, y: o.y, z: o.z, h: boyut(o)[1] }, o); if (!klasik) this.esya.forEach((e, i) => { if (e[2] < 2.2) say('e' + i, { x: e[1], y: e[2], z: e[3], h: T(e[0]).h }, null); });
-      if (this.titr && this.t - this.titr.t < .4 && b.sup[this.titr.h] && r() < .4) b.sup[this.titr.h][0] += .2;
       for (const q of this.sesler) if (!q.duy) { q.duy = 1; if (r() < (klasik ? .4 : .75)) { b.ses = { x: q.x, z: q.z, t: this.t }; for (const k in b.sup) { const o = k[0] === 'p' ? this.P[+k.slice(1)] : { x: this.esya[+k.slice(1)][1], z: this.esya[+k.slice(1)][3] }; if (Math.hypot(o.x - q.x, o.z - q.z) < 2.8) b.sup[k][0] += .1; } } }
+      if (this.boo > 0 && this.booT <= 0 && this.araT > 14 && r() < .05 && this.saklananlar().some(o => o.durum === 'oyun' && Math.hypot(o.x - p.x, o.z - p.z) < 6)) { const H = this.bagir(p); if (H && H.length && r() < .7) { const o = this.P[H[0][0]]; if (o.dolap >= 0) { b.kapi = o.dolap; (b.dlp = b.dlp || {})[o.dolap] = this.t; } else b.hedef = { k: 'p' + o.i, p: o, t: this.t + 7 }; } }
       if (!b.hedef && !klasik) { const es = .66 + (this.hak <= 2 ? .12 : 0) - (this.kal < 40 ? .06 : 0); let en = null, em = es; for (const k in b.sup) { const s = b.sup[k]; if (s[0] < em) continue; const kisi = k[0] === 'p' ? this.P[+k.slice(1)] : null; if (kisi && kisi.durum !== 'oyun') { delete b.sup[k]; continue; } em = s[0]; en = { k, p: kisi, e: kisi ? null : +k.slice(1), t: this.t + 9 }; } b.hedef = en; }
     }
     const H = b.hedef; if (H) {

@@ -413,7 +413,7 @@ window.SAHA = (() => {
       if (s.e.ofs && t > 3.9) { if (!s.cz) { s.cz = 1; ofsCiz(s.e.ofs, 2); } ofsKam(s.e.ofs, dt, 9); }
       if (t > s.C) { if (s.tek) { s.tek = 0; const son = s.e.t + .42; let bas = s.e.t - 1.3; B.L.forEach(c => c.ol.forEach(o => { if (o.tip === 'sut' && o.t < s.e.t && o.t > s.e.t - 2.4) { bas = o.t - .5; rpS = o; } })); bas = Math.max(bas, B.L[0].t); rp = { p: bas, bas, son, hz: Math.min(.62, (son - bas) / 3.2), sut: rpS, d: s.e.b[0] > 0 ? 1 : -1, z: s.e.b[2] }; F.forEach(q => { q.poz = null; q.zip = q.sak = q.ucus = q.uzgun = 0; }); kes = true; if (geri.tekrar) geri.tekrar(1); return; } sevSon(); }
     }
-    function sevSon() { const s = sev; if (B.L[B.L.length - 1].t < s.e.t) return; const n = B.L.find(c => c.t >= s.e.t - .001 && c.kes && c.t > s.e.t); if (n || s.t > s.C + 9) { sevBit(); if (n) { B.p = n.t + .001; B.e = n.t + .001; } } }
+    function sevSon() { const s = sev; if (B.L[B.L.length - 1].t < s.e.t) return; const n = B.L.find(c => c.t >= s.e.t - .001 && c.kes && c.t > s.e.t); if (n || s.t > s.C + 9) { sevBit(); if (n) { B.p = Math.min(n.t + .4, B.L[B.L.length - 1].s); B.e = n.t + .001; yavas = 0; hzS = 1; } } }   /* santradaki duran ilk anı atla */
     let rpS = null;
     function tekrarKare(dt) {
       const r = rp; if (r.p < r.son) { r.p = Math.min(r.son, r.p + dt * r.hz); const ilk = kes; yerlestir(r.p, dt); kes = false; const dar = kam.aspect < 1; const o = r.sut, A = o && r.p < Math.max(o.t + .22, r.bas + .4); if (A) { const gx = r.d * BX - o.b[0], gz = -o.b[2], u = Math.hypot(gx, gz) || 1; hed.set(o.b[0] - gx / u * 3.6 - gz / u * 3.2, 1.25, o.b[2] - gz / u * 3.6 + gx / u * 3.2); bak_.copy(topH); bak_.x += gx / u * 1.5; bak_.z += gz / u * 1.5; bak_.y = 1.05; fov = dar ? 54 : 42; } else { hed.set(r.d * (BX + 4.8), 2.2, r.z * .25 + (r.z > 0 ? -2.6 : 2.6)); bak_.copy(topH); bak_.y = Math.max(.9, topH.y); fov = dar ? 50 : 38; } if (ilk || r.A !== A) { r.A = A; kp.copy(hed); kb.copy(bak_); kam.fov = fov; kam.updateProjectionMatrix(); } kp.lerp(hed, .1); kb.lerp(bak_, 1 - Math.exp(-dt * 9)); r.a = ST.aglar[r.d > 0 ? 1 : 0]; if (r.p > sev.e.t && !r.v) { r.v = 1; r.a.sur = 3; } } else { rp.bit = (rp.bit || 0) + dt; F.forEach(f => f.hiz.multiplyScalar(.9)); sevSon(); }
@@ -444,11 +444,38 @@ window.SAHA = (() => {
     function kameraSeri(dt) {   // seri penaltıda atışlar arasında da kamera hep noktanın arkasında, kaleye bakar
       const dar = kam.aspect < 1; hed.set(BX - PN - 7.6, 2.9, -2.8); bak_.set(BX, .5, 0); fov = dar ? 50 : 38; const k = kes ? 1 : 1 - Math.exp(-dt * 6); kes = false; kp.lerp(hed, k); kb.lerp(bak_, k);
     }
+    // Yayın grafiği maç bandından beslenir, tekrar sarıldığında aynı kareye döner.
+    const harita=document.createElement('canvas');
+    harita.width=400;harita.height=244;
+    harita.style.cssText='position:absolute;left:2%;bottom:12%;width:clamp(125px,15vw,205px);border-radius:12px;box-shadow:0 5px 14px #05141844;pointer-events:none';
+    harita.setAttribute('aria-label','Canlı saha yerleşimi');
+    let sonHarita=-1;
+    function radar(){
+      const aktif=!geri.mini&&!drama&&!sev&&mod==='yayin'&&cv.clientWidth>=820&&cv.clientHeight>420;
+      harita.hidden=!aktif;
+      if(!aktif||performance.now()-sonHarita<75)return;
+      sonHarita=performance.now();
+      if(!harita.isConnected)katman.append(harita);
+      const c=harita.getContext('2d'), px=x=>200+x*180/BX, py=z=>122+z*106/BZ;
+      c.clearRect(0,0,400,244);c.fillStyle='#041c29c2';c.fillRect(0,0,400,244);
+      c.strokeStyle='#e6fff788';c.lineWidth=2;c.strokeRect(20,16,360,212);
+      c.beginPath();c.moveTo(200,16);c.lineTo(200,228);c.stroke();
+      c.beginPath();c.arc(200,122,29,0,7);c.stroke();c.strokeRect(20,68,58,108);c.strokeRect(322,68,58,108);
+      function nok(x,y,r,k){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=k;c.fill();c.strokeStyle='#081529';c.stroke()}
+      F.forEach((f,i)=>{
+        if(f.gizli||f.sak)return;
+        const x=px(f.pos.x),y=py(f.pos.z),r=f.takim?'#ff7969':'#57e7ff';
+        if(i===sahip)nok(x,y,13,'#fff');
+        nok(x,y,8,r);
+        c.beginPath();c.strokeStyle=r;c.lineWidth=3;c.moveTo(x,y);c.lineTo(x+f.hiz.x*1.9,y+f.hiz.z*1.9);c.stroke();
+      });
+      nok(px(topH.x),py(topH.z),7,'#ffe047')
+    }
     function kameraOyun(dt) {   // yayın kamerası: topu yumuşak izler, ceza sahasına yaklaşınca sokulur
-      const dar = kam.aspect < 1.15, x = topH.x, z = topH.z, on = kis(topV.x * .14, -2.6, 2.6), yk = yum((Math.abs(x) - 12) / 14), st = sutB ? 1 : 0; let hz = 2.15 + st * 1.85;
+      const dar = kam.aspect < 1.15, x = topH.x, z = topH.z, on = kis(topV.x * (sutB?.19:.16), -3.5, 3.5), yk = yum((Math.abs(x) - 12) / 14), st = sutB ? 1 : 0; let hz = 2.15 + st * 1.85;
       if (mod === 'yukari') { hed.set(x * .7, dar ? 44 : 36, z * .3 + 16); bak_.set(x * .7 + on * .4, 0, z * .3 - 1.5); fov = 36; hz = 2.2; }
       else if (mod === 'arka') { const d = benim ? -1 : 1; hed.set(kis(x - d * 15, -BX - 7, BX + 7), 8, z * .55 + .01); bak_.set(x + d * 9, .4, z * .45); fov = dar ? 52 : 44; hz = 2.8; }
-      else { hed.set(kis(x * .84 + on, -BX + 8, BX - 8), (dar ? 11.5 : 12.5) - yk * 2.2, (dar ? 27 : 32) + z * .32 - yk * 4.5); bak_.set(kis(x * .95 + on, -BX + 4, BX - 3), .7, z * .55 - .5); fov = (dar ? 37 : 29) - yk * 4.5 - st * 1.5; if (calYak > 0) { calYak -= dt; const w = Math.min(1, calYak * 2.5); fov -= 4.4 * w; bak_.lerp(topH, .45 * w); hz += 1.5 * w; } }
+      else { hed.set(kis(x * .84 + on, -BX + 8, BX - 8), (dar ? 11.5 : 12.5) - yk * 2.2, (dar ? 27 : 32) + z * .32 - yk * 4.5); bak_.set(kis(x * .95 + on, -BX + 4, BX - 3), .7+kis(topH.y*.32,0,2.7), z * .55 - .5+kis(topV.z*.11,-1.6,1.6)); fov = (dar ? 37 : 29) - yk * 4.5 - st * 1.5+kis((topH.y-1)*.9,0,4.4); if (calYak > 0) { calYak -= dt; const w = Math.min(1, calYak * 2.5); fov -= 4.4 * w; bak_.lerp(topH, .45 * w); hz += 1.5 * w; } }
       if (kes) { kp.copy(hed); kb.copy(bak_); kes = false; } kp.lerp(hed, 1 - Math.exp(-dt * hz)); kb.lerp(bak_, 1 - Math.exp(-dt * (hz + 1.2)));
     }
     const pr = V3(0, 0, 0);
@@ -473,7 +500,7 @@ window.SAHA = (() => {
       if (kapali) return; raf = requestAnimationFrame(kare); if (document.hidden || !F.length) { son = n; return; } if (!cv.isConnected) return kapat(); const ham = (n - son) / 1000, dt = kis(ham, .001, .12); son = n; su += dt; const now0 = B && B.p != null ? B.p : 0;
       if (galeri) { galeri(F, kp, kb, dt); fov = 32; } else if (bit) bitisKare(dt); else { if (sev) sevinmek(dt); else { oynat(dt); if (golB && B.p >= golB.at) sevBasla(); if (!sev) { if (bekle && B.p >= B.L[B.L.length - 1].s - .03) { if (!bekle.hazir) bekle.hazir = 1; kKal = { pen: 1.9, fk: 2.2, karsi: 1.5 }[bekle.tip]; serb = bekle; } if ((bekle && bekle.hazir) || (kKal > 0 && serb && !golB)) { if (!bekle || !bekle.hazir) kKal -= dt; kameraKarar(dt); if (kKal <= 0) serb = null; } else if (seriM) { drama = null; kameraSeri(dt); } else if (drama && (drama.t -= dt) > 0) kameraDrama(dt); else { drama = null; kameraOyun(dt); } } } hakemKare(dt); }
       yagisKare(dt); kimyaKare(); parcaKare(dt); yaziKare(dt); ozelKare(dt); if (ofsG && (ofsT -= dt) <= 0) ofsSil(); const yakin = !!(sev || galeri || bit || (drama && drama.tip !== 'ofs' && !(drama.bek > 0))); taktikKare(dt, yakin); etiketle(yakin || (bekle && bekle.hazir) || (kKal > 0 && serb)); sahipN = sev || bit ? -1 : sahip; F_ = F; const now = galeri ? su : rp ? rp.p : sev || bit ? -99 : now0, hzK = rp ? rp.hz : sev || galeri || bit ? 1 : hzS * (B && B.hiz || 1); for (let i = 0, d = Math.min(dt, .05); i < F.length; i++) { figurKare(F[i], d * hzK, su, now, top.position); yereBas(F[i]); } figurKare(hk, Math.min(dt, .05), su, -99, top.position);
-      const v = Math.hypot(topV.x, topV.z); if (v > .3) { pr.set(topV.z / v, 0, -topV.x / v); top.rotateOnWorldAxis(pr, v * dt * (rp ? .5 : hzS) / TR); } tg.position.x = top.position.x; tg.position.z = top.position.z; tg.visible = !golgeli; tg.scale.setScalar(Math.max(.4, 1 - top.position.y * .1));
+      const v = Math.hypot(topV.x, topV.z); if (v > .3) { pr.set(topV.z / v, 0, -topV.x / v); top.rotateOnWorldAxis(pr, v * dt * (rp ? .5 : hzS) / TR); } radar();tg.position.x = top.position.x; tg.position.z = top.position.z; tg.visible = !golgeli; tg.scale.setScalar(1+Math.min(.62,top.position.y*.095));tg.material.opacity=kis(.43-top.position.y*.044,.1,.4);
       if (izAc > 0) { izAc -= dt; izP.unshift(top.position.clone()); if (izP.length > 14) izP.pop(); } izler.forEach((m, i) => { const q = izP[(i + 1) * 2]; m.visible = izAc > 0 && !!q && !sev; if (q) m.position.copy(q); });
       cosku = Math.max(0, cosku - dt * .35); ST.halk.forEach((h, i) => { h.a.position.y = h.b.position.y = Math.max(0, Math.sin(su * (cosku > .1 ? 11 : 2) + i * 1.6)) * (.05 + cosku * .55); }); ST.panolar.forEach(p => { p.offset.x += dt * .02; });
       gun.position.set(kb.x - 28, 22, kb.z * .5 + 24); gun.target.position.set(kb.x, 0, kb.z * .5); gun.target.updateMatrixWorld();

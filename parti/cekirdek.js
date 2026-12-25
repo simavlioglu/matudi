@@ -7,8 +7,8 @@ if (!T.Object3D.prototype.removeFromParent) T.Object3D.prototype.removeFromParen
 PK.OYUN = {}; PK.SIRA = [];
 PK.oyun = o => { PK.OYUN[o.id] = o; PK.SIRA.push(o.id); };
 PK.RENK = ['#ff6b57', '#3aa0ff', '#ffc531', '#4cc970', '#b57bff', '#ff8ac2', '#2fc9c4', '#ff9640'];
-PK.HAYVAN = ['ayi', 'boga', 'kopek', 'kedi', 'tilki', 'baykus', 'dinozor', 'maymun'];
-PK.AD = { ayi: 'Ağır Abi', boga: 'Boğa', kopek: 'Köpek', kedi: 'Kedi', tilki: 'Tilki', baykus: 'Baykuş', dinozor: 'Dinozor', maymun: 'Maymun' };
+PK.HAYVAN = ['ayi', 'boga', 'kopek', 'kedi', 'tilki', 'baykus', 'dinozor', 'maymun', 'tavsan', 'penguen', 'kapibara', 'kartal', 'kurbaga','kizilpanda'];
+PK.AD = { ayi: 'Ağır Abi', boga: 'Boğa', kopek: 'Köpek', kedi: 'Kedi', tilki: 'Tilki', baykus: 'Baykuş', dinozor: 'Dinozor', maymun: 'Maymun', tavsan: 'Rüzgâr', penguen: 'Müdür Bey', kapibara: 'Rahat Reis', kartal: 'Kaptan', kurbaga: 'Vırvır', kizilpanda:'Tarçın' };
 PK.BOTAD = ['Pofuduk', 'Lokum', 'Dürüm', 'Karamel', 'Zıpzıp', 'Mıstık', 'Boncuk', 'Tarçın', 'Ponçik'];
 PK.zar = s => { s = (s >>> 0) || 1; const f = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.ar = (a, b) => a + (b - a) * f(); f.tam = (a, b) => a + Math.floor(f() * (b - a + 1)); f.sec = a => a[Math.floor(f() * a.length)]; f.kar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(f() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }; return f; };
 const kis = PK.kis = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -116,7 +116,7 @@ class Dunya {
       const h = this.oy[p.tutan];
       if (!h || h.tuttugu !== p.i) { this.durumYap(p, D.NORMAL); return; }
       const fx = Math.sin(h.yaw), fz = Math.cos(h.yaw), hv = h.b.linvel(), ht = h.b.translation();
-      const X = ht.x + fx * .82, Y = ht.y + .5, Z = ht.z + fz * .82, k = 16, L = 13;
+      const omuz=h.gir.egil&&h.tutT>.28&&!this.tavan(h), uzak=omuz?-.36:.82; const X = ht.x + fx * uzak, Y = ht.y + (omuz?1.18:.5), Z = ht.z + fz * uzak, k = 16, L = 13;
       b.setLinvel({ x: hv.x + kis((X - t.x) * k, -L, L), y: hv.y + kis((Y - t.y) * k, -L, L) + K.G * dt, z: hv.z + kis((Z - t.z) * k, -L, L) }, true);
       v2.set(-fz * -.9, .45, fx * -.9).normalize(); v3.crossVectors(v1, v2);
       b.setAngvel({ x: w.x + (v3.x * 120 - w.x * 12) * dt, y: w.y * .9 + Math.sin(this.t * 17 + p.i) * .8, z: w.z + (v3.z * 120 - w.z * 12) * dt }, true);
@@ -174,12 +174,12 @@ class Dunya {
     b.setAngvel({ x: w.x + (v3.x * kp - w.x * kd) * dt, y: w.y + (yf * 190 - w.y * 24) * dt * (v1.y > .5 ? 1 : .2), z: w.z + (v3.z * kp - w.z * kd) * dt }, true);
 
     /* itme ve tutma */
-    if (g.it && !p.itO && !this.itYok && p.itBek <= 0 && D_ === D.NORMAL && p.tuttugu < 0) {
+    if (g.it && !p.itO && (!this.itYok || this.mod && this.mod.itNesne) && p.itBek <= 0 && D_ === D.NORMAL && p.tuttugu < 0) {
       p.itT = 0; p.itBek = .5; p.itVur = false; const l = p.yerde ? 2 : 1; b.applyImpulse({ x: Math.sin(p.yaw) * K.M * l, y: 0, z: Math.cos(p.yaw) * K.M * l }, true); this.olayY('it', p);
     }
     p.itO = !!g.it;
     if (this.host) {
-      if (!p.itVur && p.itT > .05 && p.itT < .17) { const o = this.hedef(p, 1.55, .3); if (o) { p.itVur = true; this.vur(p, o); } else if (this.mod && this.mod.itNesne && this.mod.itNesne(this, p)) p.itVur = true; }
+      if (!p.itVur && p.itT > .05 && p.itT < .17) { const o = this.itYok ? null : this.hedef(p, 1.55, .3); if (o) { p.itVur = true; this.vur(p, o); } else if (this.mod && this.mod.itNesne && this.mod.itNesne(this, p)) p.itVur = true; }
       if (g.tut && p.tuttugu < 0 && D_ === D.NORMAL && !this.tutYok) {
         if (!(this.mod && this.mod.tutNesne && this.mod.tutNesne(this, p))) { const o = this.hedef(p, 1.35, .35, x => x.dokun <= 0 && x.durum !== D.TUTULU && x.tuttugu < 0); if (o) this.tut(p, o); }
       } else if (p.tuttugu >= 0) { p.tutT += dt; const o = this.oy[p.tuttugu]; if (!g.tut) this.firlat(p, o); else { if (o.gir.zip && !o.kO) o.kurtul = (o.kurtul || 0) + .14; o.kO = !!o.gir.zip; if (p.tutT > 2.6 || o.kurtul >= 1) this.birak(p, o); } }
@@ -224,7 +224,7 @@ class Dunya {
   tut(p, o) { p.tuttugu = o.i; p.tutT = 0; o.kurtul = 0; o.sonVuran = p.i; o.sonVurT = this.t; this.durumYap(o, D.TUTULU); o.tutan = p.i; this.olay('tut', [p.i, o.i]); }
   firlat(p, o) {
     p.tuttugu = -1; if (o.durum !== D.TUTULU) return; this.durumYap(o, D.NORMAL); o.dokun = 1.3;
-    const g = 9.2 * (this.firGuc || 1), v = p.onv; o.sonVuran = p.i; o.sonVurT = this.t; this.darbe(o, Math.sin(p.yaw) * g + v.x * .5, 4.6, Math.cos(p.yaw) * g + v.z * .5, 2, .9); p.itT = 0; this.olay('firlat', [p.i, o.i]);
+    const geri=p.gir.egil&&p.tutT>.28&&!this.tavan(p), g = (geri?-6.7:9.2) * (this.firGuc || 1), v = p.onv; o.sonVuran = p.i; o.sonVurT = this.t; this.darbe(o, Math.sin(p.yaw) * g + v.x * .5, 4.6, Math.cos(p.yaw) * g + v.z * .5, 2, .9); p.itT = 0; this.olay('firlat', [p.i, o.i]); if(geri)this.olay('yaz',[p.i,'Omuz atışı!','#ffda60']);
   }
   birak(p, o) { p.tuttugu = -1; if (o && o.durum === D.TUTULU) { this.durumYap(o, D.NORMAL); o.dokun = 1.2; this.darbe(o, Math.sin(p.yaw) * 2.5, 3.2, Math.cos(p.yaw) * 2.5, 0); this.darbe(p, -Math.sin(p.yaw) * 2.5, 1, -Math.cos(p.yaw) * 2.5, 1); this.olay('kurtul', [p.i, o.i]); } }
   ele(p, neden) {
@@ -250,6 +250,13 @@ class Dunya {
     this.t += DT; const m = this.mod;
     for (const x of this.hareketli) { x.p0.copy(x.p); x.q0.copy(x.q); }
     if (m.adim) m.adim(this, DT);
+    if (m.arcade || m.masaOyunu) {
+      if (this.host && !this.bitti) {
+        for (const p of this.oy) if (p.bot && p.canli) this.botla(p);
+        m.hakem(this, DT);
+      }
+      return;
+    }
     if (this.host) for (const p of this.oy) if (p.bot && p.canli) this.botla(p);
     for (const p of this.oy) { p.p0.copy(p.p); p.q0.copy(p.q); if (!p.uzak) this.oyuncuAdim(p); }
     for (const p of this.oy) if (!p.uzak) { const v = p.b.linvel(); p.onv.set(v.x, v.y, v.z); }
@@ -257,7 +264,13 @@ class Dunya {
     for (const x of this.hareketli) { const a = x.b.translation(), r = x.b.rotation(); x.p.set(a.x, a.y, a.z); x.q.set(r.x, r.y, r.z, r.w); }
     for (const p of this.oy) {
       if (p.uzak) continue;
-      const a = p.b.translation(), r = p.b.rotation(); let v = p.b.linvel(); { const h = Math.hypot(v.x, v.y, v.z); if (h > 24) { const k = 24 / h; v = { x: v.x * k, y: v.y * k, z: v.z * k }; p.b.setLinvel(v, true); } } p.p.set(a.x, a.y, a.z); p.q.set(r.x, r.y, r.z, r.w); p.v.set(v.x, v.y, v.z);
+      const a = p.b.translation(), r = p.b.rotation(); let v = p.b.linvel();
+      // Fizik çözücüsünden geçersiz konum çıkarsa ağ paketine taşımadan son sağlam konumu kullan.
+      if(!Number.isFinite(a.x+a.y+a.z+v.x+v.y+v.z+r.w+r.x+r.y+r.z)){
+        this.isinla(p,p.p0.x,Math.max(0,p.p0.y-K.YUK)+.18,p.p0.z,Number.isFinite(p.yaw)?p.yaw:0);
+        p.v.set(0,0,0);p.yerde=false;p.zy=0;continue
+      }
+      { const h = Math.hypot(v.x, v.y, v.z); if (h > 24) { const k = 24 / h; v = { x: v.x * k, y: v.y * k, z: v.z * k }; p.b.setLinvel(v, true); } } p.p.set(a.x, a.y, a.z); p.q.set(r.x, r.y, r.z, r.w); p.v.set(v.x, v.y, v.z);
       if (this.host && p.canli && p.durum < D.TUTULU && p.durum !== D.BAYGIN) {
         const ix = v.x - p.onv.x, iz = v.z - p.onv.z, iy = v.y - p.onv.y, c = Math.hypot(ix, iz);
         if (c > (this.sarsE || 6.2)) { this.durumYap(p, D.BAYGIN, 1); p.b.setAngvel({ x: iz * .8, y: ix * .3, z: -ix * .8 }, true); this.olay('carp', [p.i, +c.toFixed(1)]); }

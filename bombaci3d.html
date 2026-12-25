@@ -908,7 +908,49 @@ function buildArena() {
   });
 
   turboTimer = 0; comboCount = 0; comboTimer = 0;
+  sdSifirla();
   updateHud();
+}
+
+// === DARALAN ARENA: 75 sn sonra dış halkadan içeri taş düşer, tur uzamaz ===
+const SD_BASLA = 75, SD_ARA = 0.5;
+let sd = { t: 0, i: 0, sira: [], bekle: 0, dusen: [] };
+function sdSifirla() {
+  const sira = [];
+  for (let k = 1; k <= Math.floor((GH - 5) / 2); k++) {
+    const x0 = k, x1 = GW - 1 - k, z0 = k, z1 = GH - 1 - k;
+    for (let x = x0; x <= x1; x++) sira.push([x, z0]);
+    for (let z = z0 + 1; z <= z1; z++) sira.push([x1, z]);
+    for (let x = x1 - 1; x >= x0; x--) sira.push([x, z1]);
+    for (let z = z1 - 1; z > z0; z--) sira.push([x0, z]);
+  }
+  sd = { t: 0, i: 0, sira: sira.filter(c => !(c[0] % 2 === 0 && c[1] % 2 === 0)), bekle: 0, dusen: [] };
+}
+const sdYakin = (gx, gz) => { if (sd.t < SD_BASLA) return false; for (let k = sd.i; k < Math.min(sd.sira.length, sd.i + 10); k++) if (sd.sira[k][0] === gx && sd.sira[k][1] === gz) return true; return false; };
+function sdAdim(dt) {
+  const once = sd.t; sd.t += dt;
+  if (once < SD_BASLA - 10 && sd.t >= SD_BASLA - 10) showToast('⚠️ 10 saniye sonra arena daralıyor!');
+  if (once < SD_BASLA && sd.t >= SD_BASLA) { showBanner('Arena Daralıyor!', 'Ortaya kaç', 1600); sfx('boom'); camShake = 0.7; }
+  for (let i = sd.dusen.length - 1; i >= 0; i--) {
+    const d = sd.dusen[i]; d.v += 60 * dt; d.m.position.y -= d.v * dt;
+    if (d.m.position.y > 0.95) continue;
+    d.m.position.y = 0.95; sd.dusen.splice(i, 1); dynGrp.remove(d.u);
+    const gx = d.gx, gz = d.gz, w = gToW(gx, gz);
+    for (let j = bombs.length - 1; j >= 0; j--) if (bombs[j].gx === gx && bombs[j].gz === gz) explodeBomb(bombs[j]);
+    if (crateMeshes[gz][gx]) { worldGrp.remove(crateMeshes[gz][gx]); crateMeshes[gz][gx] = null; }
+    for (let j = drops.length - 1; j >= 0; j--) { const g = wToG(drops[j].x, drops[j].z); if (g.gx === gx && g.gz === gz) { dynGrp.remove(drops[j].m); drops.splice(j, 1); } }
+    grid[gz][gx] = 1;
+    players.forEach(p => { if (!p.alive) return; const g = wToG(p.x, p.z); if (g.gx !== gx || g.gz !== gz) return; p.alive = false; p.ch.root.visible = false; p.lbl.style.display = 'none'; spawnBurst(p.x, 1.0, p.z, 0xf97316, 22, 12); if (!p.isPlayer) showToast('🪨 ' + p.star.name + ' ezildi!'); });
+    spawnBurst(w.x, 0.3, w.z, 0x94a3b8, 8, 6); camShake = Math.max(camShake, 0.2); updateHud();
+  }
+  if (sd.t < SD_BASLA || sd.i >= sd.sira.length) return;
+  sd.bekle -= dt; if (sd.bekle > 0) return; sd.bekle = SD_ARA;
+  const [gx, gz] = sd.sira[sd.i++], w = gToW(gx, gz);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(TILE * 0.96, 1.9, TILE * 0.96), new THREE.MeshStandardMaterial({ color: MAPS[curMapKey].wallTop, roughness: 0.6 }));
+  m.position.set(w.x, 13, w.z); m.castShadow = true; dynGrp.add(m);
+  const u = new THREE.Mesh(geoWarn, new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.6, depthWrite: false }));
+  u.position.set(w.x, 0.05, w.z); dynGrp.add(u);
+  sd.dusen.push({ m, u, gx, gz, v: 0 });
 }
 
 function showBanner(t, s, ms = 1500) {
@@ -1300,7 +1342,7 @@ function moveEntity(p, dx, dz, dt) {
 
 // === SMART BOT AI (Respects walls blocking blasts) ===
 function isDangerTile(gx, gz) {
-  return bombs.some(b => {
+  return sdYakin(gx, gz) || bombs.some(b => {
     if (b.gx === gx && b.gz === gz) return true;
     if (b.gx === gx && Math.abs(b.gz - gz) <= b.range) {
       const step = Math.sign(gz - b.gz);
@@ -1321,7 +1363,11 @@ function updateBot(p, dt) {
   if (p.aiTimer <= 0) {
     p.aiTimer = 0.22 + Math.random() * 0.20;
     const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
-    if (isDangerTile(g.gx, g.gz)) {
+    if (sdYakin(g.gx, g.gz)) {
+      // düşen taşlardan ortaya doğru kaç
+      const ic = dirs.filter(d => grid[g.gz + d[1]] && grid[g.gz + d[1]][g.gx + d[0]] === 0).sort((a, b) => Math.hypot(g.gx + a[0] - 9, g.gz + a[1] - 7) - Math.hypot(g.gx + b[0] - 9, g.gz + b[1] - 7));
+      if (ic.length) { p.aiDirX = ic[0][0]; p.aiDirZ = ic[0][1]; }
+    } else if (isDangerTile(g.gx, g.gz)) {
       const safe = dirs.filter(d => {
         const nx = g.gx + d[0], nz = g.gz + d[1];
         return nx > 0 && nz > 0 && nx < GW - 1 && nz < GH - 1 && grid[nz][nx] === 0 && !isDangerTile(nx, nz);
@@ -1515,6 +1561,7 @@ function loop(now) {
   }
 
   if (state === 'playing') {
+    sdAdim(dt);
     const p1 = players[0];
     if (p1 && p1.alive) {
       let ix = joyX, iz = joyZ;

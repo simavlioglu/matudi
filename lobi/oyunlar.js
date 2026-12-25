@@ -4,7 +4,7 @@ window.BVOyunlar=[
 {"href":"bilardo.html","ad":"Bilardo","alt":"8 Top Bilardo nişan, falso & ıstaka","kisi":"1-2","kat":"kart","c1":"#10b981","c2":"#047857","online":true},
 {"href":"kule3d.html","ad":"Denge Kulesi","alt":"Blok çek, kuleyi yıkma","kisi":"1-8","kat":"kart","c1":"#ff8a3d","c2":"#f95d2a","online":true},
 {"href":"tavla3d.html","ad":"Tavla","alt":"Klasik Türk tavlası","kisi":"2","kat":"kart","c1":"#d98a3c","c2":"#a85b22","online":true},
-{"href":"okey3d.html","ad":"Okey","alt":"14 taşla serini kur","kisi":"2-4","kat":"kart","c1":"#14b8a6","c2":"#0d9488","online":true},
+{"href":"okey3d.html","ad":"101 Okey","alt":"101 aç, elini bitir","kisi":"2-4","kat":"kart","c1":"#14b8a6","c2":"#0d9488","online":true},
 {"href":"blackjack3d.html","ad":"21 Masası","alt":"3D kadife masa, uçan kart & çipler","kisi":"2-7","kat":"kart","c1":"#22c55e","c2":"#15803d","online":false},
 {"href":"poker3d.html","ad":"5 Kart Masası","alt":"3D çuha masa, 5 ortak kart & botlar!","kisi":"2-4","kat":"kart","c1":"#8b5cf6","c2":"#6d28d9","online":false},
 {"href":"pisti3d.html","ad":"Pişti","alt":"3D kahvehane masası, çay & Vale!","kisi":"2-4","kat":"kart","c1":"#f43f5e","c2":"#e11d48","online":false},

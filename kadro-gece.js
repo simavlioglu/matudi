@@ -46,13 +46,13 @@ let gonderildi = false; Net.onUpdate(() => { if (benHy && !solo && Net.connected
 /* ===================== Oda kuran ===================== */
 sar('baslat', function () {
   const h = G.baslat.apply(this, arguments); if (h || !H) return h; const A = H.acik;
-  const L = Object.keys(KURAL).filter(k => { const f = KURAL[k][3]; if (A.mod === 'draft' && !f) return false; if (k === 'milli' && cfg.havuz === 'tr') return false; if (!f) return true; const n = H.sira.filter(i => f(P(i))).length; return A.mod === 'draft' || n >= 3 && n < H.sira.length * .7; });
+  const L = Object.keys(KURAL).filter(k => { const f = KURAL[k][3]; if (parasiz(A.mod) && !f) return false; if (k === 'milli' && cfg.havuz === 'tr') return false; if (!f) return true; const n = H.sira.filter(i => f(P(i))).length; return parasiz(A.mod) || n >= 3 && n < H.sira.length * .7; });
   A.kural = L.length ? L[rnd(L.length)] : null; if (A.kural) anons(KURAL[A.kural][0], KURAL[A.kural][1], KURAL[A.kural][2]);
   const yer = new Map((solo ? [] : Net.players()).map(p => [p.peer, klTemiz(p.mine && p.mine.kl)])), bk = kar([...BOTK]);
   A.oy.forEach((o, i) => { const k = o.bot ? { a: bk[i % 8][0], r: bk[i % 8][1], s: SLOGAN[rnd(6)] } : solo ? klOku() : yer.get(o.id); o.kl = k && (k.a || k.s || k.r) ? k : { a: k && k.a || '', r: (k && k.r) || i % 8, s: k && k.s || '' }; });
   const hy = new Map((solo ? [] : Net.players()).map(p => [p.peer, String(p.mine && p.mine.hy || '')])), bos = kar(HAYV.filter(h => h !== benHy && ![...hy.values()].includes(h)));
   A.oy.forEach(o => { const h = o.id === benId && benHy || hy.get(o.id); o.hy = HAYV.includes(h) ? h : bos.length ? bos.pop() : HAYV[rnd(6)]; });
-  if (A.mod !== 'draft') {
+  if (!parasiz(A.mod)) {
     const adaylar = kar(H.sira.filter(i => P(i)[6] >= 70 && P(i)[6] <= 80 && !kult(P(i)))); H.cevher = new Set(adaylar.slice(0, A.kural === 'cevher' ? 3 : 1));
     H.srpNo = Math.round(A.top * (.35 + Math.random() * .25)); H.srp = false; H.az = {};
     H.sp = {}; const S0 = kar(Object.keys(SPONSOR)); A.oy.forEach((o, i) => { H.sp[o.id] = S0[i % S0.length]; });
@@ -93,7 +93,7 @@ sar('kapat', function () {
   if (H.yeniCev) { const c = H.yeniCev; anons('💎', 'Gizli cevher!', c[0] + ' aslında ' + c[1] + ' değil, ' + c[2]); degis = true; }
   else if (r && L.surpriz) { anons('🔦', oyuncu(r).ad + ' sürprizi kaptı', P(H.p)[0] + ' ' + P(H.p)[6]); degis = true; }
   else if (r && (L.tn || 0) >= 7 && H.anosNo === n) { anons('💪', oyuncu(r).ad + ' istediğini kaptı', L.tn + ' teklif süren kapışma'); degis = true; }
-  if (A.mod !== 'draft') A.oy.forEach(o => {
+  if (!parasiz(A.mod)) A.oy.forEach(o => {
     if (o.cark || !bosta(o) || o.para >= KASA * (A.kural === 'sans' ? .2 : .1)) return; let z = Math.random() * 100, i = 0; while ((z -= DILIM[i][0]) > 0 && i < 2) i++;
     const v = Math.max(i ? 5 : 0, Math.round(KASA * DILIM[i][1])); o.cark = { i, v, b: (H.carkNo = (H.carkNo || 0) + 1) }; degis = true;
     const g = H; setTimeout(() => { if (H !== g) return; o.para += v; o.cark.bitti = 1; if (v) anons(i === 2 ? '🌟' : '🎡', o.ad + ' çarktan ' + M(v) + ' kazandı', ''); yayin(); }, 5200);
@@ -108,7 +108,7 @@ sar('islem', function (id, a) {
 /* ---------- kapanış: sponsorlar açılır, 3. ve altındakiler yazı tura atar ---------- */
 sar('kapanis', function () {
   const A = H.acik; if (H.turaOldu) return G.kapanis(); H.turaOldu = true; altyapi(true); A.lot = null;
-  A.sp = A.mod === 'draft' ? [] : A.oy.map(o => { const s = SPONSOR[H.sp[o.id]], ok = !!s[2](o, KASA), b = ok ? spPuan(A) : 0; if (b) o.ekp = (o.ekp || 0) + b; return { id: o.id, ad: s[0], t: s[1], ok, b }; });
+  A.sp = parasiz(A.mod) ? [] : A.oy.map(o => { const s = SPONSOR[H.sp[o.id]], ok = !!s[2](o, KASA), b = ok ? spPuan(A) : 0; if (b) o.ekp = (o.ekp || 0) + b; return { id: o.id, ad: s[0], t: s[1], ok, b }; });
   const S1 = siraL(A.oy); A.tura = S1.length > 2 ? S1.slice(2).map(([o], i, L) => { const z = [...o.kad].sort((a, b) => guct(a) - guct(b))[0]; return { id: o.id, s: null, p: z.p, b: i === L.length - 1 ? 7 : 4, y: i + 3 }; }) : [];
   if (!A.sp.length && !A.tura.length) return G.kapanis(); A.faz = 'tura'; const w = A.sp.length ? 1400 + A.sp.length * 650 : 600; A.spSure = w;
   gec(w + (A.tura.length ? 11000 : 3200), turaSon); const g = H;

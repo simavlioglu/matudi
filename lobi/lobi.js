@@ -31,7 +31,7 @@ var SP = {
       'vec3 aces(vec3 x){x=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*x;vec3 a=x*(x+.0245786)-.000090537,c=x*(.983729*x+.4329510)+.238081;return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*(a/c),0.,1.);}',
       'float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}',
       'void main(){vec3 c=texture2D(t,v).rgb;vec3 l=texture2D(b,v).rgb;c+=l*g;c*=e;c=aces(c*1.35);c=pow(c,vec3(1./2.2));',
-      'float y=dot(c,vec3(.299,.587,.114));c=mix(vec3(y),c,1.10);vec2 q=v-.5;c*=1.-dot(q,q)*.52*(1.-w);c*=mix(vec3(1.),kr,w);c+=(h(v*937.+fract(z))-.5)/170.;gl_FragColor=vec4(c,1.);}'].join('\n'),
+      'float y=dot(c,vec3(.299,.587,.114));c=mix(vec3(y),c,1.10);c*=mix(vec3(.965,.99,1.045),vec3(1.028,1.,.962),smoothstep(.08,.75,y));vec2 q=v-.5;c*=1.-dot(q,q)*.52*(1.-w);c*=mix(vec3(1.),kr,w);c+=(h(v*937.+fract(z))-.5)/170.;gl_FragColor=vec4(c,1.);}'].join('\n'),
       { b: { value: null }, g: { value: .55 }, e: { value: 1 }, z: { value: 0 }, w: { value: 0 }, kr: { value: new T.Vector3(1, 1, 1) } });
   },
   boyut: function (w, h) {
@@ -59,6 +59,30 @@ B.kaliteAyarla = function (k) { S.kalite = k; if (fener) { fener.shadow.mapSize.
 
 /* pismis isikli malzeme: isik haritasi x renk + ortam yansimasi (salona gore duzeltilmis) + gercek zamanli golge */
 var IH = { gece: null, gun: null };
+/* salon temaları: her açılışta sıradaki (aynısı üst üste gelmez). duvar/lambri yeniden boyanır, kumaş ve boyalı eşyanın tonu döner */
+var TEMALAR = [
+  { ad: 'Turkuaz', fener: ['#f5c04a', '#e8765a', '#f7e9cf'] },
+  { ad: 'Gül Bahçesi', duvar: '#c9687f', lambri: '#f0d9c8', don: 2.2, fener: ['#ff8fb1', '#ffd3a8', '#fff0f4'] },
+  { ad: 'Orman Evi', duvar: '#5f8f4e', lambri: '#a8713f', don: -1.0, fener: ['#c8e66b', '#ffb13d', '#fff3c4'] },
+  { ad: 'Gece Mavisi', duvar: '#3f55a8', lambri: '#55406e', don: .9, fener: ['#7fd4ff', '#b79cff', '#ffe08a'] },
+  { ad: 'Kayısı', duvar: '#dd8f4c', lambri: '#7c5a46', don: -2.1, fener: ['#ff6b4a', '#ffd451', '#4cc9b0'] },
+  { ad: 'Lavanta', duvar: '#8a72b8', lambri: '#e6dcef', don: 1.6, fener: ['#d8b4ff', '#ff9fc4', '#a8e6ff'] }
+];
+var TEMA = (function () { var i = 0; try { i = (+(localStorage.getItem('bv_tema') || -1) + 1) % TEMALAR.length; localStorage.setItem('bv_tema', i); } catch (e) { } return TEMALAR[i] || TEMALAR[0]; })();
+B.tema = TEMA.ad;
+function temaU(ad) {
+  var boya = (ad === 'duvar' && TEMA.duvar) || (ad === 'lambri' && TEMA.lambri), don = (ad === 'kumas' || ad === 'boya') ? (TEMA.don || 0) : 0;
+  return { c: { value: new T.Color(boya || '#ffffff').convertSRGBToLinear() }, k: { value: boya ? .92 : 0 }, d: { value: don } };
+}
+function susle() {   // temaya uygun kâğıt fenerler
+  var g = new T.SphereGeometry(.3, 18, 14), kap = new T.CylinderGeometry(.09, .09, .07, 10), ip = new T.CylinderGeometry(.008, .008, 1, 5), koyu = new T.MeshBasicMaterial({ color: 0x3a2a22 });
+  var M = TEMA.fener.map(function (c) { var r = new T.Color(c).convertSRGBToLinear(); return new T.MeshStandardMaterial({ color: r, emissive: r, emissiveIntensity: .55, roughness: .8 }); });
+  [[-5.6, 4.0, -3.6], [-3.2, 4.35, 2.6], [-.6, 4.5, -2.8], [2.2, 4.2, 3.4], [4.6, 4.4, -.6], [6.2, 3.9, -4.0], [-6.0, 4.3, 1.0], [5.4, 4.1, 2.0], [1.0, 4.65, .6]].forEach(function (p, i) {
+    var f = new T.Mesh(g, M[i % 3]); f.position.set(p[0], p[1], p[2]); f.scale.set(1, .82 + (i % 3) * .14, 1); sahne.add(f);
+    [-1, 1].forEach(function (y) { var k = new T.Mesh(kap, koyu); k.position.set(p[0], p[1] + y * .3 * f.scale.y, p[2]); sahne.add(k); });
+    var s = new T.Mesh(ip, koyu), u = 5.3 - p[1] - .3 * f.scale.y; s.scale.y = u; s.position.set(p[0], 5.3 - u / 2, p[2]); sahne.add(s);
+  });
+}
 function salonMalz(ad) {
   var D = { zemin: 1, tavan: 1, guverte: 1, ahsap: 1, kiris: 'ahsap', lambri: 1, duvar: 1, kumas: 1, tugla: 1 }, KA = { boya: [.42, 0], cila: [.16, 0], metal: [.34, .45], cam: [.05, 0], yaprak: [.55, 0], isik: [.5, 0], fener: [.8, 0], neon: [.4, 0] };
   if (ad === 'isik' || ad === 'neon' || ad === 'fener') {
@@ -69,7 +93,10 @@ function salonMalz(ad) {
   var d = D[ad] === 1 ? ad : D[ad], k = KA[ad] || [1, 0], m = new T.MeshStandardMaterial({ vertexColors: true, roughness: k[0], metalness: k[1], side: ad === 'yaprak' ? T.DoubleSide : T.FrontSide });
   if (d) { m.map = dk(d, true); m.normalMap = dk(d + '_n'); m.roughnessMap = dk(d + '_r'); m.normalScale.set(.75, .75); }
   m.lightMap = IH.gece; m.lightMap2 = IH.gun; m.envMapIntensity = 1;
+  var tu = temaU(ad);
   m.onBeforeCompile = function (s) {
+    s.uniforms.uTema = tu.c; s.uniforms.uTemaK = tu.k; s.uniforms.uDon = tu.d;
+    s.fragmentShader = 'uniform vec3 uTema;uniform float uTemaK,uDon;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n{vec3 c=diffuseColor.rgb;vec3 k=vec3(.57735);c=c*cos(uDon)+cross(k,c)*sin(uDon)+k*dot(k,c)*(1.-cos(uDon));float l=dot(c,vec3(.3,.59,.11));diffuseColor.rgb=mix(max(c,0.),uTema*clamp(l*3.2,.25,1.25),uTemaK);}');
     s.uniforms.uGun = U.uGun; s.uniforms.uLM2 = { value: IH.gun }; s.uniforms.uEnvG = U.uEnvG;
     s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader = 'varying vec3 vW;uniform float uGun,uEnvG;uniform sampler2D uLM2;\n' + s.fragmentShader
@@ -105,7 +132,7 @@ B.kur = function (o) {
       if (!m.isMesh) return; var ad = m.material.name; m.material = salonMat[ad] = salonMalz(ad); m.matrixAutoUpdate = false; m.updateMatrix();
       m.receiveShadow = !/isik|neon|fener/.test(ad); m.castShadow = false; m.name = 'salon_' + ad; if (ad === 'tavan' || ad === 'kiris') (B.tavan = B.tavan || []).push(m);
     });
-    sahne.add(g.scene); isiklar(); gokyuzu(); kapilar(); ates(); ortam(); cephe(); return Promise.all(bekT);
+    sahne.add(g.scene); isiklar(); gokyuzu(); kapilar(); ates(); ortam(); cephe(); susle(); disDunya(); return Promise.all(bekT);
   }).then(function () { yansima(); (B.sahneHazir || []).forEach(function (f) { f(); }); S.hazir = true; son = performance.now(); requestAnimationFrame(dongu); });
 };
 function yansima() {
@@ -128,18 +155,19 @@ function gokyuzu() {
       'vec3 c=floor(d*95.),f=fract(d*95.)-.5;float r=h(c);float st=step(.986,r)*smoothstep(.34,.0,length(f))*(.55+.45*sin(uT*(1.+r*3.)+r*90.));g+=vec3(1.,.95,.85)*st*2.2*smoothstep(.04,.3,y);',
       'vec3 ay=normalize(vec3(.86,.42,-.05));float m=dot(d,ay);g+=vec3(1.,.95,.82)*(smoothstep(.9982,.9986,m)*2.4+pow(max(m,0.),220.)*.35+pow(max(m,0.),18.)*.05);',
       'vec3 G=mix(vec3(.80,.90,.98),vec3(.26,.52,.86),pow(y,.6));float b=0.;vec2 q=d.xz/(d.y+.18)*1.6+uT*.004;for(int i=0;i<4;i++){float k=pow(2.,float(i));b+=(sin(q.x*k+1.3*sin(q.y*k*1.3+uT*.01))*sin(q.y*k*1.1+1.7*sin(q.x*k*.9)))/k;}G=mix(G,vec3(1.),smoothstep(.25,1.2,b)*.75*smoothstep(0.,.2,d.y));',
+      'float kc=.3+.08*sin(d.x*4.+sin(d.z*5.+uT*.07)+uT*.045);float kp=exp(-pow((d.y-kc)*8.,2.))*(.62+.38*sin(d.x*38.+d.z*31.+3.*sin(uT*.16+d.x*9.)));g+=mix(vec3(.05,.34,.27),vec3(.22,.13,.42),smoothstep(kc-.04,kc+.12,d.y))*kp*.55*(.65+.35*sin(d.z*3.+uT*.09));',
       'gl_FragColor=vec4(mix(g,G*1.15,uGun),1.);}'].join('\n') })); g.renderOrder = -10; g.frustumCulled = false; sahne.add(g);
   // sehir silueti
   var c = document.createElement('canvas'), x = c.getContext('2d'), i, j, k; c.width = 2048; c.height = 256; var r = (function (s) { return function () { s = s * 16807 % 2147483647; return s / 2147483647; }; })(11);
   for (k = 0; k < 2; k++) for (i = 0; i < 2048;) { var w = 26 + r() * 60, h = (k ? 40 : 90) + r() * (k ? 70 : 130) * (r() > .8 ? 1.2 : .7); x.fillStyle = k ? '#101a30' : '#1a2542'; x.fillRect(i, 256 - h, w - (r() > .6 ? 8 : 0), h); for (j = 0; j < w * h / 190; j++) if (r() > .45) { x.fillStyle = ['#ffd58a', '#ffb765', '#fff0c8', '#9ad7ff'][r() * 4 | 0]; x.globalAlpha = .35 + r() * .65; x.fillRect(i + 4 + Math.floor(r() * (w - 12) / 7) * 7, 256 - h + 6 + Math.floor(r() * (h - 14) / 10) * 10, 3, 4); x.globalAlpha = 1; } i += w * .9; }
   var t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.wrapS = T.RepeatWrapping; t.repeat.x = 2; var s = B.sehir = new T.Mesh(new T.CylinderGeometry(85, 85, 17, 64, 1, true), new T.MeshBasicMaterial({ map: t, side: T.BackSide, transparent: true, alphaTest: .02, fog: false, color: 0xffffff })); s.position.y = 1.5; sahne.add(s);
   // karli bahce
-  var bg = new T.PlaneGeometry(120, 120, 60, 60), p = bg.attributes.position; for (i = 0; i < p.count; i++) { var a = p.getX(i), b = p.getY(i), u = Math.max(0, Math.hypot(a - 13, b) - 12); p.setZ(i, Math.sin(a * .21) * Math.cos(b * .17) * .5 * Math.min(1, u / 8) + u * u * .0016); } bg.computeVertexNormals();
+  var bg = new T.PlaneGeometry(120, 120, 60, 60), p = bg.attributes.position; for (i = 0; i < p.count; i++) { var a = p.getX(i), b = p.getY(i), u = Math.max(0, Math.hypot(a - 13, b) - 12); p.setZ(i, (Math.abs(a) <= 16 && b <= -6 && b >= -32) || (a > 15 && a < 75 && Math.abs(b) < 18) ? -.05 : Math.sin(a * .21) * Math.cos(b * .17) * .5 * Math.min(1, u / 8) + u * u * .0016); } bg.computeVertexNormals();
   var yer = new T.Mesh(bg, new T.MeshLambertMaterial({ color: 0xaebede })); yer.rotation.x = -PI / 2; yer.position.y = -.5; yer.name = 'kar'; sahne.add(yer); B.karYer = yer;
   var cg = new T.ConeGeometry(1, 2.2, 7), cm = new T.MeshLambertMaterial({ color: 0xffffff, vertexColors: false }), n = 46, im = new T.InstancedMesh(cg, cm, n * 3), M = new T.Matrix4(), co = new T.Color(); k = 0;
-  for (i = 0; i < n; i++) { var an = r() * 6.283, R = 17 + r() * 26, tx = 13 + Math.cos(an) * R, tz = Math.sin(an) * R; if (tx < 10 && Math.abs(tz) < 9) { tx += 34; } var bo = .8 + r() * 1.1; for (j = 0; j < 3; j++) { M.compose(new T.Vector3(tx, (.6 + j * .95) * bo - .4, tz), new T.Quaternion().setFromEuler(new T.Euler(0, r() * 6, 0)), new T.Vector3((1.35 - j * .34) * bo, .85 * bo, (1.35 - j * .34) * bo)); im.setMatrixAt(k, M); im.setColorAt(k, j === 2 ? co.setRGB(.62, .72, .84) : co.setRGB(.06 + j * .07, .17 + j * .09, .14 + j * .10)); k++; } }
+  for (i = 0; i < n; i++) { var an = r() * 6.283, R = 17 + r() * 26, tx = 13 + Math.cos(an) * R, tz = Math.sin(an) * R; if (tx < 10 && Math.abs(tz) < 9) { tx += 34; } if (tx > 16 && tx < 75 && Math.abs(tz) < 18) { tz = (tz < 0 ? -1 : 1) * (19 + r() * 8); } if (Math.abs(tx) < 16 && tz > 5 && tz < 31) tz = 32 + r() * 8; /* salonun içine ağaç düşmesin */ var bo = .8 + r() * 1.1; for (j = 0; j < 3; j++) { M.compose(new T.Vector3(tx, (.6 + j * .95) * bo - .4, tz), new T.Quaternion().setFromEuler(new T.Euler(0, r() * 6, 0)), new T.Vector3((1.35 - j * .34) * bo, .85 * bo, (1.35 - j * .34) * bo)); im.setMatrixAt(k, M); im.setColorAt(k, j === 2 ? co.setRGB(.62, .72, .84) : co.setRGB(.06 + j * .07, .17 + j * .09, .14 + j * .10)); k++; } }
   sahne.add(im);
-  var kn = 900, kp = new Float32Array(kn * 3); for (i = 0; i < kn; i++) { kp[i * 3] = 9.3 + r() * 24; kp[i * 3 + 1] = r() * 9; kp[i * 3 + 2] = -14 + r() * 28; }
+  var kn = 900, kp = new Float32Array(kn * 3); for (i = 0; i < kn; i++) { kp[i * 3] = 9.3 + r() * 24; kp[i * 3 + 1] = r() * 9; kp[i * 3 + 2] = -14 + r() * 28; if (kp[i * 3] < 14.6 && kp[i * 3 + 2] > 6.4) kp[i * 3 + 2] *= -1; /* salona kar yağmasın */ }
   var kg = new T.BufferGeometry(); kg.setAttribute('position', new T.BufferAttribute(kp, 3)); kg.boundingSphere = new T.Sphere(new T.Vector3(18, 4, 0), 30);
   B.kar = new T.Points(kg, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: U.uT, uB: { value: innerHeight } }, vertexShader: 'uniform float uT,uB;varying float a;void main(){vec3 p=position;float s=fract(p.x*7.3+p.z*3.1);p.y=mod(p.y-uT*(.45+.4*s),9.)-.4;p.x+=sin(uT*.6+s*40.)*.35;p.x=max(p.x,9.25);p.z+=cos(uT*.5+s*30.)*.3;vec4 m=modelViewMatrix*vec4(p,1.);gl_PointSize=uB*.035*(.5+.7*s)/-m.z;a=smoothstep(-.4,.2,p.y)*.8;gl_Position=projectionMatrix*m;}', fragmentShader: 'varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.05,1.1,1.25),smoothstep(.5,.1,d)*a);}' })); sahne.add(B.kar);
   // cam: pencere/kapi yansimasi
@@ -163,6 +191,25 @@ function cephe() {
   var del = function (z0, z1, y0, y1) { var h = new T.Path(); h.moveTo(-z0, y0); h.lineTo(-z0, y1); h.lineTo(-z1, y1); h.lineTo(-z1, y0); s.holes.push(h); }; del(-3.4, .4, 0, 3); del(1.6, 5.2, 1.15, 2.9); var y = new T.Path(); y.absarc(0, 6.05, .72, 0, 2 * PI, true); s.holes.push(y);
   var g = new T.ShapeGeometry(s, 24), uv = g.attributes.uv, p = g.attributes.position; for (var i = 0; i < uv.count; i++) uv.setXY(i, p.getY(i) * .5, p.getX(i) * .5); var d = dk('tavan', true).clone(); d.needsUpdate = true; var m = new T.Mesh(g, new T.MeshStandardMaterial({ map: d, color: 0xb98a68, roughness: .8 })); m.rotation.y = PI / 2; m.position.x = X0 + .13; m.receiveShadow = true; sahne.add(m); bekT.push(new Promise(function (ok) { var im = dk('tavan').image; if (im) ok(); else { var z = setInterval(function () { if (dk('tavan').image) { d.image = dk('tavan').image; d.needsUpdate = true; clearInterval(z); ok(); } }, 60); } }));
   var kar_ = new T.MeshStandardMaterial({ color: 0xdfe9ff, roughness: .9 }), e = Math.atan2(2.1, 7), u = Math.hypot(8, 2.4); [-1, 1].forEach(function (q) { var c = new T.Mesh(new T.BoxGeometry(19.6, .26, u), kar_); c.position.set(.35, 6.36, q * 3.85); c.rotation.x = q * e; c.castShadow = false; c.name = 'cati'; sahne.add(c); (B.tavan = B.tavan || []).push(c); });
+}
+function disDunya() {   // kapidan ve pencereden gorunen: isikli evler, ampul ipi, suslu camlar, kardan adam
+  var lam = function (c) { return new T.MeshLambertMaterial({ color: new T.Color(c).convertSRGBToLinear() }); }, isik = function (c) { return new T.MeshBasicMaterial({ color: new T.Color(c).convertSRGBToLinear() }); };
+  var koy = function (g, m, x, y, z, ry) { var q = new T.Mesh(g, m); q.position.set(x, y, z); q.rotation.y = ry || 0; q.matrixAutoUpdate = false; q.updateMatrix(); sahne.add(q); return q; };
+  var cati = lam('#e9f1ff'), pen = isik('#ffd27a'), kapi = lam('#5a3424'), govde = ['#c8584a', '#4f8f9c', '#d9a25a', '#7c5f9e', '#5f8f5a'].map(lam);
+  [[49, -22, 0], [55, -20.5, 1], [57, -27, 2], [49, 22, 3], [55, 26, 4], [58, 20.5, 0], [42, -23, 1]].forEach(function (p, i) {
+    var w = 2.6 + (i % 3) * .5, h = 1.9 + (i % 2) * .8, x = p[0], z = p[1];
+    koy(new T.BoxGeometry(w, h, w), govde[p[2]], x, h / 2 - .45, z); koy(new T.ConeGeometry(w * .86, 1.4, 4), cati, x, h + .25, z, PI / 4); koy(new T.BoxGeometry(.32, .9, .32), kapi, x, h + .6, z + w * .25);
+    [-.28, .28].forEach(function (k) { koy(new T.BoxGeometry(.04, .5, .42), pen, x - w / 2 - .01, h * .55 - .2, z + k * w); }); koy(new T.BoxGeometry(.05, 1, .6), kapi, x - w / 2 - .01, .05, z);
+  });
+  var ampul = new T.SphereGeometry(.09, 8, 6), R = ['#ff6b57', '#ffd451', '#4cc9b0', '#7fb8ff', '#ff9fc4'].map(isik), direk = lam('#6b4a32'), ipM = lam('#3a3030');
+  [-6.5, 2.6, 6.5].forEach(function (z) { koy(new T.CylinderGeometry(.08, .1, 3.6, 8), direk, 16.4, 1.3, z); });
+  [[-6.5, 2.6], [2.6, 6.5]].forEach(function (a) { for (var i = 0; i <= 14; i++) { var u = i / 14, z = a[0] + (a[1] - a[0]) * u, y = 3.05 - Math.sin(u * PI) * .65; koy(ampul, R[i % 5], 16.4, y, z); if (i < 14) koy(new T.BoxGeometry(.015, .015, .5), ipM, 16.4, 3.1 - Math.sin((u + 1 / 28) * PI) * .65, z + .23); } });
+  var cam = lam('#2f6b4a'), yildiz = isik('#ffe08a');
+  [[17.5, -5.2, 1.1], [18.4, 7.4, 1.45], [17.2, 6, .95]].forEach(function (p) { var x = p[0], z = p[1], s = p[2]; for (var j = 0; j < 3; j++) koy(new T.ConeGeometry((1.1 - j * .26) * s, 1.1 * s, 9), cam, x, (.35 + j * .62) * s - .25, z); for (var i = 0; i < 14; i++) { var u = i / 14, a = i * 2.4, r = (1 - u) * .95 * s + .08; koy(ampul, R[i % 5], x + Math.cos(a) * r, (.05 + u * 2) * s - .2, z + Math.sin(a) * r); } koy(new T.OctahedronGeometry(.18 * s), yildiz, x, 2.25 * s - .2, z); });
+  var kar = lam('#f4f8ff'), komur = lam('#22222a'), bx = 15.4, bz = -3.6;
+  [[.62, .1], [.44, .92], [.3, 1.52]].forEach(function (q) { koy(new T.SphereGeometry(q[0], 20, 14), kar, bx, q[1], bz); });
+  koy(new T.ConeGeometry(.07, .34, 8), lam('#ff8a2a'), bx - .4, 1.52, bz).rotation.z = PI / 2; [-.11, .11].forEach(function (k) { koy(new T.SphereGeometry(.045, 8, 6), komur, bx - .27, 1.62, bz + k); }); koy(new T.TorusGeometry(.3, .08, 8, 20), lam('#e2473a'), bx, 1.28, bz).rotation.x = PI / 2; koy(new T.CylinderGeometry(.2, .2, .34, 14), komur, bx, 1.95, bz); koy(new T.CylinderGeometry(.32, .32, .05, 16), komur, bx, 1.79, bz);
+  sahne.children.forEach(function (q) { if (q.isMesh && !q.matrixAutoUpdate) q.updateMatrix(); });
 }
 /* sandalyeler + top havuzu + salincak */
 function ortam() {
@@ -264,7 +311,7 @@ var OBB = [[-4.0, 5.3, 62 * PI / 180, 2.1, .95, .52, 1.0], [1.5, 5.1, -52 * PI /
 B.engel = { KUT: KUT, DAI: DAI, OBB: OBB };
 var UST = 3.55, ALT = -MD0;
 function zemin(x, z, y) {   // bu yukseklikten basilabilecek zemin
-  var h = x > X0 ? 0 : 0, i, q; if (x > X0 + .1 && (x > 18 || z > 5.5 || z < -6.5)) h = -.5;
+  var h = 0, i, q; if (!(z > Z0 + .2 && x < 16) && x > X0 + .1 && (x > 18 || z > 5.5 || z < -6.5) && !(x > 17.5 && x < 72.2 && Math.abs(z) < 15.2)) h = -.5;
   if (y > LY - .6 && x < LX && z < LZ + .06 && x > -X0) h = LY;
   if (x > 3.46 && x < 4.64 && z < MD0 && z > LZ - .1) { var m = LY * sik((MD0 - z) / (MD0 - LZ), 0, 1); if (y > m - .55) h = Math.max(h, m); }
   if (Math.hypot(x - 6.7, z + 5.3) < 2 && y < 2.5) h = Math.max(h, .16);
@@ -278,15 +325,24 @@ function zemin(x, z, y) {   // bu yukseklikten basilabilecek zemin
 }
 function yerel(q, x, z) { var c = Math.cos(q[2]), s = Math.sin(q[2]), dx = x - q[0], dz = z - q[1]; return [dx * c - dz * s, dx * s + dz * c]; }
 B.zemin = zemin;
+function duvar(p, r) {
+  // dis duvarlar ve teras gecisi
+  var os = p.z > Z0 + .2 && p.x < 16, gk = os ? 14 : X0; /* güney kanadı ana salondan geniş */
+  if (p.x < X0 + .2 || os) {
+    if (p.x < -gk + r) p.x = -gk + r; /* güney kapısı: arkası Oyun Salonu (lobi/salon2.js), z 7..21 */
+    /* güney duvarı yok: salon tek parça; yalnız şömine bacası ve kanat köşeleri dolu */
+    if (p.z > Z0 + .2) { p.z = Math.min(p.z, 29 - r); if (Math.abs(p.x) > 9 - r && p.z < Z0 + .4 + r) p.z = Z0 + .4 + r; }
+    if (p.x > -2.55 - r && p.x < .05 + r && p.z > 6.4 - r && p.z < 7.3 + r) p.z = p.z < 6.85 ? 6.4 - r : 7.3 + r;
+    if (p.z < -Z0 + .2 + r) p.z = -Z0 + .2 + r;
+    var kap = p.z > -3.35 + r && p.z < .35 - r && p.y < 1.5; if (p.x > gk - r && (os || !kap)) p.x = gk - r;
+  } else { if (p.x < X0 + .2 + r && !(p.z > -3.35 + r && p.z < .35 - r)) p.x = X0 + .2 + r; { /* dış sınırlar her yükseklikte geçerli (zıplayınca da). teras + doğusunda kış bahçesi (lobi/bahce.js) */
+      if (p.x < 17.8 + r && (p.z < -6.3 + r || p.z > 5.3 - r)) { var dx_ = 17.8 + r - p.x, dz_ = p.z < 0 ? -6.3 + r - p.z : p.z - (5.3 - r); if (dx_ < dz_) p.x = 17.8 + r; else p.z = sik(p.z, -6.3 + r, 5.3 - r); }
+      p.x = Math.min(p.x, 72 - r); p.z = sik(p.z, -15 + r, 15 - r); if (p.y < 1.5 && Math.abs(p.x - 46) < r + .1 && Math.abs(p.z) > 2.3 - r) p.x = p.x < 46 ? 46 - r - .1 : 46 + r + .1; /* fener bahçesi çiti (lobi/senlik.js) */ } }
+}
 function carp(p, r, v) {
   var i, q, it, it2;
   for (it = 0; it < 2; it++) {
-    // dis duvarlar ve teras gecisi
-    if (p.x < X0 + .2) {
-      if (p.x < -X0 + r) p.x = -X0 + r; if (p.z > Z0 - r && !(p.x > 3.9 && p.x < 5.5)) p.z = Z0 - r; if (p.z > Z0 + 1.2) p.z = Z0 + 1.2;
-      if (p.z < -Z0 + .2 + r) p.z = -Z0 + .2 + r;
-      var kap = p.z > -3.35 + r && p.z < .35 - r && p.y < 1.5; if (p.x > X0 - r && !kap) p.x = X0 - r;
-    } else { if (p.x < X0 + .2 + r && !(p.z > -3.35 + r && p.z < .35 - r)) p.x = X0 + .2 + r; if (p.y < 1.5 && !B.bahce) { p.x = Math.min(p.x, 17.8 - r); p.z = sik(p.z, -6.3 + r, 5.3 - r); } }
+    duvar(p, r);
     // asma kat korkulugu ve alt direkler, merdiven yanlari
     if (p.y > LY - .5 && p.y < LY + 1.0 && p.x < LX + .3) {
       var kay = p.x > -5.4 + r * .6 && p.x < -4.4 - r * .6, mer = p.x > 3.5 + r * .5 && p.x < 4.62 - r * .4;
@@ -300,6 +356,7 @@ function carp(p, r, v) {
     if (p.y < .2) dai(p, 6, .95, .98 + r); var hd = Math.hypot(p.x + 4.9, p.z - .12); if (p.y < .3) { if (hd > 1.14 && hd < 1.26 + r) dai(p, -4.9, .12, 1.26 + r); else if (hd <= 1.14 && hd > 1.02 - r) { p.x = -4.9 + (p.x + 4.9) / hd * (1.02 - r); p.z = .12 + (p.z - .12) / hd * (1.02 - r); } }
     if (p.y < 2 && p.z > LZ && p.z < -1.1 && Math.abs(p.x + 4.9) < .5 + r && kayY(p.z) < p.y + 1.5) p.x = p.x < -4.9 ? -5.4 - r : -4.4 + r;
   }
+  duvar(p, r); /* eşya itmesi duvarın arkasına atamasın */
 }
 function dai(p, x, z, R) { var dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz); if (d < R) { if (d < 1e-4) { dx = 1; d = 1; dz = 0; } p.x = x + dx / d * R; p.z = z + dz / d * R; } }
 function kayY(z) { var t = sik((z - (LZ - .02)) / 3.15, 0, 1), e = t * t * (3 - 2 * t); return LY + .02 - (LY - .42) * (.35 * t + .65 * e); }
@@ -356,13 +413,15 @@ function etiketKare() {
 
 /* ================= hareket ================= */
 var YER = 20, ZIP = 7.4, r0 = .36;
-var OZ = { ayi: { h: .95, it: 1.35, z: .95 }, boga: { h: 1, it: 1.3, z: .95 }, kopek: { h: 1.06, it: 1, z: 1.02 }, kedi: { h: 1.08, it: .85, z: 1.08 }, tilki: { h: 1.07, it: .9, z: 1.03 }, baykus: { h: .98, it: .9, z: 1.15 }, dinozor: { h: 1, it: 1.15, z: 1 }, maymun: { h: 1.06, it: .9, z: 1.1 } };
+var OZ = { kizilpanda: { h: 1.04, it: .98, z: 1.035 }, ayi: { h: .95, it: 1.35, z: .95 }, boga: { h: 1, it: 1.3, z: .95 }, kopek: { h: 1.06, it: 1, z: 1.02 }, kedi: { h: 1.08, it: .85, z: 1.08 }, tilki: { h: 1.07, it: .9, z: 1.03 }, baykus: { h: .98, it: .9, z: 1.15 }, dinozor: { h: 1, it: 1.15, z: 1 }, maymun: { h: 1.06, it: .9, z: 1.1 } };
 B.ozellik = OZ;
 function benKare(p, dt) {
+  if(B.sirtKare&&B.sirtKare(p))return;
   var g = S.giris, oz = OZ[p.hayvan] || OZ.ayi, y = p.pos, v = p.hiz;
   if (S.mod && !S.mod.joystick) { v.x = v.z = 0; if (p.oturdu == null) { v.y -= YER * dt; y.y += v.y * dt; var hm = zemin(y.x, y.z, y.y + .1); if (y.y < hm) { y.y = hm; v.y = 0; } } return; }
   if (p.oturdu != null) { v.set(0, 0, 0); if (Math.hypot(g.x, g.z) > .3 || g.zipla) B.kalk(); return; }
   if (g.don) KM.yaw -= g.don * 2.6 * dt;
+  var zx = (TUS.KeyZ ? 1 : 0) - (TUS.KeyX ? 1 : 0); if (zx && !B.klavyeKapali()) KM.yaw += zx * 2.2 * dt; /* faresiz dönüş, yürürken de */
   var ix = g.x, iz = g.z, n = Math.hypot(ix, iz); if (n > 1) { ix /= n; iz /= n; n = 1; }
   if (p.sen > 0) { p.sen -= dt; ix *= .15; iz *= .15; }
   var c = Math.cos(KM.yaw), s = Math.sin(KM.yaw), wx = ix * c + iz * s, wz = -ix * s + iz * c;
@@ -373,7 +432,7 @@ function benKare(p, dt) {
     var at = p.atla; at.u = Math.min(1, at.u + dt / .55); y.x = at.x + (-4.9 - at.x) * at.u; y.z = at.z + (.05 - at.z) * at.u; y.y = at.y + (.12 - at.y) * at.u + Math.sin(PI * at.u) * .75; v.set(0, 0, 0);
     if (at.u >= 1) { p.dur = 'yer'; p.yer = true; p.ez = .2; B.ses('top'); toz(y, 5); } return;
   }
-  var hed = (g.kos ? 4.5 : 2.1) * oz.h * n, iv = p.yer ? (n > .05 ? 13 : 11) : 3.2, hv = Math.hypot(Math.sin(p.top || 0), 1);
+  var hed = (g.kos ? 4.5 : 2.1) * oz.h * n, iv = p.yer ? (B.buz && B.buz(y.x, y.z) ? 1.7 : n > .05 ? 13 : 11) : 3.2, hv = Math.hypot(Math.sin(p.top || 0), 1);
   var hav = Math.hypot(y.x + 4.9, y.z - .12) < 1.05 && y.y < .6; if (hav) hed *= .5;
   v.x = yak(v.x, wx * (n ? hed / Math.max(n, .001) : 0), iv, dt); v.z = yak(v.z, wz * (n ? hed / Math.max(n, .001) : 0), iv, dt);
   if (n > .05 && !g.klavye) { var hy = Math.atan2(wx, wz), f = aciFark(p.yon, hy), dn = sik(f, -9 * dt, 9 * dt); p.yon += dn; p.egZ = yak(p.egZ, sik(-f * .16, -.22, .22) * Math.min(1, hed / 4), 7, dt); } else p.egZ = yak(p.egZ, 0, 8, dt);
@@ -456,8 +515,8 @@ function kameraKare(dt) {
   if (Math.abs(kamera.fov - fov) > .05) { kamera.fov = yak(kamera.fov, fov, 5, dt); kamera.updateProjectionMatrix(); }
 }
 function kapali(x, y, z) {
-  if (y < .12) return true; var ic = KM.h.x < X0;
-  if (ic) { if (x < -X0 + .15 || (z > Z0 - .15 && !(x > 3.95 && x < 5.45 && y < 2.45 && z < Z0 + .25)) || z < -Z0 + .2) return true; if (x > X0 - .12 && !(z > -3.3 && z < .3 && y < 2.9)) return true; if (y > 7.1 - (7.3 - 5.2) * Math.abs(z) / 7) return true; if (x < LX && z < LZ + .02 && y > LY - .36 && y < LY + .05) return true; } else { if (x < X0 + .35 && !(z > -3.3 && z < .3 && y < 2.9)) return true; if (y < 5 && (x > 19.5 || z > 6.6 || z < -7.6)) return true; }
+  if (y < .12 || (x>-2.82&&x<.34&&z>6.03&&z<7.92&&y<4.3)) return true; var ic = KM.h.x < X0;
+  if (ic && (KM.h.z > Z0 - .1 || z > Z0 - .1)) { if (z > Z0 + .5) return x < -13.8 || x > 13.8 || y > 4 || z > 28.85; if (Math.abs(x) > X0 - .2 || y > 4.1) return true; if (z > Z0 - .15) return false; } if (ic) { if (x < -X0 + .15 || (z > Z0 - .15 && y > 4.1) || z < -Z0 + .2) return true; if (x > X0 - .12 && !(z > -3.3 && z < .3 && y < 2.9)) return true; if (y > 7.1 - (7.3 - 5.2) * Math.abs(z) / 7) return true; if (x < LX && z < LZ + .02 && y > LY - .36 && y < LY + .05) return true; } else { if (x < X0 + .35 && !(z > -3.3 && z < .3 && y < 2.9)) return true; if (y < 5 && (x > 19.5 || z > 6.6 || z < -7.6) && !(x > 17.6 && x < 73.5 && Math.abs(z) < 16.5)) return true; }
   for (var i = 0; i < KUT.length; i++) { var q = KUT[i]; if (q[4] > .8 && q[4] < 5 && x > q[0] && x < q[1] && z > q[2] && z < q[3] && y < q[4]) return true; } return false;
 }
 
@@ -467,7 +526,7 @@ B.klavyeKapali = function () { var a = document.activeElement; return S.duraklat
 function girdiKur(t) {
   addEventListener('keydown', function (e) { if (B.klavyeKapali() || e.ctrlKey || e.metaKey) return; if (!e.repeat) { TUS[e.code] = 1; if (e.code === 'Space') S.giris.zipla = true; if (B.tusBasildi && !(S.mod && !S.mod.joystick)) B.tusBasildi(e); if (e.code === 'KeyE' && !(S.mod && !S.mod.joystick)) kullan(); } if (/Space|Arrow|Tab/.test(e.code)) e.preventDefault(); });
   addEventListener('keyup', function (e) { TUS[e.code] = 0; if (B.tusBirakildi) B.tusBirakildi(e); }); addEventListener('blur', function () { for (var k in TUS) TUS[k] = 0; });
-  var s = null; t.addEventListener('pointerdown', function (e) { if (S.mod && !S.mod.joystick) return; if (S.duraklat || B.sinema || (!S.mod && e.pointerType === 'mouse')) return; s = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (S.kam === 0 && e.pointerType === 'mouse' && t.requestPointerLock) { try { t.requestPointerLock(); } catch (x) { } } });
+  var s = null; t.addEventListener('pointerdown', function (e) { if (S.mod && !S.mod.joystick) return; if (S.duraklat || B.sinema) return; s = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (S.kam === 0 && e.pointerType === 'mouse' && t.requestPointerLock) { try { t.requestPointerLock(); } catch (x) { } } });
   addEventListener('pointermove', function (e) { if (document.pointerLockElement === t) { bak(e.movementX * .0024, e.movementY * .0024); return; } if (!s || e.pointerId !== s.id) return; bak((e.clientX - s.x) * .005, (e.clientY - s.y) * .004); s.x = e.clientX; s.y = e.clientY; });
   addEventListener('pointerup', function (e) { if (s && e.pointerId === s.id) s = null; }); addEventListener('pointercancel', function () { s = null; });
   t.addEventListener('wheel', function (e) { if (S.mod || B.sinema) return; e.preventDefault(); KM.uz = sik(KM.uz * (1 + Math.sign(e.deltaY) * .1), 1.8, 8); }, { passive: false }); t.addEventListener('contextmenu', function (e) { e.preventDefault(); });

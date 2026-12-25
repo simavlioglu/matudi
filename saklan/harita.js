@@ -85,6 +85,36 @@ SK.HARITA = {
     ekle: 5
   }
 };
+/* haritaları genişlet: kenardaki eşya grupları birlikte dışa kayar, aralarda geniş yol açılır */
+Object.values(SK.HARITA).forEach(h => { const kay = (v, d) => Math.abs(v) > 2.5 ? v + Math.sign(v) * d : v, X = 2, Z = 1.5; h.W += 2 * X; h.D += 2 * Z; Object.values(h).forEach(L => { if (Array.isArray(L)) L.forEach(o => { if (o && !Array.isArray(o) && typeof o === 'object' && o.x != null) { o.x = kay(o.x, X); o.z = kay(o.z, Z); } }); }); h.yer.forEach(q => { q[1] = kay(q[1], X); q[2] = kay(q[2], Z); }); });
+/* büyük harita: eski oda ortada kalır, iç duvarlarda ikişer kapı; çevresi zikzak perdelerle bölünmüş koridor ve köşeler */
+M.duvar = { kol: o => [[0, 0, o.w, .3, 0, 2.9, 1]] };
+const HALKA = 4.5;
+const EK = {
+  salon: { es: [['kutuphane'], ['dolap', { renk: '#7d4a2c' }], ['kanepe', { w: 2.5, renk: '#7a9a5a' }], ['alcakraf', { w: 2.8 }], ['dolap', { renk: '#35646a' }], ['perde', { renk: '#a63c3a' }]], tur: [['puf', 'yastik', 'kitap'], ['saksi', 'vazo', 'abajur'], ['odun', 'sepet', 'hediye']] },
+  mutfak: { es: [['dolap', { renk: '#3f8f88' }], ['tezgah', { w: 4 }], ['perde', { w: 2, renk: '#e8a23a' }], ['buzdolabi'], ['oturak', { w: 3.2, renk: '#e0a13c' }], ['dolap', { renk: '#d9854f' }]], tur: [['un', 'kabak', 'cop'], ['tabure', 'sepet', 'saksi'], ['tencere', 'un', 'kabak']] },
+  oyuncak: { es: [['dolap', { h: 3.6, renk: '#5fa8c9' }], ['sandik', { renk: '#e9776a' }], ['perde', { w: 2, h: 3, renk: '#f2b95e' }], ['alcakraf', { w: 3, renk: '#7cc3b0' }], ['dolap', { h: 3.6, renk: '#e88fae' }], ['kanepe', { w: 2.6, renk: '#8f82d8' }]], tur: [['kup', 'blok', 'ayicik'], ['top', 'puf', 'davul'], ['tavsan', 'robot', 'kumbara']] }
+};
+Object.entries(SK.HARITA).forEach(([ad, h]) => {
+  const W0 = h.W, D0 = h.D, W = h.W = W0 + 2 * HALKA, D = h.D = D0 + 2 * HALKA, e = EK[ad], ek = [];
+  /* kenarlar: [orta x, orta z, dönüş (içe bakar), boy] */
+  const kenar = (w, d) => [[0, -d / 2, 0, w], [0, d / 2, PI, w], [-w / 2, 0, PI / 2, d], [w / 2, 0, -PI / 2, d]];
+  const nokta = (k, u, v) => { const c = Math.cos(k[2]), s = Math.sin(k[2]); return [k[0] + u * c + v * s, k[1] - u * s + v * c]; };
+  const dolu = []; h.mob.forEach(m => m.kol(m).concat(m.t === 'perde' ? [[0, 0, m.w, .6]] : []).forEach(q => { const c = Math.cos(m.rot), s = Math.sin(m.rot); dolu.push([m.x + q[0] * c + q[1] * s, m.z - q[0] * s + q[1] * c, Math.max(q[2], q[3]) / 2]); }));
+  kenar(W0, D0).forEach((k, ki) => {
+    const L = k[3], bos = u => { const p = nokta(k, u, .7); return dolu.reduce((n, q) => n + (Math.hypot(q[0] - p[0], q[1] - p[1]) < q[2] + 1 ? 1 : 0), 0); };
+    const sec = (a, b) => { let en = a, em = 1e9; for (let u = a; u <= b; u += .25) { const m = bos(u) * 10 + Math.abs(u - (a + b) / 2) * .1; if (m < em) { em = m; en = u; } } return en; };
+    const G = 2.6, kapi = [sec(-L / 2 + 1.8, -2), sec(2, L / 2 - 1.8)];
+    let x = -L / 2 - .3; [...kapi, null].forEach(u => { const son = u == null ? L / 2 + .3 : u - G / 2; if (son - x > .2) { const p = nokta(k, (x + son) / 2, -.15); ek.push(S('duvar', p[0], p[1], k[2], { w: son - x })); } if (u != null) x = u + G / 2; });
+  });
+  /* dış duvar boyunca mobilya ve saklanma eşyası; koridoru kesen perde duvarlar */
+  let n = 0; kenar(W, D).forEach((k, ki) => {
+    const L = k[3], uz = ki < 2;
+    (uz ? [-.32, .02, .34] : [-.22, .22]).forEach((o, i) => { const t = e.es[n % e.es.length], p0 = M[t[0]], derin = t[0] === 'perde' ? .45 : (p0.d || (t[1] && t[1].d) || 1.4) / 2 + .15, p = nokta(k, o * L, derin); ek.push(S(t[0], p[0], p[1], k[2], t[1])); const q = nokta(k, o * L + (i % 2 ? -3 : 3), 1); h.yer.push(['koridor', q[0], q[1], uz ? 1.8 : 1, uz ? 1 : 1.8, e.tur[n % e.tur.length], 2]); n++; });
+    (uz ? [-.15, .18] : [0]).forEach((o, i) => { const boy = 2.5, ic = (i + ki) % 2, p = nokta(k, o * L, ic ? HALKA - boy / 2 : boy / 2); ek.push(S('duvar', p[0], p[1], k[2] + PI / 2, { w: boy })); });
+  });
+  h.mob = h.mob.concat(ek); h.ekle += 8;
+});
 SK.HSIRA = ['salon', 'mutfak', 'oyuncak'];
 SK.HAYVANLAR = ['ayi', 'boga', 'kopek', 'kedi', 'tilki', 'baykus', 'dinozor', 'maymun'];
 /* r gövde, he eğilme boyu, hiz çarpanı, zip zıplama, not */

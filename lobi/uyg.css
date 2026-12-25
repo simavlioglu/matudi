@@ -72,3 +72,8 @@ body:has(#oyunlar:not([hidden])) #hud,body:has(#oyunlar:not([hidden])) #katman{v
 .vit-oyunlar{flex:none}
 .vit-oyunlar canvas{width:104px;height:104px;margin:-16px -14px -10px}
 @media (max-width:860px){.vit-oyunlar{display:none}}
+/* bildirimler üstteki Arkadaşlar düğmelerini örtmesin */
+body:not(.oyunda):not(.giriste) #bildirimler{top:146px}
+/* harita 11 durakla da kaydırmadan sığsın */
+body #salonRehber{scrollbar-width:thin;scrollbar-color:#4b5c85 transparent;max-height:94vh}
+@media (min-width:600px) and (max-height:820px){body #salonRehber{padding:18px 24px}body #salonRehber header{margin-bottom:10px}body #salonRehber section{gap:8px}body #salonRehber section button{padding:8px 10px}}

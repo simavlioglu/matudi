@@ -118,6 +118,8 @@ PK.Karakter = class {
         if (zf) { const p = Math.sin(t * 7 + (y > 0 ? 0 : .6)) * .25; a.set(y * .65, .75 + p * .3, .1); b.set(y * (.25 + p), 1, .1); }
         if (uz) { a.set(y * .5, -1, .25); b.set(y * .05, -1, .2); }
         if (al) { const p = Math.sin(t * 11) * .5 + .5; a.set(y * (.35 + p * .3), -.25, .9); b.set(-y * (.75 - p * .75), .25, .7); }
+        if (this.poz === 'asili') { a.set(y*.52,.88,.12); b.set(-y*.13,1,.13); }
+        if (this.poz === 'silkele') { const g=this.gerilim||0; a.set(y*.6,.1-g*.8,.82); b.set(y*.38,.4-g*.86,1); }
         if (s.kay && !zf) { const w = Math.sin(t * 8 + y * 2) * .14; a.set(y * .95, -.15 + w, .15); b.set(y * .55, -.05 + w, .75); }
         o.da.copy(a).normalize(); o.db.copy(b).normalize();
       }

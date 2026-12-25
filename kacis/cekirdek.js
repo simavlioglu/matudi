@@ -81,7 +81,7 @@ KC.uret = function (tohum) {
 
 /* ---------- durum ---------- */
 KC.yeni = function (tohum, ayar, oyn) {
-  const g = KC.uret(tohum), D = { faz: 'oyun', tohum, mod: ayar.mod === 'hain' && oyn.length >= 4 ? 'hain' : 'ekip', sure: ayar.sure || 600, kalan: ayar.sure || 600, gec: 0, oda: 0, coz: {}, v: {}, kim: {}, yar: {}, ceza: 0, yanlis: 0, kapi: [0, 0, 0], sonIlerleme: 0, sab: 0, karanlik: 0, oy: {}, sonuc: null, oyn: oyn.map(o => Object.assign({}, o)) };
+  const g = KC.uret(tohum), D = { faz: 'oyun', tohum, mod: ayar.mod === 'hain' && oyn.length >= 4 ? 'hain' : 'ekip', sure: ayar.sure || 600, kalan: ayar.sure || 600, gec: 0, oda: 0, coz: {}, v: {}, kim: {}, yar: {}, ceza: 0, yanlis: 0, kapi: [0, 0, 0], seri: 0, sonCoz: null, ek: 0, st: {}, sonIlerleme: 0, sab: 0, karanlik: 0, oy: {}, sonuc: null, oyn: oyn.map(o => Object.assign({}, o)) };
   g.B.forEach(b => D.v[b.id] = JSON.parse(JSON.stringify(b.bas)));
   const r = zar(tohum * 31 + 7), s = kar(r, D.oyn.map(o => o.id)); [0, 1, 2].forEach(o => dagit(D, g, g.I.filter(i => g.bul[i.b].oda === o), kar(r, s))); return { D, G: g };
 };
@@ -98,9 +98,12 @@ KC.gir = function (D, g, o) {                           // sonradan gelen: çok 
 KC.acik = (D, b) => !D.coz[b.id] && b.oda <= D.oda && b.gerek.every(x => D.coz[x]);
 KC.gorunur = (D, g, i) => KC.acik(D, g.bul[i.b]);
 KC.sureT = (n, uc) => n <= 1 ? (uc ? 16 : 10) : n === 2 ? (uc ? 9 : 5) : (uc ? 5 : 4);
-const ceza = (D, s, o, kim) => { D.yanlis = D.yanlis || 0; s = Math.min(s, Math.max(0, 120 - D.yanlis)); D.yanlis += s; D.kalan -= s; D.ceza += s; o.push({ t: 'yanlis', s, kim }); };
+const ceza = (D, s, o, kim) => { D.yanlis = D.yanlis || 0; s = Math.min(s, Math.max(0, 120 - D.yanlis)); D.yanlis += s; D.kalan -= s; D.ceza += s; if (kim) say(D, kim).y++; o.push({ t: 'yanlis', s, kim }); };
+const say = (D, id) => (D.st = D.st || {})[id] || (D.st[id] = { c: 0, y: 0 });
 function cozdu(D, g, b, o, kim) {
-  D.coz[b.id] = 1; D.sonIlerleme = D.gec; const yeni = g.B.filter(x => x.gerek.includes(b.id) && KC.acik(D, x)).map(x => x.id); o.push({ t: 'coz', b: b.id, kim, yeni });
+  D.coz[b.id] = 1; D.sonIlerleme = D.gec; if (kim) say(D, kim).c++;
+  /* seri: 60 sn içinde art arda çözen ekip süre kazanır (oyun başına en çok 90 sn) */
+  D.seri = D.sonCoz != null && D.gec - D.sonCoz <= 60 ? D.seri + 1 : 0; D.sonCoz = D.gec; if (D.seri) { const n = Math.min(5 + 5 * D.seri, 20, 90 - D.ek); if (n > 0) { D.ek += n; D.kalan += n; o.push({ t: 'seri', n, k: D.seri + 1 }); } } const yeni = g.B.filter(x => x.gerek.includes(b.id) && KC.acik(D, x)).map(x => x.id); o.push({ t: 'coz', b: b.id, kim, yeni });
   if (g.B.filter(x => x.oda === b.oda).every(x => D.coz[x.id])) { D.kapi[b.oda] = 1; o.push({ t: 'kapi', o: b.oda }); if (b.oda < 2) D.oda = b.oda + 1; else { D.faz = 'kacti'; D.kac = 1; D.fazT = 9; o.push({ t: 'kacti' }); } }
 }
 /* oyuncu eylemi. döner: olay listesi (yayınlanır) */
@@ -141,7 +144,7 @@ KC.oyVer = (D, p, v) => { if (D.faz === 'oyla' && D.oyn.some(o => o.id === p) &&
 function sonuc(D) {
   D.faz = 'son'; const od = Object.keys(D.coz).length, p = {}, h = KC.gizliHain || null;
   if (D.mod === 'hain' && h) { const s = {}; for (const k in D.oy) if (D.oy[k] !== '-') s[D.oy[k]] = (s[D.oy[k]] || 0) + 1; const m = Math.max(0, ...Object.values(s)), l = Object.keys(s).filter(k => s[k] === m), bul = l.length === 1 && l[0] === h; D.oyn.forEach(o => { p[o.id] = o.id === h ? (D.kac ? 0 : 60) + (bul ? 0 : 40) : (D.kac ? 60 : 0) + (bul ? 40 : 0); }); D.sonuc = { kac: D.kac, hain: h, bul, sayim: s, puan: p, ekip: D.kac || bul ? 1 : 0, od }; }
-  else { const q = D.kac ? 60 + Math.round(40 * Math.max(0, D.kalan) / D.sure) : Math.round(od / 13 * 50); D.oyn.forEach(o => p[o.id] = q); D.sonuc = { kac: D.kac, puan: p, ekip: D.kac ? 1 : 0, od }; }
+  else { const q = D.kac ? 60 + Math.round(40 * Math.max(0, Math.min(D.sure, D.kalan)) / D.sure) : Math.round(od / 13 * 50); D.oyn.forEach(o => { const s = say(D, o.id); p[o.id] = Math.max(0, q + s.c * 5 - s.y * 3); }); D.sonuc = { kac: D.kac, puan: p, ekip: D.kac ? 1 : 0, od }; }
 }
 /* sabotaj: hain en çok 2; ilk dakika yok, arası en az 60 sn */
 KC.sabotajOlur = D => D.faz === 'oyun' && D.mod === 'hain' && D.sab < 2 && D.gec > 45 && D.gec - (D.sabT == null ? -99 : D.sabT) > 60;

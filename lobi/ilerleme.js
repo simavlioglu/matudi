@@ -4,7 +4,15 @@
 (function (kok) {
   'use strict';
   var ANAHTAR = 'bv_iler', ECO = 'bv_eco', SERI = 'bv_streak';
-  var SEVIYE_PUAN = 250; // sitedeki Lv hesabıyla aynı: 1 + floor(pts/250)
+  /* Uygulama seviyesi kendi XP'sinden hesaplanır (bv_iler.xp); her seviye biraz daha uzun sürer.
+     İlk açılışta eski seviye (1 + floor(pts/250)) korunur. */
+  function gerekXp(n) { return Math.min(800, 200 + (n - 1) * 50); }
+  function esikXp(n) { var t = 0; for (var i = 1; i < n; i++) t += gerekXp(i); return t; }
+  var UNVAN = [[1, 'Çaylak'], [3, 'Oyuncu'], [6, 'Hevesli'], [10, 'Usta'], [15, 'Şampiyon'], [20, 'Efsane'], [30, 'Babavance']];
+  function unvan(sv) { return UNVAN.filter(function (u) { return u[0] <= sv; }).pop()[1]; }
+  function coinBonus(sv) { return Math.min(30, sv - 1); } // yüzde
+  /* bu eşyalar parayla da seviye ister */
+  var KILIT = { ses_fanfar: 4, boy_zincir: 6, yol_bulut: 8, sir_pelerin_gece: 10, sir_kanat_melek: 12, sap_tac: 15, sir_roket: 18 };
 
   var KATEGORI = [
     { id: 'sapka', ad: 'Şapka', ikon: '🎩' }, { id: 'gozluk', ad: 'Gözlük', ikon: '👓' },
@@ -46,11 +54,13 @@
   var URUNLER = {}; URUN.forEach(function (u) { URUNLER[u.id] = u; });
   var EVRIM = [[5, 'evrim_atki'], [12, 'evrim_pelerin'], [20, 'evrim_tac']];
   var SERI_ODUL = [150, 250, 350, 500, 750, 1000, 2000];
-  var HAYVAN = { ayi: 'Ağır Abi', boga: 'Boğa', kopek: 'Köpek', kedi: 'Kedi', tilki: 'Tilki', baykus: 'Baykuş', dinozor: 'Dinozor', maymun: 'Maymun' };
+  var HAYVAN = { ayi: 'Ağır Abi', boga: 'Boğa', kopek: 'Köpek', kedi: 'Kedi', tilki: 'Tilki', baykus: 'Baykuş', dinozor: 'Dinozor', maymun: 'Maymun', tavsan: 'Rüzgâr', penguen: 'Müdür Bey', kapibara: 'Rahat Reis', kartal: 'Kaptan', kurbaga: 'Vırvır', kizilpanda: 'Tarçın' };
 
-  // Sezon yolu: ay başına 20 durak, her durak 200 XP.
-  var SEZON_ADIM = 200, SEZON = [];
-  for (var s = 1; s <= 20; s++) SEZON.push(s % 5 === 0 ? { tur: 'kutu', kutu: s === 20 ? 'buyuk' : 'normal' } : { tur: 'coin', coin: 60 + s * 10 });
+  // Sezon bileti: ay başına 50 durak, her durak 120 XP, hepsi ücretsiz. 10, 25, 35 ve 50'de sezonun eşyası.
+  var SEZON_ADIM = 120, SEZON = [], OZEL_DURAK = { 10: ['nadir', 400], 25: ['nadir', 600], 35: ['efsane', 1200], 50: ['efsane', 2000] };
+  for (var s = 1; s <= 50; s++) SEZON.push(OZEL_DURAK[s] ? { tur: 'urun', nadir: OZEL_DURAK[s][0], yedek: OZEL_DURAK[s][1] }
+    : s % 5 === 0 ? { tur: 'kutu', kutu: s === 20 || s === 40 || s === 45 ? 'buyuk' : 'normal' } : { tur: 'coin', coin: 50 + s * 8 });
+  function sezonUrunu(no) { var l = URUN.filter(function (u) { return !u.evrim && u.nadir === SEZON[no - 1].nadir; }); var verilen = []; Object.keys(OZEL_DURAK).map(Number).filter(function (n) { return n < no; }).forEach(function (n) { verilen.push(sezonUrunu(n).id); }); var k = l.filter(function (u) { return verilen.indexOf(u.id) < 0; }); if (k.length) l = k; return l[karma('sezon' + ayKey() + no) % l.length]; }
 
   var HEDEF_OYNA = ['sapka', 'gozluk', 'boyun', 'yoldas', 'sirt', 'ses'];
 
@@ -68,7 +78,7 @@
     e.pts = sayi(e.pts);
     return e;
   }
-  function seviyeHesap(pts) { return 1 + Math.floor(pts / SEVIYE_PUAN); }
+  function seviyeHesap(xp) { var n = 1; while (xp >= gerekXp(n)) { xp -= gerekXp(n); n++; } return n; }
 
   function gunKey(d) { d = d || new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); } // bv_streak ile aynı biçim
   function ayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1); }
@@ -84,6 +94,8 @@
     KATEGORI.forEach(function (k) { var id = g[k.id]; if (URUNLER[id] && URUNLER[id].kat === k.id && d.sahip.indexOf(id) >= 0) d.giyili[k.id] = id; });
     d.kutular = dizi(h.kutular).filter(function (x) { return x && typeof x === 'object'; }).slice(-60)
       .map(function (x) { return { tur: x.tur === 'buyuk' || x.tur === 'gunluk' ? x.tur : 'normal', neden: metin(x.neden, 40) }; });
+    d.xp = h.xp === undefined ? esikXp(1 + Math.floor(eco().pts / 250)) : sayi(h.xp);
+    d.ilkGalibiyet = metin(h.ilkGalibiyet, 12);
     d.sonSeviye = sayi(h.sonSeviye);
     d.bekleyenSeviye = sayi(h.bekleyenSeviye);
     var st = nesne(h.stat);
@@ -137,6 +149,7 @@
   function satinAl(id) {
     var u = URUNLER[id], d = durum(), f = fiyat(id);
     if (!u || u.evrim) return { tamam: false, neden: 'yok' };
+    if (KILIT[id] > seviyeHesap(d.xp)) return { tamam: false, neden: 'seviye', gerekli: KILIT[id] };
     if (sahipMi(id, d)) return { tamam: false, neden: 'var' };
     if (eco().coins < f) return { tamam: false, neden: 'coin', eksik: f - eco().coins };
     d.sahip.push(id); d.giyili[u.kat] = id; kaydet(d); coinDegistir(-f, 'market:' + id);
@@ -182,7 +195,7 @@
 
   /* ---------- seviye, xp, hedef ---------- */
   function kontrol() {
-    var d = durum(), sv = seviyeHesap(eco().pts), atlanan = 0, degisti = false, ilk = !d.sonSeviye;
+    var d = durum(), sv = seviyeHesap(d.xp), atlanan = 0, degisti = false, ilk = !d.sonSeviye;
     if (ilk) { d.sonSeviye = sv; degisti = true; }
     else if (sv > d.sonSeviye) {
       atlanan = sv - d.sonSeviye;
@@ -199,17 +212,16 @@
     return sv;
   }
   function seviye() {
-    var p = eco().pts;
-    return { seviye: seviyeHesap(p), xp: p % SEVIYE_PUAN, gerekli: SEVIYE_PUAN, toplam: p };
+    var x = durum().xp, n = seviyeHesap(x);
+    return { seviye: n, xp: x - esikXp(n), gerekli: gerekXp(n), toplam: x, unvan: unvan(n), bonus: coinBonus(n) };
   }
   function seviyeGoruldu() { var d = durum(); d.bekleyenSeviye = 0; kaydet(d); }
-  function sezonEkle(d, n) { d.sezon.xp += n; }
+  function sezonEkle(d, n) { d.sezon.xp += n; d.xp += n; } // her XP hem seviyeye hem bilete yazılır
   function xp(n) {
     n = Math.round(Number(n)); if (!(n > 0)) return seviye();
     n = Math.min(n, 2000);
-    var e = eco(); e.pts += n; yaz(ECO, e);
-    var d = durum(); sezonEkle(d, n); kaydet(d);
-    kontrol(); yay('xp', { miktar: n }); return seviye();
+    var d = durum(), once = d.xp; sezonEkle(d, n); kaydet(d);
+    yay('xp', { miktar: n, once: once, neden: [] }); kontrol(); return seviye();
   }
   function hedefKontrol(d) {
     var biten = [];
@@ -249,34 +261,39 @@
       var s = Object.prototype.hasOwnProperty.call(d.stat.oyunlar, ad) ? d.stat.oyunlar[ad] : (d.stat.oyunlar[ad] = { o: 0, g: 0 });
       s.o++; if (o.kazandi) s.g++;
     }
-    sezonEkle(d, puan);
+    var kazanilan = 40 + (o.kazandi ? 35 : 0) + Math.min(25, Math.round(puan / 20)), neden = [], once = d.xp;
+    if (o.kazandi && d.ilkGalibiyet !== gunKey()) { d.ilkGalibiyet = gunKey(); kazanilan += 100; neden.push('Günün ilk galibiyeti +100'); }
+    sezonEkle(d, kazanilan);
     var biten = hedefKontrol(d);
     kaydet(d);
     if (o.odul !== false) {
-      coin = Math.round(puan * 0.65) + (o.kazandi ? 60 : 20);
+      coin = Math.round((Math.round(puan * 0.65) + (o.kazandi ? 60 : 20)) * (1 + coinBonus(seviyeHesap(once)) / 100));
       var e = eco(); e.pts += puan; yaz(ECO, e); coinDegistir(coin, 'oyun');
     }
     biten.forEach(function (b) { if (b.coin) coinDegistir(b.coin, 'hedef'); yay('hedef', { odul: b }); });
+    yay('xp', { miktar: kazanilan, once: once, neden: neden, coin: coin });
     kontrol(); yay('degisti');
-    return { puan: puan, coin: coin, hedefler: biten };
+    return { puan: puan, coin: coin, xp: kazanilan, hedefler: biten };
   }
 
   /* ---------- sezon ---------- */
   function sezon() {
     var d = durum(), n = new Date();
     var AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-    return { ad: AY[n.getMonth()] + ' Yolu', xp: d.sezon.xp, adim: SEZON_ADIM, kalanMs: new Date(n.getFullYear(), n.getMonth() + 1, 1) - n,
-      duraklar: SEZON.map(function (x, i) { var no = i + 1, ac = d.sezon.xp >= no * SEZON_ADIM; return { no: no, tur: x.tur, coin: x.coin, kutu: x.kutu, acik: ac, alindi: d.sezon.alinan.indexOf(no) >= 0 }; }) };
+    return { ad: AY[n.getMonth()] + ' Bileti', xp: d.sezon.xp, adim: SEZON_ADIM, kalanMs: new Date(n.getFullYear(), n.getMonth() + 1, 1) - n,
+      duraklar: SEZON.map(function (x, i) { var no = i + 1, ac = d.sezon.xp >= no * SEZON_ADIM; return { no: no, tur: x.tur, coin: x.coin, kutu: x.kutu, urun: x.tur === 'urun' ? sezonUrunu(no) : null, yedek: x.yedek, acik: ac, alindi: d.sezon.alinan.indexOf(no) >= 0 }; }) };
   }
   function sezonAl(no) {
     var d = durum(), x = SEZON[no - 1];
     if (!x || d.sezon.xp < no * SEZON_ADIM || d.sezon.alinan.indexOf(no) >= 0) return null;
     d.sezon.alinan.push(no);
+    var r = x;
     if (x.tur === 'kutu') kutuEkle(d, x.kutu, 'Sezon durağı ' + no);
+    else if (x.tur === 'urun') { var u = sezonUrunu(no); if (d.sahip.indexOf(u.id) < 0) { d.sahip.push(u.id); r = { tur: 'urun', urun: u }; } else r = { tur: 'coin', coin: x.yedek }; }
     kaydet(d);
-    if (x.coin) coinDegistir(x.coin, 'sezon');
+    if (r.coin) coinDegistir(r.coin, 'sezon');
     yay('degisti');
-    return x;
+    return r;
   }
 
   /* ---------- seri (bv_streak, sitedeki eski seriyle ortak) ---------- */
@@ -295,9 +312,8 @@
     var s = seri(); if (s.alindi) return null;
     yaz(SERI, { day: s.gun + 1, last: gunKey() });
     var coin = SERI_ODUL[s.sira], buyuk = s.sira === 6;
-    var d = durum(); if (buyuk) kutuEkle(d, 'buyuk', '7. gün büyük kutu'); sezonEkle(d, 80); kaydet(d);
-    var e = eco(); e.pts += 80; yaz(ECO, e);
-    coinDegistir(coin, 'seri'); kontrol(); yay('degisti');
+    var d = durum(), once = d.xp; if (buyuk) kutuEkle(d, 'buyuk', '7. gün büyük kutu'); sezonEkle(d, 50); kaydet(d);
+    coinDegistir(coin, 'seri'); yay('xp', { miktar: 50, once: once, neden: ['Günlük seri'] }); kontrol(); yay('degisti');
     return { coin: coin, buyukKutu: buyuk, gun: s.sira + 1 };
   }
 
@@ -360,7 +376,7 @@
     var d = durum(), c = eco().coins, g = gunUrunu();
     return { coin: c,
       yeni: URUN.some(function (u) { return u.yeni && d.gorulen.indexOf(u.id) < 0 && d.sahip.indexOf(u.id) < 0; }) || d.gunGorulen !== gunKey(),
-      yildiz: URUN.some(function (u) { return !u.evrim && d.sahip.indexOf(u.id) < 0 && (g.urun.id === u.id ? g.fiyat : u.fiyat) <= c; }),
+      yildiz: URUN.some(function (u) { return !u.evrim && !(KILIT[u.id] > seviyeHesap(d.xp)) && d.sahip.indexOf(u.id) < 0 && (g.urun.id === u.id ? g.fiyat : u.fiyat) <= c; }),
       bekleyen: d.kutular.length + d.hediyeler.length + (d.gunlukKutu === gunKey() ? 0 : 1) };
   }
   function goruldu() { var d = durum(); d.gunGorulen = gunKey(); URUN.forEach(function (u) { if (u.yeni && d.gorulen.indexOf(u.id) < 0) d.gorulen.push(u.id); }); kaydet(d); }
@@ -368,7 +384,7 @@
   if (kok.addEventListener) kok.addEventListener('storage', function (e) { if (e.key === ANAHTAR || e.key === ECO) yay('degisti'); });
 
   kok.BVIler = {
-    KATEGORI: KATEGORI, NADIR: NADIR, URUN: URUN, HAYVAN: HAYVAN, HEDIYE_COIN: HEDIYE_COIN,
+    KATEGORI: KATEGORI, KILIT: KILIT, UNVAN: UNVAN, gerekXp: gerekXp, esikXp: esikXp, seviyeHesap: seviyeHesap, NADIR: NADIR, URUN: URUN, HAYVAN: HAYVAN, HEDIYE_COIN: HEDIYE_COIN,
     urun: function (id) { return URUNLER[id] || null; },
     durum: durum,
     coin: function (n, neden) { return n === undefined ? eco().coins : coinDegistir(Number(n) || 0, neden); },

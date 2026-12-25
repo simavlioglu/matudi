@@ -6,7 +6,17 @@
 <meta name="theme-color" content="#10262b">
 <title>Eşya Saklambacı</title>
 <link rel="stylesheet" href="saklan/saklan.css">
-</head>
+<style>
+.sk-vurgu{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 51%,#ff433b80 88%,#ff442a);opacity:0;pointer-events:none}
+.sk-ucan{position:fixed;left:50%;top:38%;translate:-50% 0;z-index:30;pointer-events:none;font:800 clamp(22px,4vh,38px) system-ui,sans-serif;color:#ffe27a;text-shadow:0 3px 0 #7a3d12,0 0 18px #ffb33e;animation:skuc 1.2s ease-out forwards}
+@keyframes skuc{0%{opacity:0;transform:translateY(14px) scale(.6)}18%{opacity:1;transform:none scale(1.15)}30%{transform:scale(1)}100%{opacity:0;transform:translateY(-60px)}}
+.sk-iz{position:absolute;bottom:13%;left:50%;translate:-50% 0;padding:7px 18px 10px;border-radius:14px;background:#081b31df;border:1px solid #cdeaff47;box-shadow:0 6px 20px #061b3533;text-align:center;font-size:clamp(13px,2vh,19px);color:#fff;overflow:hidden}
+.sk-iz i{position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--ton);box-shadow:0 0 10px var(--ton);transition:transform .1s}
+#ui .mn .hk,#ui .mn .mk{transition:transform .15s,box-shadow .16s}
+#ui .mn :is(.hk,.mk)[aria-pressed=true]{box-shadow:0 0 0 3px #fff2c3,0 6px 0 #18244777,0 10px 26px #07194245}
+#ui .mn :is(.hk,.mk):hover{transform:translateY(-3px)}
+@media(max-height:520px){.sk-iz{bottom:20%;font-size:12px}}
+</style></head>
 <body data-faz="yukle">
 <canvas id="tuval" aria-label="Oyun alanı"></canvas>
 <div id="etiket" aria-hidden="true"></div>
