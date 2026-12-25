@@ -1,17 +1,13 @@
 /* GitHub'daki son sürümde kurulum dosyası varsa (yalnız Windows tarayıcısı, uygulama dışında):
-   sayfada indirme bağlantısı görünür, ilk gelişte de tam ekran karşılama açılır. */
+   sayfada indirme bağlantısı görünür, her açılışta tam ekran karşılama çıkar. */
 (function(){
   var link = document.getElementById('indirExe');
   if (!link || window.bvKabuk || !/Windows/.test(navigator.userAgent)) return;
-  var KEY = 'bv_giris';
   // davet, oda ya da sayfa içi bağlantıyla (?oda=, #arkadas) gelenin akışı kesilmez
   var dogrudan = !!(location.search || location.hash), oynadi = false;
   function dokundu(){ oynadi = true; }
   window.addEventListener('pointerdown', dokundu, true);
   window.addEventListener('keydown', dokundu, true);
-  function gorduMu(){ try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
-  function gordu(){ try { localStorage.setItem(KEY, '1'); } catch (e) {} }
-
   fetch('https://api.github.com/repos/simavlioglu/matudi/releases/latest')
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(v){
@@ -20,7 +16,7 @@
       window.removeEventListener('keydown', dokundu, true);
       if (!d) return;
       link.href = d.browser_download_url; link.hidden = false; link.style.display = 'inline-flex';
-      if (!dogrudan && !oynadi && !gorduMu()) ac(d);
+      if (!dogrudan && !oynadi) ac(d);
     })
     .catch(function(){});
 
@@ -60,7 +56,6 @@
       if (e.key === 'Escape') { e.preventDefault(); kapat(); }
     }
     function kapat(){
-      gordu();
       window.removeEventListener('keydown', tus, true);
       arka.forEach(function(x){ x.inert = false; });
       document.documentElement.style.overflow = tasma;
