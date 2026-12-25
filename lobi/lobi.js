@@ -37,7 +37,7 @@ var SP = {
   boyut: function (w, h) {
     [].concat(this.h || [], this.d || [], this.y || []).forEach(function (r) { r.dispose(); });
     var o = { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false }, i;
-    var ms = cizer.capabilities.isWebGL2 && S.kalite !== 'dusuk'; this.h = ms ? new T.WebGLMultisampleRenderTarget(w, h, { type: T.HalfFloatType, format: T.RGBAFormat }) : new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, format: T.RGBAFormat }); if (ms) this.h.samples = 4;
+    var ms = cizer.capabilities.isWebGL2 && S.kalite !== 'dusuk'; this.h = ms ? new T.WebGLMultisampleRenderTarget(w, h, { type: T.HalfFloatType, format: T.RGBAFormat }) : new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, format: T.RGBAFormat }); if (ms) this.h.samples = 2;
     this.d = []; this.y = []; var a = w >> 1, b = h >> 1;
     for (i = 0; i < 5; i++) { this.d.push(new T.WebGLRenderTarget(Math.max(2, a), Math.max(2, b), o)); if (i < 4) this.y.push(new T.WebGLRenderTarget(Math.max(2, a), Math.max(2, b), o)); a >>= 1; b >>= 1; }
   },
@@ -52,7 +52,7 @@ var SP = {
 };
 B.sonIslem = function () { return SP.son.uniforms; };
 function boyutla() {
-  var w = innerWidth, h = innerHeight, o = Math.min(devicePixelRatio || 1, S.kalite === 'yuksek' ? 1.5 : S.kalite === 'orta' ? 1 : .75);
+  var w = innerWidth, h = innerHeight, o = Math.min(devicePixelRatio || 1, S.kalite === 'yuksek' ? 1.5 : S.kalite === 'orta' ? 1 : .75, Math.sqrt((S.kalite === 'yuksek' ? 2400000 : S.kalite === 'orta' ? 1600000 : 1000000) / Math.max(1, w * h)));
   cizer.setPixelRatio(1); cizer.setSize(Math.round(w * o), Math.round(h * o), false); kamera.aspect = w / h; kamera.updateProjectionMatrix(); SP.boyut(Math.round(w * o), Math.round(h * o));
 }
 B.kaliteAyarla = function (k) { S.kalite = k; if (fener) { fener.shadow.mapSize.set(k === 'yuksek' ? 2048 : 1024, k === 'yuksek' ? 2048 : 1024); if (fener.shadow.map) { fener.shadow.map.dispose(); fener.shadow.map = null; } fener.castShadow = k !== 'dusuk'; } S.oyuncular.forEach(function (o) { if (o.tuy) o.tuy.ayarla(k); }); boyutla(); };
@@ -566,14 +566,14 @@ B.ses = function () { }; B.bildir = function () { }; B.odul = function () { }; B
 /* ================= dongu ================= */
 var son = 0, yav = 0, sayac = 0; B.fps = 60;
 function dongu(z) {
-  requestAnimationFrame(dongu); if (B.durdur) { son = z; return; } var dt = Math.min(.05, (z - son) / 1000); son = z; if (dt <= 0) return; B.adim(dt); B.ciz(); B.fps = kar(B.fps, 1 / dt, .05);
-  if (S.t > 6 && B.otoKalite !== false && !(window.bvEk && bvEk.ayar.kaliteElle)) { yav = B.fps < 34 ? yav + dt : 0; if (yav > 5) { yav = 0; if (S.kalite === 'yuksek') B.kaliteAyarla('orta'); else if (S.kalite === 'orta') B.kaliteAyarla('dusuk'); B.kaliteDustu && B.kaliteDustu(S.kalite); } }
+  requestAnimationFrame(dongu); if (B.durdur) { son = z; return; } if (z - son < 13) return; var dt = Math.min(.05, (z - son) / 1000); son = z; if (dt <= 0) return; B.adim(dt); B.ciz(); B.fps = kar(B.fps, 1 / dt, .05);
+  if (S.t > 6 && B.otoKalite !== false && !(window.bvEk && bvEk.ayar.kaliteElle)) { yav = B.fps < 45 ? yav + dt : 0; if (yav > 3) { yav = 0; if (S.kalite === 'yuksek') B.kaliteAyarla('orta'); else if (S.kalite === 'orta') B.kaliteAyarla('dusuk'); B.kaliteDustu && B.kaliteDustu(S.kalite); } }
 }
 B.adim = function (dt) {
   S.t += dt; S.dt = dt; U.uT.value = S.t; var a = .9 + .18 * Math.sin(S.t * 11) * Math.sin(S.t * 7.3) + .1 * Math.sin(S.t * 23); B.atesIsik.intensity = 1.15 * a; B.atesIsik2.intensity = 1.7 * a;
   girdiOku(dt); oyuncuKare(dt); toplarKare(dt); kapiKare(dt); tozKare(dt); eklentiler.forEach(function (e) { if (e.kuruldu && e.kare) dene(e, 'kare', dt, S.t); }); noktaKare(); kameraKare(dt); for (var i = 0; i < kareler.length; i++) kareler[i](dt, S.t); etiketKare();
 };
-B.ciz = function () { SP.ciz(sahne, kamera); };
+var golgeKare = 0; B.ciz = function () { cizer.shadowMap.autoUpdate = false; cizer.shadowMap.needsUpdate = (golgeKare++ & 1) === 0; SP.ciz(sahne, kamera); };
 B.cizKam = function (k) { SP.ciz(sahne, k); };
 B.herKare = function (f) { kareler.push(f); };
 B.gunAyarla = function (k, hemen) {   // 0 gece 1 gunduz
