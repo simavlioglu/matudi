@@ -1,0 +1,42 @@
+/* Karşılama ekranı (yalnız Windows tarayıcısı, kurulum dosyası varsa). Renkler bv-tema.css'ten gelir. */
+.giris{position:fixed;inset:0;z-index:100000;overflow:hidden auto;background:var(--m-bg);color:var(--m-ink);opacity:0;transition:opacity .35s ease}
+.giris.acik{opacity:1}
+.giris-ic{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(24px,5vw,80px);max-width:1280px;margin:0 auto;padding:40px clamp(20px,5vw,64px)}
+.giris-yazi{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.giris-marka{font-family:var(--m-fb);font-weight:800;font-size:30px}
+.giris h2{font-family:var(--m-fs);font-weight:600;font-size:clamp(38px,5.4vw,70px);line-height:1.05;margin:26px 0 16px;text-wrap:balance}
+.giris p{font-size:19px;color:var(--m-soft);max-width:30em}
+.giris-sec{display:flex;flex-direction:column;gap:18px;width:100%;max-width:460px;margin-top:36px}
+.giris .giris-sec .b{width:100%;height:76px;font-size:23px;text-decoration:none}
+.giris .giris-sec .devam{background:transparent;color:var(--m-ink);border:3px solid var(--m-ink);height:66px;font-size:20px}
+.giris .giris-sec .devam:hover{background:var(--m-field)}
+.giris .giris-not{font-size:14px;margin-top:18px}
+
+/* dönen masa süsü */
+.giris-masa{position:relative;width:min(100%,460px,70vh);aspect-ratio:1;justify-self:center}
+.giris-masa .halka{position:absolute;inset:0;animation:girisDon 80s linear infinite}
+.giris-masa .halka i{position:absolute;left:44%;top:0;width:12%;height:50%;transform-origin:50% 100%;transform:rotate(calc(var(--n)*45deg))}
+.giris-masa .halka i::before{content:"";display:block;width:100%;aspect-ratio:1;border-radius:50%;background:var(--m-pri)}
+.giris-masa .halka i:nth-child(even)::before{background:var(--m-sec)}
+.giris-masa .tabla-g{position:absolute;inset:15%;border-radius:50%;border:14px solid var(--m-tab);box-shadow:0 14px 0 var(--m-tedge),0 34px 50px var(--m-shade);background:conic-gradient(var(--m-card) 0 45deg,var(--m-field) 0 90deg,var(--m-card) 0 135deg,var(--m-field) 0 180deg,var(--m-card) 0 225deg,var(--m-field) 0 270deg,var(--m-card) 0 315deg,var(--m-field) 0);animation:girisDon 46s linear infinite reverse}
+.giris-masa img{position:absolute;left:35%;top:35%;width:30%;height:30%;border-radius:26%;box-shadow:0 10px 24px var(--m-shade);animation:girisSalin 6s ease-in-out infinite}
+@keyframes girisDon{to{transform:rotate(360deg)}}
+@keyframes girisSalin{50%{transform:translateY(-8px)}}
+
+/* sayfada kalan indirme bağlantısı */
+#indirExe{width:100%;max-width:420px;height:64px;font-size:20px;margin-top:14px;text-decoration:none}
+
+@media (max-width:820px){
+  .giris-ic{grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;gap:22px;padding:24px 20px 32px}
+  .giris-masa{order:-1;width:min(56vw,30vh,260px)}
+  .giris-masa .tabla-g{border-width:8px;box-shadow:0 8px 0 var(--m-tedge),0 20px 30px var(--m-shade)}
+  .giris-yazi{align-items:center;text-align:center}
+  .giris h2{margin:18px 0 10px}
+  .giris p{font-size:16px}
+  .giris-sec{margin-top:24px}
+  .giris .giris-sec .b{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .giris{transition:none}
+  .giris-masa *{animation:none!important}
+}

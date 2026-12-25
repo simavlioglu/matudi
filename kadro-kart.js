@@ -184,34 +184,7 @@ function macKartSec(sonra) {
   const tur = (L, baslik, f, son) => { const iste = {}; A.oy.forEach(o => { iste[o.id] = kartSec(baslik, cek3(L)); }); sor(iste, 22, c => { A.oy.forEach(o => f(o, c[o.id])); son(); }); };
   tur(MAC_G, 'Güçlü maç kartını seç', (o, k) => { o.k2 = k; }, () => tur(MAC_H, 'Hafif maç kartını seç', (o, k) => { o.h2 = k; }, () => kartHedef(() => hocaSec(sonra))));
 }
-/* açık artırma bitince: herkes bir topçusunu kilitler, sonra en zayıf kadrodan başlayarak sırayla herkes bir topçu çalar (istemezse pas).
-   Çalanın aynı mevkideki en zayıf topçusu karşıya gider, kadrolar 7 kalır. Yer değiştiren ikisi bir daha çalınamaz. */
-function kilitCal(sonra) {
-  const A = H.acik, O = A.oy.filter(o => o.kad.length), sirali = L => [...L].sort((a, b) => guct(b) - guct(a)), k = {};
-  if (O.length < 2) return sonra();
-  O.forEach(o => { k[o.id] = { baslik: '🔒 Kilitle: çaldırmak istemediğin topçuyu seç', sec: sirali(o.kad).map(q => ({ v: q.p, t: adlar(q) })), oto: sirali(o.kad)[0].p }; });
-  sor(k, 20, kil => {
-    const kapali = new Set(Object.values(kil)), sira = [...O].sort((a, b) => guc(a.kad) - guc(b.kad));
-    const dene = n => {
-      const o = sira[n]; if (!o) return sonra(); if (o.gitti) return dene(n + 1);
-      const ver = x => sirali(o.kad.filter(q => mv_(q) === mv_(x) && !kapali.has(q.p))).pop();
-      const L = sira.filter(h => h !== o).flatMap(h => h.kad.filter(x => !kapali.has(x.p) && ver(x)).map(x => ({ h, x, kar: guct(x) - guct(ver(x)) })));
-      if (!L.length) return dene(n + 1);
-      L.sort((a, b) => b.kar - a.kar);
-      sor({ [o.id]: { baslik: '🕵️ Sıra sende: kimi çalıyorsun?', sec: [{ v: -1, t: 'Çalmıyorum' }, ...L.map(q => ({ v: q.x.p, t: q.h.ad + ': ' + adlar(q.x) + ' (yerine ' + P(ver(q.x).p)[0] + ' gider)' }))], oto: o.bot && L[0].kar > 1 ? L[0].x.p : -1 } }, 25, c => {
-        const q = L.find(y => y.x.p === c[o.id]);
-        if (q) {
-          const g = ver(q.x), i = q.h.kad.indexOf(q.x), j = o.kad.indexOf(g);
-          q.h.kad[i] = g; o.kad[j] = q.x; kapali.add(g.p); kapali.add(q.x.p);
-          const yazi = o.ad + ', ' + q.h.ad + ' takımından ' + P(q.x.p)[0] + ' çaldı; ' + P(g.p)[0] + ' gitti';
-          A.duyuru.push('🕵️ ' + yazi); anons('🕵️', 'Transfer çalındı', yazi);
-        }
-        dene(n + 1);
-      });
-    };
-    dene(0);
-  });
-}
+/* kilit ve çalma gecesi (kilitCal) kadro-cal.js içinde */
 function kartHedef(sonra) {
   const A = H.acik, iste = {};
   A.oy.forEach(o => {
@@ -245,6 +218,7 @@ function hocaYuz(b, h, n) {
   on.append(el('em', '', h.tarzAd), am, el('b', '', h.ad), L, el('span', 'kpar')); ar.append(el('i', '', '📋'), el('b', '', 'TEKNİK DİREKTÖR')); ic.append(ar, on); b.append(ic);
 }
 function sorCiz(s, C) {
+  const ilk = Object.values(s.iste || {})[0]; if (ilk && (ilk.tip === 'kilit' || ilk.tip === 'cal')) return calCiz(s, C);
   const q = s.iste && s.iste[benId], oldu = s.verdi.includes(benId), iz = s.sorNo + '|' + (q ? (oldu ? 1 : 0) : 'x');
   if (C.dataset.sor !== iz) {
     const ayni = C.dataset.sor && C.dataset.sor.split('|')[0] === String(s.sorNo); C.dataset.sor = iz;

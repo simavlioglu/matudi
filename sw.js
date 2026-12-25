@@ -1,5 +1,5 @@
-const CACHE = "babavance-v92";
-const SHELL = ["./", "./index.html", "./manifest.json", "./bv-sdk.js", "./bv-menu.css", "./bv-parti.css", "./bv-tema.css", "./bv-tema.js", "./bv-ses.js", "./kadro-kart.js", "./kadro-saha.js", "./kadro-motor.js", "./kadro-mac.js", "./bv-site.css", "./bv-ikon.js", "./bv-masa.js", "./bv-oda.js", "./bv-admin.js", "./test.html", "./bv-tek.js", "./bv-kontrol.js"];
+const CACHE = "babavance-v93";
+const SHELL = ["./", "./index.html", "./manifest.json", "./bv-sdk.js", "./bv-menu.css", "./bv-parti.css", "./bv-tema.css", "./bv-tema.js", "./bv-ses.js", "./kadro-kart.js", "./kadro-cal.js", "./kadro-cal.css", "./kadro-saha.js", "./kadro-motor.js", "./kadro-mac.js", "./bv-site.css", "./bv-ikon.js", "./bv-masa.js", "./bv-oda.js", "./bv-admin.js", "./test.html", "./bv-tek.js", "./bv-kontrol.js"];
 const ALLOWED_CDNS = ["cdnjs.cloudflare.com", "cdn.jsdelivr.net"];
 
 self.addEventListener("install", e => {

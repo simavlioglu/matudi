@@ -1451,6 +1451,7 @@ function icCiz(s, yeni){
   if (s.faz === 'sor') return sorCiz(s, C);
   if (s.faz === 'draft') return draftCiz(s, C);
   if (s.faz === 'takas') return takasCiz(s, C);
+  if (s.faz === 'sahne') return sahneCiz(s, C);
   delete C.dataset.sor;
   if (s.faz === 'kadro') { if (yeni) { dizIz = ''; C.textContent = ''; C.append(el('h2', '', 'Kadrolar hazır')); s.duyuru.forEach(t => C.append(el('p', 'bilgi', t))); const g = el('div', 'sahalar'); g.id = 'gSahalar'; const b = el('button', 'b tk', 'Maça çık'); b.type = 'button'; b.id = 'bHazir'; b.onclick = () => { b.disabled = true; yolla({ t: 'hazir' }); }; const e = el('div', 'dug'); e.append(b); C.append(e, g); C.scrollTop = 0; } kadroSahalar(s); const ay = ayarPaneli(s); if (ay && !ay.isConnected) C.insertBefore(ay, $('bHazir').parentNode); const b = $('bHazir'); if (b && s.hazir.includes(benId)) { b.disabled = true; b.textContent = 'Diğerleri bekleniyor'; } if (!ben() && b) b.hidden = true; return; }
   if (s.faz === 'mac') return macCiz(s);
@@ -1604,13 +1605,14 @@ function sevinc(p, ad){ const d = el('div', 'sev' + (ikonik(p) ? ' iko' : '')); 
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');</script>
-<script src="kadro-kart.js?v=92"></script>
-<script src="kadro-motor.js?v=92"></script>
-<script src="kadro-saha.js?v=92"></script>
+<script src="kadro-kart.js?v=93"></script>
+<script src="kadro-cal.js?v=93"></script>
+<script src="kadro-motor.js?v=93"></script>
+<script src="kadro-saha.js?v=93"></script>
 <script src="kadro-kucuk.js"></script>
-<script src="kadro-mac.js?v=92"></script>
-<script src="kadro-gece.js?v=92"></script>
-<link rel="stylesheet" href="kadro-takas.css?v=92"><script src="kadro-takas.js?v=92"></script>
+<script src="kadro-mac.js?v=93"></script>
+<script src="kadro-gece.js?v=93"></script>
+<link rel="stylesheet" href="kadro-takas.css?v=93"><script src="kadro-takas.js?v=93"></script>
 <script src="bv-oda.js"></script>
 <script src="bv-tek.js"></script>
 </body>
