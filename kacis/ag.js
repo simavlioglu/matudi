@@ -5,7 +5,7 @@ const PK = window.KC, SRC = 'lobi/peerjs.min.js';
 const q = new URLSearchParams(location.search), kod = String(q.get('oda') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8), rol = q.get('rol');
 const temiz = PK.temiz = s => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 14);
 const Ag = PK.Ag = { rol: 'off', kod, oda: kod.length >= 3 && (rol === 'host' || rol === 'katil'), ad: temiz(q.get('ad')), kisi: Math.max(0, Math.min(8, parseInt(q.get('kisi'), 10) || 0)), hayvan: q.get('hayvan') || '', rtt: .06, bag: new Map(), veri() {}, geldi() {}, gitti() {}, durum() {}, koptu() {} };
-let peer = null, ev = null, say = 0;
+let peer = null, ev = null, say = 0; const giden = new Map(); /* kim / ad -> eski kimlik */
 const yukle = () => window.Peer ? Promise.resolve() : new Promise((r, h) => { const s = document.createElement('script'); s.src = SRC; s.onload = r; s.onerror = () => { s.remove(); h(new Error('Bağlantı kütüphanesi yüklenemedi.')); }; document.head.appendChild(s); });
 const ac = id => new Promise((r, h) => { const p = id ? new window.Peer(id, { debug: 0 }) : new window.Peer({ debug: 0 }), t = setTimeout(() => { p.destroy(); h(new Error('Sunucuya ulaşılamadı.')); }, 12000); p.on('open', () => { clearTimeout(t); r(p); }); p.on('error', e => { clearTimeout(t); h(e); }); });
 const at = (c, m) => { try { if (c && c.open) c.send(m); } catch (e) {} };
@@ -22,7 +22,7 @@ async function kur() {
     let bitti = false;
     c.git = () => {
       bitti = true;
-      if (Ag.bag.get(id)===c && Ag.bag.delete(id)) Ag.gitti(id);
+      if (Ag.bag.get(id)===c && Ag.bag.delete(id)) { if (c.kim) giden.set('k:' + c.kim, id); if (c.ad) giden.set('a:' + c.ad, id); Ag.gitti(id); }
     };
     c.on('close', c.git); c.on('error', c.git);
     const al = m => {
@@ -32,6 +32,9 @@ async function kur() {
       if (!Ag.bag.has(id)) {
         if (m.k !== 'selam') return;
         c.kim = typeof m.kim === 'string' ? m.kim.slice(0,64) : '';
+        c.ad = temiz(m.ad);
+        // Ağı sessizce giden oyuncu aynı adla döndüyse (henüz düşmüş sayılmadan) eski yerine geçsin.
+        if (c.ad && c.ad !== 'Oyuncu') for (const eski of Ag.bag.values()) if (eski.kim && eski.kim !== c.kim && eski.ad === c.ad && Date.now() - eski.sonD > 3500) { c.kim = eski.kim; break; }
         // Eski kanalın geç kapanması yeni oyuncuyu bota çevirmesin.
         for (const [key, eski] of Ag.bag) if (c.kim && eski.kim === c.kim) {
           Ag.bag.delete(key);
@@ -39,6 +42,8 @@ async function kur() {
           at(eski,{k:'devral'});
           setTimeout(() => eski.close(), 250);
         }
+        const onceki = giden.get('k:' + c.kim) || giden.get('a:' + c.ad);
+        if (onceki && !Ag.bag.has(onceki)) id = onceki;
         if (Ag.bag.size >= 7) { bitti = true; at(c,{k:'dolu'}); setTimeout(() => c.close(),400); return; }
         Ag.bag.set(id,c);
         Ag.geldi(id,{...m,kim:c.kim});
@@ -92,7 +97,7 @@ async function katil() {
   if (son) throw son; Ag.durum('');
 }
 /* kısa kopmada geri dön: kurucu aynı kimliğe eski yerini verir */
-async function yeniden() { try { await bekle(800); try { peer.destroy(); } catch (e) {} await katil(); } catch (e) { Ag.durum(e.message, true); } }
+async function yeniden() { let son; for (let i = 0; i < 10; i++) { try { await bekle(Math.min(800 + i * 1500, 5000)); try { peer.destroy(); } catch (e) {} await katil(); return; } catch (e) { son = e; if (e.son) break; } } Ag.durum(son && son.message || 'Bağlanılamadı.', true); }
 try { Ag.kim = sessionStorage.getItem('kc_kim') || crypto.randomUUID?.() || Math.random().toString(36).slice(2); sessionStorage.setItem('kc_kim', Ag.kim); } catch (e) { Ag.kim = crypto.randomUUID?.() || Math.random().toString(36).slice(2); }
 setInterval(() => { if (Ag.rol === 'katil') Ag.yolla({ k: 'pi', a: performance.now() }); }, 1000);
 Ag.baslat = async () => { if (!Ag.oda) return; try { if (rol === 'host') await kur(); else await katil(); } catch (e) { Ag.rol = 'off'; Ag.durum(e && e.type === 'unavailable-id' ? 'Bu oda zaten açık.' : e && e.message || 'Bağlanılamadı.', true); } };

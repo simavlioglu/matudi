@@ -874,6 +874,9 @@ const Net = (() => {
       if (roster.length >= 16) { try { conn.send({ k: "full" }); } catch (e) {} setTimeout(() => conn.close(), 300); return; }
       conns[id] = conn;
       let nm = clean(d.name) || "Oyuncu"; const base = nm; let i = 2;
+      /* oyun sürerken aynı adla dönen oyuncu: henüz düşmemiş eski bağlantısını bırak */
+      const eski = devral(nm) && roster.find(r => r.name === nm && r.peer !== myId && r.peer !== id);
+      if (eski) { const c0 = conns[eski.peer]; dropPeer(eski.peer); try { c0.close(); } catch (e) {} }
       while (roster.some(r => r.name === nm)) nm = base.slice(0, 13) + " " + (i++);
       roster = roster.filter(r => r.peer !== id).concat([{ peer: id, name: nm, mine: {} }]);
       conn.send({ k: "welcome", me: id, host: myId, r: rosterPublic(), s: state });
@@ -940,7 +943,9 @@ const Net = (() => {
   function inviteLink(code) { const u = new URL(location.href); u.searchParams.set("oda", code || roomCode || ""); return u.toString(); }
   function codeFromUrl() { try { return (new URL(location.href).searchParams.get("oda") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8); } catch (e) { return ""; } }
 
+  let devral = () => false;
   return {
+    devralKur: f => { devral = f; },
     init, host, join, leave, publish, emit, act, whisper, setMine, players, randomCode, inviteLink, codeFromUrl,
     isHost: () => amHost, me: () => myId, code: () => roomCode, connected: () => !!(amHost ? peer : (hostConn && hostConn.open)),
     state: () => state, secret: () => secretObj,
@@ -1051,7 +1056,8 @@ function baslat(){
   try { localStorage.setItem('kd_son', JSON.stringify([sira.slice(), ...SON()].slice(0, 5))); } catch (e) {}
   kar(sira); const MS = Object.keys(ADET); sira.sort((a, b) => MS.indexOf(P(a)[3]) - MS.indexOf(P(b)[3]));   // mevki mevki: önce kaleciler, en son forvetler
   const ort = sira.reduce((t, i) => t + P(i)[7], 0) / sira.length;
-  H = { es, uye, sira, elde: [], yari: {}, asama: 0, anosNo: 0, ic: {}, bitis: 0, bot: {}, piyasa: Math.max(1, KASA * .8 / 7 / ort), satis: 0,
+  const kim = {}; if (!solo) Net.players().slice(0, ortak ? 16 : 8).forEach(p => { if (!p.isMe) kim[p.name] = es[p.peer] || p.peer; });
+  H = { kim, es, uye, sira, elde: [], yari: {}, asama: 0, anosNo: 0, ic: {}, bitis: 0, bot: {}, piyasa: Math.max(1, KASA * .8 / 7 / ort), satis: 0,
     acik: { es, faz: 'tanitim', kasa: KASA, anons: null, mod: cfg.mod, ek, ligYok, piyasa: Math.max(1, KASA * .8 / 7 / ort), oy, no: 0, top: sira.length, lot: null, haber: '', mac: null, alt: [], duyuru: [], iste: {}, verdi: [] } };
   kontSay(); H.acik.kontT = { ...H.acik.kont };
   if (!solo) Net.emit('tunel', 1); tunel();
@@ -1546,7 +1552,16 @@ setTimeout(function vitrin(){
 }, 0);
 let uyeIz = '';
 Net.onUpdate(() => { if (solo) return; if (Net.isHost()) { const iz = Net.players().map(p => p.peer + p.name).join(); if (iz !== uyeIz) { uyeIz = iz; if (!H) odaYay(); } } else if (Net.state()) al(Net.state()); });
-Net.onAction((id, a) => { if (!Net.isHost() || !H) return; if (a.t === '_leave') { const tid = (H.es && H.es[id]) || id, tk = H.uye && H.uye[tid]; if (tk && tk.length > 1) { tk.splice(tk.indexOf(id), 1); delete H.es[id]; return; } const o = H.acik.oy.find(x => x.id === tid); if (o) { id = tid; if (H.acik.faz === 'draft' && H.acik.dr.kim === id) setTimeout(draftBot, 600); o.bot = true; o.gitti = true; o.ad = o.ad.slice(0, 10) + ' (bot)'; if (H.acik.faz === 'lot' && H.acik.mod === 'acik') botDusYeni(o); else if (H.acik.faz === 'lot') islem(id, { t: 'kor', v: 0 }); if (H.acik.faz === 'kadro') islem(id, { t: 'hazir' }); if (H.acik.faz === 'takas') takasIslem(o, { t: 'tkhazir' }); yayin(); } return; } if (a.t !== '_join') islem(id, a); });
+Net.onAction((id, a) => { if (!Net.isHost() || !H) return; if (a.t === '_leave') { const tid = (H.es && H.es[id]) || id, tk = H.uye && H.uye[tid]; if (tk && tk.length > 1) { tk.splice(tk.indexOf(id), 1); delete H.es[id]; return; } const o = H.acik.oy.find(x => x.id === tid); if (o) { id = tid; o.eskiAd = o.ad; if (H.acik.faz === 'draft' && H.acik.dr.kim === id) setTimeout(draftBot, 600); o.bot = true; o.gitti = true; o.ad = o.ad.slice(0, 10) + ' (bot)'; if (H.acik.faz === 'lot' && H.acik.mod === 'acik') botDusYeni(o); else if (H.acik.faz === 'lot') islem(id, { t: 'kor', v: 0 }); if (H.acik.faz === 'kadro') islem(id, { t: 'hazir' }); if (H.acik.faz === 'takas') takasIslem(o, { t: 'tkhazir' }); yayin(); } return; } if (a.t === '_join') return geriDon(id); islem(id, a); });
+/* düşen oyuncu aynı adla dönünce takımını botun elinden geri alır */
+function geriDon(id){
+  const p = Net.players().find(x => x.peer === id), oid = p && H.kim && H.kim[p.name], o = oid && H.acik.oy.find(x => x.id === oid); if (!o) return;
+  const bagli = new Set(Net.players().map(x => x.peer));
+  H.uye[oid] = (H.uye[oid] || []).filter(x => x !== id && bagli.has(x)).concat(id); if (id !== oid) H.es[id] = oid;
+  if (o.gitti) { clearTimeout(H.bot[oid]); o.bot = false; o.gitti = false; o.ad = o.eskiAd || o.ad; }
+  yayin();
+}
+Net.devralKur(ad => !!(H && H.kim && H.kim[ad]));
 function botDusYeni(o){ H.ic[o.id] = Math.min(tavan(o), Math.round(ortFiyat(P(H.p), H.piyasa) / 5) * 5); botDus(o); }
 Net.onWhisper(fisilti); Net.on('tunel', () => { if (!Net.isHost()) tunel(); });
 Net.onClose(m => { gelen = null; goster('eMenu'); hata(m); });
@@ -1605,14 +1620,14 @@ function sevinc(p, ad){ const d = el('div', 'sev' + (ikonik(p) ? ' iko' : '')); 
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');</script>
-<script src="kadro-kart.js?v=93"></script>
-<script src="kadro-cal.js?v=93"></script>
-<script src="kadro-motor.js?v=93"></script>
-<script src="kadro-saha.js?v=93"></script>
+<script src="kadro-kart.js?v=94"></script>
+<script src="kadro-cal.js?v=94"></script>
+<script src="kadro-motor.js?v=94"></script>
+<script src="kadro-saha.js?v=94"></script>
 <script src="kadro-kucuk.js"></script>
-<script src="kadro-mac.js?v=93"></script>
-<script src="kadro-gece.js?v=93"></script>
-<link rel="stylesheet" href="kadro-takas.css?v=93"><script src="kadro-takas.js?v=93"></script>
+<script src="kadro-mac.js?v=94"></script>
+<script src="kadro-gece.js?v=94"></script>
+<link rel="stylesheet" href="kadro-takas.css?v=94"><script src="kadro-takas.js?v=94"></script>
 <script src="bv-oda.js"></script>
 <script src="bv-tek.js"></script>
 </body>

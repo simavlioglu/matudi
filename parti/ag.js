@@ -32,6 +32,9 @@ async function kur() {
       if (!Ag.bag.has(id)) {
         if (m.k !== 'selam') return;
         c.kim = typeof m.kim === 'string' ? m.kim.slice(0,64) : '';
+        c.ad = temiz(m.ad);
+        // Ağı sessizce giden oyuncu aynı adla döndüyse (henüz düşmüş sayılmadan) eski yerine geçsin.
+        if (c.ad && c.ad !== 'Oyuncu') for (const eski of Ag.bag.values()) if (eski.kim && eski.kim !== c.kim && eski.ad === c.ad && Date.now() - eski.sonD > 3500) { c.kim = eski.kim; break; }
         // Eski kanalın geç kapanması yeni oyuncuyu bota çevirmesin.
         for (const [key, eski] of Ag.bag) if (c.kim && eski.kim === c.kim) {
           Ag.bag.delete(key);
@@ -92,7 +95,7 @@ async function katil() {
   if (son) throw son; Ag.durum('');
 }
 /* kısa kopmada geri dön: kurucu aynı kimliğe eski yerini verir */
-async function yeniden() { let son; for (let i = 0; i < 4; i++) { try { await bekle(800 + i * 1500); try { peer.destroy(); } catch (e) {} await katil(); return; } catch (e) { son = e; if (e.son) break; } } Ag.durum(son && son.message || 'Bağlanılamadı.', true); }
+async function yeniden() { let son; for (let i = 0; i < 10; i++) { try { await bekle(Math.min(800 + i * 1500, 5000)); try { peer.destroy(); } catch (e) {} await katil(); return; } catch (e) { son = e; if (e.son) break; } } Ag.durum(son && son.message || 'Bağlanılamadı.', true); }
 try { Ag.kim = sessionStorage.getItem('pk_kim') || crypto.randomUUID?.() || Math.random().toString(36).slice(2); sessionStorage.setItem('pk_kim', Ag.kim); } catch (e) { Ag.kim = crypto.randomUUID?.() || Math.random().toString(36).slice(2); }
 setInterval(() => { if (Ag.rol === 'katil') Ag.yolla({ k: 'pi', a: performance.now() }); }, 1000);
 Ag.baslat = async () => { if (!Ag.oda) return; try { if (rol === 'host') await kur(); else await katil(); } catch (e) { Ag.rol = 'off'; Ag.durum(e && e.type === 'unavailable-id' ? 'Bu oda zaten açık.' : e && e.message || 'Bağlanılamadı.', true); } };

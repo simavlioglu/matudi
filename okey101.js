@@ -833,14 +833,18 @@
   function hostRoom(code, name, kisi) {
     clearTimeout(botTimer);
     need = Math.min(Math.max(0, parseInt(kisi, 10) || 0), 4);
-    mode = 'host'; myName = name; roomCode = code; started = false; G = null; V = null; ctrl = ['me', null, null, null];
+    mode = 'host'; myName = name; roomCode = code; started = false; G = null; V = null; ctrl = ['me', null, null, null]; var ayrilan = [];
     $('startModal').classList.remove('open');
     BVOda.panel({ title: '101 Okey Odası', code: code, lines: ['Oda kuruluyor…'] });
     BVOda.host('okey', code, {
       open: function () { lobby(); },
       error: fail,
       join: function (c) {
-        var s = ctrl.indexOf(null);
+        /* oyun sürerken aynı adla dönen kendi sandalyesine oturur (eski bağlantı henüz düşmemiş olabilir) */
+        var s = -1;
+        if (started) for (var i = 1; i < 4; i++) if (ctrl[i] ? ctrl[i].bvName === c.bvName : ayrilan[i] === c.bvName) { s = i; break; }
+        if (s > 0 && ctrl[s]) try { ctrl[s].close(); } catch (e) {}
+        if (s < 0) s = ctrl.indexOf(null);
         if (s < 0) { BVOda.send(c, { k: 'full' }); return; }
         ctrl[s] = c;
         if (started) { publish(); toast(c.bvName + ' masaya oturdu.'); } else { lobbyBroadcast(); lobby(); }
@@ -855,7 +859,7 @@
       leave: function (c) {
         var s = ctrl.indexOf(c);
         if (s < 0) return;
-        ctrl[s] = null;
+        ctrl[s] = null; ayrilan[s] = c.bvName;
         if (started) { toast(c.bvName + ' ayrıldı, yerine bot oynuyor.'); publish(); } else { lobby(); lobbyBroadcast(); }
       }
     });

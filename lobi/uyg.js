@@ -67,7 +67,7 @@ function isle(m, id) {   // id: gonderen (host damgalar)
     case 'omz': if (m.k === D.benId && AYAR.omuz) { L.savur(m.k, +m.x || 0, +m.z || 0); yolla({ t: 'k', k: 'sendele' }); } break;
     case 'bs': if (id === hostKim() || id === U.secici) { if (U.oyunda) { if (String(m.h).indexOf('ic:') === 0) { don(); setTimeout(function () { baslatYerel(m.h, m.kisi); }, 700); break; } U.oyunda = null; U.sonuc = null; $('cerceve').src = 'about:blank'; } baslatYerel(m.h, m.kisi); } break;
     case 'gs': geriSay(m.n, m.ad); break;
-    case 'bitti': if (id === hostKim() && U.oyunda === m.h) kurucuCikti('Kurucu salona döndü'); break;
+    case 'bitti': bittiSay++; if (id === hostKim() && U.oyunda === m.h) kurucuCikti('Kurucu salona döndü'); break;
     case 'sn': sonucGeldi(id, m); break;
     case 'hd': if (m.k === D.benId && window.BVIler && BVIler.hediyeGeldi) { BVIler.hediyeGeldi(m.p); U.bildir((u ? u.ad : 'Biri') + ' sana hediye gönderdi!', 'altin'); BVSes.cal('coin'); } break;
     case 'mic': L.sessiz(id, false); if (u) { u.mic = !!m.v; } break;
@@ -79,30 +79,30 @@ U.dinle = {}; U.on = function (t, f) { (U.dinle[t] = U.dinle[t] || []).push(f); 
 var hostKim = function () { return U.host ? D.benId : ON + U.kod; };
 function hostAc(kod, tamam, dolu) {
   var p = new Peer(ON + kod, PO), acildi = false;
-  p.on('open', function (id) { acildi = true; peer = p; U.kod = kod; U.host = true; U.bagli = true; kimlik(id); cagriKur(); tamam(); });
-  p.on('error', function (e) { if (!acildi) { p.destroy(); if (e.type === 'unavailable-id') dolu(); else dolu(e); } });
+  p.on('open', function (id) { if (acildi) return; acildi = true; peer = p; U.kod = kod; U.host = true; U.bagli = true; kimlik(id); cagriKur(); tamam(); });
+  p.on('error', function (e) { if (!acildi) { p.destroy(); if (e.type === 'unavailable-id') dolu(); else dolu(e); } else if (e.type === 'unavailable-id' && peer === p && !hatlar.size) kopar(); });   // internet gidip gelince kod baskasina gecmisse misafir olarak don
   p.on('disconnected', function () { if (peer === p && !p.destroyed) setTimeout(function () { try { p.reconnect(); } catch (e) { } }, 1500); });
   p.on('connection', function (c) {
     var id = c.peer; c.on('data', function (s) {
       var m; try { m = JSON.parse(s); } catch (e) { return; }
-      if (m.t === 'mrb') { if (U.uye.size >= 8 && !U.uye.has(id)) { c.send(JSON.stringify({ t: 'red', y: 'Masa dolu (8 kişi)' })); setTimeout(function () { c.close(); }, 400); return; }
-        hatlar.set(id, c); var y = uyeKoy(id, m.p); c.send(JSON.stringify({ t: 'oda', u: Array.from(U.uye.values()).map(ozet), oyun: U.oyunda || null })); hepsine({ t: 'gel', p: ozet(U.uye.get(id)) }, id); if (y) hosgeldin(id); U.dinle.uyeGeldi && U.dinle.uyeGeldi.forEach(function (f) { f(id); }); return; }
+      if (m.t === 'mrb') { if (m.donus) hayaletSil(id, temiz(m.p && m.p.ad)); if (U.uye.size >= 8 && !U.uye.has(id)) { c.send(JSON.stringify({ t: 'red', y: 'Masa dolu (8 kişi)' })); setTimeout(function () { c.close(); }, 400); return; }
+        hatlar.set(id, c); var y = uyeKoy(id, m.p); c.send(JSON.stringify({ t: 'oda', u: Array.from(U.uye.values()).map(ozet), oyun: U.oyunda || null, kisi: U.oyunKisi })); hepsine({ t: 'gel', p: ozet(U.uye.get(id)) }, id); if (y) hosgeldin(id); U.dinle.uyeGeldi && U.dinle.uyeGeldi.forEach(function (f) { f(id); }); return; }
       if (!U.uye.has(id)) return; c.son = Date.now(); if (m.t === 'nb') return; m.f = id; if (m.t === 'bs' && id !== U.secici) return; if (m.t !== 'omz' && m.t !== 'hd') hepsine(m, id); else if (hatlar.has(m.k)) hatlar.get(m.k).send(JSON.stringify(m)); isle(m, id);
     });
     c.on('close', function () { if (hatlar.get(id) === c) { hatlar.delete(id); uyeSil(id); hepsine({ t: 'git', id: id }); } });
   });
 }
 var PO = { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }] } };
-function katil(kod, tamam, yok) {
+function katil(kod, tamam, yok, donus) {
   var p = new Peer(PO), bitti = false, z = setTimeout(function () { son('Masaya ulaşılamadı, tekrar dene.'); }, 14000);
   function son(y) { if (bitti) return; bitti = true; clearTimeout(z); p.destroy(); yok(y); }
   p.on('error', function (e) { son(e.type === 'peer-unavailable' ? null : 'Bağlantı kurulamadı, internetini kontrol et.'); });
   p.on('open', function (id) {
-    var c = p.connect(ON + kod, { reliable: true }); c.on('open', function () { c.send(JSON.stringify({ t: 'mrb', p: profil() })); });
+    var c = p.connect(ON + kod, { reliable: true }); c.on('open', function () { c.send(JSON.stringify({ t: 'mrb', p: profil(), donus: !!donus })); });
     c.on('data', function (s) {
       var m; try { m = JSON.parse(s); } catch (e) { return; } hostSon = Date.now(); if (m.t === 'nb') return;
       if (m.t === 'red') { son(m.y); return; }
-      if (m.t === 'oda') { if (!bitti) { bitti = true; clearTimeout(z); peer = p; hostHat = c; U.kod = kod; U.host = false; U.bagli = true; kimlik(id); m.u.forEach(function (q) { if (q.id !== id) { uyeKoy(q.id, q); if (q.pos && q.ot == null) L.uzakDurum(q.id, [q.pos[0], q.pos[1], q.pos[2], 0, 0]); if (q.ot != null) L.oturt(q.id, q.ot); } else uyeKoy(id, Object.assign(profil(), { renk: q.renk })); }); cagriKur(); yolla({ t: 'ara' }); if (mic.akis) { yolla({ t: 'mic', v: 1 }); U.uye.forEach(function (_, k) { cagir(k); }); } var oy = m.oyun && oyuna(m.oyun); if (oy) U.bildir(oy.ad + ' oynanıyor, sıradaki oyunda birliktesiniz', 'altin'); tamam(m); } return; }
+      if (m.t === 'oda') { if (!bitti) { bitti = true; clearTimeout(z); peer = p; hostHat = c; U.kod = kod; U.host = false; U.bagli = true; kimlik(id); m.u.forEach(function (q) { if (q.id !== id) { uyeKoy(q.id, q); if (q.pos && q.ot == null) L.uzakDurum(q.id, [q.pos[0], q.pos[1], q.pos[2], 0, 0]); if (q.ot != null) L.oturt(q.id, q.ot); } else uyeKoy(id, Object.assign(profil(), { renk: q.renk })); }); cagriKur(); yolla({ t: 'ara' }); if (mic.akis) { yolla({ t: 'mic', v: 1 }); U.uye.forEach(function (_, k) { cagir(k); }); } var oy = m.oyun && oyuna(m.oyun); if (oy && !donus) U.bildir(oy.ad + ' oynanıyor, sıradaki oyunda birliktesiniz', 'altin'); tamam(m); } return; }
       if (m.t === 'gel') { if (uyeKoy(m.p.id, m.p)) hosgeldin(m.p.id); return; } if (m.t === 'git') { uyeSil(m.id); return; } isle(m, m.f || ON + kod);
     });
     c.on('close', function () { if (peer === p && !U.cikiyor) hostGitti(); });
@@ -111,10 +111,63 @@ function katil(kod, tamam, yok) {
 function kimlik(id) { var e = bizim(); L.kimlik(id); U.uye.delete(e && e.id); if (e) { e.id = id; U.uye.set(id, e); } else uyeKoy(id, profil()); uyeCiz(); }
 /* masa sahibi cikarsa siradaki kisi ayni kodla masayi surdurur */
 function hostGitti() {
-  if (tasiniyor) return; tasiniyor = true; if (U.oyunda) kurucuCikti('Masa sahibi ayrıldı'); var eski = ON + U.kod, kod = U.kod; uyeSil(eski); var sira = Array.from(U.uye.keys()).filter(function (k) { return k !== eski; }).sort(), ben = sira.indexOf(D.benId); try { peer.destroy(); } catch (e) { } hatlar.clear(); hostHat = null; U.bagli = false; U.bildir('Masa sahibi ayrıldı, masa taşınıyor');
+  if (tasiniyor) return; if (navigator.onLine === false) { kopar(); return; }   // kendi internetimiz gitti: masayi devralma
+  tasiniyor = true; var eski = ON + U.kod, kod = U.kod; uyeSil(eski); var sira = Array.from(U.uye.keys()).filter(function (k) { return k !== eski; }).sort(), ben = sira.indexOf(D.benId); try { peer.destroy(); } catch (e) { } hatlar.clear(); hostHat = null; U.bagli = false; U.bildir('Bağlantı koptu, masaya yeniden bağlanılıyor');
   Array.from(U.uye.keys()).forEach(function (k) { if (k !== D.benId) { U.uye.delete(k); L.oyuncuSil(k); } }); var dn = 0;
-  (function dene() { if (++dn > 9) { tasiniyor = false; U.bildir('Masa dağıldı', 'kotu'); tekBasina(); return; } katil(kod, function () { tasiniyor = false; odaKuruldu(true); }, function () { setTimeout(function () { if (dn > ben) hostAc(kod, function () { tasiniyor = false; odaKuruldu(true); U.bildir('Masa artık sende', 'altin'); }, dene); else dene(); }, 700 + ben * 900); }); })();
+  (function dene() { if (navigator.onLine === false) { tasiniyor = false; U.kod = kod; kopar(); return; } if (++dn > 9) { tasiniyor = false; U.bildir('Masa dağıldı', 'kotu'); oyunKes(); tekBasina(); donusKopuk = true; donusCiz(); return; } katil(kod, function (m) { tasiniyor = false; odaKuruldu(true); oyunaDon(m); }, function () { setTimeout(function () { if (dn > ben + 2) hostAc(kod, function () { tasiniyor = false; oyunKes(); odaKuruldu(true); U.bildir('Masa artık sende', 'altin'); }, dene); else dene(); }, 700 + ben * 900); }, true); })();
 }
+/* ---- kopma ve geri donus ---- */
+var DONUS_SURE = 3 * 36e5, donusKopuk = false, deneniyor = false, donusDg = null, bittiSay = 0;
+function donusOku() { var r = ls.al('bv_donus', null); return r && /^\d{4}$/.test(r.kod) && Date.now() - r.z < DONUS_SURE ? r : null; }
+function donusYaz() { if (U.bagli && U.kod && !U.cikiyor) ls.yaz('bv_donus', { kod: U.kod, ad: AYAR.ad, host: U.host, z: Date.now() }); }
+function donusSil() { try { localStorage.removeItem('bv_donus'); } catch (e) { } donusKopuk = false; donusCiz(); }
+function oyunKes() { var o = U.oyunda && oyuna(U.oyunda); if (o && o.online) don(); }   // masasi giden ortak oyun kapanir
+/* donen kisi: masada oyun suruyorsa ayni oyuna katil olarak gir */
+function oyunaDon(m) {
+  var h = m && m.oyun, o = h && oyuna(h), eski = U.oyunda && oyuna(U.oyunda), bz = bittiSay;
+  if (eski && !eski.online && U.oyunda === h) return;
+  oyunKes(); if (!o) return;
+  U.bildir(o.ad + ' sürüyor, oyuna dönüyorsun', 'altin');
+  setTimeout(function () { if (U.bagli && !U.host && !U.oyunda && bz === bittiSay) baslatYerel(h, m.kisi || U.uye.size); }, 1400);
+}
+/* kendi baglantimiz gitti: salonda tek kal, donus dugmesini goster */
+function kopar() {
+  donusYaz(); var p = peer; peer = null; try { if (p) p.destroy(); } catch (e) { } hatlar.clear(); hostHat = null;
+  Array.from(U.uye.keys()).forEach(function (k) { if (k !== D.benId) { U.uye.delete(k); L.oyuncuSil(k); if (sesler[k]) { sesler[k].kapat(); delete sesler[k]; } } });
+  oyunKes(); tekBasina(); donusKopuk = true; U.bildir('Bağlantı koptu', 'kotu'); donusCiz();
+}
+function hayaletSil(yeni, ad) { hatlar.forEach(function (c, id) { var u = U.uye.get(id); if (id !== yeni && u && u.ad === ad && (!c.son || Date.now() - c.son > 6000)) { hatlar.delete(id); try { c.close(); } catch (e) { } uyeSil(id); hepsine({ t: 'git', id: id }); } }); }
+function donusCiz(yazi) {
+  var r = donusOku();
+  if (!donusDg) {
+    if (!r || !document.body) return;
+    donusDg = el('div'); donusDg.id = 'donusKat'; donusDg.style.cssText = 'position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:9400;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center';
+    var b = el('button', 'bas sari'), y = el('p'), v = el('button', '', 'Vazgeç'); b.type = v.type = 'button';
+    b.style.cssText = 'font-size:24px;padding:16px 38px;white-space:nowrap';
+    y.style.cssText = 'margin:0;padding:4px 14px;border-radius:99px;background:rgba(14,36,42,.85);color:#fff3da;font:800 13px var(--fb,system-ui)';
+    v.style.cssText = 'border:0;border-radius:99px;padding:5px 14px;background:rgba(14,36,42,.7);color:#fff3da;font:800 12.5px var(--fb,system-ui);cursor:pointer';
+    b.onclick = function () { BVSes.ac(); BVSes.cal('tik'); donusDene(); }; v.onclick = function () { donusSil(); };
+    donusDg.append(b, y, v); document.body.appendChild(donusDg);
+  }
+  donusDg.style.display = r && !U.bagli && !tasiniyor && !U.oyunda && U.acildi ? 'flex' : 'none'; if (!r) return;
+  var giriste = !$('giris').hidden; donusDg.style.top = giriste ? '92px' : 'auto'; donusDg.style.bottom = giriste ? 'auto' : '104px';   // giris kartini kapatmasin
+  donusDg.children[0].textContent = 'Tekrar bağlan · ' + r.kod; donusDg.children[0].disabled = deneniyor;
+  if (yazi != null) donusDg.children[1].textContent = yazi; donusDg.children[1].hidden = !donusDg.children[1].textContent;
+}
+function donusDene() {
+  var r = donusOku(); if (!r || U.bagli || tasiniyor || deneniyor || U.oyunda || !U.acildi) return;
+  if (navigator.onLine === false) { donusKopuk = true; donusCiz('İnternet yok. Gelince kendiliğinden bağlanacak.'); return; }
+  if (!AYAR.ad) { AYAR.ad = r.ad || 'Misafir'; kaydet(); adYaz(); } if (!$('giris').hidden) $('gAd').value = AYAR.ad; if (!adAl()) return;
+  deneniyor = true; kilit(true); donusCiz('Bağlanılıyor…');
+  function bitir(y) { deneniyor = false; kilit(false); donusCiz(y); }
+  katil(r.kod, function (m) { donusKopuk = false; bitir(''); odaKuruldu(); oyunaDon(m); }, function (y) {
+    if (!y && r.host) hostAc(r.kod, function () { donusKopuk = false; bitir(''); odaKuruldu(); }, function () { bitir('Masa açılamadı, tekrar dene.'); });
+    else bitir(y || 'Masa şu an açık değil, tekrar dene.');
+  }, true);
+}
+addEventListener('online', function () { setTimeout(function () { if (!U.bagli) donusDene(); else if (U.host && peer && peer.disconnected && !peer.destroyed) try { peer.reconnect(); } catch (e) { } }, 1500); });
+setInterval(function () { donusCiz(); }, 1000);
+setInterval(function () { if (donusKopuk && !document.hidden) donusDene(); }, 15000);
 function masaBildirim(yazi){
   if(document.hasFocus() || !window.Notification || Notification.permission!=='granted')return;
   try{const b=new Notification('Babavance',{body:yazi,tag:'bv-masa',silent:true});
@@ -123,7 +176,7 @@ function masaBildirim(yazi){
 }
 function hosgeldin(id) { var u = U.uye.get(id); U.bildir(u.ad + ' geldi!', 'iyi');masaBildirim(u.ad+' salona geldi'); BVSes.cal('geldi'); setTimeout(function () { L.oyna(id, 'selam', { tek: true }); if (AYAR.hayvanSes) BVSes.cal(u.h, .5); }, 700); oySay(); if (window.BVMuzik && BVMuzik.uyeDegisti) BVMuzik.uyeDegisti(); }
 /* nabiz: sessizce kopanlari fark et */
-var hostSon = 0; setInterval(function () { if (!U.bagli) return; var n = Date.now(); if (U.host) { hepsine({ t: 'nb' }); hatlar.forEach(function (c, id) { if (c.son && n - c.son > 25000) { hatlar.delete(id); try { c.close(); } catch (e) { } uyeSil(id); hepsine({ t: 'git', id: id }); } }); } else { yolla({ t: 'nb' }); if (hostSon && n - hostSon > 25000) { hostSon = n; hostGitti(); } } }, 4000);
+var hostSon = 0; setInterval(function () { if (!U.bagli) return; donusYaz(); var n = Date.now(); if (U.host) { hepsine({ t: 'nb' }); hatlar.forEach(function (c, id) { if (c.son && n - c.son > 25000) { hatlar.delete(id); try { c.close(); } catch (e) { } uyeSil(id); hepsine({ t: 'git', id: id }); } }); } else { yolla({ t: 'nb' }); if (hostSon && n - hostSon > 25000) { hostSon = n; hostGitti(); } } }, 4000);
 /* konum yayini */
 var yB = 0, sonK = '';
 L.herKare(function (dt) { yB += dt; if (yB < .066) return; yB = 0; var o = D.oyuncular.get(D.benId); if (!o || !U.bagli || U.uye.size < 2 || o.oturdu != null) return; var d = [o.pos.x, o.pos.y, o.pos.z, o.yon, o.takla || 0].map(function (v) { return +v.toFixed(2); }), s = d.join(); if (s === sonK) return; sonK = s; yolla({ t: 'p', d: d }); });
@@ -251,7 +304,7 @@ function baslatYerel(h, kisi) {
   if(U.bagli&&oyuna(h))masaBildirim(oyuna(h).ad+' başlıyor');
   /* salonun içinde oynananlar: herkesin ekranında aynı mini oyun açılır, seçen kişi kurar */
   if (h.indexOf('ic:') === 0) { var X = window.BVMini && BVMini.oyunlar && BVMini.oyunlar[h.slice(3)]; if (!X || U.oyunda) return; if (!$('oyunlar').hidden) oyunKapat(); panelKapat(); L.fareBirak(); U.uye.forEach(function (u) { u.oy = null; u.hz = false; L.hazir(u.id, false); }); $('hazirDg').setAttribute('aria-pressed', false); U.bildir(oyuna(h).ad + ' açılıyor', 'altin'); setTimeout(function () { Object.keys(BVMini.oyunlar).forEach(function (k) { var y = BVMini.oyunlar[k]; if (y !== X && y.acik) y.cik(); }); X.ac(); }, U.host ? 200 : 900); return; }
-  if (!oyuna(h) || U.oyunda) return; var o = oyuna(h); om.hidden = true; U.oyunda = h; U.acilis = (U.acilis || 0) + 1; U.sonuc = null; if (!$('oyunlar').hidden) oyunKapat(); panelKapat(); L.fareBirak(); D.duraklat = true; BVSes.cal('portal'); U.uye.forEach(function (u) { u.oy = null; u.hz = false; L.hazir(u.id, false); }); $('hazirDg').setAttribute('aria-pressed', false); U.bildir(o.ad + ' açılıyor', 'altin');
+  if (!oyuna(h) || U.oyunda) return; var o = oyuna(h); om.hidden = true; U.oyunda = h; U.oyunKisi = kisi || U.uye.size; U.acilis = (U.acilis || 0) + 1; U.sonuc = null; if (!$('oyunlar').hidden) oyunKapat(); panelKapat(); L.fareBirak(); D.duraklat = true; BVSes.cal('portal'); U.uye.forEach(function (u) { u.oy = null; u.hz = false; L.hazir(u.id, false); }); $('hazirDg').setAttribute('aria-pressed', false); U.bildir(o.ad + ' açılıyor', 'altin');
   gec(120, 0, 700, function () { L.durdur = true; U.ortamSes && U.ortamSes(0); document.body.classList.add('oyunda'); var u = h; if (o.online && U.bagli) u += (h.indexOf('?') < 0 ? '?' : '&') + 'oda=' + U.kod + '&rol=' + (U.host ? 'host' : 'katil') + '&ad=' + encodeURIComponent(AYAR.ad) + '&kisi=' + (kisi || U.uye.size) + '&hayvan=' + hayvan(); else if (/^(parti|kadro|dilucu|okey3d|saklan|kacis)/.test(h)) u += (h.indexOf('?') < 0 ? '?' : '&') + 'ad=' + encodeURIComponent(AYAR.ad) + '&hayvan=' + hayvan(); $('cerceve').src = u; $('sahne').hidden = false; setTimeout(function () { gec(0, 150, 600); }, 500); var b = bizim(); b.oyunda = true; yolla({ t: 'od', v: 1 }); });
 }
 addEventListener('message', function (e) { if (e.source !== $('cerceve').contentWindow || !e.data) return; if (e.data.type === 'bv_finish' && U.oyunda) { U.sonuc = { oyun: U.oyunda, kazandi: !!e.data.win, puan: Number(e.data.score) || 0 }; if (window.BVIler) { BVIler.oyunBitti({ oyun: U.oyunda, kazandi: U.sonuc.kazandi, puan: U.sonuc.puan }); if (hafta && hafta.href === U.oyunda) BVIler.coin(25, 'Haftanın oyunu'); } yolla({ t: 'sn', o: U.oyunda, k: U.sonuc.kazandi ? 1 : 0, p: U.sonuc.puan }); sonucGeldi(D.benId, { o: U.oyunda, k: U.sonuc.kazandi ? 1 : 0 }); } else if (e.data.type === 'bv_salon') don(); else if(e.data.type==='bv_oda'&&U.oyunda){don();setTimeout(odaAc,700)} });
@@ -399,9 +452,9 @@ adYaz();
 function adAl() { var a = temiz($('gAd').value); if (!a) { $('gDurum').textContent = 'Önce adını yaz.'; $('gAd').focus(); return false; } AYAR.ad = a; kaydet(); adYaz(); L.adDegis(D.benId, a); var u = bizim(); if (u) u.ad = a; uyeCiz(); BVSes.ac(); BVSes.duzey(AYAR.ses); return true; }
 $('gKur').onclick = function () { if (adAl()) kur(); }; $('gTek').onclick = function () { if (adAl()) salonaGir(); }; $('gKat').onsubmit = function (e) { e.preventDefault(); var k = $('gKod').value.replace(/\D/g, ''); if (!adAl()) return; if (k.length !== 4) { $('gDurum').textContent = 'Kod 4 haneli olmalı.'; $('gKod').focus(); return; } odayaGir(k, false); };
 function kilit(v) { ['gKur', 'gTek', 'gBizim'].forEach(function (i) { if ($(i)) $(i).disabled = v; }); }
-function kur() { var dn = 0; $('gDurum').textContent = 'Masa kuruluyor'; kilit(true); (function d() { hostAc(String(1000 + Math.random() * 9000 | 0), function () { kilit(false); odaKuruldu(); }, function (e) { if (e || ++dn > 6) { kilit(false); $('gDurum').textContent = 'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'; if ($('giris').hidden) U.bildir('Oda kurulamadı', 'kotu'); } else d(); }); })(); }
-function odayaGir(k, kurulsun) { if (!adAl()) return; $('gDurum').textContent = 'Masaya oturuluyor'; kilit(true); katil(k, function () { kilit(false); odaKuruldu(); }, function (y) { if (!y && kurulsun) { hostAc(k, function () { kilit(false); odaKuruldu(); }, function () { kilit(false); $('gDurum').textContent = 'Masa açılamadı, tekrar dene.'; }); return; } kilit(false); $('gDurum').textContent = y || 'Bu kodla açık masa yok.'; }); }
-function odaKuruldu(tasima) { $('gDurum').textContent = ''; if (window.BVMuzik && BVMuzik.uyeDegisti) BVMuzik.uyeDegisti(); uyeCiz(); if (!tasima) { if (!$('giris').hidden) salonaGir(); else U.bildir('Oda kuruldu: ' + U.kod, 'altin'); } }
+function kur() { if (deneniyor) return; var dn = 0; $('gDurum').textContent = 'Masa kuruluyor'; kilit(true); (function d() { hostAc(String(1000 + Math.random() * 9000 | 0), function () { kilit(false); odaKuruldu(); }, function (e) { if (e || ++dn > 6) { kilit(false); $('gDurum').textContent = 'Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.'; if ($('giris').hidden) U.bildir('Oda kurulamadı', 'kotu'); } else d(); }); })(); }
+function odayaGir(k, kurulsun) { if (!adAl()) return; $('gDurum').textContent = 'Masaya oturuluyor'; kilit(true); var r = donusOku(), donus = !!(r && r.kod === k && r.ad === AYAR.ad); katil(k, function (m) { kilit(false); odaKuruldu(); if (donus) oyunaDon(m); }, function (y) { if (!y && kurulsun) { hostAc(k, function () { kilit(false); odaKuruldu(); }, function () { kilit(false); $('gDurum').textContent = 'Masa açılamadı, tekrar dene.'; }); return; } kilit(false); $('gDurum').textContent = y || 'Bu kodla açık masa yok.'; }, donus); }
+function odaKuruldu(tasima) { donusKopuk = false; donusYaz(); $('gDurum').textContent = ''; if (window.BVMuzik && BVMuzik.uyeDegisti) BVMuzik.uyeDegisti(); uyeCiz(); if (!tasima) { if (!$('giris').hidden) salonaGir(); else U.bildir('Oda kuruldu: ' + U.kod, 'altin'); } }
 function salonaGir() {
   var o = D.oyuncular.get(D.benId); $('giris').hidden = true; document.body.classList.remove('giriste'); L.sinema = null; o.pos.set(-.55, 0, 11.88); o.yon = 0; o.hiz.set(0, 0, 0); L.km.yaw = Math.PI; L.km.hed=3.25; L.kameraSec(AYAR.kam == null ? 1 : AYAR.kam); L.km.h.set(-.55, 1.3, 11.88); D.giris.oto = 0; BVSes.cal('geldi'); L.oyna(D.benId, 'selam', { tek: true }); yolla({ t: 'k', k: 'selam' }); if (U.bagli) U.bildir('Oda kodu: ' + U.kod, 'altin'); setTimeout(function () { $('yurut').classList.add('bit'); }, 16000); (U.girildi || []).forEach(function (f) { f(); });
 }
@@ -411,7 +464,7 @@ U.katilKod = function (k) { if (!/^\d{4}$/.test(k) || U.oyunda || k === U.kod) r
 U.adDegistir = function (a) { a = temiz(a); if (!a) return; $('gAd').value = a; AYAR.ad = a; kaydet(); adYaz(); L.adDegis(D.benId, a); var u = bizim(); if (u) { u.ad = a; u.ark = profil().ark; } uyeCiz(); yolla({ t: 'pr', p: profil() }); };
 U.nadirDuyur = function (ad, n) { if (U.bagli) yolla({ t: 'nd', ad: String(ad || ''), n: n }); };
 function tekBasina() { U.bagli = false; U.host = true; U.kod = ''; peer = null; uyeCiz(); }
-U.cik = function () { U.cikiyor = true; try { if (peer) peer.destroy(); } catch (e) { } location.reload(); };
+U.cik = function () { U.cikiyor = true; donusSil(); try { if (peer) peer.destroy(); } catch (e) { } location.reload(); };
 addEventListener('beforeunload', function () { try { if (peer) peer.destroy(); } catch (e) { } });
 
 /* ================= acilis ================= */
