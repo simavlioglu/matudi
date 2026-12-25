@@ -69,7 +69,7 @@ function sapka() {
 }
 
 PK.oyun({
-  id: 'dugun', ad: 'Düğün Hırsızı', alt: 'Altını kaçır, bekçiye yakalanma', renk: '#d9577a', renk2: '#ffd6e0', sure: 100, ortam: 'aksam', muzik: 262, tozRenk: '#f2e6cf', etiketY: .6,
+  id: 'dugun', raund: 3, ad: 'Düğün Hırsızı', alt: 'Altını kaçır, bekçiye yakalanma', renk: '#d9577a', renk2: '#ffd6e0', sure: 100, ortam: 'aksam', muzik: 262, tozRenk: '#f2e6cf', etiketY: .6,
   tuslar: [['Sol tık / E', 'Yakala (bekçi)'], ['Shift', 'Koş (belli olursun)']], tusAd: ['Zıpla', 'Yakala', 'Koş', 'Koş'], hareketAd: 'Yürü',
   kamera: { yon: [0, 1.35, 1], min: 24, max: 34, fov: 42, h: [0, 0, 0] },
   /* sabit kuş bakışı: kamera oyuncuları ele vermesin */

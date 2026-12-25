@@ -9,7 +9,7 @@ const merkez = k => k ? SERIT : -SERIT;
 const fark = t => { const f = t % VURUS; return Math.min(f, VURUS - f); };
 
 PK.oyun({
-  id: 'sal', ad: 'Sal Savaşı', alt: 'Birlikte kürek çek, bitişe ilk var', renk: '#2a9fc4', renk2: '#ffe6a3', sure: 80, ortam: 'kumsal', muzik: 330, takim: true, tozRenk: '#dff4f6', hareketAd: 'Dümen',
+  id: 'sal', raund: 3, ad: 'Sal Savaşı', alt: 'Birlikte kürek çek, bitişe ilk var', renk: '#2a9fc4', renk2: '#ffe6a3', sure: 80, ortam: 'kumsal', muzik: 330, takim: true, tozRenk: '#dff4f6', hareketAd: 'Dümen',
   tusAd: ['Kürek', 'Mancınık', 'Tut', 'Eğil'], tuslar: [['Boşluk', 'Halka daralınca kürek çek'], ['Sol tık / E', 'Mancınık at'], ['W S', 'Dümen']],
   kamera: { yon: [0, 1, .9], min: 18, max: 30, fov: 42, h: [10, 0, 0], mer: .2 },
   kurallar: [

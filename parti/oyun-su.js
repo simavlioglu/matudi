@@ -11,7 +11,7 @@ const suY = t => { const u = Math.max(0, t - 3); return -1.2 + .2 * u + .0029 * 
 
 PK.oyun({
   id: 'su', ad: 'Yükselen Su', alt: 'Sular basmadan tepeye tırman', renk: '#2f9fd8', renk2: '#a8e4ff', sure: 80, ortam: 'seker', muzik: 277, tozRenk: '#eaf6d8', etiketY: .6, tuslar: [['Sol tık / E', 'İt, merdiveni devir'], ['Boşluk', 'Zıpla']],
-  kamera: { yon: [0, .55, 1], min: 16, max: 28, fov: 44, h: [0, 1, 0], kat: 5 },
+  kamera: { yon: [0, .55, 1], min: 11, max: 20, fov: 44, h: [0, 1, 0], kat: 5 },
   kurallar: [
     { b: 'Yukarı tırman', y: 'Su yükselir. En son ıslanan kazanır.', ciz(c, w, h, t) { const Q = PK.ciz, u = Q.don(t, 2.4), k = Math.min(2, Math.floor(u * 3)); for (let i = 0; i < 3; i++) Q.k(c, w * (.16 + i * .26), h * (.78 - i * .17), w * .2, 14, 6, RENK[i * 2]); Q.ayi(c, w * (.26 + k * .26), h * (.78 - k * .17) - Math.abs(Math.sin(u * 3 * PI)) * 24, .85, '#ff6b57', 'zipla', t); deniz(c, w, h, h * (.96 - u * .2), t); } },
     { b: 'Rakibini düşür', y: 'Sol tıkla it. Merdivenin ucunda sol tıkla merdiveni devir.', ciz(c, w, h, t) { const Q = PK.ciz, y = h * .62, u = Q.don(t, 2), v = kis((u - .4) / .5, 0, 1); Q.k(c, w * .1, y, w * .6, 16, 7, '#ffd58a'); Q.ayi(c, w * (.2 + Math.min(u, .4) * .7), y, .95, '#3aa0ff', u > .3 && u < .6 ? 'it' : 'kos', t); Q.ayi(c, w * .62 + v * w * .2, y + v * h * .3, .95, '#4cc970', v ? 'dus' : 'dur', t); if (u > .4 && u < .55) Q.vurus(c, w * .55, y - 30, 16); deniz(c, w, h, h * .9, t); } },

@@ -4,7 +4,7 @@
 const PK = G.PK, T = G.THREE, D = PK.D, B = PK.B, E = PK.eul, C = PK.dekor, UP = new T.Vector3(0, 1, 0), q = new T.Quaternion();
 const AL = .43, YU = 1.3, R0 = 4.7, R1 = 6.5;
 PK.oyun({
-  id: 'kol', can3: true, tuslar: [['Boşluk', 'Zıpla'], ['C', 'Eğil'], ['Sol tık / E', 'İt']], ad: 'Dönen Kol', alt: 'Zıpla, eğil, düşme', renk: '#ff8b5a', renk2: '#ffc06b', sure: 90, ortam: 'aksam', muzik: 247, elemeli: true,
+  id: 'kol', raund: 3, can3: true, tuslar: [['Boşluk', 'Zıpla'], ['C', 'Eğil'], ['Sol tık / E', 'İt']], ad: 'Dönen Kol', alt: 'Zıpla, eğil, düşme', renk: '#ff8b5a', renk2: '#ffc06b', sure: 90, ortam: 'aksam', muzik: 247, elemeli: true,
   kamera: { yon: [0, .82, 1], min: 13, max: 24, fov: 40, h: [0, .3, 0] },
   kurallar: [
     { b: 'Alçaktan gelirse zıpla', y: 'Kırmızı kütük ayağına gelmeden atla.', ciz(c, w, h, t) { const Q = PK.ciz, u = Q.don(t, 1.8), y = h * .8, x = w * (1.05 - u * 1.1), zp = Math.max(0, 1 - Math.pow((u - .52) / .2, 2)); Q.zemin(c, w, h, y, '#e8b877'); Q.golge(c, w / 2, y + 4, 18 - zp * 6); Q.k(c, x - 11, y - 25, 22, 22, 11, '#e2553f'); Q.y(c, x, y - 14, 5, '#ffe0b8'); Q.ayi(c, w / 2, y - zp * 46, 1, '#3aa0ff', zp > .05 ? 'zipla' : 'dur', t); Q.ok(c, w * .5 + 40, y - 20, w * .5 + 40, y - 62, '#fff'); } },

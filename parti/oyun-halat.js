@@ -7,7 +7,7 @@ const qa = new T.Quaternion(), qb = new T.Quaternion(), UP = new T.Vector3(0, 1,
 const taraf = k => k ? 1 : -1;
 const yerX = (p, s) => taraf(p.takim) * (BAS + (p.i >> 1) * ARA) + s;
 PK.oyun({
-  id: 'halat', ad: 'Halat Çekme', alt: 'Ritmi tut, rakibi çamura indir', renk: '#b9764a', renk2: '#ffe394', sure: 90, ortam: 'ciftlik', muzik: 330, takim: true, tozRenk: '#c9a878', tusAd: ['Çek', 'Çek', 'Tut', 'Eğil'], tuslar: [['Sol tık / Boşluk', 'Işık yeşilken çek']],
+  id: 'halat', raund: 3, ad: 'Halat Çekme', alt: 'Ritmi tut, rakibi çamura indir', renk: '#b9764a', renk2: '#ffe394', sure: 90, ortam: 'ciftlik', muzik: 330, takim: true, tozRenk: '#c9a878', tusAd: ['Çek', 'Çek', 'Tut', 'Eğil'], tuslar: [['Sol tık / Boşluk', 'Işık yeşilken çek']],
   kamera: { yon: [0, .62, 1], min: 14, max: 24, fov: 40, h: [0, 0, 0], mer: .6 },
   kurallar: [
     { b: 'Yeşilde çek', y: 'İşaret yeşil bölgeye gelince sol tık ya da Boşluk. Her vuruşta tek hakkın var.', ciz(c, w, h, t) { const Q = PK.ciz, y = h * .8, u = Q.don(t, 1.3), ok = u > Y0 && u < Y1; zemin(c, w, h, y); Q.k(c, w * .15, h * .2, w * .7, 16, 8, '#fff8ef'); Q.k(c, w * (.15 + .7 * Y0), h * .2, w * .7 * (Y1 - Y0), 16, 8, '#4cc970'); Q.y(c, w * (.15 + .7 * u), h * .2 + 8, 11, ok ? '#2e9e52' : '#5b4336'); ip(c, w, y - 30); Q.ayi(c, w * .22, y, 1, '#ff6b57', 'it', ok ? .3 : 0); Q.ayi(c, w * .78, y, 1, '#3aa0ff', 'it', 0); } },

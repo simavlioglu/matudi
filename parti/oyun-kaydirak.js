@@ -36,7 +36,7 @@ const yuk = s => -EG * (kis(s, 6, L) - 6);
 const bosluk = s => RAMPA.some(g => s > g - .3 && s < g + ARA + .3);
 
 PK.oyun({
-  id: 'kaydirak', ad: 'Dev Kaydırak', alt: 'Simitle su kaydırağı yarışı', renk: '#3db8dd', renk2: '#a6e6f4', sure: 95, ortam: 'kaydirak', muzik: 294, surgit: true, oturur: true, tozRenk: '#eafcff', golgeR: 17,
+  id: 'kaydirak', raund: 3, ad: 'Dev Kaydırak', alt: 'Simitle su kaydırağı yarışı', renk: '#3db8dd', renk2: '#a6e6f4', sure: 95, ortam: 'kaydirak', muzik: 294, surgit: true, oturur: true, tozRenk: '#eafcff', golgeR: 17,
   tuslar: [['WASD', 'Yönlen'], ['Boşluk', 'Zıpla'], ['Sol tık / E', 'İt']],
   kamera: { yon: [0, .6, 1], min: 9, max: 24, fov: 55, h: [0, 0, 0] },
   kurallar: [

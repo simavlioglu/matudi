@@ -250,10 +250,10 @@ function turSonu() {
   if (H.acik.format === 'kupa') { const yeni = [], kay = []; for (let i = 0; i < H.kalan.length; i += 2) { const x = H.kalan[i], y = H.kalan[i + 1]; if (!x || !y) { yeni.push(x || y); continue; } const w = H.turKaz[x + '|' + y]; yeni.push(w ? y : x); kay.push(w ? x : y); } const av = id => H.acik.puan[id].a - H.acik.puan[id].y; kay.sort((a, b) => av(b) - av(a)); H.elenen.unshift(...kay); H.kalan = yeni; }
   sonrakiTur();
 }
-/* Şampiyonu maçlar belirler. Kadro puanı ve para yalnız tabloda görünür. */
+/* Şampiyonu toplam puan belirler: maç puanı + kadro puanı. Eşitlikte maç sıralaması. */
 function bitir() {
   const A = H.acik; macDur(); A.faz = 'son'; A.macs = []; A.tablo = A.sirala.map(id => { const q = A.puan[id], o = A.oy.find(x => x.id === id); const S_m = { g: 0, b: 0 }; A.gecmis.forEach(x => { if (x[1] !== id && x[2] !== id) return; const t = x[1] === id ? 0 : 1, at = x[3 + t], ye = x[4 - t]; if (at === ye && x[5]) { const p = String(x[5]).split('-').map(Number); if (p[t] > p[1 - t]) S_m.g++; } else if (at > ye) S_m.g++; else if (at === ye) S_m.b++; });
-    const kim = Math.round(kimya(o.kad) / 2); return { id, gal: S_m.g, ber: S_m.b, mp: Math.max(0, S_m.g * 30 + S_m.b * 10 + q.a * 5 - q.y * 2), kim, mac: q.p, a: q.a, y: q.y, kp: kPuan(o.kad) + (o.kum || 0), para: o.para }; });
+    const kim = Math.round(kimya(o.kad) / 2); return { id, gal: S_m.g, ber: S_m.b, mp: Math.max(0, S_m.g * 30 + S_m.b * 10 + q.a * 5 - q.y * 2), kim, mac: q.p, a: q.a, y: q.y, kp: kPuan(o.kad) + (o.kum || 0), para: o.para }; }).sort((a, b) => (b.kp + b.mp) - (a.kp + a.mp));
   clearTimeout(zaman); H.bitis = 0; yayin();
 }
 
@@ -328,6 +328,8 @@ function yazi(t, c, ms) { if (!mv) return; const Y = mv.q('.mgyazi'); Y.textCont
 /* maç saati: izlenen parçanın dakikasına göre */
 function macSaat() { if(mv?.mini)return;
   const s = S(); if (!mv || !s || s.faz !== 'mac' || !s.macs[mv.sec]) return; const m = s.macs[mv.sec], b = mv.b[mv.sec], D = mv.q('.mgsk small'), p = anlik(); if (!mv.sahne) b.g = m.g.slice();
+  /* yayın geride kalıp golü atladıysa skor yine o ana yetişsin (VAR sürerken bekle) */
+  else if (!(Date.now() < mv.varda)) { let g = null; for (const x of b.L) { for (const e of x.ol) if (e.tip === 'gol' && !e.iptal && e.t <= p - .1) g = e.g; if (x.s <= p) g = x.g; } if (g && b.g && g[0] + g[1] > b.g[0] + b.g[1]) { b.g = g.slice(); macUst(s); } }
   const c = b.L.find(x => p >= x.t && p <= x.s) || b.L[b.L.length - 1], i = c && b.L.indexOf(c), o = c && c.kes && typeof c.dk === 'number' ? c.dk : i > 0 && typeof b.L[i - 1].dk === 'number' ? b.L[i - 1].dk : 1; D.textContent = m.bitti ? 'Bitti' : s.ft !== 'oyna' || !c ? 'Başlamadı' : typeof c.dk === 'number' ? Math.round(o + (c.dk - o) * Math.min(1, Math.max(0, (p - c.t) / Math.max(.1, c.s - c.t)))) + "'" : c.dk + (c.dk === 'Penaltı' ? '' : "'");
   const y = b.L.length ? b.L[b.L.length - 1] : null; if (m.bitti && mv.bitti !== s.sira + '|' + mv.sec && (!mv.sahne || !y || p >= y.s - .1)) { mv.bitti = s.sira + '|' + mv.sec; const w = kazT(m); S_.duduk(); setTimeout(() => S_.duduk(), 420); if (mv.sahne) mv.sahne.bitis(w,m.ad==='Final'); S_.tribun(); yazi([w < 0 ? 'Berabere' : oyAd(w ? m.b : m.a) + (s.format === 'kupa' ? (m.ad === 'Final' ? ' kupayı aldı' : ' tur atladı') : ' kazandı'), m.g.join(' - ') + (m.pen ? ', penaltılarla' : ''), ...(m.adam != null ? ['⭐ Maçın adamı: ' + P(m.adam)[0]] : [])], 'tur mb bit'); mv.q('.mgson').textContent = ''; macUst(s); }
   gerilim(s, m, m.dk); const pk = p + '|' + (m.karar && m.karar.no); if (m.karar) macKarar(s); if (Math.floor(p * 2) !== mv.pt) { mv.pt = Math.floor(p * 2); macUst(s); }
@@ -335,7 +337,7 @@ function macSaat() { if(mv?.mini)return;
 /* bandın o anına gelen olaylar */
 function macOlay(e, f) {
   const s = S(); if (!mv || !s || s.faz !== 'mac') return; const m = s.macs[mv.sec], b = mv.b[mv.sec], ad = f ? kitle(f.o.p[0]) : '', an = t => { mv.q('.mgson').textContent = t; }, tk = t => oyAd(t ? m.b : m.a);
-  if (e.tip === 'gol' && e.inc) { const q = mv.sira, no = mv.sec, sonra = (ms, fn) => setTimeout(() => { if (mv && mv.sira === q && mv.sec === no) fn(); }, ms); S_.gol(); S_.tribun(); an(''); mv.kok.style.setProperty('--gr', takimRenk(e.y ? m.b : m.a)); yazi(['GOOOL!', f.o.p[0] + ' · ' + tk(e.y)], 'gol', 1300);
+  if (e.tip === 'gol' && e.inc) { mv.varda = Date.now() + 4600; const q = mv.sira, no = mv.sec, sonra = (ms, fn) => setTimeout(() => { if (mv && mv.sira === q && mv.sec === no) fn(); }, ms); S_.gol(); S_.tribun(); an(''); mv.kok.style.setProperty('--gr', takimRenk(e.y ? m.b : m.a)); yazi(['GOOOL!', f.o.p[0] + ' · ' + tk(e.y)], 'gol', 1300);
     sonra(1500, () => { S_.duduk(); yazi(['📺 VAR incelemesi', e.inc === 'kart' ? tk(1 - e.y) + ' VAR kartını açtı' : 'Hakem monitöre gidiyor'], 'tur', 900); });
     sonra(2400, () => varOdasi(m, e));
     sonra(4300, () => { if (e.iptal) { S_.kotu(); yazi(['GOL İPTAL', e.inc === 'ofsayt' ? '🚩 Ofsayt' : 'VAR kartı'], 'var', 1500); an('Gol iptal edildi'); } else { b.g = e.g.slice(); S_.iyi(); yazi(['GOL GEÇERLİ', 'Santraya'], 'gol ufak', 1500); } macUst(s); });

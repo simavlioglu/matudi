@@ -15,7 +15,7 @@ function kir(O, m, i, j) {
 }
 
 PK.oyun({
-  id: 'kapi', ad: 'Sahte Kapılar', alt: 'Doğru kapıyı bul, ilk sen var', renk: '#c98bc0', renk2: '#f5c7d8', sure: 90, ortam: 'gunduz', muzik: 294, sahis: true, tozRenk: '#fff6e6', golgeR: 17, kapak: 0,
+  id: 'kapi', raund: 3, ad: 'Sahte Kapılar', alt: 'Doğru kapıyı bul, ilk sen var', renk: '#c98bc0', renk2: '#f5c7d8', sure: 90, ortam: 'gunduz', muzik: 294, sahis: true, tozRenk: '#fff6e6', golgeR: 17, kapak: 0,
   tuslar: [['WASD', 'Koş'], ['Boşluk', 'Zıpla'], ['Sol tık / E', 'İt'], ['C', 'Birinci şahıs']],
   kamera: { yon: [0, .8, 1], min: 10, max: 28, fov: 50, h: [0, 0, -6] },
   kurallar: [

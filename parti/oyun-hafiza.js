@@ -46,7 +46,7 @@ function yeniTur(O, m) {
 }
 
 PK.oyun({
-  id: 'hafiza', can3: true, ad: 'Hayvan Hafızası', alt: 'Yerini aklında tut', renk: '#8f86e0', renk2: '#ffd3b0', sure: 100, ortam: 'seker', muzik: 233, elemeli: true, tozRenk: '#fff3e6',
+  id: 'hafiza', raund: 3, can3: true, ad: 'Hayvan Hafızası', alt: 'Yerini aklında tut', renk: '#8f86e0', renk2: '#ffd3b0', sure: 100, ortam: 'seker', muzik: 233, elemeli: true, tozRenk: '#fff3e6',
   kamera: { yon: [0, 1.25, 1], min: 17, max: 26, fov: 42, h: [0, 0, -1], mer: .25 },
   kurallar: [
     { b: 'Hayvanları ezberle', y: 'Karolarda kısa süre hayvanlar görünür, sonra kapanır.', ciz(c, w, h) { const s = Math.min(w / 3.4, h * .6); for (let i = 0; i < 3; i++) { c.save(); c.translate(w / 2 + (i - 1.5) * (s + 6) + 3, (h - s) / 2); yuz(c, [0, 3, 4][i], s); c.restore(); } } },

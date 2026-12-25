@@ -262,6 +262,16 @@ function guncelDugmesi() {
   };
   return x;
 }
+/* oyun acilinca bir kez denetle; yeni surum varsa sor */
+if (window.bvKabuk && window.bvKabuk.denetle) setTimeout(function () {
+  window.bvKabuk.denetle().then(function (s) {
+    if (s !== 'hazir' || U.oyunda) return; U.yeniSurum = true;
+    var k = document.createElement('div'); k.style.cssText = 'position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#0b1821cc';
+    k.innerHTML = '<div style="background:#fff8e8;border:6px solid #fff;border-radius:34px;box-shadow:0 12px 0 #0006;padding:28px 36px;text-align:center;color:#23304a;font:800 18px Nunito,sans-serif;max-width:90vw"><div style="font:800 38px \'Baloo 2\',Nunito,sans-serif;color:#4f348a">Yeni sürüm var!</div><p>Kurulum gerekmez, birkaç saniye sürer.</p><button type="button" style="border:5px solid #fff;border-radius:24px;background:linear-gradient(160deg,#2fc7a0,#128a80);color:#fff;font:800 26px \'Baloo 2\',Nunito,sans-serif;padding:14px 40px;box-shadow:0 7px 0 #0004;cursor:pointer">Güncelle</button> <button type="button" style="border:0;background:none;color:#667;font:800 16px Nunito,sans-serif;margin-left:14px;cursor:pointer">Sonra</button></div>';
+    var d = k.querySelectorAll('button'); d[0].onclick = function () { d[0].disabled = true; window.bvKabuk.yukle(); }; d[1].onclick = function () { k.remove(); };
+    document.body.appendChild(k);
+  }, function () { });
+}, 2500);
 /* hata bildir: once menu gizlenip goruntu alinir, sonra not yazilir (yalniz uygulamada) */
 /* "Hata bildir": salonda, menülerde ve oyunun içinde hep görünür (yalnız uygulamada). Kısayol F8. */
 var hataKat = null, hataDg = null, hataBekle = false;

@@ -3,7 +3,7 @@
 'use strict';
 const PK = G.PK, T = G.THREE, D = PK.D, B = PK.B, E = PK.eul, C = PK.dekor, kis = PK.kis, L = 13, W = 6.2, YOL = -2.5, HIZ = 12, PI = Math.PI, BOY = 78;
 PK.oyun({
-  id: 'kamyon', ad: 'Tut Fırlat', alt: 'Rakibini kamyondan at', renk: '#ea7a35', renk2: '#ffd98a', sure: 80, ortam: 'aksam', muzik: 294, elemeli: true, tozRenk: '#e9c9a0', tuslar: [['C', 'Eğil (sıkı tutun)'], ['Sağ tık / Q', 'Basılı tut, bırakınca fırlat'], ['Boşluk', 'Tutulursan çırpın']],
+  id: 'kamyon', raund: 3, ad: 'Tut Fırlat', alt: 'Rakibini kamyondan at', renk: '#ea7a35', renk2: '#ffd98a', sure: 80, ortam: 'aksam', muzik: 294, elemeli: true, tozRenk: '#e9c9a0', tuslar: [['C', 'Eğil (sıkı tutun)'], ['Sağ tık / Q', 'Basılı tut, bırakınca fırlat'], ['Boşluk', 'Tutulursan çırpın']],
   kamera: { yon: [.12, .72, 1], min: 13, max: 21, fov: 40, h: [0, .2, 0], mer: .6 },
   kurallar: [
     { b: 'Tut ve fırlat', y: 'Sağ tık ile yakala, kenara dön, bırak.', ciz(c, w, h, t) { const Q = PK.ciz, y = h * .7, u = Q.don(t, 2.3), a = u < .5; kas(c, w, h, y, t); Q.ayi(c, w * .42 + Math.min(u, .5) * 60, y, 1, '#ff6b57', 'tut', t); if (a) Q.ayi(c, w * .42 + u * 60 + 4, y - 50, .9, '#3aa0ff', 'dus', t); else { const v = (u - .5) * 2; Q.ayi(c, w * .56 + v * 100, y - 50 - Math.sin(v * 2.4) * 30 + v * v * 70, .9, '#3aa0ff', 'dus', t); } } },

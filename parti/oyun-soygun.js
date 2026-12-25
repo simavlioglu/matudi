@@ -119,6 +119,10 @@ PK.oyun({
   deger(O, p) { return String(this.skor[p.i] || 0); },
   bot(O, p, dt) {
     const m = this, z = p.z, g = p.gir, t = O.t, v = m.yuk(p), x = p.p.x, pz = p.p.z; g.tut = 0;
+    /* köşede takıldıysa: ortaya doğru zıplayarak çık; yine olmazsa üssüne dön */
+    z.tk = (z.tk || 0) + dt;
+    if (z.tk > 2.5) { if (z.tx != null && Math.hypot(x - z.tx, pz - z.tz) < 1) { z.kurt = 1.2; z.hd = null; z.kez = (z.kez || 0) + 1; if (z.kez > 2) { z.kez = 0; O.isinla(p, p.dogum[0], p.dogum[1], p.dogum[2]); return; } } else z.kez = 0; z.tx = x; z.tz = pz; z.tk = 0; }
+    if (z.kurt > 0) { z.kurt -= dt; B.git(p, x * .3 + (p.i % 2 ? 2 : -2), pz * .5, 1, O); if (O.sans() < dt * 4) B.zip(p); return; }
     let hx, hz;
     if (v) { hx = p.dogum[0]; hz = p.dogum[2]; }
     else {

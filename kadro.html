@@ -359,6 +359,27 @@ button.yedek.sec{outline:3px solid #ffd43f}.oy1.hdf{cursor:pointer;filter:drop-s
 @media(prefers-reduced-motion:reduce){.srp .kart{animation:none!important;transform:rotateY(180deg)}}
 </style>
 <link rel="stylesheet" href="lobi/parti-giris.css">
+<style>
+.dokum.sk .yaris{grid-column:1/-1;width:100%;display:flex;flex-direction:column;gap:10px}
+.dokum.sk>.not{grid-column:1/-1;width:100%}
+.yaris .yr{display:grid;grid-template-columns:44px minmax(80px,150px) 1fr 90px;align-items:center;gap:10px;background:#12352e;border:4px solid #fff3;border-radius:18px;padding:8px 14px;color:#fff;font:800 20px 'Baloo 2',Nunito,sans-serif}
+.yaris .yr.ilk{border-color:#ffd43f;box-shadow:0 0 0 4px #ffd43f55}
+.yaris em{font-style:normal;font-size:26px;text-align:center}
+.yaris span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.yaris .cubuk{display:flex;height:30px;background:#0006;border-radius:99px;overflow:hidden}
+.yaris .cubuk i{font-style:normal;font-size:14px;line-height:30px;white-space:nowrap;text-align:center;color:#0d2620}
+.yaris .mac{background:#4fe0b0}.yaris .kad{background:#ffd43f}
+.yaris b{font-size:32px;color:#ffd43f;text-align:right}
+/* alçak ekranda (1280×720) maç planı kartları kesilmesin */
+@media (max-height:780px){
+body .mayar{gap:5px;padding:8px;width:min(860px,100%)}
+body .mayar .mag h3{margin:0 0 3px;font-size:12px}
+body .mayar .tkb{padding:4px 4px;gap:1px}
+body .mayar .tkb i{font-size:18px}
+body .mayar .tkb small{display:none}
+body .mayar .tkc{gap:1px}
+}
+</style>
 </head>
 <body>
 <section class="ek on" id="eMenu"><div class="stad" aria-hidden="true"><b class="proj"></b><b class="proj p2"></b><i class="tr1"></i><i class="tr2"></i><i class="cim"></i></div><div class="giris">
@@ -395,8 +416,8 @@ button.yedek.sec{outline:3px solid #ffd43f}.oy1.hdf{cursor:pointer;filter:drop-s
       <p><b>Kimya:</b> sahada yan yana duran iki oyuncu aynı takımdansa 3, aynı ülkedense 2, aynı ligdense 1 bağ kurar. Süper Lig gibi tek liglik pazarlarda aynı lig sayılmaz. Kimya yükseldikçe takım daha güçlü oynar.</p>
       <p><b>Piyasa değeri:</b> satıştan önce yalnızca bir aralık görünür, örneğin 35-55 milyon. Biri alınca gerçek değeri açılır: altına aldıysa kelepir, çok üstüne aldıysa kazık.</p>
       <p><b>Canlı puan:</b> her oyuncunun 60 üstündeki gücü ve kimyanın yarısı kadro puanını yapar. Kupada seri başlarını bu puan belirler.</p>
-      <p><b>Kupa:</b> 4 kişide yarı final ve final, 8 kişide önce çeyrek final. Maçlar sırayla oynanır, oynamayan izler. Beraberlikte penaltılar var. Kupayı alan oyunu kazanır.</p>
-      <p><b>Mini lig:</b> herkes herkesle oynar, 4 kişiye kadar rövanş da var. Maçlar aynı anda ve daha kısa, lig şampiyonu oyunu kazanır.</p>
+      <p><b>Kupa:</b> 4 kişide yarı final ve final, 8 kişide önce çeyrek final. Maçlar sırayla oynanır, oynamayan izler. Beraberlikte penaltılar var. Şampiyonu en sonda toplam puan belirler: maç puanı artı kadro puanı.</p>
+      <p><b>Mini lig:</b> herkes herkesle oynar, 4 kişiye kadar rövanş da var. Maçlar aynı anda ve daha kısa, oyunu toplam puanı en yüksek olan kazanır.</p>
       <p><b>Net pozisyon:</b> karşı karşıya, serbest vuruş ve penaltıda vuran köşeyi, rakip kalecinin yönünü seçer. Aynı yönü seçerseniz kaleci büyük ihtimalle kurtarır. Süren 4,5 saniye.</p>
       <p><b>Kartlar ve ceza:</b> kırmızı gören takım maçı 6 kişi bitirir. Kırmızı gören ya da turnuvada ikinci sarısını alan topçu sonraki maç oynayamaz, yerine altyapıdan biri çıkar.</p>
       <p><b>Taktik:</b> maç sürerken istediğin an değiştirirsin. Agresif ve pres takımı yorar, dengeli ve otobüs dinlendirir. Kontra, agresif ve presi cezalandırır; agresif otobüsü, pres dengeliyi zorlar.</p>
@@ -1432,7 +1453,11 @@ function dokum(s) {
     bolum('⚽ Maçlardan', r.mp); const m = el('div', 'kts'); m.append(kutu('yesil', '+' + r.gal * 30, 'Galibiyet', r.gal + ' × 30'), kutu('turkuaz', '+' + r.ber * 10, 'Beraberlik', r.ber + ' × 10'), kutu('mavi', '+' + r.a * 5, 'Attığın gol', r.a + ' × 5'), kutu('kirmizi', '−' + r.y * 2, 'Yediğin gol', r.y + ' × 2')); c.append(m);
     bolum('👕 Kadrodan', r.kp); const k = el('div', 'kts kadro'); k.append(kutu('sari', '+' + (r.kp - r.kim), 'Oyuncu gücü', 'topçuların'), kutu('mor', '+' + r.kim, 'Kimya', 'uyum')); c.append(k);
     const t = el('p', 'toplam'); t.append(el('span', '', 'TOPLAM'), el('b', '', String(r.kp + r.mp))); c.append(t); D.append(c); });
-  D.append(el('p', 'not', 'Sıralamayı maç sonuçları belirler, toplam puan bilgi içindir.')); return D;
+  /* en üstte tek bakışta: kim kaç topladı */
+  const en = Math.max(1, ...s.tablo.map(r => r.kp + r.mp)), Y = el('div', 'yaris');
+  s.tablo.forEach((r, i) => { const o = s.oy.find(x => x.id === r.id), h = el('div', 'yr' + (i ? '' : ' ilk') + (r.id === benId ? ' ben' : '')), c = el('div', 'cubuk'), a = el('i', 'mac', r.mp ? '⚽ ' + r.mp : ''), b = el('i', 'kad', '👕 ' + r.kp);
+    a.style.width = r.mp / en * 100 + '%'; b.style.width = r.kp / en * 100 + '%'; c.append(a, b); h.append(el('em', '', i ? i + 1 + '.' : '🏆'), el('span', '', o.ad), c, el('b', '', String(r.kp + r.mp))); Y.append(h); });
+  D.prepend(Y, el('p', 'not', 'Şampiyonu toplam puan belirler: maç puanı + kadro puanı.')); return D;
 }
 function konfeti(){ const k = el('div', 'konf'); for (let i = 0; i < 70; i++) { const x = el('i'); x.style.cssText = 'left:' + rnd(100) + '%;background:' + ['#ffd43f', '#6fd3c1', '#ff9c6b', '#ffb3c4', '#8ec9f5'][i % 5] + ';animation-duration:' + (2.4 + Math.random() * 2.4) + 's;animation-delay:' + Math.random() * 1.2 + 's'; k.append(x); } document.body.append(k); setTimeout(() => k.remove(), 6500); }
 setInterval(() => { const s = S(); if (!s || s.faz !== 'lot') { $('gHal').style.display = 'none'; return; } const h = $('gHal'), top = s.lot && s.lot.zarf ? 17 : s.mod === 'kor' ? 16 : (s.lot && s.lot.lider ? 3.5 : 9), k = Math.max(0, (sure - Date.now()) / 1000), n = Math.ceil(k); h.style.display = ''; h.style.setProperty('--p', Math.min(1, k / top)); $('gSn').textContent = n; h.classList.toggle('son', n <= 3); if (n !== sonSn) { sonSn = n; if (n <= 3 && n > 0) S_.tik(); } }, 100);

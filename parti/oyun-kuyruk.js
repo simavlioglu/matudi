@@ -16,14 +16,14 @@ function nokta(L, x, z, u) {
   return [ax, ay, az];
 }
 function uclar(p, x, z) { const n = gor(boy(p)), o = []; for (let k = 0; k < n; k++) o.push(nokta(p.iz, x, z, BAS + k * ARA)); return o; }
-function yukle(O, L) { L.forEach((v, i) => { const p = O.oy[i]; if (p) { p.kl = v; p.hizK = 1 - Math.min(.16, Math.max(0, v - 1) * .022); } }); }
+function yukle(O, L) { L.forEach((v, i) => { const p = O.oy[i]; if (p) { p.kl = v; p.hizK = 1 + Math.min(.14, Math.max(0, v - 1) * .03); } }); }
 
 PK.oyun({
   id: 'kuyruk', ad: 'Kuyruk Kapmaca', alt: 'En uzun kuyruk senin olsun', renk: '#2fbf9b', renk2: '#a9ecd9', sure: 60, ortam: 'seker', muzik: 262, tozRenk: '#eaf6d8', etiketY: .9, tuslar: [['Sol tık / E', 'Atıl, kuyruğu çek'], ['Boşluk', 'Zıpla']],
   kamera: { yon: [0, 1.08, 1], min: 13, max: 25, fov: 41, h: [0, .3, 0] },
   kurallar: [
     { b: 'Kuyruğu çek', y: 'Birinin kuyruğuna yaklaş, sol tıkla atıl. Hepsi sana geçer.', ciz(c, w, h, t) { const Q = PK.ciz, y = h * .8, u = Q.don(t, 2.2), al = u > .55; Q.zemin(c, w, h, y, '#8fce62', '#c9a06c'); const a = w * (.34 + Math.min(u, .55) * .36), v = w * .8; kuy(c, a, y, al ? 6 : 2, '#3aa0ff', t); Q.ayi(c, a, y, 1, '#3aa0ff', al ? 'sevin' : 'kos', t); if (!al) kuy(c, v, y, 4, '#ff6b57', t); Q.ayi(c, v, y, 1, '#ff6b57', al ? 'dur' : 'kos', t + .2); if (u > .48 && u < .66) Q.vurus(c, w * .6, y - 24, 17); } },
-    { b: 'Uzadıkça dikkat', y: 'Uzun kuyruk seni yavaşlatır, yakalanmak kolaylaşır.', ciz(c, w, h, t) { const Q = PK.ciz, y = h * .8; Q.zemin(c, w, h, y, '#8fce62', '#c9a06c'); kuy(c, w * .66, y, 9, '#4cc970', t); Q.ayi(c, w * .66, y, 1, '#4cc970', 'kos', t * .7); Q.ayi(c, w * .14 + Math.sin(t * 2) * 5, y, .9, '#b57bff', 'kos', t); } },
+    { b: 'Uzadıkça kaç', y: 'Uzun kuyruk seni hızlandırır. Yalnız ucundan yakalanır.', ciz(c, w, h, t) { const Q = PK.ciz, y = h * .8; Q.zemin(c, w, h, y, '#8fce62', '#c9a06c'); kuy(c, w * .66, y, 9, '#4cc970', t); Q.ayi(c, w * .66, y, 1, '#4cc970', 'kos', t * .7); Q.ayi(c, w * .14 + Math.sin(t * 2) * 5, y, .9, '#b57bff', 'kos', t); } },
     { b: 'En uzun kazanır', y: 'Süre bitince kuyruğu en uzun olan birinci olur.', ciz(c, w, h, t) { const Q = PK.ciz, y = h * .8; Q.zemin(c, w, h, y, '#8fce62', '#c9a06c'); kuy(c, w * .52, y, 8, '#ffc531', t); Q.ayi(c, w * .52, y, 1.15, '#ffc531', 'sevin', t); kuy(c, w * .86, y, 2, '#ff6b57', t); Q.ayi(c, w * .86, y, .8, '#ff6b57', 'dur', t); Q.yazi(c, '1.', w * .72, h * .28 + Math.sin(t * 5) * 4, 40, '#fff', '#178a6e'); } }
   ],
   dogum(O, i, n) { const a = i / n * PI * 2 + .4; return [Math.sin(a) * 5.4, 0, Math.cos(a) * 4.2, a + PI]; },
@@ -76,7 +76,7 @@ PK.oyun({
     if (a && a.R) PK.UI.art(d[0], '+' + alinan, '#ffffff');
   },
   /* p, q'nun kuyruğunun neresine ne kadar yakın */
-  yakinKuyruk(p, q) { let en = null, ed = 1e9; if (!q.iz) return [en, ed]; for (const u of uclar(q, q.p.x, q.p.z)) { const d = Math.hypot(u[0] - p.p.x, u[2] - p.p.z); if (d < ed && Math.abs(u[1] - p.p.y) < 1.1) { ed = d; en = u; } } return [en, ed]; },
+  yakinKuyruk(p, q) { let en = null, ed = 1e9; if (!q.iz) return [en, ed]; const U = uclar(q, q.p.x, q.p.z); for (const u of U.slice(Math.floor(U.length * .55))) { const d = Math.hypot(u[0] - p.p.x, u[2] - p.p.z); if (d < ed && Math.abs(u[1] - p.p.y) < 1.1) { ed = d; en = u; } } return [en, ed]; },
   hakem(O, dt) {
     const m = this, t = O.t;
     for (const p of O.oy) {
@@ -89,7 +89,7 @@ PK.oyun({
       if (p.gizli || p.durum > D.SERSEM || !(p.itT < .3) || t < (p.koru2 || 0) || t < 1.2) continue;
       for (const q of O.oy) {
         if (q === p || q.gizli || !q.kl || t < (q.koru2 || 0) || m.yakinKuyruk(p, q)[1] > .72) continue;
-        const L = O.oy.map(boy); L[p.i] += L[q.i]; L[q.i] = 0; q.yeni = t + 3.5; p.koru2 = t + 2.6; p.kapma = (p.kapma || 0) + 1;
+        const L = O.oy.map(boy); L[p.i] += L[q.i]; L[q.i] = 0; q.yeni = t + 3.5; p.koru2 = t + 4; p.kapma = (p.kapma || 0) + 1;
         O.olay('kap', [p.i, q.i].concat(L), true); yukle(O, L); break;
       }
     }
@@ -103,7 +103,7 @@ PK.oyun({
     if (B.karar(p, dt, .25 + z.tep)) {
       let hq = null, hs = -1e9; for (const q of O.oy) if (q !== p && !q.gizli && boy(q) && !(O.t < q.koru2)) { const v = Math.min(boy(q), 6) * .8 - Math.hypot(q.p.x - p.p.x, q.p.z - p.p.z) + O.sans() * 1.5; if (v > hs) { hs = v; hq = q; } }
       z.hq = hq; z.kacis = null;
-      if (teh && td < 2.3 && boy(p) >= 3 && O.sans() < .35 + z.bec * .35) { let es = -1e9; for (let i = 0; i < 12; i++) { const x = (O.sans() - .5) * W * 1.7, w = (O.sans() - .5) * H * 1.7, v = Math.min(6, Math.hypot(x - teh.p.x, w - teh.p.z)) - Math.hypot(x - p.p.x, w - p.p.z) * .35; if (v > es) { es = v; z.kacis = [x, w]; } } }
+      if (teh && td < 4 && boy(p) >= 2 && O.sans() < .7 + z.bec * .3) { let es = -1e9; for (let i = 0; i < 12; i++) { const x = (O.sans() - .5) * W * 1.7, w = (O.sans() - .5) * H * 1.7, v = Math.min(6, Math.hypot(x - teh.p.x, w - teh.p.z)) - Math.hypot(x - p.p.x, w - p.p.z) * .35; if (v > es) { es = v; z.kacis = [x, w]; } } }
     }
     let X = 0, Z = 0, u = null, ud = 1e9;
     if (z.hq && boy(z.hq) && !z.hq.gizli) [u, ud] = m.yakinKuyruk(p, z.hq);

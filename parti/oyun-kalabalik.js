@@ -116,7 +116,7 @@ function esya(y, oda, x, z, k, r) {
 }
 
 PK.oyun({
-  id: 'kalabalik', ad: 'Kim Gerçek?', alt: 'Ebe arıyor, kalabalığa karış', renk: '#7b5cd6', renk2: '#d9ccff', sure: 120, ortam: 'aksam', muzik: 247, tozRenk: '#f2e6cf', etiketY: .6, omuz: true,
+  id: 'kalabalik', raund: 3, ad: 'Kim Gerçek?', alt: 'Ebe arıyor, kalabalığa karış', renk: '#7b5cd6', renk2: '#d9ccff', sure: 120, ortam: 'aksam', muzik: 247, tozRenk: '#f2e6cf', etiketY: .6, omuz: true,
   tuslar: [['Sol tık / E', 'Ateş (ebe)'], ['Shift', 'Koş (belli olursun)'], ['Fare', 'Etrafa bak, nişan al']], tusAd: ['Zıpla', 'Ateş', 'Koş', 'Koş'], hareketAd: 'Yürü',
   kamera: { yon: [0, 1.25, 1], min: 24, max: 30, fov: 42, h: [0, 0, 0] },
   /* omuz arkası kamera: duvara girmez, tıklayınca fare ile döner, tıklanmazsa yürüdüğün yöne döner */

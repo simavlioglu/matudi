@@ -3,7 +3,7 @@
 'use strict';
 const PK = G.PK, T = G.THREE, D = PK.D, B = PK.B, E = PK.eul, C = PK.dekor, kis = PK.kis, W = 9.4, H = 6.8;
 PK.oyun({
-  id: 'bomba', ad: 'Bomba Sende', alt: 'Dokun, devret, kaç', renk: '#b05cf0', renk2: '#ff9fb0', sure: 100, ortam: 'gece', muzik: 220, elemeli: true, tozRenk: '#e8d3cf',
+  id: 'bomba', raund: 3, ad: 'Bomba Sende', alt: 'Dokun, devret, kaç', renk: '#b05cf0', renk2: '#ff9fb0', sure: 100, ortam: 'gece', muzik: 220, elemeli: true, tozRenk: '#e8d3cf',
   kamera: { yon: [0, 1.02, 1], min: 13, max: 25, fov: 40, h: [0, 0, 0] },
   kurallar: [
     { b: 'Bomba sende mi? Birine dokun', y: 'Yanına koş, bomba ona geçer.', ciz(c, w, h, t) { const Q = PK.ciz, y = h * .8, u = Q.don(t, 2), a = u < .5; Q.zemin(c, w, h, y, '#e6b8c4', '#a7749a'); const x = w * (.18 + Math.min(u, .5) * .72); Q.ayi(c, x, y, 1, '#ff6b57', a ? 'tut' : 'sevin', t); Q.ayi(c, w * (.68 + Math.max(0, u - .55) * .3), y, 1, '#3aa0ff', a ? 'dur' : 'kos', t); bom(c, a ? x : w * (.68 + Math.max(0, u - .55) * .3), y - 68, t); } },

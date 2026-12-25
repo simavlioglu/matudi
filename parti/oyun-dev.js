@@ -11,7 +11,7 @@ function gecis(O, m, faz) {
 }
 PK.oyun({
   id: 'dev', ad: 'Uyuyan Dev', alt: 'Horlarken koş, bakarken don', renk: '#7b6fe0', renk2: '#c7bfff', sure: 75, ortam: 'aksam', muzik: 233, tozRenk: '#eaf6d8', etiketY: .6, tuslar: [['Sol tık / E', 'İt'], ['Boşluk', 'Zıpla']],
-  kamera: { yon: [0, .9, 1], min: 19, max: 34, fov: 42, h: [0, .6, -1] },
+  kamera: { yon: [0, .9, 1], min: 14, max: 28, fov: 42, h: [0, .6, -1] },
   kurallar: [
     { b: 'Horlarken koş', y: 'Dev uyurken deve doğru koş.', ciz(c, w, h, t) { const Q = PK.ciz, y = h * .8; Q.zemin(c, w, h, y, '#7cbf66', '#8d6a58'); dev(c, w * .76, y, 0, t); Q.ayi(c, w * (.1 + Q.don(t, 2) * .36), y, .95, '#3aa0ff', 'kos', t); } },
     { b: 'Göz açılınca don', y: 'Dev bakarken kıpırdayan en başa döner.', ciz(c, w, h, t) { const Q = PK.ciz, y = h * .8; Q.zemin(c, w, h, y, '#7cbf66', '#8d6a58'); dev(c, w * .76, y, 1, t); Q.ayi(c, w * .18, y, .95, '#4cc970', 'dur', 0); Q.ayi(c, w * .42, y, .95, '#ff6b57', 'kos', t); if (Q.don(t, 1.2) > .5) Q.yazi(c, '!', w * .42, h * .3, 46, '#fff', '#c8362e'); } },
@@ -103,7 +103,7 @@ PK.oyun({
     let e = hud.querySelector('.devd'); if (!e) { e = document.createElement('div'); e.className = 'devd'; hud.appendChild(e); }
     const faz = O.mod.faz; if (e.dataset.f !== faz) { e.dataset.f = faz; e.textContent = faz === 'uyku' ? 'Horluyor, koş!' : faz === 'kipir' ? 'Uyanıyor...' : 'DON!'; }
   },
-  kadraj() { return [[0, 5.5, DZ], [0, 0, BITZ]]; }
+  kadraj() { return [[0, 3, DZ + 2], [0, 0, BITZ - 1]]; }
 });
 function dev(c, x, y, acik, t) {
   const Q = PK.ciz, n = acik ? 0 : Math.sin(t * 2.4) * 2;
