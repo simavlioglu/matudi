@@ -167,6 +167,7 @@ html[data-tema="koyu"] .rack-row::after{background:linear-gradient(180deg,#bf814
 @media(prefers-reduced-motion:reduce){.tile.is-okey::after,.abtn.ready{animation:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<link rel="stylesheet" href="lobi/parti-giris.css">
 </head>
 <body>
 <div id="app">
@@ -260,7 +261,7 @@ var BVOda = (function(){
       c.on('data', function(d){
         if (!d || typeof d !== 'object') return;
         c.bvSeen = Date.now();
-        if (d.k === 'hello' && conns.indexOf(c) < 0) { c.bvName = clean(d.name) || 'Oyuncu'; conns.push(c); cb.join(c); }
+        if (d.k === 'hello' && conns.indexOf(c) < 0) { c.bvName = clean(d.name) || 'Oyuncu'; c.bvHy = d.hy; conns.push(c); cb.join(c); }
         else if (d.k !== 'ping' && conns.indexOf(c) >= 0) cb.data(c, d);
       });
       c.on('close', function(){ drop(c); });
@@ -291,7 +292,7 @@ var BVOda = (function(){
       p.on('error', function(){ retry(); });
       p.on('open', function(){
         var c = p.connect('bv-' + game + '-' + code, { reliable: true });
-        c.on('open', function(){ if (over || dead) return; joined = true; clearTimeout(t); seen = Date.now(); send(c, { k: 'hello', name: clean(name) || 'Oyuncu' }); cb.open(c);
+        c.on('open', function(){ if (over || dead) return; joined = true; clearTimeout(t); seen = Date.now(); send(c, { k: 'hello', hy:new URLSearchParams(location.search).get('hayvan'), name: clean(name) || 'Oyuncu' }); cb.open(c);
           timers.push(setInterval(function(){ if (Date.now() - seen > 20000) lost(); else send(c, { k: 'ping' }); }, 3000)); });
         c.on('data', function(d){ if (!d || typeof d !== 'object') return; seen = Date.now(); if (d.k !== 'ping') cb.data(d); });
         c.on('close', function(){ if (joined) lost(); else retry(); });
@@ -308,7 +309,7 @@ var BVOda = (function(){
       el.style.cssText = 'position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(4,9,14,.88);font-family:inherit;overflow:auto';
       document.body.appendChild(el);
     }
-    el.textContent = '';
+    el.classList.remove('bv-yok'); el.textContent = '';
     var box = document.createElement('div');
     box.style.cssText = 'width:100%;max-width:340px;margin:auto;background:#14241f;border:1px solid rgba(251,191,36,.45);border-radius:20px;padding:20px;text-align:center;color:#fff';
     el.appendChild(box);
@@ -962,6 +963,43 @@ var OkeyLogic = (function(){
   // herkese sadece kendi eli ve masada açık olan bilgiler gönderilir.
   const BOT_NAMES = ['Sen', 'Tarık', 'Kemal Abi', 'Ayşe'];
   let mode = 'solo';
+  const hayvanlar=['ayi','kedi','tilki','kopek','boga','baykus','dinozor','maymun'];
+  const benHy=new URLSearchParams(location.search).get('hayvan'), salon=hayvanlar.includes(benHy);
+  let hayvan=hayvanlar.slice(), maskot=null, esli=false;
+  function masaHazir(){
+    if(!salon)return;
+    const b=document.createElement('button');b.className='abtn';b.textContent='Eşli oyna · Botlarla';
+    b.onclick=()=>{esli=true;document.getElementById('btnPlay').click()};
+    document.getElementById('btnPlay').after(b);
+    const css=document.createElement('style');
+    css.textContent='.opp-tag .av .bv-maskot{width:50px;height:50px;position:absolute;bottom:3px;pointer-events:none}.opp-tag .av:has(canvas) b{color:transparent}.opp-tag button.ikram{pointer-events:auto;cursor:pointer;border:1px solid #ffffff46;border-radius:40px;background:#101f2ccc;color:#ffdeb1;padding:6px;font-size:17px}.opp-tag button.ikram:hover{background:#026459}.opp-tag .say.icecek{font:800 15px Nunito,sans-serif;white-space:nowrap;padding:8px 12px;background:#163844;color:#ffeaba;border-radius:12px;height:auto;width:auto}';
+    document.head.append(css);
+    const sc=document.createElement('script');sc.src='lobi/maskot.js';sc.onload=()=>{maskot=BVMaskot({boy:128});syncAll()};document.head.append(sc);
+    window.addEventListener('pagehide',()=>maskot?.kapat(),{once:true});
+  }
+  function portre(el,i){
+    if(!salon||!okeyTile)return;
+    const a=el.querySelector('.av');
+    if(maskot){const c=maskot.koy(String(i),hayvan[i]);if(c.parentNode!==a)a.append(c)}
+    if(i&&!el.querySelector('.ikram'))for(const [n,ad] of ['Çay','Kahve'].entries()){
+      const b=document.createElement('button');b.className='ikram';b.textContent=n?'☕':'🍵';
+      b.title=b.ariaLabel=ad+' gönder';b.onclick=e=>{e.stopPropagation();if(mode==='client')BVOda.send(hostConn,{k:'cay',i,n});else ikram(0,i,n)};
+      el.append(b)
+    }
+  }
+  function sun(kim,kime,n){
+    if(!salon||![kim,kime].every(v=>Number.isInteger(v)&&v>=0&&v<4)||![0,1].includes(n))return;
+    maskot?.tepki(String(kime),'sevin');
+    const kutu=document.getElementById('opp'+kime),y=document.createElement('span');
+    kutu.querySelector('.icecek')?.remove();y.className='say icecek';
+    y.textContent=(n?'☕ Kahve':'🍵 Çay')+' · '+(kim?viewNames[kim]:'Sen');kutu.append(y);setTimeout(()=>y.remove(),2200);sfx('pick')
+  }
+  function ikram(kim,i,n){
+    if(!salon||!G||G.over||![1,2,3].includes(i)||![0,1].includes(n)||Date.now()-emoAt[kim]<1200)return;
+    emoAt[kim]=Date.now();const kime=(kim+i)%4;
+    for(let j=1;j<4;j++)if(ctrl[j])BVOda.send(ctrl[j],{k:'cay',a:(kim-j+4)%4,b:(kime-j+4)%4,n});
+    sun(kim,kime,n)
+  }
   let G = null;
   (window.BVHileler = window.BVHileler || []).push(() => { if (!G || !G.hands) return; const tas = t => t.fake ? 'sahte okey' : ({red:'K',blue:'M',black:'S',yellow:'Sr'}[t.color] || t.color) + t.num; return G.hands.map((h, i) => (i + 1) + '. oyuncu: ' + h.map(tas).join(' ')); });
   let ctrl = ['me', null, null, null]; // 'me' | bağlantı | null (bot)
@@ -1000,7 +1038,7 @@ var OkeyLogic = (function(){
     return {
       round: G.round, indicator: G.indicator, hand: G.hands[s].slice(), drawn: G.drawn[s], deck: G.deck.length,
       piles: [0,1,2,3].map(r => { const p = G.discards[abs(r)]; return { n: p.length, top: p.length ? p[p.length - 1] : null }; }),
-      turn: rel(G.turn), phase: G.phase, names: [0,1,2,3].map(r => seatName(abs(r))), over, ev,
+      turn: rel(G.turn), phase: G.phase, esli, hayvan:[0,1,2,3].map(r=>{const j=abs(r),h=j?ctrl[j]?.bvHy:benHy;return hayvanlar.includes(h)?h:hayvanlar[j]}), names: [0,1,2,3].map(r => seatName(abs(r))), over, ev,
       pts: [0,1,2,3].map(r => pts[abs(r)]), left: mode === 'host' && !G.over ? Math.max(0, G.end - Date.now()) : 0
     };
   }
@@ -1058,7 +1096,7 @@ var OkeyLogic = (function(){
       setEv(s, 'discard', f.discard);
       G.over = { winner: s, type: f.type, joker: !!f.withOkey };
       const loss = (f.type === 'pairs' ? 4 : 2) * (f.withOkey ? 2 : 1);
-      pts = pts.map((p, i) => i === s ? p : Math.max(0, p - loss));
+      pts = pts.map((p, i) => (i === s || (esli && i%2===s%2)) ? p : Math.max(0, p - loss));
       return true;
     }
     return false;
@@ -1150,6 +1188,8 @@ var OkeyLogic = (function(){
     const wasMine = turn === 0 && phase === 'draw';
     turn = safeInt(v.turn, 0, 3);
     phase = v.phase === 'draw' ? 'draw' : (turn === 0 ? 'discard' : 'wait');
+    esli=salon&&v.esli===true;
+    if(salon)hayvan=[0,1,2,3].map(i=>hayvanlar.includes(v.hayvan?.[i])?v.hayvan[i]:hayvanlar[i]);
     viewNames = [0,1,2,3].map(i => BVOda.clean(v.names[i]) || 'Oyuncu');
     gameOver = !!v.over;
     viewPts = [0,1,2,3].map(i => safeInt(Array.isArray(v.pts) ? v.pts[i] : 0, 0, 99));
@@ -1176,7 +1216,7 @@ var OkeyLogic = (function(){
       const wh = Array.isArray(v.over.hand) ? v.over.hand.slice(0, 14).map(safeTile).filter(Boolean) : [];
       setTimeout(() => showWin(w, pairs, v.over.joker === true, wh), w < 0 ? 400 : 1500);
       try{
-        window.parent.postMessage({ type: 'bv_finish', game: 'okey3d', title: '3D Okey', win: w === 0, score: w === 0 ? (pairs ? 450 : 350) : 60 }, '*');
+        window.parent.postMessage({ type: 'bv_finish', game: 'okey3d', title: '3D Okey', win: w === 0 || (esli && w === 2), score: w === 0 || (esli && w === 2) ? (pairs ? 450 : 350) : 60 }, '*');
       }catch(e){}
     }
   }
@@ -1557,7 +1597,10 @@ var OkeyLogic = (function(){
     const go = () => { if(started) return; started = true; BVOda.hide(); startNewGame(); };
     if(need){ // siteden gelindi: herkes gelince kendiliğinden başlar
       const filled = ctrl.filter(Boolean).length;
-      if(filled >= need) return go();
+      if(filled >= need) {
+        if(!salon)return go();
+        return BVOda.panel({title:'Okey masası',lines:['Eşli oyunda karşındaki oyuncuyla ortaksın.'],buttons:[{label:'Tekli başlat',fn:go},{label:'Eşli başlat',fn:()=>{esli=true;go()}}]})
+      }
       BVOda.panel({ title: 'Arkadaşların geliyor', lines: [filled + ' / ' + need + ' kişi geldi'].concat(msg ? [msg] : []), buttons: [{ label: 'Beklemeden başlat', fn: go }] });
       return;
     }
@@ -1593,6 +1636,7 @@ var OkeyLogic = (function(){
       },
       data: (c, d) => {
         const s = ctrl.indexOf(c);
+        if(s>0&&d.k==='cay')return ikram(s,d.i,d.n);
         if(s > 0 && d.k === 'e') return emote(s, d.i);
         if(s > 0 && d.k === 'a' && G && d.round === G.round && d.a && typeof d.a === 'object') doAct(s, { t: String(d.a.t), id: d.a.id | 0 });
       },
@@ -1619,6 +1663,7 @@ var OkeyLogic = (function(){
       data: d => {
         if(d.k === 'v'){ BVOda.hide(); applyView(d.v); }
         else if(d.k === 'lobby' && Array.isArray(d.names)) BVOda.panel({ title: 'Okey Odası', code, lines: d.names.slice(0,4).map((n, i) => (i + 1) + '. ' + (n ? BVOda.clean(n) : 'boş (bot oynar)')).concat(['Oda sahibinin başlatması bekleniyor…']) });
+        else if(d.k==='cay')sun(d.a,d.b,d.n);
         else if(d.k === 'e') showSay(safeInt(d.s, 0, 3), d.i);
         else if(d.k === 'toast') showToast(String(d.m).slice(0, 120), 3200);
         else if(d.k === 'full'){ BVOda.stop(); fail('Oda dolu (4 kişi).'); }
@@ -1709,7 +1754,7 @@ var OkeyLogic = (function(){
       const el = document.getElementById('opp' + i); el.hidden = !okeyTile;
       if(!el._tx){ el.innerHTML = '<span class="av"><b></b></span><span class="tx"><span class="nm"></span><span class="pt"></span></span>'; el._tx = 1; el.querySelector('.av').style.setProperty('--c', AV[i]); }
       const nm = i === 0 ? (mode === 'solo' ? 'Sen' : myName) : viewNames[i];
-      el.querySelector('b').textContent = nm.slice(0, 1).toLocaleUpperCase('tr'); el.querySelector('.nm').textContent = nm; el.querySelector('.pt').textContent = viewPts[i] + ' puan';
+      el.querySelector('b').textContent = nm.slice(0, 1).toLocaleUpperCase('tr'); portre(el,i);el.querySelector('.nm').textContent = nm+(esli&&i===2?' · Eşin':''); el.querySelector('.pt').textContent = viewPts[i] + ' puan';
       el.classList.toggle('active', !!okeyTile && turn === i && !gameOver); el.querySelector('.av').style.setProperty('--p', 0);
     }
     const canDraw = (turn === 0 && phase === 'draw' && !gameOver), canDiscard = (turn === 0 && phase === 'discard' && !gameOver), b = document.getElementById('btnMain');
@@ -1961,7 +2006,7 @@ var OkeyLogic = (function(){
   function banner(t){ stage.querySelectorAll('.turn-ban').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'turn-ban'; const b = document.createElement('b'); b.textContent = t; d.appendChild(b); stage.appendChild(d); setTimeout(() => d.remove(), 1150); }
   const EMO = ['👏', '😂', '😮', '😤', '☕', '🔥'];
   let lastEmo = 0;
-  function showSay(seat, i){ if(!Number.isInteger(i) || !EMO[i]) return; const t = document.getElementById('opp' + seat); t.querySelectorAll('.say').forEach(e => e.remove()); const s = document.createElement('span'); s.className = 'say'; s.textContent = EMO[i]; t.appendChild(s); setTimeout(() => s.remove(), 2400); sfx('pick'); }
+  function showSay(seat, i){ if(!Number.isInteger(i) || !EMO[i]) return; maskot?.tepki(String(seat),['alkis','gul','sasir','irkil','sevin','zipla'][i]); const t = document.getElementById('opp' + seat); t.querySelectorAll('.say').forEach(e => e.remove()); const s = document.createElement('span'); s.className = 'say'; s.textContent = EMO[i]; t.appendChild(s); setTimeout(() => s.remove(), 2400); sfx('pick'); }
   const emoAt = [0, 0, 0, 0];
   function emote(seat, i){                                                     // host: herkese kendi yönüne göre iletir
     if(!Number.isInteger(i) || !EMO[i] || Date.now() - emoAt[seat] < 900) return; emoAt[seat] = Date.now();
@@ -1978,6 +2023,13 @@ var OkeyLogic = (function(){
     const $ = id => document.getElementById(id); if(!gameOver) return;
     $('winTitle').textContent = w < 0 ? 'Taşlar bitti' : w === 0 ? 'Eli bitirdin!' : viewNames[w] + ' bitirdi';
     $('winSub').textContent = (w < 0 ? 'Bu el kimseye yazmadı.' : pairs && joker ? 'Yedi çift, üstelik okey atarak. Herkesten 8 puan.' : pairs ? 'Yedi çiftle bitti. Herkesten 4 puan.' : joker ? 'Okey atarak bitti. Herkesten 4 puan.' : 'Diğerlerinden 2 puan düştü.') + (mode === 'client' ? ' Yeni eli oda sahibi başlatır.' : '');
+    if(w>=0){
+      for(let i=0;i<4;i++)maskot?.tepki(String(i),i===w||esli&&i%2===w%2?'sevin':'uzul');
+      if(esli){
+        $('winTitle').textContent=w%2?'Rakipler bitirdi':'Takımınız bitirdi!';
+        $('winSub').textContent=(w%2?'Takımınızdan':'Rakiplerden')+' '+((pairs?4:2)*(joker?2:1))+' puan düştü.';
+      }
+    }
     let h = '', g = [], n = 0; const flush = () => { if(g.length) h += '<div class="g">' + g.map(t => `<div class="ft" style="animation-delay:${.25 + n++ * .05}s">${buildTileHTML(t)}</div>`).join('') + '</div>'; g = []; };
     if(hand.length){ OkeyLogic.arrange(hand, okeyTile, pairs ? 'pairs' : 'run').forEach((t, i) => { if(!t || i === 13) flush(); if(t) g.push(t); }); flush(); }
     $('winHand').innerHTML = h;
@@ -2035,7 +2087,7 @@ var OkeyLogic = (function(){
     if(typeof THREE === 'undefined'){ setTimeout(boot, 120); return; }
     initRackDOM();
     init3D();
-    initExtras();
+    initExtras();masaHazir();
     mode = 'idle'; syncAll(); mode = 'solo';
     animate(0);
     const q = BVOda.params();

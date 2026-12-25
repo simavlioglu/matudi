@@ -218,6 +218,26 @@ button.sh{width:100%}.sh.sec2{border-color:var(--sari)}.sh.b0{border-color:var(-
 .kaldir{position:absolute;top:0;left:50%;width:74px;margin-left:-37px;z-index:6;animation:kaldir 1.1s 2.6s cubic-bezier(.3,1.5,.4,1) both,salla 1.4s 3.7s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(255,212,63,.85))}.kaldir svg{width:100%;margin:0;display:block}
 @keyframes tyuk{from{opacity:0;transform:translateY(70px)}}@keyframes kaldir{from{opacity:0;transform:translateY(95px) scale(.6)}30%{opacity:1}}@keyframes salla{50%{transform:translateY(-9px) rotate(5deg)}}
 .dokum{display:grid;gap:8px;max-width:460px;width:100%;margin:0 auto 12px}.dk{border:2px solid rgba(127,160,170,.28);border-radius:14px;padding:8px 12px}.dk.ben{border-color:#ffd43f}.dokum p{margin:0;display:flex;align-items:baseline;gap:8px}.dk p small{flex:1;opacity:.75;font-size:11.5px}.dk p>b{margin-left:auto;font-variant-numeric:tabular-nums}.dk .ust{justify-content:space-between;margin-bottom:4px}.dokum .not{font-size:11.5px;opacity:.7;justify-content:center;text-align:center}
+.dokum.sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;width:min(1100px,100%);max-width:1100px;margin:14px auto}
+.dokum.sk .dk{background:#fff8e8;color:#0f3048;border:4px solid #0f3048;border-radius:24px;box-shadow:0 7px 0 rgba(0,0,0,.35);padding:12px;margin:0;text-align:center}
+.dokum.sk .dk.s0{background:#ffe27a;border-color:#e08a00}.dokum.sk .dk.ben{outline:5px solid #6fd3c1;outline-offset:2px}
+.dokum.sk .ust{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:inherit}.dokum.sk .ust i{font-style:normal;font-size:30px}.dokum.sk .ust b{font-size:19px;flex:1;text-align:left;color:#0f3048}.dokum.sk .ust strong{font-size:13px;background:#0f3048;color:#fff;border-radius:99px;padding:3px 10px}
+.dokum.sk .kts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.dokum.sk .kts.kadro{grid-template-columns:repeat(2,1fr)}
+.dokum.sk .bolum{display:flex;justify-content:space-between;margin:10px 0 0;font-weight:800;color:#0f3048}.dokum.sk .bolum b{color:#0f3048;font-size:16px}
+.dokum.sk .toplam{display:flex;justify-content:space-between;align-items:center;margin:12px 0 0;background:#0f3048;color:#fff;border-radius:16px;padding:6px 16px;font-weight:800}.dokum.sk .toplam b{font-size:36px;color:#ffd43f}
+.dokum.sk .turkuaz{background:#17a39a}.dokum.sk .kt small{font-size:11px;color:#fff;opacity:.85}
+.dokum.sk .kt{border-radius:16px;padding:8px 4px;color:#fff;display:flex;flex-direction:column;align-items:center;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18)}.dokum.sk .kt i{font-style:normal;font-size:20px}.dokum.sk .kt b{font-size:24px;line-height:1.1;color:#fff}.dokum.sk .kt span{font-size:12px;font-weight:800}
+.dokum.sk .yesil{background:#2fae5c}.dokum.sk .mavi{background:#2c8fe0}.dokum.sk .kirmizi{background:#e2574c}.dokum.sk .sari{background:#e59b13}.dokum.sk .mor{background:#8a62d6}
+.dokum.sk>.not{grid-column:1/-1;color:#fff8e8;opacity:.85;text-align:center}
+/* oyunun teması: gece yeşili ve sarı */
+.dokum.sk .dk{background:linear-gradient(#1f4a4c,#143538);color:#fdf3c4;border-color:#6fd3c1}.dokum.sk .dk.s0{background:linear-gradient(#1f6d4b,#143538);border-color:#ffd43f}.dokum.sk .dk.ben{outline-color:#ffd43f}
+.dokum.sk .ust b,.dokum.sk .bolum,.dokum.sk .bolum b{color:#fdf3c4}.dokum.sk .ust strong{background:#ffd43f;color:#17383b}
+.dokum.sk .yesil{background:#8fd6a5}.dokum.sk .turkuaz{background:#6fd3c1}.dokum.sk .mavi{background:#8cc4e2}.dokum.sk .kirmizi{background:#ff9c6b}.dokum.sk .sari{background:#ffd43f}.dokum.sk .mor{background:#fdf3c4}
+.dokum.sk .kt,.dokum.sk .kt b,.dokum.sk .kt small{color:#17383b}.dokum.sk .toplam{background:#ffd43f;color:#17383b}.dokum.sk .toplam b{color:#17383b}
+/* açık artırma efektleri */
+#gKart{animation:hale 2.4s ease-in-out infinite}@keyframes hale{0%,100%{filter:drop-shadow(0 0 6px rgba(255,212,63,.35))}50%{filter:drop-shadow(0 0 26px rgba(255,212,63,.75))}}
+.damga::after{content:"";position:absolute;inset:-8px;border:5px solid #ffd43f;border-radius:26px;animation:halka .7s ease-out .25s both;pointer-events:none}@keyframes halka{from{transform:scale(.8);opacity:1}to{transform:scale(1.7);opacity:0}}
+@media(prefers-reduced-motion:reduce){#gKart,.damga::after{animation:none}}
 </style>
 <style>html:not([data-tema="koyu"]),html:not([data-tema="koyu"]) body{--m-box:#e9f6fd;--m-card:#fff;--m-field:#fff;--m-edge:#cfe6f3}</style>
 <style>.yv small.uy{font-size:9.5px;font-weight:700;opacity:.75;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rk{cursor:pointer}
@@ -316,6 +336,29 @@ button.yedek.sec{outline:3px solid #ffd43f}.oy1.hdf{cursor:pointer;filter:drop-s
 .surukle{position:fixed;transform:translate(-50%,-120%);z-index:99;pointer-events:none;background:#ffd43f;color:#123044;font-weight:800;border-radius:99px;padding:8px 14px;box-shadow:0 8px 20px rgba(0,0,0,.35)}
 @media(max-width:959px) and (max-height:700px){.rk .bos{display:none}}
 </style>
+<style>
+.ub .no strong.fon,.ub .no strong.fge,.ub .no strong.fes{font-family:var(--m-fb);font-size:clamp(20px,5.4vw,30px);line-height:1.05}.fon{color:var(--nane)!important}.fge{color:var(--sef)!important}.fes{color:var(--sari)!important}
+.para{position:relative;padding-left:44px}.para::before{content:"";position:absolute;left:14px;top:50%;width:23px;height:15px;margin-top:-5px;border-radius:4px;background:linear-gradient(0deg,#2a8a55 calc(var(--dolu,1)*100%),#fff6dc 0);border:2.500px solid #5a3a12;transition:.4s}.para::after{content:"";position:absolute;left:21px;top:50%;width:9px;height:5px;margin-top:-10px;border:2.500px solid #5a3a12;border-bottom:0;border-radius:4px 4px 0 0}
+.gsp{display:flex;align-items:center;gap:8px;border:0;border-radius:99px;background:var(--k2);color:var(--ink);padding:5px 12px 5px 8px;font-weight:800;font-size:14px;line-height:1.2;font-family:inherit;text-align:left;cursor:pointer;margin-left:auto}.gsp i{font-style:normal;font-size:22px}.gsp small{display:none;font-size:13px;color:var(--soft);font-weight:700}.gsp b{color:var(--sari)}.gsp.acik small{display:block}.gsp+.para{margin-left:8px}
+@media(max-width:959px){.gsp b{display:none}.gsp{padding:4px 8px}.gsp.acik{position:absolute;z-index:30;right:10px;top:64px;max-width:280px;border-radius:18px;padding:10px 14px;box-shadow:0 12px 34px rgba(0,0,0,.5)}.gsp.acik b{display:block;font-size:16px}}
+.gser{margin:0;font-size:15px;font-weight:800;color:var(--soft);min-height:19px;text-align:center}.gser b{color:var(--ink)}.gser.cik{color:var(--nane)}.gser.cik b{color:var(--nane);font-size:17px}
+.gkur{font-size:13px;font-weight:800;background:var(--k1);border-radius:99px;padding:4px 13px;color:var(--ink);cursor:pointer;flex:none}
+.rk.klr{box-shadow:inset 5px 0 0 var(--kr)}.kla{display:block;font-style:normal;font-size:11.500px;line-height:1.1;color:var(--kr);font-weight:800}
+.rk .bos .kotu{color:var(--sef)!important}.rk .bos .iyi{color:var(--nane)!important}.notb{position:absolute;left:88%;top:30%;z-index:9;width:max-content;max-width:190px;background:#fffaf0;color:#22302e;border-radius:18px 18px 18px 5px;padding:9px 14px;font-weight:800;font-size:15px;line-height:1.2;box-shadow:0 10px 26px rgba(0,0,0,.35);animation:notb .5s cubic-bezier(.3,1.6,.5,1);transform-origin:0 100%}@keyframes notb{from{transform:scale(0) rotate(-12deg)}}
+.srp .saha{filter:brightness(.18)}.srp .rak,.srp .kadrom{opacity:.35;transition:opacity .6s}.srp .kartyuva::after{content:"";position:absolute;left:50%;bottom:-40px;width:230%;height:260%;transform:translateX(-50%);background:linear-gradient(180deg,rgba(255,240,190,.55),rgba(255,240,190,.1) 80%,transparent);clip-path:polygon(44% 0,56% 0,88% 100%,12% 100%);pointer-events:none;z-index:-1;animation:srpis 2.4s ease-in-out infinite alternate}@keyframes srpis{from{opacity:.6}to{opacity:1}}.srp .kart{animation:srpd 5s linear infinite!important}@keyframes srpd{0%,100%{transform:rotateY(156deg)}50%{transform:rotateY(204deg)}}
+.gsaat{position:absolute;left:50%;top:44%;width:min(70vw,520px);transform:translate(-50%,-50%);opacity:.2;pointer-events:none;text-align:center;color:var(--sari)}.gsaat svg{width:100%;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round}.gsaat .ye,.gsaat .ak{transform-origin:100px 100px;transition:transform .25s cubic-bezier(.4,2,.5,1)}.gsaat .ak{stroke-width:9}.gsaat b{font-family:var(--m-fb);font-size:clamp(22px,4vw,38px)}
+.carkk{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:rgba(6,18,20,.74);animation:tbe .3s}.carkk.git{opacity:0;transition:.35s}@keyframes tbe{from{opacity:0}}.ck{text-align:center;color:#fdf3c4;padding:14px}.ck h2{font-family:var(--m-fb);font-size:34px;margin:0;color:#ffd43f}.ck p{margin:2px 0 14px;font-weight:700}.cw{position:relative;width:min(78vw,340px);margin:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}.cw svg{width:100%;display:block;font-family:var(--m-fb)}.cw>i{position:absolute;left:50%;top:-10px;margin-left:-15px;border:15px solid transparent;border-top:27px solid #fff6dc;border-bottom:0}.cs{display:block;min-height:44px;margin-top:14px;font-family:var(--m-fb);font-size:28px}.cs.k0{color:#ffb8a8}.cs.k1{color:#8fe6b8}.cs.k2{color:#ffd43f}
+.gkiy{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:110;width:min(92vw,400px);background:#102e31;color:#fdf3c4;border-radius:24px;padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.6);animation:hkm .22s}.gkiy h3{margin:0 0 10px;font-family:var(--m-fb);font-size:22px;color:#ffd43f}.gkiy .kr{position:relative;display:flex;align-items:center;justify-content:space-between;padding:7px 14px;margin:6px 0;border-radius:13px;overflow:hidden;background:#1f4a4c}.gkiy .kr i{position:absolute;inset:0 auto 0 0;background:#2f6b69}.gkiy .pz i{background:#b98a10}.gkiy .bn i{background:#2a8a55}.gkiy .kr span,.gkiy .kr em{position:relative}.gkiy b,.gkiy small{display:block;line-height:1.2}.gkiy small{font-size:12.500px;opacity:.85}.gkiy em{font-style:normal;font-family:var(--m-fb);font-weight:800;font-size:25px}.gkiy p{margin:8px 0 0;font-weight:700;font-size:14.500px}
+.tura{max-width:760px;margin:0 auto;padding:12px;text-align:center}.tura h2{font-family:var(--m-fb);font-size:clamp(26px,6vw,38px);margin:10px 0 6px;color:var(--sari)}.tura>.trk>p{margin:0 0 14px;font-weight:700;color:var(--soft)}.spl{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}.spk{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:var(--k1);border-radius:16px;padding:10px 14px;box-shadow:inset 6px 0 0 var(--kr);animation:spk .5s both cubic-bezier(.3,1.5,.5,1)}@keyframes spk{from{opacity:0;transform:translateY(22px) scale(.9)}}.spk b,.spk small{display:block;line-height:1.25}.spk small{color:var(--soft);font-size:13.500px;font-weight:700}.spk em{font-style:normal;font-family:var(--m-fb);font-weight:800;font-size:24px;color:var(--nane);white-space:nowrap}.spk.yok em{font-size:15px;color:var(--soft)}
+.trk{animation:spk .5s both}.trg{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}.trp{width:158px;background:var(--k1);border-radius:22px;padding:16px 10px 12px}.trp>b,.trp>small{display:block}.trp>small{color:var(--soft);font-weight:700}.trs{margin:8px 0 0;min-height:46px;font-weight:800;font-size:15px;display:grid;place-items:center}.trs.iy{color:var(--nane);font-size:18px}.trs.ko{color:var(--soft)}.para3{height:104px;perspective:700px;position:relative;margin-bottom:8px}.pr{width:84px;height:84px;margin:0 auto;position:relative;transform-style:preserve-3d}.pr i{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;backface-visibility:hidden;background:radial-gradient(circle at 34% 28%,#fff3b0,#ffd43f 45%,#d99a12);box-shadow:inset 0 0 0 6px #f0b429,inset 0 0 0 8px #b97a08;font-style:normal;font-family:var(--m-fb);font-weight:800;font-size:44px;color:#8a5a00}.pr svg{width:54px}.pr .ya{transform:rotateY(180deg)}.para3 u{position:absolute;left:50%;bottom:4px;width:70px;height:10px;margin-left:-35px;border-radius:50%;background:rgba(0,0,0,.35)}
+.at .pr{animation:pat 1.7s forwards cubic-bezier(.35,.1,.4,1)}.tura1{--so:2160deg}.yazi1{--so:1980deg}@keyframes pat{0%{transform:translateY(0) rotateY(0)}45%{transform:translateY(-78px) rotateY(calc(var(--so)*.55)) scale(1.25)}85%{transform:translateY(0) rotateY(var(--so))}92%{transform:translateY(-9px) rotateY(var(--so))}100%{transform:translateY(0) rotateY(var(--so))}}.at u{animation:pgol 1.7s}@keyframes pgol{45%{transform:scale(.4);opacity:.4}}
+.klpan{display:flex;gap:14px;align-items:center;max-width:560px;margin:10px auto;padding:12px 14px;border-radius:20px;background:rgba(20,53,56,.1)}html[data-tema="koyu"] .klpan{background:rgba(255,255,255,.07)}.klon{position:relative;width:72px;flex:none}.klon svg{width:100%;display:block}.klon b{position:absolute;inset:0 0 8px;display:grid;place-items:center;font-family:var(--m-fb);font-size:25px;color:#22302e}.klf{flex:1;display:grid;gap:7px;min-width:0}.klf input{width:100%;min-width:0;box-sizing:border-box;border:0;border-radius:12px;padding:9px 12px;font-weight:700;font-size:16px;font-family:inherit;background:#fffaf0;color:#22302e}.kls{display:flex;gap:6px}.klz{border:0;border-radius:12px;background:#fffaf0;font-size:20px;width:44px;cursor:pointer}.klr2{display:flex;gap:7px;flex-wrap:wrap}.klr2 button{width:30px;height:30px;border-radius:50%;border:3px solid rgba(0,0,0,.15);cursor:pointer;padding:0}.klr2 button[aria-pressed=true]{border-color:#143538;outline:3px solid #ffd43f}
+.ub .gsp{width:auto;height:auto;min-width:44px;min-height:40px;border-radius:22px;background:var(--k2);color:var(--ink);font-size:14px;display:flex;flex:0 1 auto;max-width:330px}.gsaat b{position:absolute;left:0;right:0;top:-34px}
+@media(max-width:959px){.gkur,.gsaat b{display:none}.ub .gsp.acik{max-width:280px}.notb{left:auto;right:-74px;top:26%;max-width:120px;font-size:13.500px;padding:7px 11px}.gser{font-size:13.500px;min-height:0;line-height:1.1}.gser.cik b{font-size:14.500px}.ub .no strong.fon,.ub .no strong.fge,.ub .no strong.fes{font-size:19px;white-space:nowrap}}
+@media(min-width:960px){.rak.mask{overflow:visible}.rak.mask .rk{position:relative}.bv-maskot{position:absolute;left:calc(100% - 16px);bottom:-10px;width:124px;height:124px;pointer-events:none;filter:drop-shadow(0 8px 8px rgba(0,0,0,.35))}.rk.lider .bv-maskot{transform:scale(1.14);transform-origin:20% 100%;transition:transform .25s cubic-bezier(.3,1.8,.5,1)}.srp .rak.mask{opacity:.75}}
+@media(prefers-reduced-motion:reduce){.srp .kart{animation:none!important;transform:rotateY(180deg)}}
+</style>
+<link rel="stylesheet" href="lobi/parti-giris.css">
 </head>
 <body>
 <section class="ek on" id="eMenu"><div class="stad" aria-hidden="true"><b class="proj"></b><b class="proj p2"></b><i class="tr1"></i><i class="tr2"></i><i class="cim"></i></div><div class="giris">
@@ -347,8 +390,8 @@ button.yedek.sec{outline:3px solid #ffd43f}.oy1.hdf{cursor:pointer;filter:drop-s
       <p><b>Draft:</b> para yok. Sırası gelen üç karttan birini alır; kalanlar sıradaki rakibe geçer ve sana bir daha çıkmaz.</p>
       <p><b>2'ye 2:</b> odaya giriş sırasına göre ikişer kişi takım olur. Kadro, kasa ve teklifler ortaktır. Rakip yoksa bot takım eklenir.</p>
       <p><b>Topçu sayısı:</b> her mevkide belli sayıda kart var ve çoğu mevkide yer sayısından bir eksik. Kalan kartlar ekranda yazar. Satılmayan oyuncu gider, geri gelmez.</p>
-      <p><b>Altyapı:</b> bir mevkinin kartı biterse yeri boş kalan herkese altyapıdan 50 ile 57 güç arası biri gelir. Bedavadır ama kimya da puan da getirmez.</p>
-      <p><b>Karışık kalite:</b> kartların dörtte biri yıldız, onda dördü gücü düşük kült isim. İyi bir kült oyuncu ucuza kimya kurar.</p>
+      <p><b>Altyapı:</b> bir mevkinin kartı biterse yeri boş kalana altyapıdan 75 ile 80 güç arası biri gelir (moda göre biraz değişir). Her takımda en çok bir altyapı olur, kalan boşluk orta kalite bir topçuyla dolar.</p>
+      <p><b>Karışık kalite:</b> kartların yaklaşık üçte biri yıldız, dörtte biri kült isim. İyi bir kült oyuncu ucuza kimya kurar.</p>
       <p><b>Kimya:</b> sahada yan yana duran iki oyuncu aynı takımdansa 3, aynı ülkedense 2, aynı ligdense 1 bağ kurar. Süper Lig gibi tek liglik pazarlarda aynı lig sayılmaz. Kimya yükseldikçe takım daha güçlü oynar.</p>
       <p><b>Piyasa değeri:</b> satıştan önce yalnızca bir aralık görünür, örneğin 35-55 milyon. Biri alınca gerçek değeri açılır: altına aldıysa kelepir, çok üstüne aldıysa kazık.</p>
       <p><b>Canlı puan:</b> her oyuncunun 60 üstündeki gücü ve kimyanın yarısı kadro puanını yapar. Kupada seri başlarını bu puan belirler.</p>
@@ -711,8 +754,7 @@ const OYUNCULAR = [
   ["Thierry Henry","Arsenal","EF","FV",0,"Fransa",92,130],
   ["Didier Drogba","Chelsea","EF","FV",0,"Fildişi Sahili",89,70],
   ["Zlatan Ibrahimović","Milan","EF","FV",0,"İsveç",90,85],
-  ["Hakan Şükür","Galatasaray","EF","FV",0,"Türkiye",85,35],
-  ["Metin Oktay","Galatasaray","EF","FV",0,"Türkiye",84,30],
+    ["Metin Oktay","Galatasaray","EF","FV",0,"Türkiye",84,30],
   ["Lefter Küçükandonyadis","Fenerbahçe","EF","FV",0,"Türkiye",84,30],
   ["Ricardo Quaresma","Beşiktaş","EF","FV",0,"Portekiz",83,25],
   ["Fatih Tekke","Trabzonspor","EF","FV",0,"Türkiye",80,14],
@@ -744,7 +786,7 @@ OYUNCULAR.push(
 /* Altyapı: hepsi uydurma. Mevkide kart biterse boşta kalan buradan alır. */
 const ALT0 = OYUNCULAR.length;
 (() => { const A = ['Başkanın yeğeni', 'Malzemecinin oğlu', 'Hocanın damadı', 'Şoförün kuzeni', 'Çaycının torunu', 'Masörün bacanağı', 'Berberin çırağı', 'Amigonun kardeşi', 'Muhasebecinin oğlu', 'Komşunun çocuğu', 'Halı sahadan', 'Top toplayıcı', 'Okul takımından', 'Dayıoğlu'], B = ['Mert', 'Efe', 'Volkan', 'Tuncay', 'Nuri', 'Kadir', 'Selo', 'Cengiz', 'Tarık', 'Berkay', 'Şaban', 'Can', 'Umut', 'Kerem', 'Ferdi', 'Rıfat', 'Koray', 'Suat', 'Bora', 'Yiğit', 'Hüso', 'Samet', 'Tolga', 'Erdem', 'Furki', 'Onur', 'Cemal', 'Deniz'];
-  'KL DF DF DO OO FV FV'.split(' ').forEach((m, j) => { for (let i = 0; i < 8; i++) { const n = j * 8 + i; OYUNCULAR.push([A[(n * 5 + (n / 28 | 0) * 3) % 14] + ' ' + B[n * 11 % 28], 'Altyapı', 'AL', m, 17 + n % 3, '', 50 + n * 7 % 8, 0]); } }); })();
+  'KL DF DF DO OO FV FV'.split(' ').forEach((m, j) => { for (let i = 0; i < 8; i++) { const n = j * 8 + i; OYUNCULAR.push([A[(n * 5 + (n / 28 | 0) * 3) % 14] + ' ' + B[n * 11 % 28], 'Altyapı', 'AL', m, 17 + n % 3, '', 75 + n * 7 % 6, 0]); } }); })();
 /* ===== Net: PeerJS oda sistemi (ciz.html ile aynı) ===== */
 const Net = (() => {
   let gid = "oyun", peer = null, hostConn = null, conns = {}, myId = null, hostId = null, roomCode = null;
@@ -954,6 +996,9 @@ const bosta = o => 7 - o.kad.length;
 const tavan = o => { const s = o.para - KILIT * Math.max(0, bosta(o) - 1); return s > VERGI ? Math.max(VERGI, Math.floor((s + VERGI * .1) / 1.1)) : s; };   // lüks vergisi dahil verebileceği en yüksek teklif
 const bedel = v => v + Math.max(0, Math.round((v - VERGI) * .1));
 
+/* son 5 oyunda pazara çıkanlar (kurucunun cihazında). Yeni oyun önce hiç çıkmayanları seçer; havuz yetmezse en eskiler geri döner */
+const SON = () => { try { return JSON.parse(localStorage.getItem('kd_son')) || []; } catch (e) { return []; } };
+const tazeSirala = L => { const s = SON(), y = i => { const n = s.findIndex(o => o.includes(i)); return n < 0 ? 0 : s.length - n; }; return kar(L).sort((a, b) => y(a) - y(b)); };
 function baslat(){
   kasaAyar(butce(cfg.havuz));
   const oy = [], L = solo ? [{ id: 'ben', ad: adim() }] : Net.players().map(p => ({ id: p.peer, ad: TEMIZ(p.name) }));
@@ -966,14 +1011,16 @@ function baslat(){
   const f = HAVUZ.find(h => h[0] === cfg.havuz)[3], n = oy.length, sira = [], TUM = OYUNCULAR.map((p, i) => i).filter(i => !alty(P(i)));
   let ek = false;
   for (const m in ADET) {           // karışım: dörtte biri yıldız, onda dördü kült ve zayıf, gerisi orta
-    const q = kontenjan(n, m), kz = Math.max(1, Math.round(q * .4)), yz = Math.max(1, Math.round(q * .26)), iyi = q - kz;
-    let a = kar(TUM.filter(i => P(i)[3] === m && !kult(P(i)) && f(P(i))));
-    if (a.length < iyi) { ek = true; a = a.concat(kar(TUM.filter(i => P(i)[3] === m && !kult(P(i)) && !a.includes(i)))); }
-    const y = a.slice(0, Math.max(q * 2, 10)).sort((x, z) => P(z)[6] - P(x)[6]).slice(0, Math.min(yz, iyi)), o = a.filter(i => !y.includes(i)), orta = [...o.filter(i => P(i)[6] < 84), ...o.filter(i => P(i)[6] >= 84)].slice(0, iyi - y.length);
-    const k = kar(TUM.filter(i => P(i)[3] === m && kult(P(i))));
+    const q = kontenjan(n, m), kz = Math.max(1, Math.round(q * .25)), yz = Math.max(1, Math.round(q * .3)), iyi = q - kz;
+    let alt = TABAN(); while (alt > 60 && TUM.filter(i => P(i)[3] === m && f(P(i)) && P(i)[6] >= alt).length < q + 2) alt--;
+    let a = tazeSirala(TUM.filter(i => P(i)[3] === m && !kult(P(i)) && f(P(i)) && P(i)[6] >= alt));
+    if (a.length < iyi) { ek = true; a = a.concat(tazeSirala(TUM.filter(i => P(i)[3] === m && !kult(P(i)) && !a.includes(i) && P(i)[6] >= alt))); }
+    const y = a.slice(0, Math.max(q * 4, 20)).sort((x, z) => P(z)[6] - P(x)[6]).slice(0, Math.min(yz, iyi)), o = a.filter(i => !y.includes(i)), orta = [...o.filter(i => P(i)[6] < 84), ...o.filter(i => P(i)[6] >= 84)].slice(0, iyi - y.length);
+    const k = tazeSirala(TUM.filter(i => P(i)[3] === m && kult(P(i)) && P(i)[6] >= alt));
     const zayif = k.filter(i => f(P(i))).slice(0, kz); if (zayif.length < kz) zayif.push(...a.filter(i => !y.includes(i) && !orta.includes(i)).sort((x, z) => P(x)[6] - P(z)[6]).slice(0, kz - zayif.length));
     sira.push(...y, ...orta, ...zayif);
   }
+  try { localStorage.setItem('kd_son', JSON.stringify([sira.slice(), ...SON()].slice(0, 5))); } catch (e) {}
   kar(sira); const MS = Object.keys(ADET); sira.sort((a, b) => MS.indexOf(P(a)[3]) - MS.indexOf(P(b)[3]));   // mevki mevki: önce kaleciler, en son forvetler
   const ort = sira.reduce((t, i) => t + P(i)[7], 0) / sira.length;
   H = { es, uye, sira, elde: [], yari: {}, asama: 0, anosNo: 0, ic: {}, bitis: 0, bot: {}, piyasa: Math.max(1, KASA * .8 / 7 / ort), satis: 0,
@@ -986,8 +1033,14 @@ function gec(ms, f){ clearTimeout(zaman); H.bitis = Date.now() + ms; yayin(); za
 function kontSay(){ const A = H.acik; A.kont = {}; for (const m in ADET) A.kont[m] = H.sira.filter(i => P(i)[3] === m).length; A.yil = H.sira.filter(i => P(i)[6] >= 84).length; }
 const arayan = (A, m) => A.oy.reduce((t, o) => t + eksik(o, m), 0);
 function altyapidan(m){ const al = new Set(H.acik.oy.flatMap(o => o.kad.map(k => k.p))), s = []; for (let i = ALT0; i < OYUNCULAR.length; i++) if (P(i)[3] === m && !al.has(i)) s.push(i); return s.length ? s[rnd(s.length)] : null; }
+/* Pazardaki en düşük güç (moda göre). O mevkide yeterli topçu yoksa sınır aşağı iner */
+const TABAN = () => ({ tr: 74, genc: 74, efsane: 0 })[cfg.havuz] ?? 77;
+/* altyapısı zaten olanın boş yerine gelen orta kalite topçu */
+function dolguAl(m){ const al = new Set(H.acik.oy.flatMap(o => o.kad.map(k => k.p)).concat(H.sira)), hv = HAVUZ.find(h => h[0] === cfg.havuz)[3], t = TABAN() || 80;
+  const hepsi = OYUNCULAR.map((p, i) => i).filter(i => { const p = P(i); return p[3] === m && !al.has(i) && !alty(p) && !kult(p) && p[6] >= t - 2 && p[6] <= t + 4; });
+  const bizim = hepsi.filter(i => hv(P(i))), s = bizim.length ? bizim : hepsi; return s.length ? s[rnd(s.length)] : null; }
 /* Kartı biten mevkide yeri boş kalan herkes o an altyapıdan bir çocuk alır */
-function altyapi(hepsi){ const A = H.acik, L = []; for (const m in ADET) if (hepsi || !H.sira.some(i => P(i)[3] === m)) A.oy.forEach(o => { while (eksik(o, m) > 0) { const g = sigortaAl(o, m), i = g != null ? g : altyapidan(m); if (i == null) return; ekle(o, g != null ? { p: i, f: 0, sig: true } : { p: i, f: 0, alt: true }); L.push([o.id, i]); } }); return L; }
+function altyapi(hepsi){ const A = H.acik, L = []; for (const m in ADET) if (hepsi || !H.sira.some(i => P(i)[3] === m)) A.oy.forEach(o => { while (eksik(o, m) > 0) { const g = sigortaAl(o, m) ?? (o.kad.some(k => alty(P(k.p))) ? dolguAl(m) : null), i = g != null ? g : altyapidan(m); if (i == null) return; ekle(o, g != null ? { p: i, f: 0, sig: true } : { p: i, f: 0, alt: true }); L.push([o.id, i]); } }); return L; }
 const alici = m => H.acik.oy.filter(o => eksik(o, m) > 0 && tavan(o) >= KILIT);
 
 const SIRADA = { KL: 'kalecilerde', DF: 'defanslarda', DO: 'ön liberolarda', OO: 'on numaralarda', FV: 'forvetlerde' };
@@ -1006,7 +1059,7 @@ function siradaki(){
   A.faz = 'lot';
   if (A.mod === 'kor') Object.assign(A.lot, { p: null, lig: p[2], yas: p[4] ? (p[4] < 22 ? '21 ve altı' : p[4] < 26 ? '22-25' : p[4] < 30 ? '26-29' : p[4] < 34 ? '30-33' : '34 ve üstü') : p[2] === 'EF' ? 'Efsane' : '34 ve üstü', ver: [], ipucu: [] });
   else Object.assign(A.lot, { p: i, fiyat: Math.min(ac, Math.max(...alici(p[3]).map(tavan))), lider: null });
-  botKur(); botKart(); gec(A.mod === 'kor' ? 16000 : 9000, kapat);
+  botKur(); botKart(); gec(A.mod === 'kor' ? 22000 : 15000, kapat);
 }
 function fisla(id, y){ ((H.uye && H.uye[id]) || [id]).forEach(x => { if (solo || x === Net.me()) { if (id === benId) fisilti(y); } else Net.whisper(x, y); }); }
 /* --- draft: sırayla üç karttan biri; kalanlar sıradaki rakibe geçer, gören bir daha görmez --- */
@@ -1034,7 +1087,7 @@ function draftSira(){
 function draftBot(){ const d = H && H.acik.dr; if (!d || !d.kart.length) return; draftSec([...d.kart].sort((a, b) => P(b)[6] + Math.random() * 6 - P(a)[6] - Math.random() * 6)[0]); }
 function draftSec(p){
   const A = H.acik, D = H.dr, d = A.dr, t = D.sira[D.i]; if (!d || !t || !d.kart.includes(p)) return;
-  clearTimeout(zaman); const o = A.oy.find(x => x.id === d.kim); o.kad.push({ p, f: 0 }); D.alindi.add(p);
+  clearTimeout(zaman); const o = A.oy.find(x => x.id === d.kim); ekle(o, { p, f: 0 }); D.alindi.add(p);
   d.kart.filter(x => x !== p).forEach(x => { const s = D.sira.slice(D.i + 1).find(y => y.m === d.m && y.id !== d.kim && !D.gordu[y.id].has(x)); if (s) { (D.posta[s.m + s.id] = D.posta[s.m + s.id] || []).push(x); D.kimden[x] = o.ad; } });
   d.son = { kim: d.kim, p }; d.kim = null; d.kart = []; D.i++; gec(900, draftSira);
 }
@@ -1061,7 +1114,7 @@ function ekLot(){
   while (H.asama <= n) {
     const joker = H.asama < n; H.asama++;
     const kim = A.oy.filter(o => tavan(o) >= KILIT && (!joker || !o.yedek)).map(o => o.id); if (!kim.length) continue;
-    const i = joker ? bosTopcu(p => p[3] !== 'KL' && p[6] >= 74 && p[6] <= 85) : bosTopcu(p => p[6] >= 70); if (i == null) continue;
+    const i = joker ? bosTopcu(p => p[3] !== 'KL' && p[6] >= 76 && p[6] <= 85) : bosTopcu(p => p[6] >= 76); if (i == null) continue;
     const p = P(i); H.p = i; H.teklif = {}; H.pas = {}; A.no++; A.top = Math.max(A.top, A.no); A.faz = 'lot';
     A.lot = { m: p[3], pas: [], sonuc: null, kim, zarf: true, ver: [], ipucu: [] };
     if (joker) { Object.assign(A.lot, { joker: KOMSU[p[3]], p: i }); anons('🃏', 'Joker zarfı', 'Yedek kulübesine birkaç mevkide oynayan topçu. Teklifler kapalı.'); }
@@ -1107,7 +1160,7 @@ function islem(id, a){
       L.fiyat = v; L.lider = id; const kalan = H.bitis - Date.now();
       A.oy.filter(b => b.bot && b.id !== id && L.kim.includes(b.id) && !L.pas.includes(b.id)).forEach(botDus);
       /* 3,5 saniye yeni teklif gelmezse çekiç; son anda gelen teklif süreyi uzatır */
-      if (!tekKaldi()) gec(kalan < 2000 ? 4500 : 3500, kapat);
+      if (!tekKaldi()) gec(kalan < 3000 ? 7000 : 6000, kapat);
     } else if (a.t === 'pas' && A.mod === 'acik' && !L.zarf && L.lider !== id && !L.pas.includes(id)) { L.pas.push(id); if (!tekKaldi()) yayin(); }
     else if (a.t === 'kor' && (A.mod === 'kor' || L.zarf) && !(id in H.teklif)) {
       const v = Math.floor(Number(a.v)); if (!Number.isFinite(v) || v < 0 || v > tavan(o)) return; H.teklif[id] = v < KILIT ? 0 : v; L.ver.push(id);
@@ -1144,10 +1197,10 @@ function kapanis(){
   A.lot = null;
   A.oy.forEach(o => {
     if (o.h1 === 'imza') { const k = [...o.kad].sort((a, b) => b.f - a.f)[0]; if (k) k.art = (k.art || 0) + 1; }
-    o.kum = o.k1 === 'kumbara' ? Math.min(5, Math.floor(o.para / (KASA / 25))) : 0;
+    o.kum = o.k1 === 'kumbara' ? Math.min(5, Math.floor(o.para / (KASA / 25))) : 0; o.kum += o.ekp || 0;
   });
-  const K = A.oy.filter(o => o.kum); K.forEach(o => A.duyuru.push('🐷 Kumbaradan ' + o.ad + ' kadrosuna ' + o.kum + ' puan eklendi'));
-  if (K.length) anons('🐷', 'Kumbara açıldı', K.map(o => o.ad + ' +' + o.kum + ' puan').join(', '));
+  const K = A.oy.filter(o => o.kum - (o.ekp || 0) > 0); K.forEach(o => A.duyuru.push('🐷 Kumbaradan ' + o.ad + ' kadrosuna ' + (o.kum - (o.ekp || 0)) + ' puan eklendi'));
+  if (K.length) anons('🐷', 'Kumbara açıldı', K.map(o => o.ad + ' +' + (o.kum - (o.ekp || 0)) + ' puan').join(', '));
   macKartlari(() => { A.faz = 'kadro'; A.hazir = A.oy.filter(o => o.bot).map(o => o.id); gec(60000, macGunu); });
 }
 /* kadro ekranında yedeği sürükleyip bir as oyuncunun yerine koy */
@@ -1227,7 +1280,7 @@ function lotCiz(s, yeni){
   ucanP = s.faz === 'satildi' && L && L.sonuc && L.sonuc.kim === benId ? (yeni || ucanP === L.p ? L.p : null) : null;
   if (yeni && ucanP != null) ucusBitti = false; if (ucusBitti) ucanP = null;
   const SR = siraL(s.oy), bi = SR.findIndex(x => x[0].id === benId), N = $('gNo'); N.textContent = ''; const oyn = SR[0][1] > 0;
-  if (oyn && bi >= 0) { const f = bi ? SR[0][1] - SR[bi][1] : SR[0][1] - SR[1][1]; N.append(el('strong', '', bi === 0 ? (f ? f + ' puan öndesin' : 'Liderlik ortak') : f ? 'Lidere ' + f + ' puan' : 'Liderlik ortak')); }
+  if (oyn && bi >= 0) { const f = bi ? SR[0][1] - SR[bi][1] : SR[0][1] - SR[1][1]; N.append(el('strong', f ? (bi === 0 ? 'fon' : 'fge') : 'fes', !f ? 'Liderlik ortak' : bi === 0 ? '+' + f + ' öndesin' : '-' + f + ' geridesin')); }
   if (s.faz === 'tanitim') N.append('Hazırlan'); else if (!oyn) N.append(L ? MAD[L.m] + ' seçiliyor' : 'Pazar sürüyor');
   if (b) { const p = $('gPara'); p.textContent = M(b.para); if (sonPara !== b.para) { p.classList.remove('art'); void p.offsetWidth; p.classList.add('art'); sonPara = b.para; } }
   const R = $('gRak'); R.textContent = ''; R.onclick = e => { const d = e.target.closest('.rk'); kadrolarAc(d ? d.dataset.id : benId); };
@@ -1237,8 +1290,8 @@ function lotCiz(s, yeni){
   $('gFiyat').parentNode.parentNode.classList.toggle('sicak', s.faz === 'lot' && artisSay >= 4);
   if (yeni && s.faz === 'lot') {
     artisSay = 0; K.textContent = '';
-    if (L.p != null && OYUNCULAR[L.p] && P(L.p)[2] === 'EF' && !L.zarf) { bildir('🌟', 'Efsane geri döndü', P(L.p)[0] + ' pazarda', 'efs'); S_.iyi(); } const kp = L.korson || (s.mod === 'kor' && !L.joker), k = el('div', 'kart gel' + (kp ? ' ters' : '') + (L.p != null && OYUNCULAR[L.p] && P(L.p)[2] === 'EF' ? ' efsgel' : '')); K.append(k); S_.kart();
-    if (kp) { const a = el('div', 'yuz arka'), d = el('dl'); a.append(el('em', '', '?'), d); (L.korson ? [['Mevki', MAD[L.m]], ['Güç', L.aralik[0] + ' - ' + L.aralik[1]], ['Kim?', 'Sürpriz']] : [['Mevki', MAD[L.m]], ['Lig', LIG[L.lig] || ''], ['Yaş', L.yas]]).forEach(x => d.append(el('dt', '', x[0]), el('dd', '', x[1]))); k.append(el('div', 'yuz'), a); k.style.animation = 'none'; }
+    if (L.p != null && OYUNCULAR[L.p] && P(L.p)[2] === 'EF' && !L.zarf) { bildir('🌟', 'Efsane geri döndü', P(L.p)[0] + ' pazarda', 'efs'); S_.iyi(); } const kp = L.korson || L.surpriz || (s.mod === 'kor' && !L.joker), k = el('div', 'kart gel' + (kp ? ' ters' : '') + (L.p != null && OYUNCULAR[L.p] && P(L.p)[2] === 'EF' ? ' efsgel' : '')); K.append(k); S_.kart();
+    if (kp) { const a = el('div', 'yuz arka'), d = el('dl'); a.append(el('em', '', '?'), d); (L.surpriz ? [['Mevki', MAD[L.m]], ['Güç', '86 ve üstü'], ['Kim?', 'Sürpriz']] : L.korson ? [['Mevki', MAD[L.m]], ['Güç', L.aralik[0] + ' - ' + L.aralik[1]], ['Kim?', 'Sürpriz']] : [['Mevki', MAD[L.m]], ['Lig', LIG[L.lig] || ''], ['Yaş', L.yas]]).forEach(x => d.append(el('dt', '', x[0]), el('dd', '', x[1]))); k.append(el('div', 'yuz'), a); k.style.animation = 'none'; }
     else if (OYUNCULAR[L.p]) k.append(kartHtml(P(L.p)));
     sonFiyat = 0; kontrol(s, b);
   }
@@ -1247,12 +1300,12 @@ function lotCiz(s, yeni){
     if (!kapali(s)) { const f = $('gFiyat'); if (sonFiyat && sonFiyat !== L.fiyat) { sicra(f, sonFiyat, L.fiyat); f.classList.remove('art'); void f.offsetWidth; f.classList.add('art'); S_.teklif(); if (++artisSay >= 4) { S_.kalp(); f.parentNode.parentNode.classList.add('sicak'); } } else if (!sayan) f.textContent = M(L.fiyat); sonFiyat = L.fiyat; $('gLider').textContent = L.lider ? (L.lider === benId ? 'Teklif sende' : oyAd(L.lider) + ' önde') : 'Açılış fiyatı'; $('gBilgi').textContent = ipucu && ipucu.p === s.no ? ipucu.s : L.lider === benId && L.fiyat > VERGI ? 'Lüks vergisi ile ' + M(bedel(L.fiyat)) : L.yari ? 'Kapanış indirimi: yarı fiyattan açıldı' : ''; }
     else { $('gFiyat').textContent = L.ver.length + ' / ' + L.kim.length; $('gLider').textContent = 'teklif verdi'; $('gBilgi').textContent = ipucu && ipucu.p === s.no ? 'İpucu: ' + ipucu.s : ''; }
     if (!yeni && !korAyni(s, b)) kontrol(s, b);
-  } else if (yeni) satildi(s, L, K);
+  } else if (yeni) { satildi(s, L, K); if (L.sonuc && L.sonuc.kim === benId) konfeti(); }
 }
 /* sıradaki mevkide daha kaç kart gelecek */
 function kontCiz(s, L){
   const K = $('gKont'); K.textContent = ''; if (!s.kont || !L) return;
-  if (L.zarf) { K.className = 'msay son'; K.append(el('b', '', L.joker ? '🃏 Joker zarfı' : '🎭 Son kör futbolcu'), el('span', '', L.joker ? 'Yedek olur: ' + L.joker.map(x => MKISA[x]).join(', ') : 'Kazanırsa en zayıf ' + MAD[L.m].toLocaleLowerCase('tr') + ' topçunun yerine geçer')); return; } const m = MAD[L.m].toLocaleLowerCase('tr'), n = s.kont[L.m], a = arayan(s, L.m);
+  if (L.zarf) { K.className = 'msay son'; K.append(el('b', '', L.surpriz ? '🔦 Sürpriz oyuncu' : L.joker ? '🃏 Joker zarfı' : '🎭 Son kör futbolcu'), el('span', '', L.surpriz ? MAD[L.m] + ' arayanlar gizli teklif verir' : L.joker ? 'Yedek olur: ' + L.joker.map(x => MKISA[x]).join(', ') : 'Kazanırsa en zayıf ' + MAD[L.m].toLocaleLowerCase('tr') + ' topçunun yerine geçer')); return; } const m = MAD[L.m].toLocaleLowerCase('tr'), n = s.kont[L.m], a = arayan(s, L.m);
   K.className = 'msay' + (n ? '' : ' son'); K.append(el('b', '', n ? n + ' ' + m + ' daha gelecek' : 'Son ' + m + ' bu'), el('span', '', s.faz === 'lot' ? a + ' boş ' + m + ' yeri var' + (a > n + 1 ? ', herkese yetmez' : '') : 'Pazarda toplam ' + s.kontT[L.m] + ' ' + m + ' vardı'));
 }
 let altZ = [];
@@ -1318,7 +1371,7 @@ function korAyni(s, b){ if (!kapali(s) || !b) return false; const L = s.lot, iz 
 function yolla(a){ if (host()) islem(benId, a); else Net.act(a); }
 function kontrol(s, b){
   const K = $('gAlt'), L = s.lot; K.textContent = ''; if (!b) { K.append(el('p', 'bilgi', 'İzliyorsun')); return; }
-  if (!L.kim.includes(benId)) { K.append(el('p', 'bilgi', L.joker && b.yedek ? 'Yedeğin zaten var' : L.zarf ? 'Bütçen kalmadı' : eksik(b, L.m) > 0 ? 'Bu oyuncuya bütçen yetmiyor' : MAD[L.m] + ' yerin dolu, sıradakini bekle')); return; }
+  if (!L.kim.includes(benId)) { K.append(el('p', 'bilgi', L.joker && b.yedek ? 'Yedeğin zaten var' : L.surpriz && !eksik(b, L.m) ? MAD[L.m] + ' yerin dolu, sürprizi izle' : L.zarf ? 'Bütçen kalmadı' : eksik(b, L.m) > 0 ? 'Bu oyuncuya bütçen yetmiyor' : MAD[L.m] + ' yerin dolu, sıradakini bekle')); return; }
   const T = tavan(b);
   if (!kapali(s)) {
     if (L.pas.includes(benId)) { K.append(el('p', 'bilgi', 'Pas geçtin')); return; }
@@ -1334,7 +1387,7 @@ function kontrol(s, b){
 }
 /* --- saha görünümü --- */
 function sahaCiz(o, dugme){
-  const d = el(dugme ? 'button' : 'div', 'sh'); if (dugme) d.type = 'button'; const a = el('div', 'ad'), y = dizilis(o.kad).Y, z = el('div', 'ozet'), n = pazarlik(o.kad, S().piyasa); a.append(el('span', '', o.ad), el('em', '', 'Güç ' + Math.round(guc(o.kad) / 7))); [o.k2, o.h2].forEach(c => { if (c) a.append(el('em', '', kAd(c))); }); if (o.kum) a.append(el('em', '', '🐷 +' + o.kum));
+  const d = el(dugme ? 'button' : 'div', 'sh'); if (dugme) d.type = 'button'; const a = el('div', 'ad'), y = dizilis(o.kad).Y, z = el('div', 'ozet'), n = pazarlik(o.kad, S().piyasa); a.append(el('span', '', o.ad), el('em', '', 'Güç ' + Math.round(guc(o.kad) / 7))); [o.k2, o.h2].forEach(c => { if (c) a.append(el('em', '', kAd(c))); }); if (o.kum) a.append(el('em', '', '✨ +' + o.kum));
   z.append(el('span', '', 'Kimya ' + kimya(o.kad))); if (S().mod !== 'draft') z.append(el('span', '', n >= 0 ? M(n) + ' kârlı alım' : M(-n) + ' fazla ödedi')); const s = el('div', 'alan'); s.innerHTML = baglar(y);
   y.forEach((k, i) => { if (!k) return; const x = el('div', 'oy1'), p = P(k.p); x.style.setProperty('--x', YER[i][0] + '%'); x.style.setProperty('--y', YER[i][1] + '%'); x.innerHTML = forma(p, NO(p)); x.dataset.p = k.p; x.append(el('span', '', kitle(p[0]) + ' ' + (p[6] + (k.art || 0))), el('small', '', k.alt ? 'altyapı' : S().mod === 'draft' ? P(k.p)[5] : M(k.f))); if (k.alt) x.classList.add('al'); s.append(x); }); d.append(a, z, s); return d;
 }
@@ -1372,9 +1425,14 @@ function toren(s) {
   return T;
 }
 function dokum(s) {
-  const D = el('div', 'dokum'); s.tablo.forEach((r, i) => { const o = s.oy.find(x => x.id === r.id), c = el('div', 'dk' + (r.id === benId ? ' ben' : '')); const u = el('p', 'ust'); u.append(el('b', '', (['🥇', '🥈', '🥉'][i] || i + 1 + '.') + ' ' + o.ad), el('strong', '', (r.kp + r.mp) + ' puan')); c.append(u);
-    [['👕 Kadro', r.kp, 'oyuncu gücü ' + (r.kp - r.kim) + ' + kimya ' + r.kim], ['⚽ Maç', r.mp, r.gal + ' galibiyet' + (r.ber ? ', ' + r.ber + ' beraberlik' : '') + ', ' + r.a + ' gol attı, ' + r.y + ' yedi']].forEach(x => { const q = el('p'); q.append(el('span', '', x[0]), el('small', '', x[2]), el('b', '', String(x[1]))); c.append(q); }); D.append(c); });
-  D.append(el('p', 'not', 'Sıralamayı maçlar belirler. Maç puanı: galibiyet 30, beraberlik 10, atılan gol 5, yenen gol eksi 2.')); return D;
+  const D = el('div', 'dokum sk'); s.tablo.forEach((r, i) => { const o = s.oy.find(x => x.id === r.id), c = el('div', 'dk s' + Math.min(i, 3) + (r.id === benId ? ' ben' : ''));
+    const u = el('p', 'ust'); u.append(el('i', '', ['🏆', '🥈', '🥉'][i] || String(i + 1)), el('b', '', o.ad), el('strong', '', i === 0 ? 'ŞAMPİYON' : i + 1 + '.')); c.append(u);
+    const kutu = (sinif, sayi, ad, alt) => { const k = el('div', 'kt ' + sinif); k.append(el('span', '', ad), el('b', '', sayi), el('small', '', alt)); return k; };
+    const bolum = (ad, toplam) => { const h = el('p', 'bolum'); h.append(el('span', '', ad), el('b', '', toplam + ' puan')); c.append(h); };
+    bolum('⚽ Maçlardan', r.mp); const m = el('div', 'kts'); m.append(kutu('yesil', '+' + r.gal * 30, 'Galibiyet', r.gal + ' × 30'), kutu('turkuaz', '+' + r.ber * 10, 'Beraberlik', r.ber + ' × 10'), kutu('mavi', '+' + r.a * 5, 'Attığın gol', r.a + ' × 5'), kutu('kirmizi', '−' + r.y * 2, 'Yediğin gol', r.y + ' × 2')); c.append(m);
+    bolum('👕 Kadrodan', r.kp); const k = el('div', 'kts kadro'); k.append(kutu('sari', '+' + (r.kp - r.kim), 'Oyuncu gücü', 'topçuların'), kutu('mor', '+' + r.kim, 'Kimya', 'uyum')); c.append(k);
+    const t = el('p', 'toplam'); t.append(el('span', '', 'TOPLAM'), el('b', '', String(r.kp + r.mp))); c.append(t); D.append(c); });
+  D.append(el('p', 'not', 'Sıralamayı maç sonuçları belirler, toplam puan bilgi içindir.')); return D;
 }
 function konfeti(){ const k = el('div', 'konf'); for (let i = 0; i < 70; i++) { const x = el('i'); x.style.cssText = 'left:' + rnd(100) + '%;background:' + ['#ffd43f', '#6fd3c1', '#ff9c6b', '#ffb3c4', '#8ec9f5'][i % 5] + ';animation-duration:' + (2.4 + Math.random() * 2.4) + 's;animation-delay:' + Math.random() * 1.2 + 's'; k.append(x); } document.body.append(k); setTimeout(() => k.remove(), 6500); }
 setInterval(() => { const s = S(); if (!s || s.faz !== 'lot') { $('gHal').style.display = 'none'; return; } const h = $('gHal'), top = s.lot && s.lot.zarf ? 17 : s.mod === 'kor' ? 16 : (s.lot && s.lot.lider ? 3.5 : 9), k = Math.max(0, (sure - Date.now()) / 1000), n = Math.ceil(k); h.style.display = ''; h.style.setProperty('--p', Math.min(1, k / top)); $('gSn').textContent = n; h.classList.toggle('son', n <= 3); if (n !== sonSn) { sonSn = n; if (n <= 3 && n > 0) S_.tik(); } }, 100);
@@ -1482,10 +1540,12 @@ function sevinc(p, ad){ const d = el('div', 'sev' + (ikonik(p) ? ' iko' : '')); 
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>window.THREE || document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');</script>
-<script src="kadro-kart.js?v=90"></script>
-<script src="kadro-motor.js?v=90"></script>
-<script src="kadro-saha.js?v=90"></script>
-<script src="kadro-mac.js?v=90"></script>
+<script src="kadro-kart.js?v=91"></script>
+<script src="kadro-motor.js?v=91"></script>
+<script src="kadro-saha.js?v=91"></script>
+<script src="kadro-kucuk.js"></script>
+<script src="kadro-mac.js?v=91"></script>
+<script src="kadro-gece.js?v=91"></script>
 <script src="bv-oda.js"></script>
 <script src="bv-tek.js"></script>
 </body>

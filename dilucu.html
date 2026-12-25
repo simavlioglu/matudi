@@ -106,7 +106,7 @@ input::placeholder,textarea::placeholder{color:var(--m-soft)}
 .pf .ph,.pf .bg,.pf .fg{position:absolute;inset:0;width:100%;height:100%}
 .pf .bg{object-fit:cover;filter:blur(26px) brightness(.62) saturate(1.2);transform:scale(1.15)}
 .pf .fg{object-fit:contain;-webkit-user-drag:none}
-.pf.in{animation:pin .42s cubic-bezier(.2,1.3,.45,1)}.pf.in .fg{animation:pfg .5s ease-out}
+.pf.bln .fg{animation:blnac var(--bs) cubic-bezier(.3,.1,.5,1) both!important}.pf.bln{overflow:hidden}@keyframes blnac{0%{filter:blur(34px) saturate(.8);transform:scale(1.12)}100%{filter:blur(0);transform:none}}.pf.in{animation:pin .42s cubic-bezier(.2,1.3,.45,1)}.pf.in .fg{animation:pfg .5s ease-out}
 @keyframes pin{from{transform:translateY(26px) rotate(-2.5deg) scale(.9);opacity:0}}@keyframes pfg{from{filter:blur(9px);transform:scale(1.1)}}
 .pf .tag{position:absolute;left:12px;top:12px;background:var(--m-card);color:var(--m-ink);border-radius:99px;padding:6px 14px;font-weight:700;font-size:15px;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf .rv{position:absolute;left:0;right:0;bottom:0;padding:16px 20px 34px;background:var(--t-green-fill);color:var(--t-green-on);animation:rv .28s cubic-bezier(.2,1.3,.45,1)}
@@ -1742,7 +1742,7 @@ const push = () => { const v = view(); if (local) { localView = v; onState(); } 
 /* ============================================================
  *  EV SAHİBİ: bütün doğru durum burada
  * ============================================================ */
-const DEF = { mode: "1v1", team: 1, fmt: "duel", src: "foto", pcats: PCATS.slice(), pown: "off", tot: 9, qsec: 15, clk: 45, par: 0, lvl: 2, own: "off", cats: CATS.slice() };
+const DEF = { mode: "1v1", team: 1, fmt: "duel", src: "foto", bln: "net", pcats: PCATS.slice(), pown: "off", tot: 9, qsec: 15, clk: 45, par: 0, lvl: 2, own: "off", cats: CATS.slice() };
 let G = null, uid = 1;
 const BOTN = ["Bot Nuri","Bot Şaziye","Bot Rıza","Bot Müjgan","Bot Kazım","Bot Perihan","Bot Selami","Bot Nermin","Bot Cevat","Bot Hacer","Bot Tufan","Bot Zehra","Bot İdris","Bot Leman","Bot Fikri","Bot Suna"];
 const isBot = id => id.startsWith("bot_"), isLoc = id => id.startsWith("loc_");
@@ -2021,7 +2021,7 @@ function rRoom() {
   if (multi) o += `<h3>Kim yarışıyor?</h3>${seg("team", c.team, [[1, "Tek tek"], [2, "İkili takımlar"]])}` + (local ? "" : `<h3>Maç düzeni</h3>${seg("par", c.par, [[0, "Sırayla, herkes izler"], [1, "Aynı anda"]])}`);
   o += `<h3>Maç tipi</h3>` + (seg("fmt", fmt, [["sure", "Süre kapışması"], ["duel", "Saatli düello"]].concat(forced ? [] : [["kap", "İlk bilen alır"]])) + `<p class="mut sm" style="margin-top:6px">${fmt === "kap" ? "Soru iki tarafa aynı anda gelir, ilk doğru söyleyen puanı alır." : fmt === "sure" ? "Herkesin kendi süresi var. Süren bitene kadar bilebildiğin kadar bil. Pas dersen söz ve fotoğraf rakibe geçer, bu kez onun süresi işler. Çok bilen kazanır." : "Sırası gelenin saati işler. Bilince sıra geçer, saati biten kaybeder."}</p>`);
   o += fmt === "kap" ? `<h3>Soru sayısı</h3>${seg("tot", c.tot, [[5, 5], [9, 9], [13, 13], [17, 17]])}<h3>Soru süresi</h3>${seg("qsec", c.qsec, [[10, "10 sn"], [15, "15 sn"], [20, "20 sn"], [30, "30 sn"]])}` : `<h3>Kişisel saat</h3>${seg("clk", c.clk, [[30, "30 sn"], [45, "45 sn"], [60, "60 sn"], [90, "90 sn"]])}`;
-  o = `<h3>Soru türü</h3>${seg("src", c.src, [["foto", "Fotoğraf"], ["yazi", "Yazılı ipucu"]])}<p class="mut sm" style="margin-top:6px">${c.src === "foto" ? "Ekrana gerçek bir fotoğraf gelir, ne olduğunu söylersin." : "Ekrana yazılı bir ipucu gelir."}</p>` + o;
+  o = `<h3>Soru türü</h3>${seg("src", c.src, [["foto", "Fotoğraf"], ["yazi", "Yazılı ipucu"]])}<p class="mut sm" style="margin-top:6px">${c.src === "foto" ? "Ekrana gerçek bir fotoğraf gelir, ne olduğunu söylersin." : "Ekrana yazılı bir ipucu gelir."}</p>` + (c.src === "foto" ? `<h3>Fotoğraf</h3>${seg("bln", c.bln || "net", [["net", "Net"], ["bulanik", "Bulanık"]])}<p class="mut sm" style="margin-top:6px">${c.bln === "bulanik" ? "Fotoğraf bulanık gelir, yavaş yavaş netleşir. Erken bilen kazanır." : "Fotoğraf baştan net görünür."}</p>` : "") + o;
   const foto = c.src === "foto", CL = foto ? PCATS : CATS, CO = foto ? c.pcats : c.cats;
   o += `<h3>Bot zorluğu</h3>${seg("lvl", c.lvl, [[1, "Kolay"], [2, "Orta"], [3, "Zor"]])}<h3>Kategoriler</h3><div class="chips">${CL.map(k => `<button class="chip ${CO.includes(k) ? "on" : ""}" data-cat="${esc(k)}" aria-pressed="${CO.includes(k)}">${esc(k)}</button>`).join("")}</div>`;
   if (foto) o += `<h3>Kendi fotoğraf listeniz${V.pownN ? ` (${+V.pownN})` : ""}</h3><p class="mut sm" style="margin-bottom:8px">Ünlü, futbolcu, dizi oyuncusu, şehir… İsimleri yaz, fotoğraflarını oyun bulsun.</p>` + (V.pownN ? seg("pown", c.pown, [["off", "Kapalı"], ["mix", "Karışık"], ["only", "Sadece bizim"]]) : "") + (h ? `<button class="btn s w" data-pown="1" style="margin-top:8px">${V.pownN ? "Listeyi düzenle" : "İsim ekle"}</button>` : V.pownN ? "" : `<p class="mut sm">Eklenmemiş.</p>`);
@@ -2066,7 +2066,7 @@ function rMatch() {
   let h = ""; if (V.pre && V.pre !== preU) { preU = V.pre; const u = Pics.okUrl(V.pre); if (u) { preI = new Image(); preI.src = u; } }
   const ph = u => { u = Pics.okUrl(u); return u ? `<div class="ph"><img class="bg" src="${esc(u)}" alt="" aria-hidden="true"><img class="fg" src="${esc(u)}" alt="Bu fotoğrafta ne ya da kim var?" draggable="false"></div>` : ""; };
   if (m.ph === "intro") h = `<div class="vs"><span style="color:var(--t-orange)">${N[0]}</span><span class="n3" id="mCd">3</span><span style="color:var(--t-cyan)">${N[1]}</span><small>${isFinal() ? "Büyük final" : sure ? "Süre kapışması" : duel ? "Saatli düello" : "İlk bilen alır"}</small></div>`;
-  else if (m.ph === "q" && m.img) h = `<div class="pf in ${duel ? (m.turn ? "tb1" : "ta1") : ""}">${ph(m.img)}${duel ? `<span class="tag">${hot || !pl || side !== m.turn ? `Söz ${N[m.turn]} tarafında` : "Sıra sende"}</span>` : ""}</div>`;
+  else if (m.ph === "q" && m.img) h = `<div class="pf in ${V.cfg.bln === "bulanik" ? "bln" : ""} ${duel ? (m.turn ? "tb1" : "ta1") : ""}" style="--bs:${duel ? 9 : Math.max(6, V.cfg.qsec * .8)}s">${ph(m.img)}${duel ? `<span class="tag">${hot || !pl || side !== m.turn ? `Söz ${N[m.turn]} tarafında` : "Sıra sende"}</span>` : ""}</div>`;
   else if (m.ph === "rev" && m.rev.img) h = `<div class="pf ${m.rev.s === null ? "no" : "ok"}">${ph(m.rev.img)}<div class="rv"><span>${m.rev.s === null ? (m.rev.pass ? `${esc(m.rev.who)} pas geçti${sure ? "" : " (−3 sn)"}` : m.rev.sure ? `${esc(m.rev.who)} için süre bitti` : "Kimse bilemedi") : `${esc(m.rev.who)} bildi`}</span><b>${esc(m.rev.ans)}</b></div>${m.rev.f ? `<a class="cr" target="_blank" rel="noopener noreferrer" href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(m.rev.f)}">Fotoğraf: Wikimedia</a>` : ""}</div>`;
   else if (m.ph === "q") { const turn = !duel ? "" : (hot || !pl || side !== m.turn ? `Söz ${N[m.turn]} tarafında` : "Sıra sende") + " · "; h = `<div class="bub"><div class="cat">${turn}${esc(m.cat)}</div><div class="clue">${esc(m.clue)}</div><div class="mask">${[...m.mask].map(c => c === " " ? '<i class="sp"></i>' : `<i>${c === "_" ? "" : esc(c)}</i>`).join("")}</div></div>`; }
   else if (m.ph === "rev") h = `<div class="bub ${m.rev.s === null ? "n" : "g"}"><div class="cat">${m.rev.s === null ? (m.rev.pass ? `${esc(m.rev.who)} pas geçti${sure ? "" : " (−3 sn)"}` : m.rev.sure ? `${esc(m.rev.who)} için süre bitti` : "Kimse bilemedi") : `${esc(m.rev.who)} bildi`}</div><div class="ans">${esc(m.rev.ans)}</div></div>`;
@@ -2244,5 +2244,6 @@ document.addEventListener("keydown", e => {
 </script>
 <script src="bv-oda.js"></script>
 <script src="bv-tek.js"></script>
+<script src="lobi/dilucu-maskot.js"></script>
 </body>
 </html>

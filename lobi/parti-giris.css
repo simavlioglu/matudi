@@ -1,0 +1,34 @@
+/* Açılış ekranları: parti havası (büyük kutular, kalın kenar, canlı renk). Kadro, Okey, Tavla, Batak. */
+:root{--pg-zemin:repeating-conic-gradient(from 0deg at 50% -10%,#5b3d9c 0 6deg,#4f348a 6deg 12deg)}
+/* Okey + Batak açılış penceresi, Tavla salonu */
+#startModal .modal,#startOv .card-ov,.pg-kart{background:#fff8e8!important;color:#23304a!important;border:6px solid #fff!important;border-radius:34px!important;box-shadow:0 12px 0 rgba(0,0,0,.35)!important;width:min(720px,92vw)!important;max-width:none!important;padding:26px!important;text-align:center}
+#startModal.open,#startOv.show{background:var(--pg-zemin)!important;backdrop-filter:none!important}
+#startModal h2,#startOv h2,.pg-kart h2{font:800 clamp(34px,4.5vw,54px)/1.05 'Baloo 2',Nunito,sans-serif!important;color:#4f348a!important;margin:6px 0!important}
+#startModal p,#startOv p,.pg-kart p{color:#4a5572!important;font-weight:800}
+#startModal .m-btns,.pg-kart .row{display:grid!important;grid-template-columns:1fr 1fr;gap:16px}
+#startModal .m-btns button,#btnStart,.pg-kart button{border:5px solid #fff!important;border-radius:28px!important;color:#fff!important;font:800 24px/1.15 'Baloo 2',Nunito,sans-serif!important;min-height:110px;width:100%;box-shadow:0 8px 0 rgba(0,0,0,.3)!important;cursor:pointer;transition:transform .15s}
+#startModal .m-btns button:hover,#btnStart:hover,.pg-kart button:hover{transform:translateY(-4px) scale(1.02)}
+#btnPlay,#btnStart,.pg-kart .row button:first-child{background:linear-gradient(160deg,#2fc7a0,#128a80)!important}
+#btnOnline,.pg-kart .row button+button{background:linear-gradient(160deg,#ffb13b,#f4702f)!important}
+.pg-kart>button{background:linear-gradient(160deg,#8b6cf0,#5a3fc0)!important;margin-top:8px}
+body:has(.pg-kart){background:var(--pg-zemin) fixed!important}
+.pg-kart input{border-radius:18px!important;border:4px solid #d9cdf5!important;font-size:20px!important;text-align:center;min-height:56px}
+body:has(.pg-kart) #app>:first-child:not(.pg-kart) h1,body:has(.pg-kart) h1{color:#fff!important}
+/* Transfer Gecesi oda kurma ekranı */
+#eOda{background:var(--pg-zemin)!important}#eOda .stad{display:none}
+#eOda .gform.genis{background:transparent!important;box-shadow:none!important}
+#eOda h2,#eOda #odaBas{color:#fff!important;font-size:clamp(24px,3vw,36px)!important;text-shadow:0 4px 0 rgba(0,0,0,.3)}
+#eOda #kisiler span,#eOda #kisiler b,#eOda #kisiler small{color:#fff}
+#eOda .modlar{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+#eOda .modlar button,#eOda .havuz button{border:5px solid #fff!important;border-radius:30px!important;box-shadow:0 8px 0 rgba(0,0,0,.3)!important;background:#fff8e8!important;color:#23304a!important;opacity:1!important;position:relative;transition:transform .15s}
+#eOda .modlar button{min-height:170px;font-size:22px!important}
+#eOda .modlar button[aria-pressed=true],#eOda .havuz button[aria-pressed=true]{background:linear-gradient(160deg,#ffe27a,#ffc531)!important;border-color:#fff!important;transform:scale(1.04);outline:5px solid #2fc7a0}
+/* seçilen herkese belli olsun (misafirler kurucunun seçimini görür) */
+#eOda .modlar button[aria-pressed=true]::after,#eOda .havuz button[aria-pressed=true]::after{content:"SEÇİLDİ ✓";position:absolute;top:-14px;right:-8px;background:#2fc7a0;color:#fff;border:3px solid #fff;border-radius:99px;padding:3px 10px;font:800 13px Nunito,sans-serif}
+#eOda .modlar button:not(:disabled):hover,#eOda .havuz button:not(:disabled):hover{transform:translateY(-4px) scale(1.03)}
+#eOda #btnBasla{min-height:84px;font-size:30px!important;border:5px solid #fff!important;border-radius:30px!important;background:linear-gradient(160deg,#2fc7a0,#128a80)!important;box-shadow:0 9px 0 rgba(0,0,0,.3)!important}
+#eOda details,#eOda #odaNot{color:#fff}#eOda details p{color:#fff}
+html body #startOv#startOv.show{background:var(--pg-zemin)!important;backdrop-filter:none!important}
+html body #startOv#startOv .card-ov{background:#fff8e8!important;border:6px solid #fff!important;border-radius:34px!important}
+html body #startOv#startOv #btnStart#btnStart{background:linear-gradient(160deg,#2fc7a0,#128a80)!important;border:5px solid #fff!important;min-height:110px}
+html body:has(.pg-kart) header,html body:has(.pg-kart) .top,html body:has(.pg-kart) .topbar{background:transparent!important;color:#fff!important}

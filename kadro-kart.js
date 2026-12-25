@@ -10,7 +10,7 @@ const KARTLAR = {
   klav:    ['🧤', 'Kaleci Avcısı', 'Alacağın kaleci %15 ucuz.', 0, 10],
   fvav:    ['🎯', 'Forvet Avcısı', 'Alacağın her forvet %15 ucuz.', 1, 15],
   kumbara: ['🐷', 'Kumbara', 'Artan paran sona kadro puanı olarak eklenir (en çok 5).', 1, 10],
-  ahoca:   ['🧒', 'Altyapı Hocası', 'Altyapıdan gelen çocuğun daha iyi olur (+8).', 0],
+  ahoca:   ['🧒', 'Altyapı Hocası', 'Altyapıdan gelen çocuğun daha iyi olur (+3).', 0],
   pazar:   ['🤏', 'Küçük Pazarlık', 'Her alımında 2 M€ geri gelir.', 0],
   imza:    ['✍️', 'İmza Bonusu', 'En pahalı alımına +1 reyting.', 1],
   mahalle: ['🏘️', 'Mahalle Kimyası', 'Aynı takımdan iki topçun daha güçlü bağ kurar.', 1],
@@ -31,7 +31,7 @@ const KARTLAR = {
 const NADIR = ['Sıradan', 'Nadir', 'Efsane'];
 const KART_RENK = { sigorta: ['#4fc3f7', '#10467a'], tuzak: ['#ff7a6b', '#6e1430'], indirim: ['#5fe0a8', '#0b5c49'], pisman: ['#ffcf5c', '#6b3f00'], deger: ['#8ec9f5', '#1c3f6e'], klav: ['#b6e35a', '#2f5d17'], fvav: ['#ff9c6b', '#7a2a0c'], kumbara: ['#ffb3c4', '#7a2348'], ahoca: ['#9ad0c2', '#134a45'], pazar: ['#c9d86a', '#4d560f'], imza: ['#a58bff', '#34207a'], mahalle: ['#ffb45e', '#8a3b12'], tecrube: ['#c9b59a', '#4f3a20'], dayan: ['#6fe3e8', '#0d4f66'], milli: ['#ff8f8f', '#7a1c1c'], krampon: ['#ffd84a', '#8a5a00'], kiralik: ['#a58bff', '#34207a'], takas: ['#b6e35a', '#2f5d17'], son: ['#ff8fc0', '#731a52'], markaj: ['#9fb4c8', '#26394d'], hemseri: ['#ffb45e', '#8a3b12'], moral: ['#ff9c6b', '#6e1430'], isinma: ['#5fe0a8', '#0b5c49'], eldiven: ['#6fe3e8', '#0d4f66'], kafaci: ['#c9b59a', '#4f3a20'] };
 const ART_G = ['sigorta', 'tuzak', 'indirim', 'pisman', 'deger', 'klav', 'fvav', 'kumbara'], ART_H = ['ahoca', 'pazar', 'imza', 'mahalle', 'tecrube', 'dayan', 'milli'];
-const MAC_G = ['krampon', 'kiralik', 'takas', 'son', 'markaj'], MAC_H = ['hemseri', 'moral', 'isinma', 'eldiven', 'kafaci'];
+const MAC_G = ['krampon', 'son', 'markaj'], MAC_H = ['hemseri', 'moral', 'isinma', 'eldiven', 'kafaci'];
 const kAd = k => KARTLAR[k] ? KARTLAR[k][0] + ' ' + KARTLAR[k][1] : '';
 const kBedel = k => KARTLAR[k][4] ? Math.max(5, Math.round(KARTLAR[k][4] * KASA / 2500) * 5) : 0;
 /* her oyunda farklı üç kart: sıradan sık, efsane seyrek */
@@ -41,7 +41,7 @@ const mv_ = k => k.m || P(k.p)[3];   // oynadığı mevki (joker başka yere ge�
 const oyuncu = id => H.acik.oy.find(o => o.id === id);
 const adlar = k => P(k.p)[0] + ' · ' + MKISA[mv_(k)] + ' · ' + (P(k.p)[6] + (k.art || 0));
 /* kadroya giren topçuya hafif kartın izi işlenir */
-function ekle(o, k) { const p = P(k.p); if (o.h1 === 'tecrube' && p[4] >= 30) k.art = 1; if (o.h1 === 'ahoca' && alty(p)) k.art = 8; if (o.h1 === 'mahalle') k.mah = 1; if (o.h1 === 'milli') k.mil = 1; o.kad.push(k); return k; }
+function ekle(o, k) { const p = P(k.p); if (o.h1 === 'tecrube' && p[4] >= 30) k.art = 1; if (alty(p)) k.art = (({ tr: -2, genc: -2, efsane: 5 })[cfg.havuz] || 0) + (o.h1 === 'ahoca' ? 3 : 0); if (o.h1 === 'mahalle') k.mah = 1; if (o.h1 === 'milli') k.mil = 1; o.kad.push(k); return k; }
 
 /* --- oyun kuran: sırayla soru sorma --- */
 function sor(iste, sn, bitince) {
@@ -135,30 +135,39 @@ function hocaSec(sonra) {
   sor(iste, 25, c => { A.oy.forEach(o => { const q = iste[o.id].sec[c[o.id]]; o.hoca = q ? q.h : null; if (o.hoca) { o.tk = o.hoca.tarz; o.dz = o.hoca.dz; } }); sonra(); });
 }
 function macKartlari(sonra) {
+  kilitCal(() => macKartSec(sonra));
+}
+function macKartSec(sonra) {
   const A = H.acik;
   const tur = (L, baslik, f, son) => { const iste = {}; A.oy.forEach(o => { iste[o.id] = kartSec(baslik, cek3(L)); }); sor(iste, 22, c => { A.oy.forEach(o => f(o, c[o.id])); son(); }); };
-  tur(MAC_G, 'Güçlü maç kartını seç', (o, k) => { o.k2 = k; }, () => tur(MAC_H, 'Hafif maç kartını seç', (o, k) => { o.h2 = k; }, () => takasRakip(() => kartHedef(() => hocaSec(sonra)))));
+  tur(MAC_G, 'Güçlü maç kartını seç', (o, k) => { o.k2 = k; }, () => tur(MAC_H, 'Hafif maç kartını seç', (o, k) => { o.h2 = k; }, () => kartHedef(() => hocaSec(sonra))));
 }
-function takasRakip(sonra) {
-  const A = H.acik, T = A.oy.filter(o => o.k2 === 'takas' && !o.gitti), iste = {};
-  T.forEach(o => { iste[o.id] = { baslik: 'Takas: hangi rakipten topçu isteyeceksin?', sec: A.oy.filter(x => x !== o).map(x => ({ v: x.id, t: x.ad })) }; });
-  sor(iste, 15, c => {
-    const k = {}; T.forEach(o => { const h = oyuncu(c[o.id]); k[h.id] = { baslik: 'Sana takas geliyor! Bir topçunu kilitle', sec: h.kad.map(q => ({ v: q.p, t: adlar(q) })), oto: h.bot ? [...h.kad].sort((a, b) => guct(b) - guct(a))[0].p : null }; });
-    sor(k, 18, kil => {
-      const al = {}; T.forEach(o => { const h = oyuncu(c[o.id]); al[o.id] = { baslik: h.ad + ' bir topçusunu kilitledi. Hangisini istiyorsun?', sec: h.kad.map(q => ({ v: q.p, t: adlar(q) })) }; });
-      sor(al, 20, ist => {
-        const ver = {}; T.forEach(o => {
-          const h = oyuncu(c[o.id]), x = h.kad.find(q => q.p === ist[o.id]); if (!x) return;
-          if (kil[h.id] === x.p) { A.duyuru.push('🔒 ' + o.ad + ' kilitli topçuyu istedi, Takas yandı'); return; }
-          ver[o.id] = { baslik: P(x.p)[0] + ' geliyor. Karşılığında kimi veriyorsun?', sec: o.kad.filter(q => mv_(q) === mv_(x)).map(q => ({ v: q.p, t: adlar(q) })) };
-        });
-        sor(ver, 18, gid => {
-          T.forEach(o => { if (!(o.id in gid)) return; const h = oyuncu(c[o.id]), i = h.kad.findIndex(q => q.p === ist[o.id]), j = o.kad.findIndex(q => q.p === gid[o.id]); if (i < 0 || j < 0) return;
-            const t = h.kad[i], u = o.kad[j]; h.kad[i] = u; o.kad[j] = t; [t.art, u.art] = [t.art, u.art]; A.duyuru.push('🔀 ' + o.ad + ' ' + P(t.p)[0] + ' aldı, ' + h.ad + ' ' + P(h.kad[i].p)[0] + ' aldı'); });
-          sonra();
-        });
+/* açık artırma bitince: herkes bir topçusunu kilitler, sonra en zayıf kadrodan başlayarak sırayla herkes bir topçu çalar (istemezse pas).
+   Çalanın aynı mevkideki en zayıf topçusu karşıya gider, kadrolar 7 kalır. Yer değiştiren ikisi bir daha çalınamaz. */
+function kilitCal(sonra) {
+  const A = H.acik, O = A.oy.filter(o => o.kad.length), sirali = L => [...L].sort((a, b) => guct(b) - guct(a)), k = {};
+  if (O.length < 2) return sonra();
+  O.forEach(o => { k[o.id] = { baslik: '🔒 Kilitle: çaldırmak istemediğin topçuyu seç', sec: sirali(o.kad).map(q => ({ v: q.p, t: adlar(q) })), oto: sirali(o.kad)[0].p }; });
+  sor(k, 20, kil => {
+    const kapali = new Set(Object.values(kil)), sira = [...O].sort((a, b) => guc(a.kad) - guc(b.kad));
+    const dene = n => {
+      const o = sira[n]; if (!o) return sonra(); if (o.gitti) return dene(n + 1);
+      const ver = x => sirali(o.kad.filter(q => mv_(q) === mv_(x) && !kapali.has(q.p))).pop();
+      const L = sira.filter(h => h !== o).flatMap(h => h.kad.filter(x => !kapali.has(x.p) && ver(x)).map(x => ({ h, x, kar: guct(x) - guct(ver(x)) })));
+      if (!L.length) return dene(n + 1);
+      L.sort((a, b) => b.kar - a.kar);
+      sor({ [o.id]: { baslik: '🕵️ Sıra sende: kimi çalıyorsun?', sec: [{ v: -1, t: 'Çalmıyorum' }, ...L.map(q => ({ v: q.x.p, t: q.h.ad + ': ' + adlar(q.x) + ' (yerine ' + P(ver(q.x).p)[0] + ' gider)' }))], oto: o.bot && L[0].kar > 1 ? L[0].x.p : -1 } }, 25, c => {
+        const q = L.find(y => y.x.p === c[o.id]);
+        if (q) {
+          const g = ver(q.x), i = q.h.kad.indexOf(q.x), j = o.kad.indexOf(g);
+          q.h.kad[i] = g; o.kad[j] = q.x; kapali.add(g.p); kapali.add(q.x.p);
+          const yazi = o.ad + ', ' + q.h.ad + ' takımından ' + P(q.x.p)[0] + ' çaldı; ' + P(g.p)[0] + ' gitti';
+          A.duyuru.push('🕵️ ' + yazi); anons('🕵️', 'Transfer çalındı', yazi);
+        }
+        dene(n + 1);
       });
-    });
+    };
+    dene(0);
   });
 }
 function kartHedef(sonra) {

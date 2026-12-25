@@ -1,0 +1,62 @@
+/* Parti tarzı: ışınlı mor zemin, bayraklar, kalın çerçeveli krem kartlar.
+   Yalnız görünüm. Geri almak için uyg.html'deki tema.css satırını sil. */
+:root{--murek:#2a1840;--kagit:#fff4da;--t-sari:#ffd23f;--t-mercan:#ff6b57;--t-nane:#3fd6a8;--t-gok:#54b8f0;--t-pembe:#ff8ac2;
+  --t-zemin:repeating-conic-gradient(from 0deg at 50% -12%,rgba(255,255,255,.075) 0 6deg,transparent 6deg 12deg),linear-gradient(#5a3b9c,#35215f);
+  --t-bayrak:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='30'%3E%3Cg stroke='%232a1840' stroke-width='2.5' stroke-linejoin='round'%3E%3Cpath d='M8 3h34L25 28z' fill='%23ffd23f'/%3E%3Cpath d='M58 3h34L75 28z' fill='%23ff6b57'/%3E%3Cpath d='M108 3h34l-17 25z' fill='%233fd6a8'/%3E%3Cpath d='M158 3h34l-17 25z' fill='%2354b8f0'/%3E%3Cpath d='M208 3h34l-17 25z' fill='%23ff8ac2'/%3E%3C/g%3E%3Cpath d='M0 3h250' stroke='%232a1840' stroke-width='3'/%3E%3C/svg%3E")}
+
+/* ---- Market ---- */
+.bvm{--m-bg:#4a3187!important;--m-card:#fff4da!important;--m-box:#f1dfb4!important;--m-field:#fffdf6!important;--m-ink:#2a1840!important;--m-soft:#6a5482!important;
+  --m-pri:#7b52d6!important;--m-prid:#2a1840!important;--m-tab:#ffd23f!important;--m-tink:#2a1840!important;--m-ted:#2a1840!important}
+.bvm-pen{background:var(--t-zemin)!important;border:5px solid var(--murek)}
+.bvm-bas{padding:40px 14px 10px!important;background:var(--t-bayrak) repeat-x 0 0}
+.bvm-sekmeler,.bvm-coin,.bvm-x{border:3px solid var(--murek);box-shadow:0 4px 0 var(--murek)}
+.bvm-sekmeler button{font-size:17px!important;padding:8px 18px!important}
+.bvm-govde{padding:6px 16px 18px!important}
+.bvm-kutucuk,.bvm-kart,.bvm-sahne,.bvm-gun{border:4px solid var(--murek)!important;border-radius:22px!important;box-shadow:0 7px 0 rgba(30,12,55,.55)!important;color:var(--murek)}
+.bvm-izgara{gap:14px!important}
+.bvm-raf{padding:8px 8px 18px!important}
+.bvm-kart{transition:transform .18s}
+.bvm-kart:nth-child(odd){rotate:-1deg}.bvm-kart:nth-child(even){rotate:1deg}
+.bvm-kart:hover{transform:translateY(-5px) scale(1.04);z-index:1}
+.bvm-sutun{gap:16px!important}
+.bvm-kimlik{background:repeating-conic-gradient(from 0deg at 50% 32%,#ffe9ad 0 9deg,#fff4da 9deg 18deg)!important}
+.bvm-kimlik h2{display:inline-block;background:var(--t-sari);border:4px solid var(--murek);border-radius:14px;padding:2px 24px;font-size:30px!important;rotate:-2deg;box-shadow:0 5px 0 var(--murek);margin-bottom:8px!important}
+.bvm-sayilar>div,.bvm-evrim>div{border:3px solid var(--murek);box-shadow:0 4px 0 var(--murek)}
+.bvm-sayilar>div:nth-child(1){background:#bff0df!important}.bvm-sayilar>div:nth-child(2){background:#ffe08a!important}
+.bvm-sayilar>div:nth-child(3){background:#ffc9df!important}.bvm-sayilar>div:nth-child(4){background:#c4e8ff!important}
+.bvm-sayilar b{font-size:26px!important}
+.bvm-hayvanlar button{border:3px solid var(--murek);box-shadow:0 3px 0 var(--murek);background:#fffdf6!important}
+.bvm-hayvanlar button.on{background:var(--t-sari)!important}
+.bvm-turnuva{background:linear-gradient(120deg,#ffd23f,#ffa94d)!important}
+.bvm-turnuva small,.bvm-turnuva span{color:var(--murek)!important}
+.bvm-sutun .bvm-kutucuk:nth-child(2){background:#ffd3e6!important}
+.bvm-sutun .bvm-kutucuk:nth-child(3){background:#d3f5e8!important}
+.bvm-btn{border:3px solid var(--murek)!important;box-shadow:0 5px 0 var(--murek)!important}
+
+/* ---- paneller ve oyun içi menü ---- */
+.pk{background:var(--t-bayrak) repeat-x 0 0,var(--t-zemin)!important;border:5px solid var(--murek);box-shadow:0 10px 0 var(--murek),0 30px 70px rgba(0,0,0,.45)!important;padding-top:38px!important;color:var(--kagit)}
+.pk h2{display:table;margin:0 auto 18px!important;background:var(--t-sari);color:var(--murek);border:4px solid var(--murek);border-radius:14px;padding:6px 22px;rotate:-2deg;box-shadow:0 5px 0 var(--murek)}
+.pk .bas,#giris .bas,#oyunlar .bas{border:3px solid var(--murek);box-shadow:0 5px 0 var(--murek)!important;color:var(--murek)}
+.pk .bas.koyu,#oyunlar .bas.koyu{background:var(--kagit)!important}
+.pk .bas:hover,#oyunlar .bas:hover{transform:translateY(-3px) rotate(-1deg)}
+.pk .bas:active,#oyunlar .bas:active{transform:translateY(3px);box-shadow:0 1px 0 var(--murek)!important}
+#giris .gkart{background:var(--t-zemin);border:5px solid var(--murek);box-shadow:0 10px 0 var(--murek)}
+
+/* ---- oyun listesi ---- */
+#oyunlar{background:var(--t-bayrak) repeat-x 0 0 local,var(--t-zemin)!important;padding-top:48px!important}
+#oyunlar h2{color:var(--kagit);text-shadow:0 5px 0 var(--murek);rotate:-2deg}
+#oyunlar .ara{background:var(--kagit)!important;color:var(--murek);border:3px solid var(--murek)!important;box-shadow:0 4px 0 var(--murek)}
+#oyunlar .ara::placeholder{color:#8a769c}
+.pk7 button,.og button{border:4px solid var(--murek)!important;box-shadow:0 7px 0 var(--murek)!important;transition:transform .18s}
+.og button:nth-child(odd){rotate:-1deg}.og button:nth-child(even){rotate:1deg}
+.pk7 button:hover,.og button:hover{transform:translateY(-6px) scale(1.04);z-index:1}
+.og{gap:20px!important}
+
+/* ---- salon içi oyun kartları (bekleme, sonuç) ---- */
+.bm-kart{background:var(--t-bayrak) repeat-x 0 0,var(--t-zemin)!important;border:5px solid var(--murek)!important;box-shadow:0 10px 0 var(--murek),0 30px 70px rgba(0,0,0,.45)!important;padding-top:38px!important;color:var(--kagit)}
+.bm-kart h2{display:table;margin:0 auto 10px!important;background:var(--t-sari);color:var(--murek)!important;border:4px solid var(--murek);border-radius:14px;padding:4px 22px;rotate:-2deg;box-shadow:0 5px 0 var(--murek)}
+.bm-kart .bm-btn,.bm-kart .bm-mod{border:3px solid var(--murek)!important;box-shadow:0 5px 0 var(--murek)!important}
+.bm-kart .bm-liste span,.bm-kart .bm-sira div{background:var(--kagit)!important;color:var(--murek)!important;border:3px solid var(--murek)}
+.bm-kart .bm-sira em,.bm-kart .bm-sira u{color:var(--murek)!important}
+.vit-kart-bekle,.vit-kart-sonuc{margin:-8px 0 4px}
+.vit-kart-sonuc canvas:first-child{width:140px;height:140px}

@@ -1124,11 +1124,12 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
   }
 
   // --- HUD Update ---
+  var rakipAd = '';
   function updateHUD(){
     document.getElementById('p0Card').classList.toggle('active', turn === 0);
     document.getElementById('p1Card').classList.toggle('active', turn === 1);
     document.getElementById('p0Name').textContent = mode === 'pvp' ? '1. Oyuncu' : 'Sen';
-    document.getElementById('p1Name').textContent = mode === 'bot' ? 'Usta Bot' : (mode === 'solo' ? 'Antrenman' : '2. Oyuncu');
+    document.getElementById('p1Name').textContent = mode === 'bot' ? 'Usta Bot' : (mode === 'solo' ? 'Antrenman' : (mode === 'online' && rakipAd) || '2. Oyuncu');
 
     const label = g => g === 'solid' ? 'Düzler (1-7)' : (g === 'stripe' ? 'Çizgililer (9-15)' : 'Açık Masa');
     document.getElementById('p0Type').textContent = label(groups[0]);
@@ -1308,11 +1309,11 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
     soundOn = !soundOn;
     e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
   });
-  document.getElementById('btnReset').addEventListener('click', setupGame);
+  document.getElementById('btnReset').addEventListener('click', yeniOyun);
   document.getElementById('btnMenu').addEventListener('click', () => document.getElementById('menuModal').classList.add('open'));
   document.getElementById('btnAgain').addEventListener('click', () => {
     document.getElementById('winModal').classList.remove('open');
-    setupGame();
+    yeniOyun();
   });
   document.getElementById('btnWinMenu').addEventListener('click', () => {
     document.getElementById('winModal').classList.remove('open');
@@ -1372,8 +1373,16 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
     }catch(e){ netStatus.textContent = 'Bağlantı kurulamadı.'; }
   });
 
+  // odadan gelen ad rakibe gider; yeni oyun iki masada birlikte açılır
+  const benimAd = String(new URLSearchParams(location.search).get('ad') || '').slice(0, 14);
+  function yeniOyun(){ if(mode === 'online' && conn && conn.open) conn.send({t:'yeni'}); setupGame(); }
+  function adYolla(){ const git = () => { if(benimAd) conn.send({t:'ad', ad: benimAd}); }; if(conn.open) git(); else conn.on('open', git); }
+
   function bindConn(){
+    adYolla();
     conn.on('data', d => {
+      if(d && d.t === 'ad'){ rakipAd = String(d.ad || '').slice(0, 14); updateHUD(); }
+      if(d && d.t === 'yeni'){ document.getElementById('winModal').classList.remove('open'); setupGame(); }
       if(d && d.t === 'shoot'){
         aimAngle = d.angle;
         shoot(d.angle, d.power, d.sx || 0, d.sy || 0, true);

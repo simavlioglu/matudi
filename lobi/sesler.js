@@ -1,0 +1,48 @@
+/* BVSes: butun lobi sesleri, WebAudio ile uretilir (telifsiz). BVSes.cal(ad, guc, pan) */
+(function () {
+'use strict';
+var AC, ana, yan, B = window.BVSes = { acik: true, hayvan: true }, g = function () {
+  if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); ana = AC.createGain(); ana.gain.value = .8; var k = AC.createDynamicsCompressor(); k.threshold.value = -14; ana.connect(k); k.connect(AC.destination);
+    yan = AC.createConvolver(); var n = AC.sampleRate * 1.1, b = AC.createBuffer(2, n, AC.sampleRate); for (var c = 0; c < 2; c++) { var d = b.getChannelData(c); for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); } yan.buffer = b; var y = AC.createGain(); y.gain.value = .22; yan.connect(y); y.connect(ana); }
+  if (AC.state === 'suspended') AC.resume(); return AC; };
+B.ac = g; B.duzey = function (v) { g(); ana.gain.value = v; };
+var cikis = function (v, pan) { var o = AC.createGain(); o.gain.value = v; var s = o; if (AC.createStereoPanner) { s = AC.createStereoPanner(); s.pan.value = pan || 0; o.connect(s); } s.connect(ana); s.connect(yan); return o; };
+function nota(c, f, t, d, o) { o = o || {}; var A = AC.currentTime + (t || 0), x = AC.createOscillator(), e = AC.createGain(), h = x; x.type = o.tip || 'sine'; x.frequency.setValueAtTime(f, A); if (o.f2) x.frequency.exponentialRampToValueAtTime(o.f2, A + (o.fs || d)); if (o.vib) { var l = AC.createOscillator(), lg = AC.createGain(); l.frequency.value = o.vibH || 5.5; lg.gain.setValueAtTime(0, A); lg.gain.linearRampToValueAtTime(f * o.vib, A + d * .5); l.connect(lg); lg.connect(x.frequency); l.start(A); l.stop(A + d + .1); }
+  if (o.lp) { h = AC.createBiquadFilter(); h.type = o.ft || 'lowpass'; h.frequency.setValueAtTime(o.lp, A); if (o.lp2) h.frequency.exponentialRampToValueAtTime(o.lp2, A + d); h.Q.value = o.q || 1; x.connect(h); } var a = o.a || .005; e.gain.setValueAtTime(0, A); e.gain.linearRampToValueAtTime(o.v || .3, A + a); if (o.sus) { e.gain.setValueAtTime(o.v || .3, A + Math.max(a, d - (o.r || .08))); e.gain.linearRampToValueAtTime(0, A + d); } else e.gain.exponentialRampToValueAtTime(.0006, A + d); h.connect(e); e.connect(c); x.start(A); x.stop(A + d + .05); return x; }
+var gb; function hisi(c, t, d, o) { o = o || {}; if (!gb) { gb = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); var q = gb.getChannelData(0); for (var i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1; } var A = AC.currentTime + (t || 0), s = AC.createBufferSource(), f = AC.createBiquadFilter(), e = AC.createGain(); s.buffer = gb; s.loop = true; f.type = o.ft || 'bandpass'; f.frequency.setValueAtTime(o.f || 1200, A); if (o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, A + d); f.Q.value = o.q || 1; e.gain.setValueAtTime(0, A); e.gain.linearRampToValueAtTime(o.v || .3, A + (o.a || .004)); e.gain.exponentialRampToValueAtTime(.0006, A + d); s.connect(f); f.connect(e); e.connect(c); s.start(A, Math.random()); s.stop(A + d + .05); }
+function nefes(c, L, o) {   // pirinc/saksafon: testere + formant
+  L.forEach(function (n) { [1, 1.004, .5].forEach(function (k, i) { nota(c, n[0] * k, n[1], n[2], { tip: i === 2 ? 'square' : 'sawtooth', v: (o.v || .16) * (i === 2 ? .35 : .6), a: o.a || .03, sus: 1, r: .07, lp: o.lp || 1500, lp2: o.lp2, q: o.q || 2.5, vib: o.vib || .008, f2: n[3] }); }); hisi(c, n[1], n[2], { f: 2600, v: .02, q: .6, a: .02 }); }); }
+var S = {
+  zipla: function (c) { nota(c, 260, 0, .16, { f2: 520, v: .16, tip: 'triangle' }); hisi(c, 0, .08, { f: 700, v: .06 }); },
+  kon: function (c, g) { nota(c, 130, 0, .13, { f2: 58, v: .35 * (g || .5) + .05 }); hisi(c, 0, .07, { f: 380, v: .16 * (g || .5), q: .7 }); },
+  adim: function (c) { hisi(c, 0, .045, { f: 420 + Math.random() * 160, v: .05, q: .9 }); },
+  trambolin: function (c) { nota(c, 120, 0, .42, { f2: 330, fs: .16, v: .28, vib: .06, vibH: 17 }); nota(c, 240, 0, .3, { f2: 640, fs: .14, v: .09, tip: 'triangle' }); },
+  kay: function (c) { hisi(c, 0, 1.15, { f: 500, f2: 2400, v: .12, q: 1.4, a: .1 }); nota(c, 640, 0, 1.0, { f2: 240, v: .05, tip: 'triangle', a: .1 }); },
+  top: function (c) { for (var i = 0; i < 9; i++) nota(c, 380 + Math.random() * 420, i * .035 + Math.random() * .04, .06, { v: .06, f2: 260 }); },
+  carp: function (c) { nota(c, 170, 0, .2, { f2: 60, v: .4 }); hisi(c, 0, .1, { f: 900, v: .2, q: .6 }); },
+  tik: function (c) { nota(c, 660, 0, .07, { v: .1, tip: 'triangle' }); }, ust: function (c) { nota(c, 880, 0, .04, { v: .035, tip: 'triangle' }); },
+  tamam: function (c) { [523, 784].forEach(function (f, i) { nota(c, f, i * .08, .22, { v: .14, tip: 'triangle' }); }); }, hayir: function (c) { nota(c, 220, 0, .16, { f2: 160, v: .14, tip: 'square', lp: 900 }); },
+  hazir: function (c) { [523, 659, 784, 1047].forEach(function (f, i) { nota(c, f, i * .055, .3, { v: .12, tip: 'triangle' }); }); },
+  geldi: function (c) { [392, 523, 659].forEach(function (f, i) { nota(c, f, i * .1, .35, { v: .13, tip: 'triangle' }); nota(c, f * 2, i * .1, .2, { v: .04 }); }); }, gitti: function (c) { [523, 392].forEach(function (f, i) { nota(c, f, i * .12, .3, { v: .1, tip: 'triangle' }); }); },
+  portal: function (c) { nota(c, 180, 0, 1.1, { f2: 900, v: .14, a: .2, tip: 'sawtooth', lp: 500, lp2: 3200 }); [659, 988, 1319].forEach(function (f, i) { nota(c, f, .5 + i * .09, .6, { v: .08 }); }); },
+  coin: function (c) { nota(c, 988, 0, .08, { v: .12, tip: 'square', lp: 4000 }); nota(c, 1319, .07, .35, { v: .12, tip: 'square', lp: 4000 }); }, flas: function (c) { hisi(c, 0, .05, { f: 4200, v: .3 }); nota(c, 1800, .02, .5, { f2: 5200, v: .02 }); },
+  // --- ses paneli ---
+  alkis: function (c) { for (var i = 0; i < 70; i++) hisi(c, Math.random() * 1.9, .05, { f: 900 + Math.random() * 1500, v: .10 + Math.random() * .12, q: 1.6 }); },
+  kahkaha: function (c) { [0, .17, .33, .49, .66, .84].forEach(function (t, i) { var f = 300 - i * 16; [f, f * 1.5].forEach(function (q, k) { nota(c, q, t, .13, { tip: 'sawtooth', v: k ? .1 : .2, lp: 1100, q: 6, f2: q * .82, a: .015 }); }); hisi(c, t, .07, { f: 1500, v: .07 }); }); },
+  buu: function (c) { [98, 104, 117, 131, 92].forEach(function (f, i) { nota(c, f, i * .03, 1.6, { tip: 'sawtooth', v: .12, lp: 420, q: 5, f2: f * .84, a: .15, sus: 1, r: .4 }); }); },
+  davul: function (c) { for (var i = 0; i < 26; i++) { hisi(c, i * .042, .06, { f: 1900, v: .06 + i * .006, q: .5 }); nota(c, 190, i * .042, .05, { v: .08, f2: 150 }); } nota(c, 120, 1.16, .35, { f2: 45, v: .6 }); hisi(c, 1.16, .9, { f: 6500, v: .28, q: .4 }); },
+  duduk: function (c) { [0, .22].forEach(function (t, i) { var d = i ? .55 : .15; nota(c, 2350, t, d, { v: .16, vib: .03, vibH: 34, sus: 1, tip: 'triangle' }); nota(c, 2470, t, d, { v: .1, vib: .03, vibH: 31, sus: 1 }); hisi(c, t, d, { f: 2600, v: .05, q: 3 }); }); },
+  saksafon: function (c) { var b = 233; nefes(c, [[b, 0, .2], [b * 1.189, .22, .2], [b * 1.335, .44, .34], [b * 1.498, .8, .16], [b * 1.782, .98, .52], [b * 1.498, 1.54, .16], [b * 1.335, 1.72, .66]], { v: .2, lp: 1700, q: 3, vib: .014 }); },
+  trombon: function (c) { nefes(c, [[233, 0, .34, 228], [220, .4, .34, 215], [208, .8, .34, 203], [196, 1.2, 1.1, 172]], { v: .22, lp: 900, q: 2, vib: .025, a: .05 }); },
+  eyvah: function (c) { nota(c, 740, 0, .7, { f2: 185, v: .2, tip: 'triangle', vib: .02 }); nota(c, 92, .74, .5, { f2: 40, v: .5 }); hisi(c, .74, .3, { f: 300, v: .3 }); },
+  horoz: function (c) { nefes(c, [[620, 0, .14, 760], [700, .18, .12, 830], [820, .34, .24, 940], [980, .62, .75, 560]], { v: .16, lp: 2600, q: 5, vib: .03, a: .015 }); },
+  korna: function (c) { [311, 392].forEach(function (f) { nota(c, f, 0, .2, { tip: 'square', v: .12, lp: 1600, sus: 1 }); nota(c, f, .26, .55, { tip: 'square', v: .12, lp: 1600, sus: 1 }); }); },
+  // --- hayvanlar, kisik ---
+  ayi: function (c) { nota(c, 86, 0, .55, { tip: 'sawtooth', v: .22, lp: 420, q: 4, f2: 64, a: .08, vib: .06, vibH: 24 }); hisi(c, 0, .5, { f: 260, v: .08, a: .1 }); }, boga: function (c) { nota(c, 150, 0, .8, { tip: 'sawtooth', v: .16, lp: 620, q: 5, f2: 104, a: .12, vib: .02 }); hisi(c, .1, .4, { f: 700, v: .04, a: .1 }); },
+  kopek: function (c) { [0, .2].forEach(function (t) { nota(c, 420, t, .12, { tip: 'sawtooth', v: .2, lp: 1200, q: 5, f2: 210, a: .008 }); hisi(c, t, .07, { f: 1100, v: .1 }); }); }, kedi: function (c) { nota(c, 520, 0, .5, { tip: 'sawtooth', v: .09, lp: 1500, lp2: 700, q: 7, f2: 430, a: .1, vib: .02 }); nota(c, 780, .05, .3, { v: .05, f2: 620, a: .08 }); },
+  dinozor: function (c) { nota(c, 120, 0, .18, { tip: 'square', v: .14, f2: 260, lp: 900 }); nota(c, 300, .2, .4, { tip: 'sawtooth', v: .14, f2: 70, lp: 1100, vib: .1, vibH: 14 }); }, maymun: function (c) { [0, .13, .26, .42].forEach(function (t, i) { nota(c, 420 + i * 90, t, .1, { tip: 'square', v: .09, f2: 760 + i * 120, lp: 2000 }); }); },
+  tilki: function (c) { [0, .15, .3].forEach(function (t) { nota(c, 780, t, .1, { tip: 'triangle', v: .13, f2: 1080, lp: 2400 }); }); }, baykus: function (c) { [[330, 0, .22], [330, .34, .14], [310, .52, .5]].forEach(function (n) { nota(c, n[0], n[1], n[2], { v: .15, a: .04, f2: n[0] * .95, vib: .01 }); }); }
+};
+B.adlar = S; B.cal = function (ad, guc, pan) { if (!B.acik || !S[ad]) return; if (!B.hayvan && /^(ayi|boga|kopek|kedi|tilki|baykus|dinozor|maymun)$/.test(ad)) return; try { g(); S[ad](cikis(guc == null || ad === 'kon' ? 1 : guc, pan), guc); } catch (e) { } };
+B.PANEL = [['alkis', '👏', 'Alkış'], ['kahkaha', '😂', 'Kahkaha'], ['buu', '👎', 'Buuu'], ['davul', '🥁', 'Davul'], ['duduk', '📣', 'Düdük'], ['saksafon', '🎷', 'Saksafon'], ['trombon', '😢', 'Hüzünlü'], ['eyvah', '😱', 'Eyvah'], ['horoz', '🐓', 'Horoz'], ['korna', '🚗', 'Korna']];
+})();
