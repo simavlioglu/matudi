@@ -40,6 +40,7 @@
         <button class="b pri buyuk" type="button" data-oda-kur>Oda Kur</button>
         <form id="odaForm"><input class="inp" id="odaKod" aria-label="Oda kodu" placeholder="Oda kodu" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><button class="b sec" type="submit">Katıl</button></form>
       </div>
+      <a class="b pri buyuk" id="indirExe" hidden rel="noopener" style="display:none;margin-top:12px;text-decoration:none">⬇ Windows uygulamasını indir</a>
     </div>
     <div class="masa" id="masa">
       <div class="tabla"><div class="disk" id="disk"></div></div>
@@ -2722,5 +2723,11 @@ wModal.onclick = e => { if (e.target === wModal) wModal.classList.remove("open")
 
 <script src="bv-masa.js"></script>
 
+<script>
+/* indirme düğmesi: GitHub'daki son sürümde kurulum dosyası varsa görünür (yalnız Windows tarayıcısı) */
+(function(){var a=document.getElementById('indirExe');if(!a||window.bvKabuk||!/Windows/.test(navigator.userAgent))return;
+fetch('https://api.github.com/repos/simavlioglu/matudi/releases/latest').then(function(r){return r.ok?r.json():null}).then(function(v){
+var d=v&&(v.assets||[]).filter(function(x){return /\.exe$/i.test(x.name)})[0];if(!d)return;a.href=d.browser_download_url;a.hidden=false;a.style.display='inline-flex'}).catch(function(){})})();
+</script>
 </body>
 </html>
