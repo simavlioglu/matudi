@@ -51,7 +51,7 @@ function isle(m, id) {   // id: gonderen (host damgalar)
   if (!m || typeof m !== 'object') return; var u = U.uye.get(id), o = D.oyuncular.get(id);
   switch (m.t) {
     case 'p': if (Array.isArray(m.d) && m.d.length >= 4 && m.d.every(isFinite)) L.uzakDurum(id, m.d); break;
-    case 'k': if (typeof m.k === 'string') L.oyna(id, m.k.slice(0, 12), { tek: !m.s }); break;
+    case 'k': if (typeof m.k === 'string') L.oyna(id, m.k.slice(0, 12), { tek: !m.s }); if (m.k === 'sendele' && L.patla) L.patla(id); break;
     case 'ot': if (u) { u.ot = m.i; L.oturt(id, m.i); } break;
     case 'hz': if (u) { u.hz = !!m.v; L.hazir(id, u.hz); if (u.hz) BVSes.cal('hazir', .5); uyeCiz(); } break;
     case 'y': if (u && o) balon(o, temiz(m.y, 80)); break;

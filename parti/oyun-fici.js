@@ -12,7 +12,7 @@ PK.oyun({
   id: 'fici', ad: 'Fıçıcı', alt: 'Biri fıçı yuvarlar, diğerleri tepeye tırmanır', renk: '#a8682f', renk2: '#ffd451', sure: 90, ortam: 'ciftlik', muzik: 262, tozRenk: '#f0dcb8', tuslar: [['WASD', 'Tırman / gez'], ['Boşluk', 'Fıçıdan atla'], ['Sol tık / E', 'Fıçıcıysan yuvarla']],
   kamera: { yon: [0, 1.05, 1], min: 18, max: 28, fov: 44, h: [0, 1.2, -1], mer: .2 },
   kurallar: [
-    { b: 'Tepeye tırman', y: 'Fıçıların üstünden atla. Çizgiye varan 3 puan alır.', ciz(c, w, h, t) { const Q = PK.ciz, u = Q.don(t, 2), x = w * (.15 + u * .6), y = h * (.85 - u * .45); c.strokeStyle = '#c9a06c'; c.lineWidth = 12; c.beginPath(); c.moveTo(0, h * .95); c.lineTo(w, h * .3); c.stroke(); fici(c, w * (.9 - u * .8), h * (.3 + u * .55), 18, -t * 6); Q.ayi(c, x, y - (u > .35 && u < .65 ? Math.sin((u - .35) / .3 * PI) * 40 : 0), .9, '#3aa0ff', 'kos', t); } },
+    { b: 'Tepeye tırman', y: 'Fıçıların üstünden atla. Çizgiye varan 2 puan alır.', ciz(c, w, h, t) { const Q = PK.ciz, u = Q.don(t, 2), x = w * (.15 + u * .6), y = h * (.85 - u * .45); c.strokeStyle = '#c9a06c'; c.lineWidth = 12; c.beginPath(); c.moveTo(0, h * .95); c.lineTo(w, h * .3); c.stroke(); fici(c, w * (.9 - u * .8), h * (.3 + u * .55), 18, -t * 6); Q.ayi(c, x, y - (u > .35 && u < .65 ? Math.sin((u - .35) / .3 * PI) * 40 : 0), .9, '#3aa0ff', 'kos', t); } },
     { b: 'Fıçıcı sensen', y: 'A ve D ile gez, sol tıkla yuvarla. Her devirdiğin 1 puan.', ciz(c, w, h, t) { const Q = PK.ciz, u = Q.don(t, 1.5); Q.k(c, w * .25, h * .45, w * .5, 12, 5, '#8a5a3a'); Q.ayi(c, w * .5 + Math.sin(t * 2) * 40, h * .45, .9, '#ff6b57', 'kos', t); fici(c, w * .5, h * (.55 + u * .35), 17, u * 8); } },
     { b: 'Sırayla', y: 'Herkes bir kez fıçıcı olur. En çok puan kazanır.', ciz(c, w, h, t) { const Q = PK.ciz, y = h * .8; ['#ff6b57', '#3aa0ff', '#4cc970'].forEach((k, i) => Q.ayi(c, w * (.22 + i * .28), y, .85, k, Math.floor(t) % 3 === i ? 'sevin' : 'dur', t)); fici(c, w * (.22 + (Math.floor(t) % 3) * .28), h * .2, 15, t * 3); } }
   ],
@@ -50,8 +50,8 @@ PK.oyun({
   },
   itNesne(O, p) {
     const m = this; if (p.i !== m.fc) return false; if (O.t < m.bek) return true;
-    const k = m.f.findIndex(b => !b.var); if (k < 0) return true; m.bek = O.t + .85; const b = m.f[k], x = kis(p.p.x, -W + .9, W - .9);
-    O.olay('fc', [k, 1], true); b.isinla(x, TEPE + R + .5, UST + .1); b.b.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true); b.b.setLinvel({ x: (O.sans() - .5) * 1.2, y: 0, z: 3.5 + O.sans() * 2 }, true); b.b.setAngvel({ x: 6, y: 0, z: 0 }, true); b.vurdu = {}; return true;
+    const k = m.f.findIndex(b => !b.var); if (k < 0) return true; m.bek = O.t + .55; const b = m.f[k], x = kis(p.p.x, -W + .9, W - .9);
+    O.olay('fc', [k, 1], true); b.isinla(x, TEPE + R + .5, UST + .1); b.b.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true); b.b.setLinvel({ x: (O.sans() - .5) * 1.2, y: 0, z: 5 + O.sans() * 3 }, true); b.b.setAngvel({ x: 6, y: 0, z: 0 }, true); b.vurdu = {}; return true;
   },
   olay(O, ad, d) {
     const m = this;
@@ -70,12 +70,12 @@ PK.oyun({
     m.f.forEach((b, j) => {
       if (!b.var) return; const v = b.b.linvel();
       if (b.p.z > ALT + 2.4 || b.p.y < -3) { O.olay('fc', [j, 0], true); b.isinla(j * 1.5, -30, 0); return; }
-      if (v.z < 2 && b.p.z < ALT) b.b.setLinvel({ x: v.x, y: v.y, z: 2 }, true);
+      if (v.z < 4 && b.p.z < ALT) b.b.setLinvel({ x: v.x, y: v.y, z: 4 }, true);
       for (const p of O.oy) if (p.i !== m.fc && !p.gizli && p.durum < D.BAYGIN && !(b.vurdu && b.vurdu[p.i] > t)) if (Math.abs(p.p.z - b.p.z) < R + .4 && Math.abs(p.p.x - b.p.x) < 1.05 && p.p.y - b.p.y < .9 && p.p.y - b.p.y > -1) { b.vurdu = b.vurdu || {}; b.vurdu[p.i] = t + 1.5; O.darbe(p, v.x * .5, 4, Math.max(4, v.z * .9), 2); if (m.fc >= 0) m.puanVer(O, m.fc, 1); }
     });
     for (const p of O.oy) {
       if (p.p.y < -3) { if (p.i === m.fc) O.isinla(p, 0, FY + .1, FZ, 0); else O.isinla(p, ...m.dogum(O, p.i, O.oy.length)); continue; }
-      if (p.i !== m.fc && k >= 0 && p.p.z < UST - .15 && p.p.y > TEPE) { m.puanVer(O, p.i, 3, true); O.isinla(p, ...m.dogum(O, p.i, O.oy.length)); }
+      if (p.i !== m.fc && k >= 0 && p.p.z < UST - .15 && p.p.y > TEPE) { m.puanVer(O, p.i, 2, true); O.isinla(p, ...m.dogum(O, p.i, O.oy.length)); }
     }
     if (t > m.sure) O.bitti = PK.sirala(O.oy.map(p => p.i), i => m.puan[i]);
   },

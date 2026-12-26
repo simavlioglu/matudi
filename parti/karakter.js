@@ -78,8 +78,8 @@ PK.Karakter = class {
       if (!guc) return; const T_ = T;
       this.hz = { cizgi: [], toz: [], n: 0, on: 0 };
       const cm = new T_.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }), cg = new T_.BoxGeometry(.035, .035, 1);
-      [[-.34, .55], [.3, .95], [-.14, 1.25], [.38, .4]].forEach(([x, y]) => { const c = new T_.Mesh(cg, cm.clone()); c.position.set(x, y, -.8); this.kok.add(c); this.hz.cizgi.push(c); });
-      const tg = new T_.IcosahedronGeometry(.1, 0); for (let i = 0; i < 6; i++) { const q = new T_.Mesh(tg, new T_.MeshBasicMaterial({ color: 0xf3e6c8, transparent: true, opacity: 0, depthWrite: false })); q.visible = false; q.userData.t = 1; this.kok.add(q); this.hz.toz.push(q); }
+      [[-.34, .55], [.3, .95]].forEach(([x, y]) => { const c = new T_.Mesh(cg, cm.clone()); c.position.set(x, y, -.8); this.kok.add(c); this.hz.cizgi.push(c); });
+      const tg = new T_.IcosahedronGeometry(.1, 0); for (let i = 0; i < 3; i++) { const q = new T_.Mesh(tg, new T_.MeshBasicMaterial({ color: 0xf3e6c8, transparent: true, opacity: 0, depthWrite: false })); q.visible = false; q.userData.t = 1; this.kok.add(q); this.hz.toz.push(q); }
     }
     const H = this.hz;
     H.cizgi.forEach((c, i) => { const f = (this.t * 3.4 + i * .27) % 1; c.visible = guc > 0; c.position.z = -.45 - f * 1.1; c.scale.z = .25 + (1 - f) * .7; c.material.opacity = guc * .75 * Math.sin(f * Math.PI); });

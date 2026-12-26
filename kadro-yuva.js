@@ -248,3 +248,5 @@ body #kuyar#kuyar>i{width:64px;height:88px;font-size:40px}
 body #kuyar#kuyar b{font-size:19px;line-height:1.1}body #kuyar#kuyar small{font-size:14px;line-height:1.15}body #kuyar#kuyar u{font-size:12px;line-height:1.1}
 body #kuyar#kuyar em{font-size:20px;padding:14px 14px}body #kuyar#kuyar s{font-size:13px;padding:8px 8px}
 }` }));
+/* maskot açıkken rakip paneli: hayvan köşede küçük durur, sahayı itmesin */
+document.head.append(Object.assign(document.createElement('style'), { textContent: '@media(min-width:960px){#eOyun#eOyun#eOyun#eOyun #gRak.mask .rk.sag:not(.masa) .ks-hy{position:absolute!important;left:2px!important;right:auto!important;top:0!important;width:52px!important;height:52px!important;z-index:6;pointer-events:none}#eOyun#eOyun#eOyun#eOyun #gRak.mask .rk.sag:not(.masa) .ks-hy .bv-maskot{width:56px!important;height:56px!important;bottom:0!important}#eOyun#eOyun#eOyun#eOyun #gRak.mask .rk.sag:not(.masa) .slot{flex:1 1 0!important;min-height:0;height:auto!important}#eOyun#eOyun#eOyun#eOyun #gRak.mask .rk.sag:not(.masa) .ks-tabela{font-size:16px}}' }));

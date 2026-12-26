@@ -6,7 +6,7 @@ const W = 9.4, BASZ = 9.4, BITZ = -7.6, DZ = -12.4;
 const YASTIK = [[-4.8, 4.6, '#ff9fb4'], [3.2, 3.2, '#8fd0f5'], [-1.4, .4, '#ffd36b'], [6.2, -1.6, '#b9a3f5'], [-6.2, -3.6, '#8fe0b8'], [1.6, -4.8, '#ff9fb4'], [7, 5.4, '#ffd36b']];
 const basX = (i, n) => (i - (n - 1) / 2) * Math.min(1.7, (W * 2 - 2) / n);
 function gecis(O, m, faz) {
-  const sure = faz === 'uyku' ? 2.3 + O.sans() * 2.4 : faz === 'kipir' ? .95 : 1.7 + O.sans() * 1.1;
+  const sure = faz === 'uyku' ? .6 + O.sans() * 1.3 : faz === 'kipir' ? (O.sans() < .3 ? .55 : .85) : 1.4 + O.sans() * 1.2;
   m.faz = faz; m.fazB = O.t; m.fazS = O.t + sure; m.no = (m.no || 0) + 1; O.olay('dev', [faz], true);
 }
 PK.oyun({
@@ -15,7 +15,7 @@ PK.oyun({
   kurallar: [
     { b: 'Horlarken koş', y: 'Dev uyurken deve doğru koş.', ciz(c, w, h, t) { const Q = PK.ciz, y = h * .8; Q.zemin(c, w, h, y, '#7cbf66', '#8d6a58'); dev(c, w * .76, y, 0, t); Q.ayi(c, w * (.1 + Q.don(t, 2) * .36), y, .95, '#3aa0ff', 'kos', t); } },
     { b: 'Göz açılınca don', y: 'Dev bakarken kıpırdayan en başa döner.', ciz(c, w, h, t) { const Q = PK.ciz, y = h * .8; Q.zemin(c, w, h, y, '#7cbf66', '#8d6a58'); dev(c, w * .76, y, 1, t); Q.ayi(c, w * .18, y, .95, '#4cc970', 'dur', 0); Q.ayi(c, w * .42, y, .95, '#ff6b57', 'kos', t); if (Q.don(t, 1.2) > .5) Q.yazi(c, '!', w * .42, h * .3, 46, '#fff', '#c8362e'); } },
-    { b: 'En çok varan kazanır', y: 'Deve her dokunuşta bir puan alır, baştan koşarsın.', ciz(c, w, h, t) { const Q = PK.ciz, y = h * .8; Q.zemin(c, w, h, y, '#7cbf66', '#8d6a58'); dev(c, w * .76, y, 0, t); Q.ayi(c, w * .48, y, 1.05, '#ffc531', 'sevin', t); Q.yazi(c, '+1', w * .36, h * .3 + Math.sin(t * 5) * 4, 40, '#fff', '#4b3fb0'); } }
+    { b: 'En çok varan kazanır', y: 'Her varış +1 puan, ama devi de uyandırır.', ciz(c, w, h, t) { const Q = PK.ciz, y = h * .8; Q.zemin(c, w, h, y, '#7cbf66', '#8d6a58'); dev(c, w * .76, y, 0, t); Q.ayi(c, w * .48, y, 1.05, '#ffc531', 'sevin', t); Q.yazi(c, '+1', w * .36, h * .3 + Math.sin(t * 5) * 4, 40, '#fff', '#4b3fb0'); } }
   ],
   dogum(O, i, n) { return [basX(i, n), 0, BASZ, PI]; },
   kur(O) {
@@ -64,13 +64,13 @@ PK.oyun({
   },
   hakem(O, dt) {
     const m = this, t = O.t, n = O.oy.length;
-    if (!m.fazS) { m.fazS = 2.8; }
+    if (!m.fazS) { m.fazS = 1.8; }
     if (t >= m.fazS) gecis(O, m, m.faz === 'uyku' ? 'kipir' : m.faz === 'kipir' ? 'bak' : 'uyku');
     for (const p of O.oy) {
       if (p.vn == null) p.vn = 0; if (p.gizli) continue;
       if (p.p.y < -3) { O.isinla(p, basX(p.i, n), 0, BASZ, PI); continue; }
-      if (m.faz === 'bak' && t > m.fazB + .5 && p.yk !== m.no && (Math.hypot(p.v.x, p.v.z) > 1 || p.v.y > 2.5)) { p.yk = m.no; O.olay('gordu', [p.i, +p.p.x.toFixed(1), +p.p.z.toFixed(1)], true); O.isinla(p, basX(p.i, n), 0, BASZ, PI); continue; }
-      if (p.p.z < BITZ) { p.vn++; O.olay('vardi', [p.i, +p.p.x.toFixed(1)], true); O.isinla(p, basX(p.i, n), 0, BASZ, PI); m.yT = 0; }
+      if (m.faz === 'bak' && t > m.fazB + .38 && p.yk !== m.no && (Math.hypot(p.v.x, p.v.z) > 1 || p.v.y > 2.5)) { p.yk = m.no; O.olay('gordu', [p.i, +p.p.x.toFixed(1), +p.p.z.toFixed(1)], true); O.isinla(p, basX(p.i, n), 0, BASZ, PI); continue; }
+      if (p.p.z < BITZ) { p.vn++; O.olay('vardi', [p.i, +p.p.x.toFixed(1)], true); O.isinla(p, basX(p.i, n), 0, BASZ, PI); m.yT = 0; if (m.faz === 'uyku') m.fazS = Math.min(m.fazS, t + .15 + O.sans() * .35); }
     }
     m.yT -= dt; if (m.yT < 0) { m.yT = .5; O.olay('say', O.oy.map(p => p.vn || 0)); }
     if (t > m.sure) O.bitti = PK.sirala(O.oy.map(p => p.i), i => (O.oy[i].vn || 0) * 1000 + Math.round((BASZ - O.oy[i].p.z) * 10));

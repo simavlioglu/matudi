@@ -118,7 +118,7 @@ PK.ortamKur = function (sahne, ad, kal) {
   gok.frustumCulled = false; gok.renderOrder = -10; sahne.add(gok);
   sahne.fog = new T.Fog(C(o.sis).getHex(), o.sisA, o.sisB); sahne.fog.color = C(o.sis);
   const yari = new T.HemisphereLight(0xffffff, 0xffffff, o.gokI * .5); yari.color = C(o.b).lerp(new T.Color(1, 1, 1), .55); yari.groundColor = C(o.yer); sahne.add(yari);
-  const gun = new T.DirectionalLight(0xffffff, o.gI * .88); gun.color = C(o.gunes); gun.position.copy(yon).multiplyScalar(40); gun.castShadow = kal !== 'dusuk'; const s = kal === 'yuksek' ? 2048 : 1024; gun.shadow.mapSize.set(s, s); gun.shadow.bias = -.0006; gun.shadow.normalBias = .035; gun.shadow.radius = 3; gun.shadow.camera.near = 1; gun.shadow.camera.far = 100; sahne.add(gun, gun.target);
+  const gun = new T.DirectionalLight(0xffffff, o.gI * .88); gun.color = C(o.gunes); gun.position.copy(yon).multiplyScalar(40); gun.castShadow = kal !== 'dusuk'; const s = kal === 'yuksek' ? 1536 : 1024; gun.shadow.mapSize.set(s, s); gun.shadow.bias = -.0006; gun.shadow.normalBias = .035; gun.shadow.radius = 3; gun.shadow.camera.near = 1; gun.shadow.camera.far = 100; sahne.add(gun, gun.target);
   const arka = new T.DirectionalLight(0xffffff, .38); arka.color = C(o.b).lerp(new T.Color(1, 1, 1), .4); arka.position.set(-yon.x * 20, 9, -yon.z * 20); sahne.add(arka);
   return { o, gok, gun, yari, yon, U, kare(dt) { U.uT.value += dt; }, golge(x, y, z, r) { gun.target.position.set(x, y, z); gun.position.set(x, y, z).addScaledVector(yon, 45); const c = gun.shadow.camera; if (Math.abs(c.right - r) > .5) { c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.updateProjectionMatrix(); } } };
 };

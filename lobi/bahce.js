@@ -117,6 +117,7 @@ function vur() {
   var n = performance.now(); if (n - vurSn < 450) return; vurSn = n; L.ses('carp'); salla(L.benId); L.yolla({ sw: 1 }); if (L.host()) vurUygula(b, d[0], d[1]); else L.yolla({ v: d });
   b.oyna && b.oyna('it', { tek: true });
 }
+B.solTikPak = function () { var b = ben(); if (!b || !sahada(b)) return false; vur(); return true; };
 function vurUygula(p, dx, dz) { if (!p || hypot(p.pos.x - pak.x, p.pos.z - pak.z) > 2.4) return; var n = hypot(dx, dz) || 1; pak.vx = dx / n * 11.5; pak.vz = dz / n * 11.5; }
 function carpDaire(x, z, r, itis) {
   var dx = pak.x - x, dz = pak.z - z, d = hypot(dx, dz), m = r + PR; if (d >= m) return;
