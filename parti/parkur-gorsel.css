@@ -145,3 +145,26 @@ body:has(.pm-tablo) #katman,body:has(.pm-tablo) .et{visibility:hidden}
 .orguHud{position:absolute;left:50%;bottom:24px;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(30,22,44,.82);border:1px solid rgba(255,236,208,.16);border-radius:20px;padding:10px 20px;color:#fbf1df;font-size:15px;white-space:nowrap}
 .orguBar{width:220px;height:10px;border-radius:99px;background:rgba(10,6,20,.5);overflow:hidden}
 .orguBar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffc968,#ff7fa8)}
+.pm.iskeleSec{background:linear-gradient(90deg,#08254b55,transparent 55%);align-items:flex-start;justify-content:safe center;padding:4vh 4vw;gap:16px;color:#143650;animation:none}
+.pm.iskeleSec::before{display:none}
+.iskeleSec .tahta{display:flex;flex-direction:column;align-items:stretch;gap:clamp(7px,1.85vh,18px);width:clamp(316px,34vw,495px);padding:1vh 0;position:relative;filter:drop-shadow(0 9px 6px #13395538)}
+.tahta::before,.tahta::after{content:"";position:absolute;left:13%;top:16%;bottom:12%;width:14px;background:repeating-linear-gradient(35deg,#9e5525 0 4px,#ffd588 5px 10px);z-index:-1}
+.tahta::after{left:82%}
+.pm.iskeleSec h1{font:900 italic clamp(43px,5vw,88px)/1 var(--fb);letter-spacing:-.06em;color:#ffcf41;-webkit-text-stroke:0;paint-order:stroke fill;text-shadow:2px -2px #963c2a,-2px -2px #963c2a,0 4px 0 #a33a26,0 8px 0 #fff7dc,4px 10px 0 #0f3c56;rotate:-5deg;margin:0 0 12px;white-space:nowrap}
+.iskeleSec .yonler,.iskeleSec .ayarlar,.iskeleSec .secHarita,.pm.iskeleSec .notum{display:flex;align-items:center;justify-content:space-evenly;background:#fff3cd;color:#13324c;border:0;border-radius:15px 9px 18px 10px;box-shadow:0 5px #be7a47,inset 0 3px #fff9e8;padding:8px;transform:rotate(-1deg)}
+.iskeleSec select,.iskeleSec button{cursor:pointer;font:900 clamp(13px,1.3vw,19px)/1.3 var(--fb);border:0;color:inherit;background:transparent}
+.iskeleSec select{appearance:none;text-align:center;text-align-last:center}
+.iskeleSec .secMod{background:transparent;font-size:clamp(23px,2.35vw,37px);flex:1;min-width:0}
+.iskeleSec .yon{width:41px;height:41px;background:#ec573b;box-shadow:0 3px #a63e36;color:white;border-radius:50%;font:900 33px/1 system-ui;padding:0 0 7px}
+.pm.iskeleSec .notum{font-size:clamp(14px,1.22vw,19px);line-height:1.23;padding:10px 17px;margin:0 3%;min-height:3.55em;background:#0c5360;color:#fffcef;box-shadow:0 4px #073450;transform:rotate(1deg)}
+.iskeleSec .secHarita{display:block;font-size:clamp(16px,1.5vw,22px);padding:10px;background:#ffe6ae}
+.iskeleSec .ayarlar{transform:rotate(.8deg)}
+.iskeleSec .ayarlar button{padding:7px clamp(6px,.7vw,12px);border-radius:10px}
+.iskeleSec .ayarlar button[aria-pressed=true]{background:#135d65;color:white}
+.iskeleSec .yarisBasla{margin:4px auto 0;background:linear-gradient(#ffdf55,#ffbc24);border:3px solid #ffed99;border-radius:45px;font-size:clamp(22px,2vw,33px);color:#56270d;width:92%;padding:9px;box-shadow:0 6px #ce5925,0 9px #8d3826}
+.iskeleSec button:hover,.iskeleSec select:hover{filter:brightness(1.09);scale:1.035}
+.iskeleSec button:active{translate:0 3px}
+.pm .iskeleAlt{display:flex;gap:9px;align-items:center;justify-content:center;flex-wrap:wrap;font-weight:800;color:white;text-shadow:0 1px 3px #122549}
+.iskeleAlt>*{padding:6px 11px;background:#092d4bc9!important;border-radius:20px;color:white!important;box-shadow:none!important;font-size:14px!important}
+@media(max-height:570px){.pm.iskeleSec h1{font-size:40px}.iskeleSec .tahta{gap:7px}.pm.iskeleSec{padding:9px 4vw}.iskeleSec .yonler,.iskeleSec .ayarlar,.iskeleSec .secHarita{padding:4px}}
+@media(max-width:660px){.pm.iskeleSec{align-items:center;justify-content:safe flex-end;background:linear-gradient(transparent,#16466bbd)}.iskeleSec .tahta{gap:8px}}

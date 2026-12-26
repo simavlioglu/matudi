@@ -11,8 +11,10 @@ const calKart = k => ({ p: k.p, r: P(k.p)[6] + (k.art || 0), m: mv_(k) });
 function kilitCal(sonra) {
   const A = H.acik, O = A.oy.filter(o => o.kad.length), sirali = L => [...L].sort((a, b) => guct(b) - guct(a)), k = {};
   if (O.length < 2) return sonra();
+  /* soygun zarı: hedef kadro ne kadar güçlüyse çalmak o kadar kolay. Kaç ve üstü gerektiğini döndürür */
+  const gerek = (o, h) => { const f = (guc(h.kad) - guc(o.kad)) / 7; return f >= 2.5 ? 2 : f >= 0 ? 3 : f >= -2.5 ? 4 : 5; }, enZayif = [...O].sort((a, b) => guc(a.kad) - guc(b.kad))[0];
   O.forEach(o => { const s = sirali(o.kad); k[o.id] = gizliOto({ tip: 'kilit', baslik: 'Bir kartını kilitle', sec: s.map(q => ({ v: q.p })) }, o.bot && s[1] && Math.random() < .3 ? s[1].p : s[0].p); });
-  sor(k, 20, kil => {
+  sor(k, 35, kil => {
     const kapali = new Set(Object.values(kil)), sira = [...O].sort((a, b) => guc(a.kad) - guc(b.kad));
     const verilecek = (o, x) => sirali(o.kad.filter(q => mv_(q) === mv_(x) && !kapali.has(q.p))).pop();
     const iste = {};
@@ -23,12 +25,12 @@ function kilitCal(sonra) {
       if (!L.length) return;
       let oto = -1;
       if (o.bot) {   /* bot kilitlere bakmaz: kârlı ilk birkaç hedeften birine gider */
-        const iyi = L.map(q => ({ p: q.x.p, kar: guct(q.x) - guct(q.ver) })).filter(q => q.kar > 1).sort((a, b) => b.kar - a.kar).slice(0, 4);
+        const iyi = L.map(q => ({ p: q.x.p, kar: (guct(q.x) - guct(q.ver)) * (7 - gerek(o, q.h)) / 6 })).filter(q => q.kar > 1).sort((a, b) => b.kar - a.kar).slice(0, 4);
         if (iyi.length) oto = iyi[Math.floor(Math.random() * Math.random() * iyi.length)].p;
       }
-      iste[o.id] = gizliOto({ tip: 'cal', baslik: 'Kimi çalıyorsun?', sec: [{ v: -1 }, ...L.map(q => ({ v: q.x.p, h: q.h.id, ver: q.ver.p }))] }, oto);
+      iste[o.id] = gizliOto({ tip: 'cal', baslik: 'Kimi çalıyorsun?', sec: [{ v: -1 }, ...L.map(q => ({ v: q.x.p, h: q.h.id, ver: q.ver.p, g: gerek(o, q.h), z2: o === enZayif ? 1 : 0 }))] }, oto);
     });
-    sor(iste, 30, c => {
+    sor(iste, 45, c => {
       const olay = [], pas = [], oynadi = new Set(), kilit = {};
       O.forEach(o => { const q = o.kad.find(x => x.p === kil[o.id]); if (q) kilit[o.id] = calKart(q); });
       sira.forEach(o => {
@@ -41,6 +43,7 @@ function kilitCal(sonra) {
         if (kapali.has(s.v) && kilit[h.id] && kilit[h.id].p === s.v) e.s = 'kilitli';
         else if (!x || oynadi.has(s.v)) { e.s = 'kapildi'; g = null; }
         else if (!g || oynadi.has(g.p)) e.s = 'yok';
+        else if (!(e.gerek = s.g, e.zar = [1 + rnd(6)], e.zar[0] < s.g && s.z2 && e.zar.push(1 + rnd(6)), e.zar.some(z => z >= s.g))) e.s = 'zar';
         else {
           e.s = 'calindi'; e.ver = calKart(g);
           const i = h.kad.indexOf(x), j = o.kad.indexOf(g); h.kad[i] = g; o.kad[j] = x;
@@ -97,7 +100,7 @@ function calCiz(s, C) {
   delete C.dataset.sor; C.textContent = '';
   const kok = el('div', 'cal ' + tip + (ayni ? ' sabit' : '')); C.append(kok);
   const bas = el('div', 'calbas'), h = el('h2', '', tip === 'kilit' ? 'Bir kartını kilitle' : 'Tek hakkın var: kimi çalıyorsun?');
-  bas.append(h, el('div', 'sorsn', Math.max(0, Math.ceil((sure - Date.now()) / 1000)) + ' sn'), el('p', '', tip === 'kilit' ? 'Kilitli kart çalınamaz. Hangisini kilitlediğini kimse görmez.' : 'Herkes aynı anda seçiyor. Kilitli karta denk gelirsen hakkın yanar.'));
+  bas.append(h, el('div', 'sorsn', Math.max(0, Math.ceil((sure - Date.now()) / 1000)) + ' sn'), el('p', '', tip === 'kilit' ? 'Kilitli kart çalınamaz. Hangisini kilitlediğini kimse görmez.' : 'Herkes aynı anda seçiyor. Çalmak için zar atılır: güçlü kadrodan çalmak daha kolay. Kilitli karta denk gelirsen hakkın yanar.'));
   kok.append(bas);
   const acik = tip === 'cal' && q && !oldu;
   const hedef = acik ? q.sec.find(x => x.v === H_.aday) : q && q.sec.find(x => x.v === benim);
@@ -127,7 +130,7 @@ function calCiz(s, C) {
   const orta = el('div', 'calorta');
   if (tip === 'cal') {
     if (acik) {
-      orta.append(el('p', '', hedef ? P(hedef.v)[0] + ' gelir, ' + P(hedef.ver)[0] + ' gider' : 'Rakibin bir kartına dokun'));
+      orta.append(window.calPano ? calPano(hedef, b, s) : el('p', '', hedef ? P(hedef.v)[0] + ' gelir, ' + P(hedef.ver)[0] + ' gider · 🎲 en az ' + hedef.g + ' atman gerek' + (hedef.z2 ? ', iki zar hakkın var' : '') : 'Rakibin bir kartına dokun'));
       const e = el('button', 'b tk calbtn', 'Çal'), p = el('button', 'b pas', 'Pas geç'); e.type = p.type = 'button'; e.disabled = !hedef;
       const yap = v => { H_.hedef = { no: s.sorNo, v }; e.disabled = p.disabled = true; S_.teklif(); yolla({ t: 'sec', v }); };
       e.onclick = () => yap(hedef.v); p.onclick = () => { H_.aday = null; yap(-1); }; orta.append(e, p);
@@ -161,7 +164,7 @@ function sahneCiz(s, C) {
   const gecen = Math.max(0, V.sure - Math.max(0, sure - Date.now()));
   const sonra = (t, f) => { if (t <= gecen) f(true); else H_.saat.push(setTimeout(() => { if (kok.isConnected) f(false); }, t - gecen)); };
   alan.append(el('p', 'bosyazi', V.olay.length ? 'Kim kimin peşinde?' : 'Kimse risk almadı'));
-  const YAZI = { calindi: 'Çalındı', kilitli: 'Kilitliydi', kapildi: 'Geç kaldın', yok: 'Olmadı' };
+  const YAZI = { calindi: 'Çalındı', kilitli: 'Kilitliydi', kapildi: 'Geç kaldın', yok: 'Olmadı', zar: 'Zar tutmadı' };
   V.olay.forEach((e, n) => {
     const t = CAL_GIRIS + n * CAL_OLAY;
     let kap, sag, sol, ekle_;
@@ -177,6 +180,7 @@ function sahneCiz(s, C) {
     sonra(t + 1500, hizli => {
       const h = alan.querySelector('.hukum_'); if (!h) return;
       h.className = 'hukum_ cik ' + e.s; h.textContent = YAZI[e.s]; kap.classList.add(e.s);
+      if (e.zar) { const z = el('div', 'calzar'); e.zar.forEach(q => z.append(el('i', q >= e.gerek ? 'tut' : '', '⚀⚁⚂⚃⚄⚅'[q - 1]))); z.append(el('span', '', 'En az ' + e.gerek + ' gerekiyordu')); h.after(z); }
       if (e.s === 'kilitli') {
         const l = kilitSvg(); l.classList.add('in', 'diren'); sag.querySelector('.tkart').append(l, el('span', 'kalkan'));
         if (!hizli) S_.kotu();

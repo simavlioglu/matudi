@@ -52,10 +52,10 @@ var SP = {
 };
 B.sonIslem = function () { return SP.son.uniforms; };
 function boyutla() {
-  var w = innerWidth, h = innerHeight, o = Math.min(devicePixelRatio || 1, S.kalite === 'yuksek' ? 1.5 : S.kalite === 'orta' ? 1 : .75, Math.sqrt((S.kalite === 'yuksek' ? 2400000 : S.kalite === 'orta' ? 1600000 : 1000000) / Math.max(1, w * h)));
+  var w = innerWidth, h = innerHeight, o = Math.min(devicePixelRatio || 1, S.kalite === 'yuksek' ? 1.25 : S.kalite === 'orta' ? 1 : .7, Math.sqrt((S.kalite === 'yuksek' ? 1800000 : S.kalite === 'orta' ? 1200000 : 800000) / Math.max(1, w * h)));
   cizer.setPixelRatio(1); cizer.setSize(Math.round(w * o), Math.round(h * o), false); kamera.aspect = w / h; kamera.updateProjectionMatrix(); SP.boyut(Math.round(w * o), Math.round(h * o));
 }
-B.kaliteAyarla = function (k) { S.kalite = k; if (fener) { fener.shadow.mapSize.set(k === 'yuksek' ? 2048 : 1024, k === 'yuksek' ? 2048 : 1024); if (fener.shadow.map) { fener.shadow.map.dispose(); fener.shadow.map = null; } fener.castShadow = k !== 'dusuk'; } S.oyuncular.forEach(function (o) { if (o.tuy) o.tuy.ayarla(k); }); boyutla(); };
+B.kaliteAyarla = function (k) { S.kalite = k; if (fener) { fener.shadow.mapSize.set(k === 'yuksek' ? 1024 : 512, k === 'yuksek' ? 1024 : 512); if (fener.shadow.map) { fener.shadow.map.dispose(); fener.shadow.map = null; } fener.castShadow = k !== 'dusuk'; } S.oyuncular.forEach(function (o) { if (o.tuy) o.tuy.ayarla(k); }); boyutla(); };
 
 /* pismis isikli malzeme: isik haritasi x renk + ortam yansimasi (salona gore duzeltilmis) + gercek zamanli golge */
 var IH = { gece: null, gun: null };
@@ -142,7 +142,7 @@ function yansima() {
 }
 B.yansimaYenile = function () { var e = B.ortamRT; sahne.environment = null; Object.keys(salonMat).forEach(function (a) { if (salonMat[a].isMeshStandardMaterial) { salonMat[a].envMap = null; salonMat[a].needsUpdate = true; } }); yansima(); if (e) e.dispose(); };
 function isiklar() {   // yalniz hareketli seyler icin; salonun isigi pismis
-  fener = new T.SpotLight(0xffd7a3, 1.5, 26, 1.02, .55, 1.1); fener.position.set(0, 7.0, .4); fener.target.position.set(0, 0, 0); fener.castShadow = S.kalite !== 'dusuk'; fener.shadow.mapSize.set(2048, 2048); fener.shadow.radius = 5; fener.shadow.bias = -.0006; fener.shadow.normalBias = .02; fener.shadow.camera.near = 1; fener.shadow.camera.far = 14; sahne.add(fener, fener.target);
+  fener = new T.SpotLight(0xffd7a3, 1.5, 26, 1.02, .55, 1.1); fener.position.set(0, 7.0, .4); fener.target.position.set(0, 0, 0); fener.castShadow = S.kalite !== 'dusuk'; fener.shadow.mapSize.set(1024, 1024); fener.shadow.radius = 5; fener.shadow.bias = -.0006; fener.shadow.normalBias = .02; fener.shadow.camera.near = 1; fener.shadow.camera.far = 14; sahne.add(fener, fener.target);
   B.hemi = new T.HemisphereLight(0xffe3c0, 0x8a6148, .62); sahne.add(B.hemi);
   B.dolgu = new T.DirectionalLight(0x9fc4ff, .28); B.dolgu.position.set(6, 4, -2); sahne.add(B.dolgu); B.fener = fener;
   B.atesIsik = new T.PointLight(0xff7a2e, 1.1, 6, 1.6); B.atesIsik.position.set(-1.2, .8, 5.6); sahne.add(B.atesIsik); B.atesIsik2 = new T.PointLight(0xff7a2e, 1.6, 8, 1.5); B.atesIsik2.position.set(13.5, .9, -.5); sahne.add(B.atesIsik2);
@@ -567,13 +567,32 @@ B.ses = function () { }; B.bildir = function () { }; B.odul = function () { }; B
 var son = 0, yav = 0, sayac = 0; B.fps = 60;
 function dongu(z) {
   requestAnimationFrame(dongu); if (B.durdur) { son = z; return; } if (z - son < 13) return; var dt = Math.min(.05, (z - son) / 1000); son = z; if (dt <= 0) return; B.adim(dt); B.ciz(); B.fps = kar(B.fps, 1 / dt, .05);
-  if (S.t > 6 && B.otoKalite !== false && !(window.bvEk && bvEk.ayar.kaliteElle)) { yav = B.fps < 45 ? yav + dt : 0; if (yav > 3) { yav = 0; if (S.kalite === 'yuksek') B.kaliteAyarla('orta'); else if (S.kalite === 'orta') B.kaliteAyarla('dusuk'); B.kaliteDustu && B.kaliteDustu(S.kalite); } }
+  if (S.t > 6 && B.otoKalite !== false && !(window.bvEk && bvEk.ayar.kaliteElle)) { yav = B.fps < 50 ? yav + dt : 0; if (yav > 2) { yav = 0; if (S.kalite === 'yuksek') B.kaliteAyarla('orta'); else if (S.kalite === 'orta') B.kaliteAyarla('dusuk'); B.kaliteDustu && B.kaliteDustu(S.kalite); } }
 }
 B.adim = function (dt) {
   S.t += dt; S.dt = dt; U.uT.value = S.t; var a = .9 + .18 * Math.sin(S.t * 11) * Math.sin(S.t * 7.3) + .1 * Math.sin(S.t * 23); B.atesIsik.intensity = 1.15 * a; B.atesIsik2.intensity = 1.7 * a;
   girdiOku(dt); oyuncuKare(dt); toplarKare(dt); kapiKare(dt); tozKare(dt); eklentiler.forEach(function (e) { if (e.kuruldu && e.kare) dene(e, 'kare', dt, S.t); }); noktaKare(); kameraKare(dt); for (var i = 0; i < kareler.length; i++) kareler[i](dt, S.t); etiketKare();
 };
-var golgeKare = 0; B.ciz = function () { cizer.shadowMap.autoUpdate = false; cizer.shadowMap.needsUpdate = (golgeKare++ & 1) === 0; SP.ciz(sahne, kamera); };
+/* lamba havuzu: sahnedeki onlarca noktasal ışık her pikselde hesaplanıp kasıyordu. Yalnız oyuncuya en yakın birkaçı yanar;
+   gerçek lamba sayısı hep aynı kaldığı için gölgelendirici yeniden derlenmez */
+var HAVUZ_I = null, ASIL = [], havuzSay = 0, bakN = new T.Vector3(), yerN = new T.Vector3();
+function isikHavuzu() {
+  var n = S.kalite === 'yuksek' ? 6 : S.kalite === 'orta' ? 4 : 3, i;
+  if (!HAVUZ_I || HAVUZ_I.length !== n) { (HAVUZ_I || []).forEach(function (l) { sahne.remove(l); }); HAVUZ_I = []; for (i = 0; i < n; i++) { var l = new T.PointLight(0xffffff, 0, 1, 1); l.userData.havuz = 1; sahne.add(l); HAVUZ_I.push(l); } }
+  if (havuzSay++ % 90 === 0) sahne.traverse(function (o) { if (o.isPointLight && !o.userData.havuz && !o.userData.asil && !o.castShadow) { o.userData.asil = 1; o.userData.acik = o.visible; ASIL.push(o); } });
+  kamera.getWorldDirection(bakN); bakN.multiplyScalar(5).add(kamera.position);
+  var L = [];
+  ASIL.forEach(function (o) {
+    if (o.visible) { o.userData.acik = true; o.visible = false; }   // başka kod yeniden açtıysa yine havuz devralır
+    var u = o.parent, gorunur = !!u; while (u) { if (!u.visible) gorunur = false; u = u.parent; }
+    if (!gorunur || o.userData.acik === false || o.intensity <= .01) return;
+    o.updateWorldMatrix(true, false); yerN.setFromMatrixPosition(o.matrixWorld); L.push({ o: o, u: Math.max(0, yerN.distanceTo(bakN) - (o.distance || 10) * .5), x: yerN.x, y: yerN.y, z: yerN.z });
+  });
+  L.sort(function (a, b) { return a.u - b.u; });
+  var esik = L.length > n ? L[n].u : Infinity;
+  HAVUZ_I.forEach(function (l, i) { var q = L[i]; if (!q) { l.intensity = 0; return; } l.position.set(q.x, q.y, q.z); l.color.copy(q.o.color); l.distance = q.o.distance; l.decay = q.o.decay; l.intensity = q.o.intensity * (esik === Infinity ? 1 : Math.min(1, .25 + (esik - q.u) / 3)); });
+}
+var golgeKare = 0; B.ciz = function () { isikHavuzu(); cizer.shadowMap.autoUpdate = false; cizer.shadowMap.needsUpdate = golgeKare++ % 3 === 0; SP.ciz(sahne, kamera); };
 B.cizKam = function (k) { SP.ciz(sahne, k); };
 B.herKare = function (f) { kareler.push(f); };
 B.gunAyarla = function (k, hemen) {   // 0 gece 1 gunduz

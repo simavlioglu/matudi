@@ -71,6 +71,21 @@ PK.Karakter = class {
     this.uz = ['L', 'R'].map(y => ({ y: y === 'L' ? 1 : -1, kol: this.uzuv('uparm' + y, 'forearm' + y, 'hand' + y), bac: this.uzuv('leg' + y, 'shin' + y, 'foot' + y) }));
     this.kafa = { p: V(), v: V(), ilk: true }; this.f = Math.random() * 6; this.t = Math.random() * 9; this.yuk = K.YUK; this.esn = 1; this.esnV = 0; this.gev = 0; this.goz = 2; this.poz = null; this.on = V(); this.iq = new T.Quaternion();
   }
+  /* koşarken arkada hız çizgileri ve ayak tozu */
+  hizEfekti(kk, yerde, sn, dt) {
+    if (!this.kok || !this.kok.add) return; const guc = yerde ? kis((kk - .6) / .35, 0, 1) : 0;
+    if (!this.hz) {
+      if (!guc) return; const T_ = T;
+      this.hz = { cizgi: [], toz: [], n: 0, on: 0 };
+      const cm = new T_.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }), cg = new T_.BoxGeometry(.035, .035, 1);
+      [[-.34, .55], [.3, .95], [-.14, 1.25], [.38, .4]].forEach(([x, y]) => { const c = new T_.Mesh(cg, cm.clone()); c.position.set(x, y, -.8); this.kok.add(c); this.hz.cizgi.push(c); });
+      const tg = new T_.IcosahedronGeometry(.1, 0); for (let i = 0; i < 6; i++) { const q = new T_.Mesh(tg, new T_.MeshBasicMaterial({ color: 0xf3e6c8, transparent: true, opacity: 0, depthWrite: false })); q.visible = false; q.userData.t = 1; this.kok.add(q); this.hz.toz.push(q); }
+    }
+    const H = this.hz;
+    H.cizgi.forEach((c, i) => { const f = (this.t * 3.4 + i * .27) % 1; c.visible = guc > 0; c.position.z = -.45 - f * 1.1; c.scale.z = .25 + (1 - f) * .7; c.material.opacity = guc * .75 * Math.sin(f * Math.PI); });
+    const taraf = sn > 0 ? 1 : -1; if (guc && taraf !== H.on) { H.on = taraf; const q = H.toz[H.n++ % H.toz.length]; q.userData.t = 0; q.position.set(taraf * .16, .08, -.12); }
+    H.toz.forEach(q => { const u = q.userData; if (u.t >= 1) { q.visible = false; return; } u.t = Math.min(1, u.t + dt * 3); q.visible = true; q.position.z -= dt * 2.6; q.position.y += dt * .55; q.scale.setScalar(.6 + u.t * 1.8); q.material.opacity = .8 * (1 - u.t); });
+  }
   uzuv(a, b, c) {
     const k = this.s.kem, L = this.s.kemL; if (k[a] == null) return null; const A = L[k[a]].p, o = { a: k[a], b: k[b], c: k[c], e: V(), ev: V(), h: V(), hv: V(), te: V(), th: V(), ilk: true, da: V(), db: V() };
     const kol = a[0] === 'u'; let P1 = k[b] != null ? L[k[b]].p : null, P2 = k[c] != null ? L[k[c]].p : null; const y = a.endsWith('L') ? 1 : -1;
@@ -86,7 +101,7 @@ PK.Karakter = class {
     const kk = this.kos, eg = this.eg, hv = this.hv, gv = this.gev;
     /* ileri mi geri mi koşuyor */
     vq.copy(s.q).invert(); va.set(hx, 0, hz).applyQuaternion(vq); const ile = hiz > .4 ? kis(va.z / hiz * 1.6, -1, 1) : 1, yan = hiz > .4 ? va.x / hiz : 0;
-    this.f += dt * (3.2 + hiz * 2.35) * (kk > .05 ? 1 : 0); const f = this.f, sn = Math.sin(f), cs = Math.cos(f);
+    this.f += dt * (4.2 + hiz * 3.15) * (kk > .05 ? 1 : 0); const f = this.f, sn = Math.sin(f), cs = Math.cos(f);
     /* ezilme-uzama yayı */
     if (yer && !this.yO && this.vyO < -3) { this.esnV -= Math.min(4.5, -this.vyO * .42); } if (hava && this.yO && s.v.y > 3) this.esnV += 2.6; this.yO = yer; this.vyO = s.v.y;
     this.esnV += ((1 - this.esn) * 260 - this.esnV * 15) * dt; this.esn = kis(this.esn + this.esnV * dt, .68, 1.3);
@@ -94,10 +109,10 @@ PK.Karakter = class {
     const nef = Math.sin(t * 2.3) * .02;
     /* gövde */
     const hp = k.hips, ch = k.chest, hd = k.head; let hy = 0;
-    hy += kk * (Math.abs(cs) * .055 - .02) - eg * .16; va.set(sn * .02 * kk, hy, 0);
+    hy += kk * (Math.abs(cs) * .11 - .045) - eg * .16; va.set(sn * .02 * kk, hy, 0);
     this.B[hp].position.copy(this.of[hp]).add(va);
-    d[hp].setFromEuler(eu.set(kk * .1 * ile + eg * .35, sn * .16 * kk, cs * .1 * kk - yan * .12 * kk));
-    d[ch].setFromEuler(eu.set(kk * .1 * ile + eg * .55 + nef - hv * .08, -sn * .3 * kk, -cs * .05 * kk));
+    d[hp].setFromEuler(eu.set(kk * .24 * ile + eg * .35, sn * .16 * kk, cs * .1 * kk - yan * .12 * kk));
+    d[ch].setFromEuler(eu.set(kk * .26 * ile + eg * .55 + nef - hv * .08, -sn * .3 * kk, -cs * .05 * kk));
     let hX = -kk * .12 * ile - eg * .72 + nef * -1 + hv * (s.v.y > 0 ? -.2 : .22), hY = 0;
     if (s.bak != null && !bay) { hY = kis(s.bak, -.9, .9) * (1 - kk * .5); } else if (kk < .1) hY = Math.sin(t * .7) * .28 * Math.max(0, Math.sin(t * .23));
     this.hY = lerp(this.hY || 0, hY, 1 - Math.exp(-dt * 7));
@@ -108,7 +123,7 @@ PK.Karakter = class {
       const y = L.y, sw = sn * y;
       if (L.kol) {
         const o = L.kol; let a = va.set(y * .75, -.95, .06), b = vb.set(y * .28, -.85, .3);
-        if (kk > .02) { mx(a, y * .62, -.75, -sw * .95 * ile, kk); mx(b, y * -.05, -.15 - sw * .1, .85 - sw * .55, kk); }
+        if (kk > .02) { mx(a, y * .62, -.75, -sw * 1.45 * ile, kk); mx(b, y * -.05, .05 - sw * .35, .95 - sw * .75, kk); }
         if (hv > .02) { const p = Math.sin(t * 15 + y) * .16; mx(a, y * 1, s.v.y > 0 ? .1 : .75, .1 + p, hv); mx(b, y * .75, s.v.y > 0 ? .5 : .9, .15 - p, hv); }
         if (eg > .02) { mx(a, y * .7, -.55, .6, eg); mx(b, y * .1, -.5, .75, eg); }
         if (u === D.SERSEM) { const p = t * 17 * y + y; a.set(y * .9, Math.sin(p) * .75, Math.cos(p) * .75); b.set(y * .7, Math.sin(p) * .9, Math.cos(p) * .9); }
@@ -125,7 +140,7 @@ PK.Karakter = class {
       }
       if (L.bac) {
         const o = L.bac; let a = va.set(y * .1, -1, .05), b = vb.set(y * .02, -1, -.05);
-        if (kk > .02) { const s2 = sw * 1.0 * ile, kal = Math.max(0, cs * y * ile) * .9; mx(a, y * .06 + yan * sw * .7, -.8, s2 * 1.15, kk); mx(b, y * .03 + yan * sw * .5, -.8 + kal * .25, s2 * .55 - kal, kk); }
+        if (kk > .02) { const s2 = sw * 1.45 * ile, kal = Math.max(0, cs * y * ile) * 1.5; mx(a, y * .06 + yan * sw * .7, -.8, s2 * 1.15, kk); mx(b, y * .03 + yan * sw * .5, -.8 + kal * .25, s2 * .55 - kal, kk); }
         if (hv > .02) { const w = s.v.y > 0 ? 1 : .5; mx(a, y * .4, -.7, .65 * w + y * .25, hv); mx(b, y * .25, -.9, -.5 * w, hv); }
         if (eg > .02) { mx(a, y * .75, -.35, .45 + sw * .5 * kk, eg); mx(b, y * .15, -.9, -.35 + sw * .4 * kk, eg); }
         if (tutulu) { const p = t * 16 + y * 1.6; a.set(y * .3, -.7, Math.sin(p) * .9); b.set(y * .2, -.8, Math.sin(p - .8) * .9); }
@@ -134,6 +149,7 @@ PK.Karakter = class {
         o.da.copy(a).normalize(); o.db.copy(b).normalize();
       }
     }
+    this.hizEfekti(kk, yer && !bay, sn, dt);
     /* kök */
     vb.set(0, -this.yuk, 0).applyQuaternion(s.q); this.kok.position.set(s.x + vb.x, s.y + vb.y, s.z + vb.z); if (zf && yer) this.kok.position.y += Math.abs(Math.sin(t * 6)) * .16; this.kok.quaternion.copy(s.q); if (s.kay) { this.kok.position.y -= .24; this.kok.quaternion.multiply(q1.setFromAxisAngle(X, -.3 + Math.sin(t * 5) * .03)); }
     const e = this.esn, e2 = 1 / Math.sqrt(e); this.ic.scale.set(sc * e2, sc * e, sc * e2);

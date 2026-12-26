@@ -7,11 +7,13 @@ const PK = G.PK, M = PK.OYUN.parkur, P = PK.parkur, K = PK.K, D = PK.D, B = PK.B
 const LIMAN = 2000000001, TABAN = { HIZ: K.HIZ, G: K.G };
 const pm = PK.pm = {};
 pm.MODLAR = {
-  tek: ['🏁', 'Herkes Tek', 'Varış sırasına göre puan'],
-  takim: ['🤝', 'Rastgele Takımlar', 'Her tur yeni takımlar, takım puanı'],
-  eleme: ['🪂', 'Eleme', 'Sona kalan düşer, tek kişi kalır'],
-  elmas: ['💎', 'Elmas Avı', 'Her elmas 4 puan'],
-  kaos: ['🌀', 'Kaos', 'Her tur sürpriz bir kural']
+  tek: ['🏁', 'Herkes Tek', 'İlk sen bitir'],
+  savas: ['💦','Su Savaşı','Vur veya savuştur'],
+  takim: ['🤝', 'Takımlar', 'Birlikte kazan'],
+  seri: ['🔥','Seri Ateşi','Düşmeden geç'],
+  eleme: ['🪂', 'Eleme', 'Sonuncu düşer'],
+  elmas: ['💎', 'Elmas Avı', 'Her elmas +4'],
+  kaos: ['🌀', 'Kaos', 'Kural değişir']
 };
 pm.KAOS = {
   turbo: ['Turbo Koşu', 'Herkes daha hızlı'],
@@ -34,7 +36,14 @@ const kar = a => PK.zar((Math.random() * 1e9 | 0) + 1).kar(a);
 function cek(n) {
   const hepsi = pm.parkurlar(); let d = [];
   try { d = JSON.parse(G.localStorage.getItem('pm_deste')) || []; } catch (e) { }
-  d = d.filter(x => hepsi.includes(x)); const sec = [];
+  d = Array.isArray(d) ? [...new Set(d.filter(x=>hepsi.includes(x)))] : [];
+  const sec=[];
+  if(hepsi.includes(pm.ilk)){
+    if(!d.length)d=kar(hepsi);
+    sec.push(pm.ilk);
+    d=d.filter(x=>x!==pm.ilk);
+    pm.ilk='';
+  }
   while (sec.length < n) {
     if (!d.length) { d = kar(hepsi); const son = sec.slice(-hepsi.length + 1); d.sort((a, b) => son.includes(a) - son.includes(b)); }
     sec.push(d.shift());
@@ -46,12 +55,23 @@ const oku = (k, d) => { try { return G.localStorage.getItem(k) || d; } catch (e)
 const yaz = (k, v) => { try { G.localStorage.setItem(k, v); } catch (e) { } };
 pm.sec = { mod: oku('pm_mod', 'tek'), tur: +oku('pm_tur', '5') };
 if (!pm.MODLAR[pm.sec.mod]) pm.sec.mod = 'tek';
-if (![3, 5, 7].includes(pm.sec.tur)) pm.sec.tur = 5;
+if (![3, 5, 7, 9, 11].includes(pm.sec.tur)) pm.sec.tur = 5;
 
 /* ana.js basla() içinden: maçın turlarını kurar */
 pm.hazirla = S => {
   const n = S.kadro.length, mod = pm.sec.mod, top = mod === 'eleme' ? Math.max(1, Math.min(pm.sec.tur, n - 1)) : pm.sec.tur;
-  const Q = S.pm = { mod, tohumlar: cek(top).map(k => pm.tohum(k)), takimlar: [], kaos: [], elenen: [], cikan: [], elmas: [] };
+  const tohumlar=cek(top).map(k=>pm.tohum(k));
+  // Klasik haritalarda iki final, kıyılarda iki final. Kurucu seçimleri maçla gönderir.
+  let son='';
+  const finaller=tohumlar.map((t,i)=>{
+    if(t>=LIMAN){
+      const fener=(t-LIMAN)%2===1;
+      if(son===(fener?'fener':'vapur'))tohumlar[i]=t+(t<LIMAN+3?3:-3);
+      return son=(tohumlar[i]-LIMAN)%2?'fener':'vapur';
+    }
+    return son=son==='dag'?'fener':son==='fener'?'dag':Math.random()<.5?'dag':'fener';
+  });
+  const Q = S.pm = { mod, tohumlar, finaller, takimlar: [], kaos: [], elenen: [], cikan: [], elmas: [] };
   let torba = [];
   for (let t = 0; t < top; t++) {
     if (mod === 'takim') {
@@ -91,6 +111,10 @@ pm.puanla = (S, O) => {
   } else {
     const p = sirayla(hepsi).o, A = O && O.mod && O.mod.alinan;
     hepsi.forEach(i => {
+      if(Q.mod==='savas'||Q.mod==='seri'){
+        const su=Q.mod==='savas', ek=(su?O.mod.isabet:O.mod.seriPuan)[i];
+        return ver(i,(p[i]+ek)*kat,(su?'İsabet':'Seri')+' +'+ek);
+      }
       if (Q.mod !== 'elmas') return ver(i, p[i] * kat);
       const e = A && A[i] ? A[i].size : 0; Q.elmas[i] = e; ver(i, (p[i] + e * 4) * kat, e + ' elmas');
     });
@@ -172,23 +196,72 @@ const olay = (tip, d) => G.dispatchEvent(new CustomEvent('pm', { detail: Object.
 el('style', '', ':where(.pm,.pm-tablo){position:absolute;inset:0;overflow:auto;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:16px;color:#fff;text-align:center}:where(.pm-modlar,.pm-turlar,.pm-alt){display:flex;flex-wrap:wrap;justify-content:center;gap:10px}:where(button.pm-mod){display:flex;flex-direction:column;align-items:center;gap:4px;width:180px;padding:12px;border-radius:16px;background:#1c2340e6;color:#fff;border:3px solid transparent}:where(.pm-mod i){font-style:normal;font-size:30px}:where(.pm-mod[aria-pressed=true],.pm-tur[aria-pressed=true]){border-color:#ffc531}:where(.pm-tur,.pm-bot){padding:8px 18px;border-radius:99px;border:3px solid transparent;background:#1c2340e6;color:#fff}:where(.pm-sira){display:flex;gap:10px;align-items:center;width:min(520px,100%);padding:6px 14px;border-radius:12px;background:#1c2340e6;border-left:8px solid var(--r)}:where(.pm-sira b){flex:1;text-align:left}:where(.pm-sira em){font-style:normal;width:1.6em}:where(.pm-elendi){opacity:.55}:where(.pm-duyuru){font-weight:800;color:#fff;background:#1c2340e6;border-radius:99px;padding:6px 16px;margin:6px auto 0;width:max-content;max-width:100%}', document.head);
 
 const salon = p => { if (G.parent !== G) dugme('alt', 'Salona dön', () => G.parent.postMessage({ type: 'bv_salon' }, '*'), p); };
-function menu(S, kat) {
-  kat.textContent = '';
-  const k = el('section', 'pm', null, kat); el('h1', 'logo', 'Islak Parkur', k);
-  if (!PK.host()) { el('p', 'bek', 'Kurucu modu seçiyor, birazdan başlıyoruz.', k); salon(k); olay('menu', { kurucu: false }); return; }
-  const g = el('div', 'pm-modlar', null, k), tg = el('div', 'pm-turlar', null, k);
-  const bas = () => { g.querySelectorAll('.pm-mod').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mod === pm.sec.mod))); tg.querySelectorAll('.pm-tur').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.tur === pm.sec.tur))); };
-  for (const id in pm.MODLAR) {
-    const q = pm.MODLAR[id], b = dugme('pm-mod', null, () => { pm.sec.mod = id; yaz('pm_mod', id); bas(); }, g);
-    b.dataset.mod = id; el('i', '', q[0], b); el('b', '', q[1], b); el('span', '', q[2], b);
+function menu(S,kat){
+  kat.textContent='';
+  const k=el('section','pm iskeleSec',null,kat);
+  const pano=el('div','tahta',null,k);
+  el('h1','', 'Islak Parkur',pano);
+  if(!PK.host()){
+    el('p','notum','Kurucu yarışı hazırlıyor',pano);salon(pano);return;
   }
-  for (const n of [3, 5, 7]) { const b = dugme('pm-tur', n + ' tur', () => { pm.sec.tur = n; yaz('pm_tur', String(n)); bas(); }, tg); b.dataset.tur = n; }
-  const a = el('div', 'pm-alt', null, k);
-  dugme('pm-bot', S.bot ? 'Botlar: Açık' : 'Botlar: Kapalı', () => PK.H.bot(!PK.ST.bot), a);
-  dugme('ana pm-basla', 'Başlat', () => PK.H.basla('parkur'), k);
-  el('p', 'pm-kisi', S.kadro.filter(b => !b.bot).length + ' oyuncu' + (S.kadro.some(b => b.bot) ? ' + ' + S.kadro.filter(b => b.bot).length + ' bot' : ''), k);
-  if (!PK.Ag.oda) dugme('alt', 'Arkadaşlarla oyna', () => { if (G.parent !== G) G.parent.postMessage({ type: 'bv_oda' }, '*'); else G.location.href = 'index.html#arkadas'; }, k);
-  salon(k); bas(); olay('menu', { kurucu: true });
+  const notlar={
+    tek:'Önce bitir, son turda çift puanı kap.',
+    savas:'E ile balonu at. Son anda C ile savuştur. İsabet başına +1, en fazla +4.',
+    takim:'Her tur takımın değişir. Takım ortalaması ve galibiyet bonusu sayılır.',
+    eleme:'Her yarışta geride kalanlar elenir. Son ayakta kalan kazanır.',
+    elmas:'Halkalardaki her elmas +4 puan. Hız mı, hazine mi?',
+    kaos:'Her tur yeni bir sürpriz. Düşük yerçekimi, turbo veya ters yön.',
+    seri:'Düşmeden 2, 4 ve 6 engel geç. Her hedef hız ve +2 puan verir.'
+  };
+  const satir=el('div','yonler',null,pano);
+  const ids=Object.keys(pm.MODLAR);
+  function cevir(n){
+    pm.sec.mod=ids[(ids.indexOf(pm.sec.mod)+n+ids.length)%ids.length];
+    yaz('pm_mod',pm.sec.mod);goster();
+  }
+  const once=dugme('yon','‹',()=>cevir(-1),satir);
+  once.setAttribute('aria-label','Önceki mod');
+  const sec=el('select','secMod',null,satir);
+  sec.setAttribute('aria-label','Yarış modu');
+  for(const id of ids)el('option','',pm.MODLAR[id][1],sec).value=id;
+  sec.onchange=()=>{pm.sec.mod=sec.value;cevir(0)};
+  const sonra=dugme('yon','›',()=>cevir(1),satir);
+  sonra.setAttribute('aria-label','Sonraki mod');
+  const bilgi=el('p','notum',null,pano);
+  bilgi.setAttribute('aria-live','polite');
+  const harita=el('select','secHarita',null,pano);
+  harita.setAttribute('aria-label','İlk harita');
+  el('option','','İlk yarış · Sürpriz',harita).value='';
+  for(const id of pm.parkurlar()){
+    const i=Number(id.slice(1));
+    el('option','','İlk yarış · '+(id[0]==='k'?KIYI[i]:P.HAR[i].ad),harita).value=id;
+  }
+  harita.value=pm.ilk||'';
+  harita.onchange=()=>{pm.ilk=harita.value};
+  const ayar=el('div','ayarlar',null,pano);
+  el('b','','Tur',ayar);
+  for(const n of [3,5,7,9,11]){
+    const b=dugme('turSec',String(n),()=>{pm.sec.tur=n;yaz('pm_tur',String(n));goster()},ayar);
+    b.dataset.tur=n;b.setAttribute('aria-label',n+' tur');
+  }
+  dugme('botSec',S.bot?'Botlar ✓':'Botlar ×',()=>PK.H.bot(!PK.ST.bot),ayar);
+  function goster(){
+    sec.value=pm.sec.mod;
+    bilgi.textContent=notlar[sec.value];
+    if(sec.value==='eleme'){
+      const enCok=Math.max(1,S.kadro.length-1);
+      bilgi.textContent='Sona kalan elenir. '+Math.min(pm.sec.tur,enCok)+' turda son ayakta kalan kazanır.';
+    }
+    for(const b of ayar.querySelectorAll('.turSec'))b.setAttribute('aria-pressed',String(+b.dataset.tur===pm.sec.tur));
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)satir.animate([{transform:'rotate(-2deg)'},{transform:'rotate(1deg)'},{transform:'rotate(-1deg)'}],{duration:310});
+  }
+  goster();
+  dugme('yarisBasla','Yarışı başlat  ➜',()=>PK.H.basla('parkur'),pano);
+  const alt=el('div','iskeleAlt',null,k);
+  const bot=S.kadro.filter(b=>b.bot).length;
+  el('span','',S.kadro.length-bot+' oyuncu'+(bot?' + '+bot+' bot':''),alt);
+  if(!PK.Ag.oda)dugme('alt','Arkadaş çağır',()=>{if(G.parent!==G)G.parent.postMessage({type:'bv_oda'},'*');else G.location.href='index.html#arkadas'},alt);
+  salon(alt);olay('menu',{kurucu:true});
 }
 function tablo(S, kat, son) {
   const Q = S.pm, L = S.kadro, eleme = Q.mod === 'eleme';
@@ -208,6 +281,7 @@ function tablo(S, kat, son) {
     if (T) e.classList.add('pm-takim' + T[i]);
     if (eleme && Q.elenen.includes(i)) e.classList.add('pm-elendi');
     el('em', '', n + 1, e); el('b', '', b.ad, e);
+    if (!son && (Q.mod==='seri'||Q.mod==='savas')) el('small','',S.sonuc[i].bonus,e);
     if (Q.mod === 'elmas' && !son) el('small', '', '💎 ' + (Q.elmas[i] || 0), e);
     if (eleme && Q.elenen.includes(i)) el('small', '', 'Elendi', e);
     el('span', 'pm-arti', '+' + (S.sonuc && S.sonuc[i] ? S.sonuc[i].puan : 0), e); el('strong', 'pm-puan', b.puan, e);
@@ -229,6 +303,8 @@ function duyuru(S, kat) {
   if (ks) ek = ks[0] + ': ' + ks[1];
   else if (Q.mod === 'takim') { const T = Q.takimlar[S.tur]; ek = (T[ben] ? 'Mavi' : 'Kırmızı') + ' takımdasın · ' + S.kadro.filter((b, i) => i !== ben && T[i] === T[ben]).map(b => b.ad).join(', '); }
   else if (Q.mod === 'eleme') ek = Q.elenen.includes(ben) ? 'Elendin, bu turu izliyorsun' : (S.kadro.length - Q.elenen.length) + ' yarışçı ayakta';
+  else if (Q.mod === 'savas') ek = 'E ile at · Son anda C ile savuştur · En çok +4';
+  else if (Q.mod === 'seri') ek = '2, 4 ve 6 temiz geçit +2 ve hız · En çok +6';
   else if (Q.mod === 'elmas') ek = 'Halkalardaki elmaslar 4 puan';
   el('p', 'pm-duyuru', pm.MODLAR[Q.mod][1] + ' · ' + ad + (ek ? ' · ' + ek : ''), u);
   olay('tur', { no: S.tur + 1, toplam: S.top, mod: Q.mod, parkurAd: ad, kaosAd: ks ? ks[0] : '' });

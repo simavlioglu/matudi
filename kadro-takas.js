@@ -9,9 +9,10 @@ function takasBasla(){
     if (L.length < n) L = OYUNCULAR.map((p, i) => i).filter(i => bos(i) && hv(P(i)));
     if (L.length < n) L = OYUNCULAR.map((p, i) => i).filter(bos);
     /* güçleri birbirine yakın bir dilimden herkese birer tane: adil başlangıç, fark kimyada */
+    const eski = new Set(SON().slice(0, 3).flat()), taze = ligSec(L, n).filter(i => !eski.has(i)); L = taze.length >= n + 4 ? taze : ligSec(L, n);
     L.sort((a, b) => P(b)[6] - P(a)[6]);
     const g = Math.min(L.length, n + 4), bas = rnd(L.length - g + 1);
-    kar(L.slice(bas, bas + g)).slice(0, n).forEach((p, i) => { al.add(p); ekle(A.oy[i], { p, f: 0 }); });
+    kar(L.slice(bas, bas + g)).slice(0, n).forEach((p, i) => { al.add(p); ekle(A.oy[i], { p, f: 0 }); gorulduYaz([p]); });
   });
   A.oy.forEach(o => { o.para = 0; }); A.mod = 'takas'; A.faz = 'takas'; A.lot = null;
   A.tk = { no: 0, teklif: [], hazir: A.oy.filter(o => o.bot).map(o => o.id), hak: {}, son: '' };

@@ -109,7 +109,7 @@ Object.assign(M, {
         p.hzm = (p.hzm || 1) * k; if (!p.bot && !this.durdu) p.hizK = p.hzm;
       } else this.ritim[p.i] = 0;
       /* mantar tarlası: yönler ters (botlar etkilenmez, onlar sallanır) */
-      if (!p.bot && !p.uzak && this.bolge.some(q => q.t === 'ters' && s > q.a && s < q.b) && p.gir.x !== p.tersX) p.gir.x = p.tersX = -p.gir.x + 1e-9;
+      if (!p.bot && !p.uzak && this.bolge.some(q => q.t === 'ters' && s > q.a && s < q.b) ) p.gir.x = -p.gir.x;
       const u = this.uc[p.i]; if (!u) continue;
       const sure = u.tip === 'halat' ? 2.2 : u.tip === 'manc' ? 1.6 : 1.8, v = (O.t - u.t) / sure;
       /* halatta Space bırakır: erken ya da geç bırakan suya düşer */

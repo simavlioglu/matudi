@@ -57,14 +57,15 @@ P.harita = O => { const H = HAR[((O.tohum || 0) >>> 0) % HAR.length]; P.renk(H.p
 P.secim = (H, r) => r.kar(H.havuz.map(id => PA.find(q => q.id === id))).slice(0, 9);
 
 /* ---------- eşyalar ve taç ---------- */
-const ESYA = { domates: ['Domates', '#e2301f'], muz: ['Muz kabuğu', '#ffd83a'], turbo: ['Turbo', '#3ae07a'], takas: ['Yer değiştir', '#b48cff'], simsek: ['Şimşek', '#ffe14a'], bomba: ['Hava bombası', '#5ad1ff'] };
+const ESYA = { balon: ['Su balonu', '#2389d8'], domates: ['Domates', '#e2301f'], muz: ['Muz kabuğu', '#ffd83a'], turbo: ['Turbo', '#3ae07a'], takas: ['Yer değiştir', '#b48cff'], simsek: ['Şimşek', '#ffe14a'], bomba: ['Hava bombası', '#5ad1ff'] };
 const TACS = 3.5;
 const eski = { kur: M.kur, adim: M.adim, hakem: M.hakem, olay: M.olay, kare: M.kare, hudKur: M.hudKur, hudKare: M.hudKare };
 const adi = (O, i) => i === O.ben ? 'Sen' : O.kadro ? O.kadro[i].ad : 'Rakip';
-const ilerde = (O, p) => O.oy.filter(q => q !== p && !q.bitis && !q.gizli && q.p.z < p.p.z - .5).sort((a, b) => b.p.z - a.p.z);
+const rakip = (O,p,q) => q !== p && q.canli && !q.gizli && !q.bitis && q.durum !== D.BEKLE && (!O.takimli || p.takim !== q.takim);
+const ilerde = (O, p) => O.oy.filter(q => rakip(O,p,q) && q.p.z < p.p.z - .5).sort((a, b) => b.p.z - a.p.z);
 Object.assign(M, {
   sure: 200,
-  tuslar: [['WASD', 'Yürü'], ['Shift', 'Koş'], ['Boşluk', 'Zıpla'], ['C', 'Eğil'], ['Sol tık / E', 'İt · eşya kullan'], ['V', 'Birinci şahıs']],
+  tuslar: [['WASD', 'Hareket'], ['Shift', 'Koş'], ['Boşluk', 'Zıpla'], ['C', 'Eğil'], ['Sol tık / E', 'İt · eşya kullan'], ['Q', 'Tut · bırakınca fırlat'], ['V', 'Kamera']],
   kur(O) {
     const n = O.oy.length || O.n || 8; this.es = []; this.hzl = []; this.tac = Array(8).fill(0); this.muz = []; this.mr = []; this.kk = []; this.durdu = false; this.muzG = []; this.dmG = []; this.esT = []; this.n2 = n;
     eski.kur.call(this, O);
@@ -85,16 +86,16 @@ Object.assign(M, {
     const esya = L[Math.floor(O.sans() * L.length)]; O.olay('es', [p.i, this.har.etaplar && esya === 'takas' ? 'turbo' : esya, k], true);
   },
   hizla(O, i, k, sn) { O.olay('hz', [i, k, +(O.t + sn).toFixed(2)], true); },
-  vurY(O, q, x, y, z) { if (q.kor2 > O.t || q.koru > O.t) return; q.kor2 = O.t + 1.2; O.darbe(q, x, y, z, 2, .7); },
+  vurY(O, q, x, y, z) { if (q.durum === D.BEKLE || q.kor2 > O.t || q.koru > O.t) return; q.kor2 = O.t + 1.2; O.darbe(q, x, y, z, 2, .7); },
   kullan(O, p) {
     const e = this.es[p.i]; if (!e || !O.host || p.gizli || O.t < (this.esT[p.i] || 0)) return !!e;
     O.olay('es', [p.i, null, -1], true); O.olay('kl', [p.i, e], true);
     if (e === 'turbo') this.hizla(O, p.i, 1.5, 3.5);
     else if (e === 'muz') this.muz.push({ i: p.i, x: p.p.x - sin(p.yaw) * 1.1, y: p.p.y - .85, z: p.p.z - cos(p.yaw) * 1.1, t: O.t });
-    else if (e === 'bomba') { for (const q of O.oy) if (q !== p && !q.gizli) { const dx = q.p.x - p.p.x, dz = q.p.z - p.p.z, d = Math.hypot(dx, dz, q.p.y - p.p.y) || 1; if (d < 5.5) this.vurY(O, q, dx / d * 8, 5, dz / d * 8); } }
+    else if (e === 'bomba') { for (const q of O.oy) if (rakip(O,p,q)) { const dx = q.p.x - p.p.x, dz = q.p.z - p.p.z, d = Math.hypot(dx, dz, q.p.y - p.p.y) || 1; if (d < 5.5) this.vurY(O, q, dx / d * 8, 5, dz / d * 8); } }
     else if (e === 'simsek') { for (const q of ilerde(O, p)) { this.hizla(O, q.i, .55, 3); this.vurY(O, q, 0, 3.5, 2.5); } }
     else if (e === 'takas') { const q = ilerde(O, p)[0]; if (!q) this.hizla(O, p.i, 1.5, 3); else { const a = [p.p.x, p.p.y - .9, p.p.z], b = [q.p.x, q.p.y - .9, q.p.z]; O.isinla(p, b[0], b[1] + .15, b[2], PI); O.isinla(q, a[0], a[1] + .15, a[2], PI); p.koru = q.koru = O.t + .8; O.olay('yaz', [q.i, adi(O, p.i) + ' yerini aldı!', '#b48cff']); } }
-    else { let h = ilerde(O, p).find(q => p.p.distanceTo(q.p) < 18); if (!h) { let ed = 12; for (const q of O.oy) if (q !== p && !q.gizli) { const d = p.p.distanceTo(q.p); if (d < ed) { ed = d; h = q; } } } const v = h ? h.p : { x: p.p.x + sin(p.yaw) * 8, y: p.p.y, z: p.p.z + cos(p.yaw) * 8 }, u = kis(p.p.distanceTo(v) / 15, .2, .9); this.mr.push({ i: p.i, x: p.p.x, y: p.p.y + .6, z: p.p.z, vx: (v.x - p.p.x) / u, vy: (v.y - p.p.y - .6) / u + 5 * u, vz: (v.z - p.p.z) / u, o: 0 }); }
+    else { let h = ilerde(O, p).find(q => p.p.distanceTo(q.p) < 18); if (!h) { let ed = 12; for (const q of O.oy) if (rakip(O,p,q)) { const d = p.p.distanceTo(q.p); if (d < ed) { ed = d; h = q; } } } const v = h ? h.p : { x: p.p.x + sin(p.yaw) * 8, y: p.p.y, z: p.p.z + cos(p.yaw) * 8 }, u = kis(p.p.distanceTo(v) / 15, .2, .9); this.mr.push({ i: p.i, x: p.p.x, y: p.p.y + .6, z: p.p.z, vx: (v.x - p.p.x) / u, vy: (v.y - p.p.y - .6) / u + 5 * u, vz: (v.z - p.p.z) / u, o: 0 }); }
     return true;
   },
   itNesne(O, p) { return this.es[p.i] ? this.kullan(O, p) : false; },
@@ -107,11 +108,11 @@ Object.assign(M, {
     const t = O.t; dt = dt || 1 / 60;
     for (const p of O.oy) {
       if (p.gizli || p.bitis) continue;
-      if (!this.es[p.i]) this.kutuYer.forEach((q, k) => { if (!this.es[p.i] && !(this.kk[k] > t) && Math.abs(p.p.x - q[0]) < .8 && Math.abs(p.p.z - q[1]) < .8 && p.p.y < 2.4) { this.kk[k] = t + 5; this.esT[p.i] = t + .4; this.ver(O, p, k); this.es[p.i] = this.es[p.i] || 'turbo'; } });
-      for (const m of this.muz) if (!m.bitti && (m.i !== p.i || t - m.t > 1.2) && Math.hypot(p.p.x - m.x, p.p.z - m.z) < .65 && Math.abs(p.p.y - .9 - m.y) < .7) { m.bitti = 1; this.vurY(O, p, p.v.x * .9 + (O.sans() - .5) * 3, 4, p.v.z * .9); O.olay('yaz', [p.i, 'Muza bastın!', '#e0a200']); }
+      if (!this.es[p.i]) this.kutuYer.forEach((q, k) => { if (!this.es[p.i] && !(this.kk[k] > t) && Math.abs(p.p.x - q[0]) < .93 && Math.abs(p.p.z - q[1]) < .8 && p.p.y < 2.4) { this.kk[k] = t + 5; this.esT[p.i] = t + .4; this.ver(O, p, k); this.es[p.i] = this.es[p.i] || 'turbo'; } });
+      for (const m of this.muz) if (!m.bitti && (m.i===p.i ? t-m.t>1.2 : rakip(O,O.oy[m.i],p)) && Math.hypot(p.p.x - m.x, p.p.z - m.z) < .65 && Math.abs(p.p.y - .9 - m.y) < .7) { m.bitti = 1; this.vurY(O, p, p.v.x * .9 + (O.sans() - .5) * 3, 4, p.v.z * .9); O.olay('yaz', [p.i, 'Muza bastın!', '#e0a200']); }
     }
     this.muz = this.muz.filter(m => !m.bitti && t - m.t < 20).slice(-10);
-    this.mr = this.mr.filter(y => { y.o += dt; y.vy -= 10 * dt; y.x += y.vx * dt; y.y += y.vy * dt; y.z += y.vz * dt; for (const q of O.oy) if (q.i !== y.i && !q.gizli && Math.hypot(q.p.x - y.x, q.p.y - y.y, q.p.z - y.z) < .9) { const L = Math.hypot(y.vx, y.vz) || 1; this.vurY(O, q, y.vx / L * 6, 3.5, y.vz / L * 6); this.hizla(O, q.i, .65, 2); O.olay('sp', [q.i, +y.x.toFixed(2), +y.y.toFixed(2), +y.z.toFixed(2)], true); return false; } return y.o < 1.8; });
+    this.mr = this.mr.filter(y => { y.o += dt; y.vy -= 10 * dt; y.x += y.vx * dt; y.y += y.vy * dt; y.z += y.vz * dt; for (const q of O.oy) if (rakip(O,O.oy[y.i],q) && !(q.kor2>t || q.koru>t) && Math.hypot(q.p.x - y.x, q.p.y - y.y, q.p.z - y.z) < .9) { const L = Math.hypot(y.vx, y.vz) || 1; this.vurY(O, q, y.vx / L * 6, 3.5, y.vz / L * 6); this.hizla(O, q.i, .65, 2); O.olay('sp', [q.i, +y.x.toFixed(2), +y.y.toFixed(2), +y.z.toFixed(2)], true); return false; } return y.o < 1.8; });
     if ((this.yt = (this.yt || 0) + dt) > .07) { this.yt = 0; O.olay('cz', [this.muz.map(m => [+m.x.toFixed(2), +m.y.toFixed(2), +m.z.toFixed(2)]), this.mr.map(y => [+y.x.toFixed(2), +y.y.toFixed(2), +y.z.toFixed(2)]), this.tac.map(v => +v.toFixed(1))]); }
     eski.hakem.call(this, O, dt);
   },
@@ -123,7 +124,7 @@ Object.assign(M, {
     const o = B.yakin(O, p); if (o && !o.bitis && this.icinde(o) && Math.hypot(o.p.x - p.p.x, o.p.z - p.p.z) < 1.6 && O.sans() < dt * (1 + p.z.bec * 2)) { p.yaw = Math.atan2(o.p.x - p.p.x, o.p.z - p.p.z); B.it(p); }
   },
   olay(O, ad, d) {
-    if (ad === 'es') { this.es[d[0]] = d[1]; if (d[2] >= 0) { this.kk[d[2]] = O.t + 5; if (O.sahne && d[0] === O.ben) { PK.ses('puan', .8); PK.UI.yazi(ESYA[d[1]][0] + ' · sol tık', -1, ESYA[d[1]][1]); } } return; }
+    if (ad === 'es') { this.es[d[0]] = d[1]; if (d[2] >= 0) { this.kk[d[2]] = O.t + 5; if (O.sahne && d[0] === O.ben) { PK.ses('puan', .8); PK.UI.yazi(ESYA[d[1]][0] + ' · E', -1, ESYA[d[1]][1]); } } return; }
     if (ad === 'hz') { this.hzl[d[0]] = [d[1], d[2]]; return; }
     if (ad === 'cz') { this.muzG = d[0]; this.dmG = d[1]; if (!O.host) this.tac = d[2].slice(); return; }
     if (ad === 'kl') { if (O.sahne) { PK.ses(d[1] === 'simsek' || d[1] === 'bomba' ? 'uyari' : 'vur', .5); const R = O.oy[d[0]].R; if (R) O.efekt.sac(R.x, R.y + .5, R.z, d[1] === 'bomba' ? 40 : 14, [ESYA[d[1]][1], '#ffffff'], d[1] === 'bomba' ? 2 : .8); if (d[0] !== O.ben && (d[1] === 'simsek' || d[1] === 'takas')) PK.UI.yazi(adi(O, d[0]) + ': ' + ESYA[d[1]][0] + '!', -1, ESYA[d[1]][1]); } return; }
@@ -143,15 +144,13 @@ Object.assign(M, {
   hudKur(h, S, el) { eski.hudKur.call(this, h, S, el); const y = this.h_; y.esya = el('div', 'yesya', '', h); },
   hudKare(O) {
     eski.hudKare.call(this, O); const y = Object.getPrototypeOf(O.mod).h_ || O.mod.h_, m = O.mod; if (!y || !y.esya) return; const i = O.ben, e = O.oy[i].bitis ? null : m.es[i], tc = m.tac[i] || 0;
-    const yazi = tc > 0 && !O.oy[i].bitis ? 'TAÇ %' + Math.min(100, Math.round(tc / TACS * 100)) : e ? ESYA[e][0] + ' · sol tık' : '';
+    const yazi = tc > 0 && !O.oy[i].bitis ? 'TAÇ %' + Math.min(100, Math.round(tc / TACS * 100)) : e ? ESYA[e][0] + ' · E' : '';
     if (y.esya.textContent !== yazi) { y.esya.textContent = yazi; y.esya.style.background = tc > 0 ? '#e0a200' : e ? ESYA[e][1] : ''; y.esya.classList.toggle('var', !!yazi); }
   }
 });
 const Q = () => PK.ciz;
 M.kurallar = [M.kurallar[0], M.kurallar[1],
-  { b: 'Kutuları kap, rakibi yavaşlat', y: 'Sarı kapılardaki kutular eşya verir: sol tıkla kullan. Geride kalana iyisi çıkar.', ciz(c, w, h, t) { const q = Q(), y = h * .7; ['#e2301f', '#ffd83a', '#b48cff'].forEach((r, i) => { const x = w * (.25 + i * .25); c.save(); c.translate(x, y - 40 + sin(t * 3 + i) * 7); c.rotate(sin(t * 2 + i) * .3); q.k(c, -20, -20, 40, 40, 9, r); c.restore(); }); q.ayi(c, w * .5, y + 6, .9, '#3aa0ff', 'sevin', t); } },
+  { b: 'Kutuları kap, rakibi yavaşlat', y: 'E ile eşya kullan. Q ile tut, bırakınca fırlat. Balona karşı son anda C.', ciz(c, w, h, t) { const q = Q(), y = h * .7; ['#e2301f', '#ffd83a', '#b48cff'].forEach((r, i) => { const x = w * (.25 + i * .25); c.save(); c.translate(x, y - 40 + sin(t * 3 + i) * 7); c.rotate(sin(t * 2 + i) * .3); q.k(c, -20, -20, 40, 40, 9, r); c.restore(); }); q.ayi(c, w * .5, y + 6, .9, '#3aa0ff', 'sevin', t); } },
   { b: 'Sonda Taç Halkası', y: 'Tepeye çıkmak yetmez: halkada kal, tacı doldur. Rakipleri dışarı it.', ciz(c, w, h, t) { const q = Q(), y = h * .72; q.k(c, w * .16, y, w * .68, 20, 9, '#ffd451'); q.k(c, w * .16, y - 82, w * .68 * q.don(t, 2.6), 12, 6, '#e0a200'); q.ayi(c, w * .45, y - 10, .95, '#4cc970', 'sevin', t); q.ayi(c, w * .68 + sin(t * 4) * 10, y - 10, .85, '#ff6b57', 'kos', t); } }];
 M.ad = 'Islak Parkur'; M.alt = 'Beş harita, eşya kavgası, sonda Taç Halkası';
 })(typeof window !== 'undefined' ? window : globalThis);
-
-

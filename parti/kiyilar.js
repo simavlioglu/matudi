@@ -138,18 +138,18 @@ const tel=etap('tel','Teleferik',27,'Sarı alanda Boşluk ile tutun',(A,s)=>{
     ciz(O){
       for(const b of O.oy){
         const v=b.R,l=-v.z-s,aktif=!v.gizli&&v.durum===D.BEKLE&&l>=1.95&&l<=21.05;
-        let q=kollar[b.i];if(!aktif){if(q)q.visible=false;continue}
+        const k=O.kar[b.i];
+        let q=kollar[b.i];
+        if(!aktif){if(k.poz==='asili')k.poz=null;if(q)q.visible=false;continue}
+        k.poz='asili';
         if(!q){
           const y=new PK.Yapi();y.sil(.082,1,gece,{p:[0,.5,0]});y.sil(.18,.18,altin,{p:[0,1,0],q:yat});
           kut(y,1.16,.145,.15,0,0,0,altin);
           q=kollar[b.i]=y.mesh();O.sahne.add(q);
         }
-        const dx=hat(v.x<0?-1:1)-v.x,dy=ipY(l)-v.y-.83;
-        q.visible=true;q.position.set(v.x,v.y+.83,v.z);q.scale.y=hypot(dx,dy);q.rotation.z=-Math.atan2(dx,dy);
-        const k=O.kar[b.i];k.kok.rotateZ(q.rotation.z*.26);
-        for(const j of ['L','R']){
-          const id=k.s.kem['uparm'+j];if(id!=null)k.B[id].quaternion.slerp(k.i_[id].clone().multiply(E(-.4,0,(j==='L'?1:-1)*2.15)).multiply(k.s.kemL[id].q),.78);
-        }
+        const dx=hat(v.x<0?-1:1)-v.x,dy=ipY(l)-v.y-.69;
+        q.visible=true;q.position.set(v.x,v.y+.69,v.z);q.scale.y=hypot(dx,dy);q.rotation.z=-Math.atan2(dx,dy);
+        k.kok.rotateZ(q.rotation.z*.26);
       }
     },
     bot(O,b,l){hedef(O,b,l>15?0:hat(b.i%2?1:-1),s+l+2);if(l>.22&&l<4&&b.yerde)B.zip(b)}
@@ -390,4 +390,3 @@ const bahce={ad:'Fener Matsurisi',ortam:'gece',aciklama:'Davullardan sek, yelpaz
 return {buz,bahce,fenerKart};
 };
 })(typeof window==='undefined'?globalThis:window);
-

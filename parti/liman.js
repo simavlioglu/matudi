@@ -26,10 +26,14 @@ P.tohum=t=>{
 if(PK.ORTAM)PK.ORTAM.liman={...PK.ORTAM.aksam,sis:'#afcddd',sisA:14,sisB:88,gI:2.18,gokI:.72,yer:'#997464',gunes:'#ffe4b5'};
 const bolge=t=>t>=LIMAN&&t<LIMAN+6?rotalar[t-LIMAN]:null;
 M.ortamSec=t=>bolge(t)?.ortam||ortam(t);
-M.rekorId=t=>bolge(t)?.rekor||'parkur';
+M.rekorId=t=>bolge(t)?.rekor||(PK.ST?.mod==='pm'?(klasikFener()?'uzun_fener':'uzun_parkur'):'parkur');
 P.harita=O=>{
   const H=bolge(O.tohum);
-  if(!H)return harita(O);
+  if(!H){
+    const klasikHarita=harita(O);
+    if(!klasikFener())return klasikHarita;
+    return {...klasikHarita,final:'fener',kare(O,m){m.final.kare(O)}};
+  }
   P.renk(H.pal);return H;
 };
 const kartlar=[
@@ -48,7 +52,15 @@ const kartlar=[
    q.ayi(c,x-28,y-15-abs(sin(t*3))*16,.9,su,'zipla',t);
  }}
 ];
-Object.defineProperty(M,'kurallar',{get:()=>bolge(PK.ST?.tohum)?.kartlar||klasik,configurable:true});
+function klasikFener(){
+  const S=PK.ST;
+  return S?.mod==='pm'&&S.pm?.finaller?.[S.tur]==='fener';
+}
+Object.defineProperty(M,'kurallar',{get(){
+  const H=bolge(PK.ST?.tohum);
+  if(H)return H.kartlar;
+  return klasikFener()?[...klasik.slice(0,3),fenerKart]:klasik;
+},configurable:true});
 
 // Yalnız görsel ayrıntılar tek ağda birleşir. Yürünebilir yüzeyler tek kutudur.
 function kut(g,w,h,l,x,y,z,c,r=.035,q) {
@@ -75,9 +87,9 @@ function simit(g,x,y,z,r){
 function iskele(A,m,s,l,i){
   const p=A.sabit(s),g=p.y;
   if(m.har.zemin)m.har.zemin(p,0,l/2,8,l);else tahta(p,0,-l/2,8,l,ahsap,i?su:krem);
-  if(i && i<4)for(const x of [-2.3,0,2.3])m.kutuYer.push([x,-s-l*.57]);
+  if(i && i<m.har.etaplar.length)for(const x of [-2.3,0,2.3])m.kutuYer.push([x,-s-l*.57]);
   if(g){
-    if(i===4&&m.har.final==='vapur'){
+    if(i===m.har.etaplar.length&&m.har.final==='vapur'){
       kut(g,7.82,.03,.75,0,.035,-l+.62,lac,0);
       for(let k=-6;k<=6;k++)kut(g,.29,.02,.74,k*.59,.06,-l+.62,bal,0,E(0,-.34,0));
     }
@@ -86,7 +98,7 @@ function iskele(A,m,s,l,i){
       const x=4.16*j;
       g.sil(.17,3.72,lac,{p:[x,.61,z],seg:12});
       g.sil(.22,.46,krem,{p:[x,2.24,z],isi:.68,seg:12});
-      if(i===4&&m.har.final==='vapur'){
+      if(i===m.har.etaplar.length&&m.har.final==='vapur'){
         // Soldaki tek, sağdaki çift ışık. Renk ayırmadan yanaşma yönü okunur.
         const y=new PK.Yapi();
         for(let l=0;l<(j<0?1:2);l++)y.halka(.31,.07,nane,{p:[0,l*.58,0],isi:1.5,seg:16});
@@ -376,7 +388,7 @@ function manzara(O,m){
     const y=new PK.Yapi();y.kure(.4,krem,{p:[0,0,1.02],isi:2.3,seg:12});
     const a=ekle(y,-z);a.position.set(x,10.94,z);m.fener.push(a);
   }
-  for(const j of [-1,1])for(let k=0;k<6;k++){
+  for(const j of [-1,1])for(let k=0;k<Math.ceil(m.bit/19);k++){
     const g=new PK.Yapi(),d=13+k*19,x=j*(j<0&&k===1?21:16.5+r()*2),z=-d;
     g.kaya(7,'#485e70',{p:[x,-3.55,z],s:[.87,.65,1.52]},r);
     g.sil([6.08,6.72],1.5,'#536977',{p:[x,-.49,z],seg:12});
@@ -518,10 +530,10 @@ function hud(O,m,y,b){
   let ad='Yük rıhtımı',ip='Sarı çizgilerde yüke dikkat',uyar=false;
   if(z>20){ad='Çifte iskele';ip='← Güvenli iskele    ·    Kestirme →'}
   if(z>27.4){ip=b.R.x<0?'Yeşil okları izle':'Shift ile koş · Uçtan zıpla'}
-  if(z>46.7){ad='Palamar kolu';ip='Dönen halatın üstünden atla'}
-  if(z>62.3){ad='Dalga kıran';ip='Shift ile koş · Sarı çizgiden atla'}
-  if(m.har.zemin){
-    const q=m.mods.find(k=>!k.son && k.s+k.L>z)||m.mods[3];
+  if(z>(m.mods[P.uzat?4:2].s-3.3)){ad='Palamar kolu';ip='Dönen halatın üstünden atla'}
+  if(z>m.mods[P.uzat?6:3].s-3.3){ad='Dalga kıran';ip='Shift ile koş · Sarı çizgiden atla'}
+  const q=m.mods.find(k=>!k.son && k.s+k.L>z)||m.mods.at(-2);
+  if(q.ipucu){
     ad=q.ad;ip=q.ipucu;
     if(q.id==='tel'){
       const l=z-q.s;
@@ -553,7 +565,7 @@ function hud(O,m,y,b){
   text(y.alt,b.bitis?PK.sureY(b.bitis):jet?Math.max(0,Math.ceil(jet.s+21-z))+' m':fener?((b.isik&1?'●':'○')+'  '+(b.isik&2?'●':'○')):F.ad);
   text(y.eng,ip);y.eng.classList.toggle('uyari',uyar);
   text(y.etap,b.bitis?ad:m.har.ad.toLocaleUpperCase('tr'));
-  text(y.durum,b.bitis?F.ad:(kalan<=20?'Son '+Math.max(0,kalan)+' sn':(b.cp||0)+'/4  ·  Sınırsız dönüş'));
+  text(y.durum,b.bitis?F.ad:(kalan<=20?'Son '+Math.max(0,kalan)+' sn':(b.cp||0)+'/'+(m.mods.length-1)+'  ·  Sınırsız dönüş'));
   text(y.stil,(b.bitis?'Geçit':ad)+'  ·  ◇ '+(m.alinan?.[b.i]?.size||0));
   let fark='';
   if(!b.bitis && b.kpZ){
@@ -573,7 +585,7 @@ const rotalar=[liman,buz,bahce,liman,buz,bahce].map((H,i)=>{
   const fener=i%2===1;
   const giris=H===liman?kartlar[0]:{...klasik[0],b:H.ad,y:H.aciklama};
   const esya=H===liman?kartlar[2]:{...klasik[2],y:'Kutudan eşya kap. E ile kullan. Düşersen son geçide geri dön.'};
-  return {...H,iskele,kamera,kare,hud,final:fener?'fener':'vapur',
-    rekor:i===0?'parkur_liman':'kiyi_'+i,kartlar:[giris,kartlar[1],esya,fener?fenerKart:kartlar[3]]};
+  return {...H,etaplar:P.uzat?P.uzat(i%3,H.etaplar):H.etaplar,iskele,kamera,kare,hud,final:fener?'fener':'vapur',
+    rekor:'uzun_kiyi_'+i,kartlar:[giris,kartlar[1],esya,fener?fenerKart:kartlar[3]]};
 });
 })(typeof window==='undefined'?globalThis:window);
