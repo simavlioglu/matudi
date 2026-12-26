@@ -1,4 +1,4 @@
-const CACHE = "babavance-v98";
+const CACHE = "babavance-v99";
 const SHELL = ["./tamekran.js", "./", "./index.html", "./manifest.json", "./bv-sdk.js", "./bv-menu.css", "./bv-parti.css", "./bv-tema.css", "./bv-tema.js", "./bv-ses.js", "./kadro-kart.js", "./kadro-cal.js", "./kadro-hedef.js", "./kadro-yedek.js", "./kadro-toren3d.js", "./kadro-menu.js", "./kadro-giris.js", "./kadro-fut.js", "./kadro-oylama.js", "./kadro-yuva.js", "./kadro-canta.js", "./kadro-foto.js", "./kadro-zar.js", "./kadro-cal.css", "./kadro-saha.js", "./kadro-motor.js", "./kadro-tarz.js", "./kadro-mac.js", "./kadro-sahne.js", "./kadro-rozet.js", "./kadro-sahne.css", "./bv-site.css", "./bv-ikon.js", "./bv-masa.js", "./bv-oda.js", "./bv-admin.js", "./test.html", "./bv-tek.js", "./bv-kontrol.js"];
 const ALLOWED_CDNS = ["cdnjs.cloudflare.com", "cdn.jsdelivr.net"];
 
