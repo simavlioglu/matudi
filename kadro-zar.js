@@ -471,3 +471,35 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
   document.head.append(Object.assign(document.createElement('style'), { textContent: '#kvergi{position:fixed;z-index:29;translate:-50% -50%;width:max-content;box-sizing:border-box;padding:4px 12px;border-radius:99px;text-align:center;font-weight:900;font-size:13px;line-height:1.25;color:#3a2900;background:#ffe9a6;border:2px solid #b57a12;pointer-events:none}#kvergi.var{font-size:17px;border-radius:14px;color:#fff;background:linear-gradient(#ff5a4a,#b81e14);border:3px solid #fff;box-shadow:0 0 22px #ff5a4a;animation:kvat .5s cubic-bezier(.2,2,.4,1)}@keyframes kvat{from{scale:1.5}}' }));
 })();
 
+
+/* kartların sol altta hep durur: adı okunur, kullanılabiliyorsa düğmesi yanar */
+(() => {
+  const el_ = (t, c, y) => { const e = document.createElement(t); if (c) e.className = c; if (y != null) e.textContent = y; return e; };
+  let iz = '';
+  setInterval(() => {
+    const s = typeof S === 'function' && S(), b = s && ben(); let K = document.getElementById('kartraf');
+    const gor = b && (b.k1 || b.h1) && ['lot', 'satildi'].includes(s.faz) && innerWidth >= 960 && document.getElementById('eOyun').classList.contains('on');
+    if (!gor) { if (K) K.remove(); iz = ''; return; }
+    const t = document.querySelector('#gKartim button.kmini:not([disabled])'), yeni = [b.k1, b.k1d, b.k1n, b.h1, !!t].join();
+    if (K && yeni === iz) return; iz = yeni;
+    if (!K) { K = el_('div'); K.id = 'kartraf'; document.body.append(K); }
+    K.textContent = '';
+    [b.k1, b.h1].forEach((k, n) => {
+      const q = k && KARTLAR[k]; if (!q) return;
+      const d = el_('div', 'krf' + (!n && t ? ' hazir' : '') + (!n && b.k1d === 'bitti' ? ' bitti' : '')), y = el_('span'); d.title = q[2];
+      y.append(el_('b', '', q[1]), el_('small', '', q[2])); d.append(el_('i', '', q[0]), y);
+      if (n) d.append(el_('em', '', 'hep açık'));
+      else if (t) { const u = el_('button', '', 'KULLAN'); u.type = 'button'; u.onclick = () => { document.getElementById('kuyar')?.remove(); document.querySelector('#gKartim button.kmini:not([disabled])')?.click(); }; d.append(u); }
+      else d.append(el_('em', '', b.k1d === 'bitti' ? 'kullanıldı' : b.k1d === 'kuruldu' ? 'devrede ✓' : 'sırası gelince'));
+      K.append(d);
+    });
+  }, 300);
+  document.head.append(Object.assign(document.createElement('style'), { textContent: `
+#kartraf{position:fixed;left:44px;bottom:8px;z-index:45;width:370px;display:flex;flex-direction:column;gap:6px}
+.krf{display:flex;align-items:center;gap:8px;height:52px;box-sizing:border-box;padding:4px 8px;border-radius:15px;background:linear-gradient(120deg,#2b1d63,#131c48);border:2px solid #8f7bd8;color:#fff;box-shadow:0 6px 14px #0009}
+.krf i{font-style:normal;font-size:28px;line-height:1}.krf span{flex:1;min-width:0;display:grid}.krf b{font:900 17px/1.15 var(--m-fb,Nunito),sans-serif;color:#ffe58a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.krf small{font:700 11.5px/1.2 Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+.krf em{font-style:normal;font:900 11px Nunito,sans-serif;padding:4px 8px;border-radius:99px;background:#ffffff1f;white-space:nowrap}
+.krf button{border:0;border-radius:12px;padding:9px 14px;font:900 16px var(--m-fb,Nunito),sans-serif;color:#3a1d00;background:linear-gradient(#ffe06a,#ffab14);box-shadow:0 4px 0 #a35f00;cursor:pointer}
+.krf.hazir{border-color:#ffd45a;animation:krfyan 1s ease-in-out infinite alternate}.krf.bitti{opacity:.45}@keyframes krfyan{to{box-shadow:0 0 0 3px #ffd45a66,0 0 22px #ffc93a}}
+@media(min-width:960px){body:has(#kartraf) #gKartim button.kmini{display:none}}@media(prefers-reduced-motion:reduce){.krf{animation:none!important}}` }));
+})();

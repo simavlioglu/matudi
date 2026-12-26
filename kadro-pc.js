@@ -194,7 +194,7 @@
     /* topçu listesi yerine menüdeki kartlar */
     if (window.sahaKart) K.querySelectorAll('.kl').forEach((c, t) => { const g = el('div', 'gk'); on[t].L.forEach((x, i) => { const p = P(x[0]), h = el('span', 'gk1'); h.title = p[0]; if (yeni) h.style.animationDelay = .15 + i * .08 + 's'; else h.style.animation = 'none'; h.append(window.sahaKart(p, { r: x[2], m: p[3] })); if (x[2] !== x[1]) h.append(el('b', x[2] > x[1] ? 'art' : 'eks', (x[2] > x[1] ? '+' : '') + (x[2] - x[1]))); g.append(h); }); c.querySelector('ul').replaceWith(g); });
     const tp = el('div', 'tp'), ol = MAC_OLAY[m.olayNo]; tp.append(el('b', '', m.ad || s.turAd), el('span', '', sade(HAVA[m.hava].ad) + ', hakem ' + HAKEMLER[m.hakem].ad)); if (ol) tp.append(el('span', '', sade(ol.ad) + ': ' + ol.ne)); K.append(tp);
-    const o = el('div', 'or'), b = el('div'); on.forEach((q, t) => { const i = el('i'); i.style.setProperty('--r', takimRenk(ids[t])); i.style.flexGrow = q.y; b.append(i); }); o.append(el('span', '', '%' + on[0].y), b, el('span', '', '%' + on[1].y), el('small', '', 'Kazanma ihtimali')); K.append(o); D.append(K, A);
+    const o = el('div', 'or'), b = el('div'); on.forEach((q, t) => { const i = el('i'); i.style.setProperty('--r', takimRenk(ids[t])); i.style.flexGrow = q.y; b.append(i); }); window.macOzetKur && K.append(macOzetKur(on, ids.map(id => oyAd(id)), ids.map(takimRenk))); o.append(el('span', '', '%' + on[0].y), b, el('span', '', '%' + on[1].y), el('small', '', 'Kazanma ihtimali')); K.append(o); D.append(K, A);
     const sr = t => [...[1, 2, 3, 4, 5, 6].sort((x, y) => on[t].L[y][2] - on[t].L[x][2]), 0], Z = [sr(0), sr(1)]; let w = 0;
     if (yeni || !mv.gal) { mv.gal = 1; mv.sahne.galeri((F, kp, kb, dt) => { w += dt; Z.forEach((L, t) => L.forEach((sl, n) => { const f = F[t * 7 + sl], y = YR[n]; if (!f) return; f.pos.set((t ? 1 : -1) * y[0], 0, y[1]); f.hiz.set(0, 0, 0); f.yon = (t ? -1 : 1) * .16; f.gizli = 0; f.sak = 0; })); const g = Math.exp(-w * 1.5); kp.set(Math.sin(w * .22) * .7, 1.2 + g * 1.6, 13.4 + g * 5); kb.set(0, 1.42 + g * .3, 0); }); }
   }
@@ -410,3 +410,48 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .mg.pc .sonplan small{display:block;font:400 12px/1.3 Bahnschrift,sans-serif}
 @media(max-width:1280px){.mg.pc .pcisim small{max-width:35vw}.mg.pc .pcisim q.gm{font-size:14px}}
 ` }));
+/* maç öncesi kadro sahadaki gibi dizilir: forvet üstte, sonra orta saha, defans, en altta kaleci */
+(() => {
+  const SIRA = { FV: 0, OO: 1, DO: 1, DF: 2, KL: 3 }, AD = ['Forvet', 'Orta saha', 'Defans', 'Kaleci'];
+  const diz = g => {
+    const L = [...g.children].filter(c => c.classList.contains('gk1')); if (!L.length) return;
+    const R = AD.map(a => { const r = document.createElement('div'); r.className = 'gksira'; r.dataset.ad = a; return r; });
+    L.forEach(c => { const p = OYUNCULAR.find(q => q[0] === c.title); (R[p ? SIRA[p[3]] : 1] || R[1]).append(c); });
+    g.classList.add('dizili'); g.append(...R.filter(r => r.children.length));
+  };
+  new MutationObserver(() => document.querySelectorAll('.pcon .gk:not(.dizili)').forEach(diz)).observe(document.body, { childList: true, subtree: true });
+  document.head.append(Object.assign(document.createElement('style'), { textContent: `
+.pcon .gk.dizili{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:5px;padding:6px 4px;border-radius:16px;border:2px solid #ffffff40;background:repeating-linear-gradient(0deg,#1f7a46 0 12.5%,#238a4f 12.5% 25%)}
+.pcon .gksira{display:flex;justify-content:center;gap:clamp(8px,1.6vw,26px);position:relative}
+.pcon .gksira::before{content:attr(data-ad);position:absolute;left:0;top:50%;translate:0 -50%;writing-mode:vertical-rl;rotate:180deg;font:800 11px var(--m-fb);letter-spacing:1px;text-transform:uppercase;color:#ffffffb0}
+.mg .pcon .gk.dizili .gk1{width:10.4vh;flex:none}` }));
+})();
+/* maç öncesi özet: geçen maç neden öyle bitti, kazanma ihtimali ne kadar oynadı, kadro farkı yüzde kaç */
+(() => {
+  const SIMGE = [[/zar/, '🎲', 'Zar'], [/taktiği/, '🧠', 'Taktik'], [/kimya/, '🔗', 'Kimya'], [/güçlüydü/, '💪', 'Güçlü kadro'], [/sürpriz/, '✨', 'Sürpriz'], [/gol/, '⚽', ''], [/eksik kaldı/, '🟥', 'Rakip 10 kişi'], [/menajer/, '📞', 'Menajer'], [/penaltı/, '🎯', 'Penaltılar']];
+  const cip = n => { const k = SIMGE.find(q => q[0].test(n)) || [0, '⭐', '']; const d = el('span'); d.append(el('i', '', k[1]), el('b', '', k[2] || n)); d.title = n; return d; };
+  window.macOzetKur = (on, adlar, renk) => {
+    const K = el('div', 'mozet');
+    on.forEach((q, t) => {
+      const c = el('div', 'moz' + (t ? ' sg' : '')); c.style.setProperty('--r', renk[t]);
+      const ust = el('div', 'moz-ust'), kutu = (cls, sayi, ad) => { const x = el('span', cls); x.append(el('b', '', sayi), el('small', '', ad)); return x; };
+      ust.append(kutu(q.fark > 0 ? 'iyi' : q.fark < 0 ? 'kotu' : '', (q.fark > 0 ? '+%' : q.fark < 0 ? '−%' : '%') + String(Math.abs(q.fark || 0)).replace('.', ','), '💪 kadro farkı'), kutu('', String(q.kimya ?? '—'), '🔗 kimya'));
+      const g = q.gecen; if (g) { const d = q.y - g.y; ust.append(kutu(d > 0 ? 'iyi' : d < 0 ? 'kotu' : '', d > 0 ? '▲ ' + d : d < 0 ? '▼ ' + -d : '=', '📈 oran değişimi')); }
+      c.append(ust);
+      if (g) {
+        const alt = el('div', 'moz-alt'); alt.append(el('strong', g.s, 'Geçen maç ' + g.at + '-' + g.ye + (g.s === 'G' ? ' KAZANDI' : g.s === 'M' ? ' KAYBETTİ' : ' BERABERE')));
+        if (g.neden && g.neden.length) { alt.append(el('em', '', g.s === 'G' ? 'çünkü' : 'rakip:')); g.neden.slice(0, 3).forEach(n => alt.append(cip(n))); }
+        c.append(alt);
+      }
+      K.append(c);
+    });
+    return K;
+  };
+  document.head.append(Object.assign(document.createElement('style'), { textContent: `
+.mg.pc .pcon .mozet{position:absolute;left:min(420px,31vw);right:min(420px,31vw);top:148px;display:flex;gap:10px;justify-content:center;align-items:flex-start;padding:0 8px}
+.pcon .moz{flex:1;min-width:0;max-width:380px;padding:7px 8px 9px;border-radius:18px;background:#08102aef;border:3px solid var(--r);box-shadow:0 8px 20px #000a;text-align:center;animation:gkgel .5s cubic-bezier(.2,1.5,.4,1) backwards}
+.pcon .moz-ust{display:flex;justify-content:center;gap:6px}.pcon .moz-ust>span{flex:1;display:grid;padding:3px 2px;border-radius:12px;background:#ffffff17}.pcon .moz-ust b{font:900 26px/1.1 var(--m-fb);color:#fff;white-space:nowrap}.pcon .moz-ust small{font:800 11px Nunito,sans-serif;color:#c6d5ff;white-space:nowrap}
+.pcon .moz-ust>span.iyi{background:#12824f}.pcon .moz-ust>span.kotu{background:#9c2238}.pcon .moz-ust>span.iyi small,.pcon .moz-ust>span.kotu small{color:#fff}
+.pcon .moz-alt{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;margin-top:6px}.pcon .moz-alt strong{width:100%;font:900 15px var(--m-fb)}.pcon .moz-alt strong.G{color:#6dffac}.pcon .moz-alt strong.M{color:#ff8a98}.pcon .moz-alt strong.B{color:#ffd45a}.pcon .moz-alt em{font-style:normal;font:800 12px Nunito,sans-serif;color:#c6d5ff}
+.pcon .moz-alt span{display:flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;background:#ffd45a;color:#2b1a00}.pcon .moz-alt i{font-style:normal;font-size:18px}.pcon .moz-alt b{font:900 12.5px Nunito,sans-serif}` }));
+})();

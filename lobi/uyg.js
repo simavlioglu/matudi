@@ -353,7 +353,7 @@ function hataTusu(e) { if (e.code === 'F8') { e.preventDefault(); hataAc(); } }
 function hataKur() {
   if (!window.bvKabuk || !window.bvKabuk.kaydet) return;
   hataKat = el('div'); hataKat.id = 'hataKat'; hataKat.hidden = true; hataKat.style.cssText = 'position:fixed;inset:0;z-index:9600;display:grid;place-items:center;background:rgba(6,18,22,.6)'; hataKat.className = 'hata-kat';
-  hataDg = el('button', '', '🐞 Hata bildir · F8'); hataDg.type = 'button'; hataDg.style.cssText = 'position:fixed;left:0;top:40%;writing-mode:vertical-rl;rotate:180deg;z-index:9500;border:0;border-radius:99px;padding:7px 13px;font:800 12.5px var(--fb,system-ui);background:rgba(14,36,42,.82);color:#fff3da;box-shadow:0 3px 10px rgba(0,0,0,.35);cursor:pointer;opacity:.85';
+  hataDg = el('button', '', '🐞 Hata bildir · F8'); hataDg.type = 'button'; hataDg.style.cssText = 'position:fixed;left:0;top:40%;writing-mode:vertical-rl;rotate:180deg;z-index:9500;border:3px solid #fff;border-radius:99px;padding:14px 9px;font:900 15px var(--fb,system-ui);background:linear-gradient(#ff5ac8,#ff5a2e);color:#fff;text-shadow:0 1px 2px #0009;box-shadow:0 0 18px #ff5a7a,0 4px 12px rgba(0,0,0,.45);cursor:pointer';
   hataDg.onclick = function () { BVSes.cal('tik'); hataDg.blur(); hataAc(); };
   var gizli = document.createElement('style'); gizli.textContent = '#hataKat[hidden]{display:none!important}#hataKat .pk{width:min(420px,92vw)}'; document.head.appendChild(gizli);
   document.body.append(hataDg, hataKat); addEventListener('keydown', hataTusu, true);

@@ -8,7 +8,7 @@ const KURAL = (() => {
     const A = H.acik; if (parasiz(A.mod) || A.oy.length < 2 || Math.random() > (window._kriz ?? .4)) return sonra();
     const tur = []; let L = A.oy.map(o => o.id); while (L.length > 1 && tur.length < 6) { const z = {}; L.forEach(id => { z[id] = 1 + rnd(6); }); tur.push(z); const en = Math.min(...Object.values(z)); L = L.filter(id => z[id] === en); }
     const kim = L[rnd(L.length)], kes = yuv5(KASA * .06); A.faz = 'tanitim'; A.kriz = { no: Date.now(), tur, kim, kes };
-    gec(2600 + tur.length * 2300 + 2600, () => { delete A.kriz; const o = oyuncu(kim); if (o) { o.para = Math.max(0, o.para - kes); anons('📰', 'Kriz ' + o.ad + ' kapısında', 'Kasasından ' + M(kes) + ' gitti'); } sonra(); });
+    gec(2600 + tur.length * 2300 + 4800, () => { delete A.kriz; const o = oyuncu(kim); if (o) { o.para = Math.max(0, o.para - kes); anons('📰', 'Kriz ' + o.ad + ' kapısında', 'Kasasından ' + M(kes) + ' gitti'); } sonra(); });
   }
 
   /* ---- 2. Gizemli son lot: yalnız mevkisi belli; efsane de çıkar, hurda da ---- */
@@ -153,8 +153,26 @@ const KURAL = (() => {
     const K = el('div'); K.id = 'kriz'; const G = el('div', 'kzg'), alt = el('p', '', 'Herkes zar atıyor. En düşük atan ' + M(k.kes) + ' kaybeder'); K.append(el('h2', '', '📰 Gecenin manşeti: Kriz!'), G, alt); document.body.append(K); S_.tribun();
     const D = {}; s.oy.forEach(o => { const d = el('div', 'kzk'), z = el('i', '', '🎲'); d.append(el('b', '', o.ad), z); G.append(d); D[o.id] = [d, z]; });
     k.tur.forEach((z, n) => setTimeout(() => { if (!K.isConnected) return; if (n) alt.textContent = 'Eşitlik! En düşükler yeniden atıyor'; for (const id in D) D[id][0].classList.toggle('sol', !(id in z)); let c = 0; const t = setInterval(() => { const bit = ++c > 11; for (const id in z) if (D[id]) { D[id][1].className = bit ? 'dur' : 'don'; D[id][1].textContent = ZAR_YUZ[bit ? z[id] : 1 + (c * 5 + n) % 6]; } if (bit) { clearInterval(t); S_.cekic(); } }, 110); }, 2200 + n * 2300));
-    setTimeout(() => { if (!K.isConnected) return; if (D[k.kim]) { D[k.kim][0].classList.remove('sol'); D[k.kim][0].classList.add('kay'); } alt.textContent = oyAd(k.kim) + ' krize yakalandı: -' + M(k.kes); S_.kotu(); }, 2200 + k.tur.length * 2300);
+    setTimeout(() => { if (!K.isConnected) return; if (D[k.kim]) { D[k.kim][0].classList.remove('sol'); D[k.kim][0].classList.add('kay'); } alt.textContent = oyAd(k.kim) + ' krize yakalandı: -' + M(k.kes); krizSonuc(K, D, s, k); S_.kotu(); }, 2200 + k.tur.length * 2300);
   }
+  /* sonuç: herkesin altında kaybı yazar, kaybeden ekranın ortasında büyük kartla gösterilir */
+  function krizSonuc(K, D, s, k) {
+    for (const id in D) D[id][0].append(el('strong', 'kzs ' + (id === String(k.kim) ? 'kotu' : 'iyi'), id === String(k.kim) ? '−' + M(k.kes) : '✓ Kayıp yok'));
+    const o = s.oy.find(q => q.id === k.kim) || {}, once = o.para || 0, sonra = Math.max(0, once - k.kes), benim = k.kim === benId;
+    const P_ = el('div', 'kzp'), kutu = el('div', 'kzpk'), say = el('b', 'kzpm', '−' + M(0)), kasa = el('p', 'kzpa', 'Kasa: ' + M(once));
+    kutu.append(el('small', '', '🎲 En düşük zar'), el('h3', '', benim ? 'SEN kaybettin!' : oyAd(k.kim) + ' kaybetti'), say, kasa); P_.append(kutu);
+    for (let i = 0; i < 26; i++) { const p = el('i', 'kzpp', '💸'); p.style.cssText = 'left:' + Math.random() * 100 + '%;animation-delay:' + Math.random() * .9 + 's;animation-duration:' + (1.5 + Math.random() * 1.2) + 's;font-size:' + (22 + Math.random() * 30) + 'px'; P_.append(p); }
+    setTimeout(() => { if (!K.isConnected) return; K.append(P_); const t0 = Date.now(), t = setInterval(() => { const x = Math.min(1, Math.max(0, (Date.now() - t0 - 350) / 900)); say.textContent = '−' + M(Math.round(k.kes * x)); kasa.textContent = 'Kasa: ' + M(once) + (x === 1 ? ' → ' + M(sonra) : ''); if (x === 1 || !K.isConnected) { clearInterval(t); say.classList.add('pat'); } }, 40); }, 900);
+  }
+  document.head.append(Object.assign(document.createElement('style'), { textContent: `
+.kzs{display:block;margin-top:6px;padding:4px 12px;border-radius:99px;font:900 clamp(16px,2.6vh,26px) var(--m-fb,Nunito),sans-serif;white-space:nowrap;animation:kzgel .5s cubic-bezier(.2,1.8,.4,1)}.kzs.kotu{background:#ff3d55;color:#fff;box-shadow:0 0 22px #ff3d55}.kzs.iyi{background:#1f9d63;color:#fff}
+.kzp{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 50%,#8c1226ee,#150207f5 70%);overflow:hidden;z-index:5;animation:kzac .3s both}
+.kzpk{position:relative;z-index:2;display:grid;justify-items:center;gap:6px;padding:26px 56px 30px;border-radius:34px;background:linear-gradient(165deg,#2b1030,#12091f);border:5px solid #ffd45a;box-shadow:0 0 60px #ff3d55aa,0 30px 60px #000c;color:#fff;text-align:center;animation:kzgel .6s cubic-bezier(.2,1.7,.4,1) both}
+.kzpk small{font:800 18px var(--m-fb,Nunito),sans-serif;color:#ffd45a;letter-spacing:2px;text-transform:uppercase}.kzpk h3{margin:0;font:900 clamp(28px,5vh,52px)/1.1 var(--m-fb,Nunito),sans-serif}
+.kzpm{font:900 clamp(64px,15vh,150px)/1 var(--m-fb,Nunito),sans-serif;color:#ff5a6e;text-shadow:0 6px 0 #5a0614,0 0 40px #ff3d55;font-variant-numeric:tabular-nums;white-space:nowrap}.kzpm.pat{animation:kzpat .6s cubic-bezier(.2,2,.4,1)}
+.kzpa{margin:4px 0 0;font:800 clamp(18px,3vh,28px) var(--m-fb,Nunito),sans-serif;color:#ffe9b0}
+.kzpp{position:absolute;top:-60px;font-style:normal;animation:kzyag linear infinite both}@keyframes kzyag{to{transform:translateY(110vh) rotate(320deg)}}@keyframes kzac{from{opacity:0}}@keyframes kzgel{from{opacity:0;transform:scale(.4)}}@keyframes kzpat{45%{transform:scale(1.22) rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){.kzp *,.kzs{animation:none!important}.kzpp{display:none}}` }));
   function lafCiz(s) {
     const l = s.laf; if (l && l.n !== lafSon) { const ilk = !lafSon && l.n > 1; lafSon = l.n; if (!ilk) { const h = document.querySelector('.rk[data-id="' + l.id + '"]'), b = el('div', 'lafb', LAF[l.v]); const r = h ? h.getBoundingClientRect() : { left: innerWidth / 2 - 60, width: 120, bottom: innerHeight * .3 }; b.append(el('small', '', oyAd(l.id))); b.style.left = r.left + r.width / 2 + 'px'; b.style.top = r.bottom + 8 + 'px'; document.body.append(b); setTimeout(() => b.remove(), 1900); S_.teklif(); try { if (typeof mas !== 'undefined' && mas) mas.tepki(l.id, l.v === 2 ? 'alkis' : 'gul', 1300); } catch (e) {} } }
     let K = document.getElementById('lafs'); const ac = ['lot', 'satildi'].includes(s.faz) && s.oy.some(o => o.id === benId); if (!ac) { K && K.remove(); return; }

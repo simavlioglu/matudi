@@ -74,7 +74,7 @@ function topKart(k, tag) {
   if (tag === 'button') d.type = 'button';
   const ic = el('span', 'tic'), f = el('span', 'tfor'); f.innerHTML = forma(p, NO(p));
   ic.append(el('em', '', k.r), el('i', '', MKISA[k.m]), f, el('b', '', kitle(p[0])));
-  d.append(ic); d.setAttribute('aria-label', p[0] + ', ' + MAD[k.m] + ', ' + k.r);
+  d.append(ic, el('span', 'tad', p[0].split(' ').pop().toLocaleUpperCase(p[5] === 'Türkiye' ? 'tr' : 'en'))); d.setAttribute('aria-label', p[0] + ', ' + MAD[k.m] + ', ' + k.r);
   return d;
 }
 const arkaKart = () => { const d = el('div', 'tkart arka'); d.append(el('span', 'tic', '★')); return d; };
@@ -213,4 +213,4 @@ function sahneCiz(s, C) {
   });
 }
 
-document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'kadro-cal.css?v=92' }));
+document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'kadro-cal.css?v=99' }));

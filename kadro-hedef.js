@@ -39,11 +39,19 @@
         ['hale', 'alt', 'tel', 'akis'].forEach(c => { if (c === 'akis' && q.v < 2) return; const e = yeni('path', { d, class: c + ' v' + q.v + (q.ana ? '' : ' ek') }); e.dataset.a = q.a.id; e.dataset.b = q.b.id; });
       });
       N.forEach(n => { const h = yeni('g', { class: 'dg v' + n.en }); h.dataset.a = h.dataset.b = n.id; yeni('circle', { class: 'isik', cx: n.x, cy: n.y, r: n.r + 4 }, h); yeni('circle', { class: 'halka', cx: n.x, cy: n.y, r: n.r }, h); });
-      const dolu = [];
-      L.forEach(q => {
-        const bos = t => { const [x, y] = q.yer(t); return !dolu.some(o => Math.abs(o[0] - x) < yr * 1.9 && Math.abs(o[1] - y) < 24) && !N.some(n => Math.abs(n.x - x) < n.gx + yr * .8 && Math.abs(n.y - y) < n.gy + 10); };
-        const T = [.5, .4, .6, .32, .68, .24, .76], t = T.find(bos) ?? .5, [x, y] = q.yer(t), i = el('i', 'hk-bg v' + q.v + (q.ana ? '' : ' ek')); i.append(el('b', '', q.v), el('span', '', neden(q.a.p, q.b.p, q.v)));
-        if (q.ana) dolu.push([x, y]); i.style.left = x + 'px'; i.style.top = y + 'px'; i.dataset.a = q.a.id; i.dataset.b = q.b.id; s.append(i);
+      /* neyle bağ kurduğu etiketi: her takım/ülke/lig adı bir kez yazılır, kartlara ve isimlere en az binen yere konur */
+      const engel = N.map(n => [n.x - n.gx - 2, n.y - n.gy, n.x + n.gx + 2, n.y + n.gy + 8]), yazili = new Set();
+      const bin = (a, c) => Math.max(0, Math.min(a[2], c[2]) - Math.max(a[0], c[0])) * Math.max(0, Math.min(a[3], c[3]) - Math.max(a[1], c[1]));
+      [...L].sort((a, b) => b.ana - a.ana).forEach(q => {
+        const ad = neden(q.a.p, q.b.p, q.v), tekrar = !q.ana || yazili.has(q.v + ad); if (q.ana) yazili.add(q.v + ad);
+        const en = tekrar ? 22 : 30 + ad.length * 7.2; let iyi = null, az = 1e9;
+        [.5, .4, .6, .3, .7, .2, .8].forEach(t => [0, -18, 18, -34, 34].forEach(kay => {
+          let [x, y] = q.yer(t); y += kay; x = Math.max(en / 2 + 2, Math.min(W - en / 2 - 2, x)); y = Math.max(12, Math.min(H - 12, y));
+          const k = [x - en / 2, y - 11, x + en / 2, y + 11], ceza = engel.reduce((z, e) => z + bin(k, e), 0) + Math.abs(kay) * 2 + Math.abs(t - .5) * 40;
+          if (ceza < az) { az = ceza; iyi = [x, y, k]; }
+        }));
+        const [x, y, k] = iyi, i = el('i', 'hk-bg v' + q.v + (q.ana ? '' : ' ek') + (tekrar ? ' kisa' : '')); i.append(el('b', '', q.v), el('span', '', ad));
+        if (q.ana) engel.push(k); i.style.left = x + 'px'; i.style.top = y + 'px'; i.dataset.a = q.a.id; i.dataset.b = q.b.id; i.title = ad; s.append(i);
       });
       N.filter(n => !n.en).forEach(n => { const i = el('i', 'hk-bg v0'); i.append(el('b', '', 0)); i.style.left = n.x + n.gx + 'px'; i.style.top = n.y - n.gy * .55 + 'px'; i.dataset.a = i.dataset.b = n.id; i.title = 'Kimseyle bağı yok'; s.append(i); });
       if (s.dataset.odak) sec_(s, +s.dataset.odak);
@@ -83,7 +91,7 @@
       const c = calKart(k), p = P(k.p), d = sec(k, c);
       d.classList.add('hk-oyuncu', 'kartli'); d.style.left = 6 + x * .88 + '%'; d.style.top = .5 + y * .86 + '%';
       d.setAttribute('aria-label', p[0] + ', ' + MAD[c.m] + ', ' + c.r);
-      d.prepend(sahaKart(p, c)); d.title = p[0]; s.append(d);
+      d.prepend(sahaKart(p, c)); d.append(el('b', 'hk-isim', p[0].split(' ').pop().toLocaleUpperCase(p[5] === 'Türkiye' ? 'tr' : 'en'))); d.title = p[0]; s.append(d);
       d.onmouseenter = d.onfocus = () => sec_(s, k.p); d.onmouseleave = d.onblur = () => sec_(s, s.querySelector('.hedef') ? +s.querySelector('.hedef').dataset.p : null); d.dataset.p = k.p;
     });
     const h = s.querySelector('.hedef'); if (h) sec_(s, +h.dataset.p);
@@ -295,3 +303,14 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .hk .hk-oyuncu.kartli.gider .hk-forma{filter:drop-shadow(0 0 4px #ff6b47) drop-shadow(0 0 14px #ff6b47)}
 .hk .hk-oyuncu.kartli .hk-kilit{right:-6%;top:-6%}.hk .hk-oyuncu.kartli.yok{opacity:.45}
 .hk-ag .dg{display:none}@keyframes hkn2{to{transform:scale(1.09)}}` }));
+
+/* sahadaki kartlar büyük; isim altta büyük harfle. Kimya yazıları kartları kapatmasın, yalnız üstüne gelince çıkar */
+document.head.append(Object.assign(document.createElement('style'), { textContent: `
+.hk .hk-oyuncu.kartli{height:min(25.5cqh,35cqw);z-index:7}
+.hk .hk-oyuncu.kartli .fk-ad,.hk .hk-oyuncu.kartli .fk-tz{display:none}
+.hk .hk-oyuncu.kartli>.hk-isim{display:block;position:absolute;left:50%;bottom:-4px;translate:-50% 0;margin:0;z-index:4;padding:2px 8px;border-radius:7px;background:#0b1130;border:1.5px solid #ffd45a;color:#fff;font:800 clamp(12px,6.6cqh,17px)/1.15 var(--m-fb);white-space:nowrap;max-width:none}
+.hk .hk-oyuncu.kartli.hedef>.hk-isim{background:#ff5a3c;border-color:#fff}
+.hk .hk-saha .hk-bg:not(.v0){border:2px solid #fff;box-shadow:0 3px 8px #000a;color:#06231a;z-index:8}
+.hk .hk-saha .hk-bg:not(.v0):not(.kisa) span{display:block;max-width:130px;font:900 12.5px/1 Nunito,sans-serif}
+.hk .hk-saha .hk-bg:not(.v0) b{display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#06231a;color:#fff;font-size:12px}
+.hk .hk-saha .hk-bg.kisa:not(.on) span{display:none}` }));
