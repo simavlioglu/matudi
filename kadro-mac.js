@@ -170,11 +170,21 @@ function sonrakiTur() {
   H.turKaz = {}; macAc();
 }
 const ligSira = A => [...A.oy].sort((a, b) => { const x = A.puan[a.id], y = A.puan[b.id]; return y.p - x.p || (y.a - y.y) - (x.a - x.y) || y.a - x.a || kPuan(b.kad) - kPuan(a.kad); });
+/* ikinci maçtan itibaren her maçtan önce kadro ekranı: herkes hazır deyince ya da 60 saniyede devam */
+function araKadro() {
+  const A = H.acik; H.araNo = A.sira; clearTimeout(zaman);
+  const devam = () => { H.kadroSonra = null; A.faz = 'mac'; macAc(); }; H.kadroSonra = devam;
+  A.faz = 'kadro'; A.hazir = A.oy.filter(o => o.bot).map(o => o.id);
+  A.duyuru = ['Sıradaki: ' + H.kuyruk[0].map(([a, b]) => oyAd(a) + ' - ' + oyAd(b)).join(', ')];
+  gec(60000, devam);
+}
 /* sıradaki maçı (ligde haftanın bütün maçlarını) başlat */
 function macAc() {
-  const A = H.acik; macDur(); if (!H.kuyruk.length) return turSonu(); const es = H.kuyruk.shift(); A.sira++; A.fz++; A.siradaki = H.kuyruk.map(k => k[0]);
+  const A = H.acik; macDur(); if (!H.kuyruk.length) return turSonu();
+  if (A.sira && H.araNo !== A.sira) return araKadro();
+  const es = H.kuyruk.shift(); A.sira++; A.fz++; A.siradaki = H.kuyruk.map(k => k[0]);
   A.macs = es.map(([a, b]) => { const ka = kadroCik(a), kb = kadroCik(b); return { a, b, ad: A.format === 'lig' ? '' : A.turAd, g: [0, 0], ol: [], en: [100, 100], pen: null, karar: null, bitti: false, mk: [ka.mk, kb.mk], not: ka.not.concat(kb.not) }; });
-  A.ft = 'bas'; A.fs = 3000; A.hiz = A.hiz || 1.5; botTaktik();
+  A.ft = 'bas'; A.fs = 3000; A.hiz = A.hiz || 1; botTaktik();
   A.macs.forEach(m => {
     { const g = H.olayGecmis || (H.olayGecmis = []), L = MAC_OLAY.map((q, i) => i).filter(i => !g.includes(i)); m.olayNo = L[rnd(L.length)]; g.push(m.olayNo); if (g.length > 6) g.shift(); }
     m.hakem = rnd(HAKEMLER.length); m.hava = havaSec(); m.fm = macFormalari([m.a, m.b], A.oy);
@@ -418,7 +428,7 @@ function macCiz(s) {
   if (mv.sira !== s.sira) { mv.sira = s.sira; mv.b = s.macs.map(() => ({ L: [], p: null, e: 0, bn: 0, g: [0, 0], pg: null })); mv.sec = Math.max(0, s.macs.findIndex(m => m.a === benId || m.b === benId)); mv.cz = -1; mv.bitti = -1; }
   { const i = s.macs.findIndex(m => m.karar && (m.karar.v === benId || m.karar.v2 === benId)); if (i >= 0 && i !== mv.sec) mv.sec = i; }   // başka maçı izlerken sıra sana geldiyse kendi maçına dön
   s.macs.forEach((m, i) => { const b = mv.b[i]; if (!m.bant || m.bn === b.bn) return; b.bn = m.bn; b.L.push(m.bant); if (b.L.length > 10) b.L.shift(); if (i === mv.sec && mv.cz === i && mv.sahne) mv.sahne.parca(m.bant); });
-  { const q = s.macs[mv.sec]; let k = JSON.stringify(q.mk); if (mv.cz !== mv.sec) macSec(s); else if (mv.mkiz !== k && mv.sahne && mv.sahne._.sev) k = mv.mkiz;   /* gol sevinci sürerken takım yeniden dizilmez: sevinç yarıda kesilip ekran donuyordu */ else if (mv.mkiz !== k && mv.sahne) { kadroDiz(q); mv.sahne.bant(mv.b[mv.sec], HIZLAR[s.format].gol); mv.kno = 0; } mv.mkiz = k; } mv.b.forEach((b,i) => { b.hiz = s.macs[i].ritim || s.hiz || 1; }); { let r = mv.kok.querySelector('.mgozet-rz'); if (!r) { r = el('div', 'mgozet-rz', '⏩ Önemli ana geçiliyor'); mv.kok.append(r); } r.hidden = !(s.ft === 'oyna' && s.macs[mv.sec].ozet && !s.macs[mv.sec].bitti); } mv.q('.mghiz').textContent = (s.hiz || 1.5) + 'x'; mv.q('.mghiz').hidden = !(s.macs.some(m => m.a === benId || m.b === benId) || host()); macBas(s); macKarar(s); macUst(s); if(mini){Kucuk.ciz(s,s.macs[0]);return;}degisCiz(s);
+  { const q = s.macs[mv.sec]; let k = JSON.stringify(q.mk); if (mv.cz !== mv.sec) macSec(s); else if (mv.mkiz !== k && mv.sahne && mv.sahne._.sev) k = mv.mkiz;   /* gol sevinci sürerken takım yeniden dizilmez: sevinç yarıda kesilip ekran donuyordu */ else if (mv.mkiz !== k && mv.sahne) { kadroDiz(q); mv.sahne.bant(mv.b[mv.sec], HIZLAR[s.format].gol); mv.kno = 0; } mv.mkiz = k; } mv.b.forEach((b,i) => { b.hiz = s.macs[i].ritim || s.hiz || 1; }); { let r = mv.kok.querySelector('.mgozet-rz'); if (!r) { r = el('div', 'mgozet-rz', '⏩ Önemli ana geçiliyor'); mv.kok.append(r); } r.hidden = !(s.ft === 'oyna' && s.macs[mv.sec].ozet && !s.macs[mv.sec].bitti); } mv.q('.mghiz').textContent = (s.hiz || 1) + 'x'; mv.q('.mghiz').hidden = !(s.macs.some(m => m.a === benId || m.b === benId) || host()); macBas(s); macKarar(s); macUst(s); if(mini){Kucuk.ciz(s,s.macs[0]);return;}degisCiz(s);
 }
 function macBas(s) {
   const D = mv.q('.mgbas'); if (s.ft === 'duduk') zarGoster(s); if (s.ft !== 'bas') { if (!D.hidden) { D.hidden = true; D.dataset.iz = ''; yazi(''); S_.duduk(); } return; }
@@ -919,7 +929,7 @@ function kritikPanel(s, m, t) {
   sahne.append(panel);
 }
 /* özet: yalnız önemli anlar normal oynar (şut, gol, korner, faul, kart, ceza sahasına yaklaşma, son dakikada yakın skor); arası hızlı geçer */
-const OZET_HIZ = 7, ONEMLI = /^(sut|gol|direk|kurt|korner|faul|kart|pgol|pkac|sakat|sedye|k95|koz|blok|ciftayak|ofsayt|dalis|el$|an$)/;
+const OZET_HIZ = 1.35, ONEMLI = /^(sut|gol|direk|kurt|korner|faul|kart|pgol|pkac|sakat|sedye|k95|koz|blok|ciftayak|ofsayt|dalis|el$|an$)/;
 function onemliAn(s,M_,c){
   const an = !!c.dur || !!M_.b && Math.abs(M_.b.x) > 23 || c.ol.some(e => ONEMLI.test(e.tip) || e.surpriz || e.tip === 'cal' && e.oz) || M_.sure && M_.oyn > M_.sure * .92 && Math.abs(M_.g[0] - M_.g[1]) <= 1;
   if (an) { s.sicak = 1; return true; }
@@ -1158,7 +1168,7 @@ function planKilit(s, m, bend) {
 function planSor(sonra) {
   const iste = {}, sec = TAK_L.flatMap(t => Object.keys(DIZILIS).map(d => ({ v: t + '|' + d })));
   H.acik.oy.forEach(o => { iste[o.id] = { tip: 'plan', baslik: 'Oyun planını seç', sec, oto: o.bot ? sec[rnd(sec.length)].v : 'dengeli|denge' }; });
-  sor(iste, 60, c => { H.acik.oy.forEach(o => { const [t, d] = String(c[o.id]).split('|'); o.tk = TAKTIK[t] ? t : 'dengeli'; o.dz = DIZILIS[d] ? d : 'denge'; o.planli = 1; }); sonra(); });
+  sor(iste, 60, c => { H.acik.oy.forEach(o => { const [t, d] = String(c[o.id]).split('|'); o.tk = TAKTIK[t] ? t : 'dengeli'; o.dz = DIZILIS[d] ? d : 'denge'; }); sonra(); });   // plan kilitlenmez: maçta değiştirilebilir
 }
 let planYerel = null, planZ = 0;
 { const eski = sorCiz; sorCiz = function (s, C) { const q = Object.values(s.iste || {})[0]; return q && q.tip === 'plan' ? planCiz(s, C) : eski(s, C); }; }

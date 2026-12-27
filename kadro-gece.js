@@ -56,11 +56,11 @@ let gonderildi = false; Net.onUpdate(() => { if (benHy && !solo && Net.connected
 sar('baslat', function () {
   const h = G.baslat.apply(this, arguments); if (h || !H) return h; const A = H.acik;
   let gecmis = []; try { gecmis = JSON.parse(localStorage.getItem('tg_mod')) || []; } catch (e) {}
-  const L = Object.keys(KURAL).filter(k => { const f = KURAL[k][3], t = KURAL[k][4]; if (t === 'acik' && A.mod !== 'acik' || t === 'para' && parasiz(A.mod)) return false; if (k === 'milli' && cfg.havuz === 'tr') return false; if (!f) return true; const n = H.sira.filter(i => f(P(i))).length; return parasiz(A.mod) || n >= 3 && n < H.sira.length * .7; });
+  const L = Object.keys(KURAL).filter(k => { const f = KURAL[k][3], t = KURAL[k][4]; if (A.mod === 'sim') return false; if (t === 'acik' && A.mod !== 'acik' || t === 'para' && parasiz(A.mod)) return false; if (k === 'milli' && cfg.havuz === 'tr') return false; if (!f) return true; const n = H.sira.filter(i => f(P(i))).length; return parasiz(A.mod) || n >= 3 && n < H.sira.length * .7; });
   const yeni = L.filter(k => !gecmis.includes(k)), L2 = yeni.length ? yeni : L;
   A.kural = L2.length ? L2[rnd(L2.length)] : null; A.modNo = Date.now(); if (A.kural) { try { localStorage.setItem('tg_mod', JSON.stringify([A.kural, ...gecmis].slice(0, 4))); } catch (e) {} anons(KURAL[A.kural][0], KURAL[A.kural][1], KURAL[A.kural][2]); }
   if (A.kural === 'zengin') A.oy.forEach(o => { o.para = Math.round(o.para * 1.3 / 5) * 5; });
-  A.odul = kar(Object.keys(ODUL).filter(k => !(parasiz(A.mod) && (k === 'para' || k === 'pahali')))).slice(0, 3);
+  A.odul = A.mod === 'sim' ? [] : kar(Object.keys(ODUL).filter(k => !(parasiz(A.mod) && (k === 'para' || k === 'pahali')))).slice(0, 3);
   const yer = new Map((solo ? [] : Net.players()).map(p => [p.peer, klTemiz(p.mine && p.mine.kl)])), bk = kar([...BOTK]);
   A.oy.forEach((o, i) => { const k = o.bot ? { a: bk[i % 8][0], r: bk[i % 8][1], s: SLOGAN[rnd(6)] } : solo ? klOku() : yer.get(o.id); o.kl = k && (k.a || k.s || k.r) ? k : { a: k && k.a || '', r: (k && k.r) || i % 8, s: k && k.s || '' }; });
   const hy = new Map((solo ? [] : Net.players()).map(p => [p.peer, String(p.mine && p.mine.hy || '')])), bos = kar(HAYV.filter(h => h !== benHy && ![...hy.values()].includes(h)));

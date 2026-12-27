@@ -27,6 +27,7 @@ window.BVOyunlar=[
 {"href":"vampir.html","ad":"Vampir Köylü","alt":"Gece avı, gündüz oyu","kisi":"4-12","kat":"parti","c1":"#dc2626","c2":"#7f1d1d","online":true},
 {"href":"turnuva.html","ad":"Turnuva","alt":"40+ kategori bracket","kisi":"1-16","kat":"parti","c1":"#fbbf24","c2":"#ea580c","online":true},
 {"href":"kadro.html","ad":"Transfer Gecesi","alt":"500 milyon euro, sınırlı topçu. Kapamayana altyapı","kisi":"2-8","kat":"parti","c1":"#6fd3c1","c2":"#134c6e","online":true},
+{"href":"klasik/kadro.html","ad":"Klasik Gece","alt":"Transfer Gecesi'nin eski hali","kisi":"2-8","kat":"parti","c1":"#6fd3c1","c2":"#134c6e","online":true},
 {"href":"dilucu.html","ad":"Dilimin Ucunda","alt":"Fotoğrafa bak, sesli söyle. Süre bitmeden çok bil","kisi":"1-8","kat":"parti","c1":"#2dd4bf","c2":"#0f766e","online":true},
 {"href":"kelime5.html","ad":"Kelime Bul","alt":"4, 5, 6 ya da 7 harfli gizli kelimeyi bul","kisi":"1","kat":"bilgi","c1":"#22c55e","c2":"#15803d","online":false},
 {"href":"kimdedi.html","ad":"Kim Dedi? Stüdyo","alt":"15 sn stüdyo ışıkları, 3 joker & replik yarışı!","kisi":"1-10","kat":"bilgi","c1":"#06b6d4","c2":"#3b82f6","online":false},

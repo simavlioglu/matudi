@@ -5,7 +5,7 @@
   const st = document.createElement('style'); st.textContent = `
 .mg.pc{position:fixed;inset:0;z-index:40;display:block;background:#17332b;font-family:Bahnschrift,'Segoe UI',sans-serif;font-stretch:condensed;font-variant-numeric:tabular-nums;color:#17231f;--kr:#f6f3ea;--mu:#17231f;--sr:#ffcf33;--yol:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
 .mg.pc{text-align:left}.pc *{box-sizing:border-box}.pc button{font-family:inherit;font-stretch:inherit}
-.pc .mgsahne{position:absolute;inset:0;height:auto;border-radius:0;background:#17332b}.pc .mgsahne>canvas{filter:contrast(1.04) saturate(.95)}
+.pc .mgsahne{position:absolute;inset:0;height:auto;border-radius:0;background:#17332b}
 .pc .mgsahne::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(120% 95% at 50% 45%,transparent 64%,rgba(8,28,24,.42))}
 .mg.pc.gergin .mgsahne::after{border-radius:0;box-shadow:inset 0 0 90px 0 rgba(200,60,40,.42)}
 .pc .mgalt,.pc .mgtkp,.pc .mgkam,.pc .selfi,.pc .mgpk small,.pc .mgcik{display:none!important}
@@ -143,9 +143,17 @@
   function halkRenk(q) { const c = new THREE.Color(), g = new THREE.Color(); q.ST.halk.forEach((h, n) => { for (let i = 0; i < h.L.length; i++) { h.a.getColorAt(i, c); g.set(GYS[(i * 5 + n) % 7]).convertSRGBToLinear(); c.lerp(g, (i * 13 + n * 3) % 10 < 4 ? .87 : .13).multiplyScalar(.84); h.a.setColorAt(i, c); } h.a.instanceColor.needsUpdate = true; }); }
   function isik(q, hv) {
     const h = q.sc.children.find(o => o.isHemisphereLight), acik = hv !== 'gece' && hv !== 'sis' && hv !== 'yagmur' && hv !== 'kar', gc = hv === 'gece'; q.pcGun = gc ? [-14, 30, 20] : acik ? [-27, 26, 17] : [-16, 31, 18];
-    h.intensity = gc ? .59 : acik ? .76 : .93; h.color.set(gc ? '#a9c3e8' : '#dfeaf2'); h.groundColor.set('#4d6b4a'); q.gun.color.set(gc ? '#dce8ff' : acik ? '#ffd9a6' : '#fff1dc'); q.gun.intensity = gc ? 1.25 : acik ? 1.31 : .86; if(acik)q.sc.fog=new THREE.Fog('#d3bf9f',56,158);
-    if(gc)q.sc.fog=new THREE.Fog('#213758',24,108);
-    const c = q.sc.children.find(o => o.isMesh && o.name === 'cim'); if (c && hv !== 'kar') c.material.color.set(gc ? '#a0bcac' : acik ? '#c0bdab' : '#b3bab4'); const s = q.gun.shadow.camera; s.left = -44; s.right = 44; s.updateProjectionMatrix();
+    // Beyaz formayı patlatmadan yüzleri ve çim üzerindeki gölgeleri ayır.
+    q.R.toneMappingExposure=gc?1.025:acik?.995:.97;
+    h.intensity=gc?.53:acik?.66:.86;
+    h.color.set(gc?'#b9ccff':'#e3efff');h.groundColor.set('#666556');
+    q.gun.color.set(gc?'#fffaf2':acik?'#ffe3c2':'#fff4e1');
+    q.gun.intensity=gc?1.42:acik?1.49:1.02;
+    if(acik)q.sc.fog=new THREE.Fog('#cbddf0',63,175);
+    if(gc)q.sc.fog=new THREE.Fog('#0b1a38',42,127);
+    const c=q.ST.zemin;
+    if(c&&hv!=='kar')c.color.set(gc?'#b4c9ac':acik?'#bdc5b3':'#bfcaba');
+    const s=q.gun.shadow.camera;s.left=-44;s.right=44;s.updateProjectionMatrix();
   }
 
   /* ---------- her karede: ışık yönü, oynayan tabelası, küçük saha ---------- */
@@ -367,8 +375,8 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .mg.pc .pcalt .zarsec button{border-radius:10px;clip-path:none}
 .mg.pc .sahaSec button,.mg.pc .krk button,.mg.pc .krkor button{border-radius:8px}
 .mg.pc button:focus-visible{outline:3px solid #ffda7c;outline-offset:3px}
-.mg.pc .mgsahne>canvas{filter:contrast(1.035) saturate(.90)}
-.mg.pc .mgsahne:after{content:'';position:absolute;pointer-events:none;inset:0;background:linear-gradient(180deg,#01172940,transparent 18%,transparent 75%,#04162352);z-index:0}
+.mg.pc .mgsahne>canvas{filter:contrast(1.075) saturate(1.14)}
+.mg.pc .mgsahne:after{content:'';position:absolute;pointer-events:none;inset:0;background:linear-gradient(180deg,#00102929,transparent 14%,transparent 82%,#02112236);z-index:0}
 .mg.pc:not(.pcbl) .mgad:not(.topta):not(.parla) .mgtz{display:none!important}
 .mg.pc:not(.pcbl) .mgad.sade:not(.topta):not(.parla){opacity:.33}
 .mg.pc:not(.pcbl) .mgad.topta b{font-size:20px;line-height:1.14;padding:4px 10px;border-radius:7px}

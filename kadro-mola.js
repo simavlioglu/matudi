@@ -27,12 +27,12 @@
     const d = Date.now() - H.molaAt; if (H.bitis) H.bitis += d; (H.ms || []).forEach(s => { if (s.son) s.son += d; });
     delete H.acik.mola; saat.devam();
     /* süre doldu, dönmediyse yerine bot geçer */
-    if (botSal === true && H.kopan) { const L = Object.entries(H.kopan); H.kopan = {}; L.forEach(([id, ver]) => { const o = H.acik.oy.find(x => x.id === id); if (!o) return; delete o.kopuk; const ad = o.ad; ver(); H.acik.haber = { no: Date.now(), tip: 'bot', ad }; }); }
+    if (botSal === true && H.kopan) { const L = Object.entries(H.kopan); H.kopan = {}; L.forEach(([id, ver]) => { const o = H.acik.oy.find(x => x.id === id); if (!o) return; delete o.kopuk; const ad = o.ad; ver(); H.acik.kopma = { no: Date.now(), tip: 'bot', ad }; }); }
     yayin();
   }
   /* oyuncu düştü: 10 saniye beklenir, oyun durur */
   window.molaBekle = (o, ver) => {
-    if (!kurucuda()) return ver(); (H.kopan ||= {})[o.id] = ver; o.kopuk = true; H.acik.haber = { no: Date.now(), tip: 'dustu', ad: o.ad };
+    if (!kurucuda()) return ver(); (H.kopan ||= {})[o.id] = ver; o.kopuk = true; H.acik.kopma = { no: Date.now(), tip: 'dustu', ad: o.ad };
     if (H.acik.mola) molaBitir(false); molaBaslat(10, o.id, 'dustu', o.ad); yayin();
   };
   /* oyuncudan gelen istek; true dönerse oyun bu hareketi işlemez */
@@ -46,7 +46,7 @@
   window.molaIste = sn => { if (kurucuda()) molaBaslat(sn, benId, 'mola'); else Net.act({ t: '_mola', sn }); };
   window.molaHaber = (tip, o) => {
     if (!kurucuda() || H.acik.faz === 'oda') return; const ad = o.eskiAd || o.ad;
-    H.acik.haber = { no: Date.now(), tip, ad };
+    H.acik.kopma = { no: Date.now(), tip, ad };
     if (tip === 'geldi') { delete o.kopuk; if (H.kopan) delete H.kopan[o.id]; if (H.acik.mola) molaBitir(false); molaBaslat(10, o.id, 'geldi', ad); if (H.kopan && Object.keys(H.kopan).length) H.acik.mola.tur = 'geldi'; }
   };
 
@@ -69,7 +69,7 @@
     /* kim düştü: oyun boyunca üstte dursun */
     let D = document.getElementById('dusenler'); const d = oyunda ? (s.oy || []).filter(o => o.gitti).map(o => o.eskiAd || o.ad) : [];
     if (!d.length) { if (D) D.remove(); } else { if (!D) { D = e_('div'); D.id = 'dusenler'; document.body.append(D); } const y = '🤖 ' + d.join(', ') + ' yerine BOT oynuyor'; if (D.textContent !== y) D.textContent = y; }
-    const hb = oyunda ? s.haber : null;
+    const hb = oyunda ? s.kopma : null;
     if (hb && hb.no !== haberNo) { haberNo = hb.no; document.getElementById('haber')?.remove(); const b = e_('div', hb.tip); b.id = 'haber'; b.setAttribute('role', 'status'); const [sim, bas, alt] = hb.tip === 'geldi' ? ['✅', hb.ad + ' geri geldi!', 'Takımının başında yine kendisi'] : hb.tip === 'bot' ? ['🤖', hb.ad + ' yerine BOT geçti!', 'Geri bağlanırsa takımını geri alır'] : ['📡', hb.ad + ' oyundan düştü!', '10 saniye bekleniyor']; b.append(e_('i', '', sim), e_('b', '', bas), e_('small', '', alt)); document.body.append(b); kur(() => b.remove(), 4500); }
   }, 200);
   /* maç dışında da ESC menüyü açar */

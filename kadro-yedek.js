@@ -91,7 +91,7 @@ let enGoster = false;
 setInterval(() => {
   const s = typeof S === 'function' && S(), b = s && ben(), e = document.getElementById('enuy');
   if (!s || s.faz !== 'kadro' || !b || b.kad.length < 7) { if (e) e.remove(); if (s && s.faz !== 'kadro') enGoster = false; return; }
-  if (enGoster) return; enGoster = true;
+  if (enGoster) return; enGoster = true; if ((s.gecmis || []).length) return;   // maç aralarında öneri penceresi yok
   const en = enUyumlu(b), L = baglarim(en.kad), d = el('div'), kutu = el('div', 'enk'); d.id = 'enuy'; d.append(kutu);
   const simdi = kimya(b.kad), olur = kimya(en.kad);
   kutu.append(el('h2', '', '🤝 En uyumlu kadron'));
