@@ -1,0 +1,171 @@
+/* Transfer Gecesi. Eski ekranların yüksek öncelikli görsel kurallarını
+   tek katmanda sınırla, açık/kapalı durumlarına müdahale etme. */
+@layer gece {
+ html:has(#eMenu){filter:none!important}
+ #eMenu,#eOda,#eOyun{--tg-ink:#0d1b29;--tg-panel:#13273a;--tg-mint:#77e2bd;--tg-gold:#f8cb74;--tg-line:#365069;--tg-soft:#acc0d2}
+ :is(#eMenu,#eOda,#eOyun) :is(button,input,summary):focus-visible{outline:3px solid #ffe097!important;outline-offset:4px!important}
+ :is(#eMenu,#eOda) .stad{filter:none!important;background:radial-gradient(ellipse at 29% 36%,#203e52 0%,transparent 53%),linear-gradient(163deg,#0a1a2a 32%,#11283a 65%,#0b1b28 65%)!important}
+ :is(#eMenu,#eOda) .stad :is(.proj,.tr1,.tr2,.cim){opacity:.2!important;animation:none!important;filter:none!important}
+ :is(#eMenu,#eOda) .stad:before{content:""!important;position:absolute!important;inset:0!important;background:repeating-linear-gradient(120deg,#9bcbe004 0 46px,transparent 46px 92px)!important;transform:none!important}
+ :is(#eMenu,#eOda) .gform{box-sizing:border-box!important;border-radius:24px!important;background:linear-gradient(155deg,#182e43,#0e1f30 78%)!important;border:1px solid #385068!important;box-shadow:0 22px 60px #030b134d!important;animation:none!important;filter:none!important}
+ :is(#eMenu,#eOda) :is(button,.tglogo,.tglogo *,h2,summary,.ac){text-shadow:none!important;filter:none!important;animation:none!important}
+ :is(#eMenu,#eOda) :is(.gform,.tglogo,.oyac,.yol,.b)::before,:is(#eMenu,#eOda) :is(.gform,.tglogo,.oyac)::after{animation:none!important;box-shadow:none!important}
+ :is(#eMenu,#eOda) :is(.inp,.geri,.klf input){background:#0a1927!important;box-shadow:none!important;color:#e7f5ff!important;border:1px solid #41576b!important;border-radius:11px!important}
+ #eMenu .gform{gap:12px!important;padding:clamp(20px,3.6vh,38px) clamp(20px,2.65vw,36px)!important;overflow:visible!important}
+ #eMenu .gform h1{font:900 38px/1.05 Nunito,sans-serif!important;align-items:flex-start!important;letter-spacing:-1.5px!important}
+ #eMenu h1 .tglogo{display:flex!important;align-items:center!important;justify-content:flex-start!important;flex-flow:row wrap!important;gap:0 .2em!important;width:100%!important;transform:none!important;padding:0!important;margin:0!important;font:italic 900 clamp(25px,2.6vw,39px)/1.12 Nunito,sans-serif!important}
+ #eMenu h1 .tglogo :is(strong,b){font:inherit!important;letter-spacing:-.045em!important;padding:0!important;background:none!important;transform:none!important;color:#f1f6fa!important;-webkit-text-fill-color:currentColor!important;-webkit-text-stroke:0!important}
+ #eMenu h1 .tglogo strong{color:var(--tg-gold)!important}
+ #eMenu h1 .tglogo :is(.tg-sim,small){display:none!important}
+ #eMenu .gform>.ac{order:0;color:#bccfdd!important;text-align:left!important;line-height:1.45!important;margin:0 0 3px!important;font-size:15px!important;font-weight:600!important}
+ #eMenu .gr-rozet{order:0!important;gap:0!important;display:flex!important;padding:9px 0!important;justify-content:space-between!important;border-block:1px solid #314a61!important}
+ #eMenu .gr-rozet span{flex:0 1 auto!important;display:flex!important;flex-direction:row!important;font:800 clamp(10px,.92vw,12px)/1.25 Nunito,sans-serif!important;text-align:left!important;letter-spacing:0!important;align-items:center!important;color:#d3e5ed!important;gap:4px!important;padding:2px!important;min-height:0!important;background:none!important;box-shadow:none!important;border:0!important;animation:none!important}
+ #eMenu .gr-rozet i{font-size:16px!important;animation:none!important}
+ #eMenu .gform #iAd{height:46px!important;min-height:46px!important;padding:10px 14px!important;text-align:left!important;font-size:16px!important}
+ #eMenu .gform #iAd::placeholder{color:#9bb2c7!important}
+ #eMenu .gform :is(.bv-ark,#btnHost,#btnSolo,#tgPlay){position:relative!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:1fr 22px!important;grid-template-rows:auto auto!important;gap:2px 6px!important;align-content:center!important;justify-items:start!important;align-items:center!important;min-height:68px!important;height:auto!important;padding:11px 16px!important;font:900 18px/1.2 Nunito,sans-serif!important;letter-spacing:-.025em!important;text-align:left!important;text-transform:none!important;box-shadow:none!important;border-radius:13px!important;transform:none!important;transition:background .18s,border-color .18s!important}
+ #eMenu .gform :is(.bv-ark,#btnHost){background:#f4c470!important;color:#242025!important;border:1px solid #ffe0aa!important}
+ #eMenu .gform :is(#btnHost,.bv-ark).bv-yok{display:none!important}
+ #eMenu .gform #btnSolo{background:#20394f!important;color:#f3f8fa!important;border:1px solid #405d74!important}
+ #eMenu .gform #tgPlay{background:#14433f!important;color:#e3fff6!important;border:1px solid #36786a!important}
+ #eMenu .gform :is(.bv-ark,#btnHost,#btnSolo,#tgPlay)::before{content:'→'!important;position:static!important;grid-column:2!important;grid-row:1/3!important;color:inherit!important;background:transparent!important;width:22px!important;height:22px!important;box-shadow:none!important;display:grid!important;place-items:center!important;font:800 21px/1 Nunito,sans-serif!important;transform:none!important}
+ #eMenu .gform :is(.bv-ark,#btnHost,#btnSolo)::after,#eMenu #tgPlay small{grid-column:1!important;grid-row:2!important;text-shadow:none!important;position:static!important;background:none!important;animation:none!important;color:inherit!important;opacity:.83!important;text-transform:none!important;font:700 13px/1.35 Nunito,sans-serif!important;letter-spacing:0!important}
+ #eMenu .gform :is(.bv-ark,#btnHost)::after{content:'Oda kur veya kodla bir odaya katıl'!important}
+ #eMenu .gform #btnSolo::after{content:'Transfer yap, kadronu kur ve maçı izle'!important}
+ #eMenu .gform :is(.bv-ark,#btnHost,#btnSolo,#tgPlay):hover{filter:brightness(1.09)!important;translate:0 -1px!important}
+ #eMenu .vitrin{filter:drop-shadow(0 18px 26px #0003)!important}
+ #eMenu .vitrin:after{content:"7'YE 7    /    TRANSFER GECESİ";position:absolute;white-space:nowrap;bottom:-3%;left:50%;transform:translateX(-50%);color:#a6becd;letter-spacing:.18em;font:800 12px Nunito,sans-serif}
+ #eOda .gform.genis{padding:clamp(16px,2.35vw,28px)!important;gap:13px!important}
+ #eOda .gform.genis h2{font:900 23px/1.25 Nunito,sans-serif!important;color:#edf6ff!important;text-transform:none!important;letter-spacing:-.02em!important}
+ #eOda :is(.klpan,.oyp,.yol,.oyac,.kutu){border-radius:16px!important;border:1px solid var(--tg-line)!important;background:#182e42!important;box-shadow:none!important}
+ #eOda :is(.oyac,.yol){transform:none!important;opacity:1!important;color:#e6f1fa!important;padding:12px!important;font-style:normal!important}
+ #eOda .yol :is(i,b,strong,small,span){filter:none!important;text-shadow:none!important;animation:none!important;opacity:1!important}
+ #eOda :is(.oyac,.yol) svg{filter:none!important;animation:none!important}
+ #eOda :is(.oyac,.yol):hover{background:#223f53!important;border-color:#7dcfb9!important}
+ #eOda .oyac{background:linear-gradient(140deg,#1d384b,#182d43)!important}
+ #eOda .yol[aria-pressed=true],#eOda .yol.sec,#eOda .yol.on{border:2px solid #77dcb8!important;background:#174239!important}
+ #eOda .yol .durum{background:#284359!important;color:#eef7ff!important;border:1px solid #456278!important;box-shadow:none!important}
+ #eOda .yol[aria-pressed=true] .durum{background:#8de4c4!important;color:#102b29!important}
+ #eOda #btnBasla{min-height:60px!important;color:#272129!important;background:#f4c470!important;border-radius:13px!important;box-shadow:none!important;font:900 20px Nunito,sans-serif!important;text-transform:none!important}
+ #eOda #btnBasla:disabled{opacity:.53!important}
+ #eOda .klpan{background:#132639!important;color:#edf5ff!important}
+ #eOda :is(.tglogo,.tglogo *){animation:none!important;filter:none!important;text-shadow:none!important}
+ #eOyun :is(.duz,.ub,.kadrom,.rk,.fiyat,.skart,.kasa,.plan,.fm,.pcskor) :is(b,strong,small,button,h2,h3,em){text-shadow:none!important}
+ #eOyun :is(.ub,.kadrom,.rk,.kasa,.fiyat){border-radius:14px!important;box-shadow:0 6px 16px #06122240!important}
+ #eOyun .duz :is(.rk,.kadrom){border:1px solid #34516b!important;background:#13273aee!important;color:#edf6ff!important}
+ #eOyun .duz .rk.ben{border-color:#75cfb4!important}
+ #eOyun .duz .rk :is(.para,.ks-hy){color:#ffdb94!important}
+ #eOyun .duz .fiyat{background:#102237!important;color:#fff4d9!important;border:1px solid #886e42!important}
+ #eOyun .duz .hal{background:#112638ed!important;border-radius:12px!important;color:#edf7ff!important}
+ #eOyun :is(.sorp,.plan,.fm) :is(h1,h2,h3){font-family:Nunito,sans-serif!important;letter-spacing:-.03em!important;text-shadow:none!important;color:#f4f8ff!important}
+ #eOyun .sorp h2{font-size:clamp(20px,3vw,37px)!important}
+ #eOyun .sorp .skart{filter:none!important;box-shadow:0 12px 32px #060c2266!important}
+ #eOyun .sorp .skart:focus-visible,#eOyun .sorp .skart:hover{outline:3px solid #ffdb8f!important}
+ #eOyun .duz .isik{opacity:.22!important}
+ #eOyun .plan .plantk button{box-shadow:none!important;border-radius:15px!important}
+ #eOyun .mg .pcskor{background:#0f2237ed!important;color:#f5fbff!important;border:1px solid #38546c!important}
+ @media(min-width:900px){
+  #eMenu .giris{padding-block:24px!important;min-height:min(100dvh,970px)!important;box-sizing:border-box!important;align-content:center!important;grid-template-rows:auto auto!important;row-gap:8px!important}
+  #eMenu .gform{max-width:500px!important;align-self:center!important}
+  #eMenu .vitrin{align-self:center!important}
+ }
+ @media(max-width:899px){
+  #eMenu .giris{padding:20px 16px!important;gap:14px!important}
+  #eMenu .vitrin{display:none!important}
+  #eMenu .gform{padding:22px 18px!important}
+  #eMenu .gr-rozet i{display:none!important}
+  #eOda .gform.genis{padding:14px!important}
+  #eOda :is(.oyac,.yol){padding:8px 4px!important}
+ }
+ @media(max-height:730px){#eMenu .gform{padding-block:22px!important;gap:9px!important}}
+}
+@layer gece {
+ #eOda .yol[data-s="1"]{border-color:#83d4bc!important;background:#173f3b!important}
+ #eOda .yol[data-s="1"] .yrz{background:#9fe5cc!important;color:#103934!important;box-shadow:none!important}
+ #eOda .yol[data-s="0"]{filter:none!important}
+ #eOda .yol[data-s="0"] .yrz{background:#2d475d!important;color:#e3f4ff!important;box-shadow:none!important}
+ #eMenu .vitrin:after{content:none!important}
+ #eOyun .duz #gAlt :is(button,input){border-radius:11px!important;box-shadow:none!important;text-shadow:none!important}
+ #eOyun .duz #gAlt .tk{color:#2c241a!important;background:#f5cd82!important}
+ #eOyun .duz #gAlt .tk:enabled:hover{background:#ffe3a3!important}
+ #eOyun .duz #gAlt .hemen{background:#14534d!important;color:#f3fffa!important;border:1px solid #5ec1a6!important}
+ #eOyun .duz #gAlt .pas{background:#273d51!important;color:#f5faff!important}
+ #eOyun .duz #gOdul>button{background:#14293e!important;border:1px solid #40576b!important;border-left:4px solid #6fc3b5!important;border-radius:13px!important;color:#e3effb!important;text-shadow:none!important}
+ #eOyun .duz #gOdul>button :is(b,span,small,em){color:inherit!important;text-shadow:none!important}
+ #eOyun .duz #gOdul>button :is(.puan,.ek){color:#183144!important}
+ #eOyun .duz .rk.ben{background:#142638!important;box-shadow:none!important}
+ #eOyun .duz .fiyat strong{color:#ffd795!important}
+ #eOyun .duz .fiyat.bende{border-color:#7adbae!important;background:#113f37!important}
+ #eOyun .duz #gKart{max-height:none!important}
+ #eOyun .duz #gKart .kart{border-radius:19px!important;box-shadow:0 9px 24px #0916204d!important}
+ #eOyun .duz #gKasa{background:#112a33!important;border:1px solid #39605f!important;box-shadow:none!important}
+ #eOyun .duz #gKasa #gPara{color:#ffda94!important;text-shadow:none!important}
+ #srak>div{background:#102335ed!important;color:#eff6fe!important;border:1px solid #2a4155!important}
+ #srak>div:hover,#srak>div.acik{background:#1c4651!important}
+ #srak{max-height:205px;overflow:auto}
+ @media(min-width:1151px) and (max-height:800px){
+  #eOyun .duz .orta #gKart{zoom:.86!important}
+  #eOyun .duz .orta #gOdul{top:284px!important;max-height:calc(100dvh - 406px)!important;overflow:auto!important}
+ }
+ @media(max-width:1150px),(max-height:660px){
+  #eOyun:has(.duz #gKart .kart){overflow:auto!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart){box-sizing:border-box!important;display:grid!important;grid-template-rows:auto auto auto auto auto!important;gap:10px!important;width:100%!important;height:auto!important;min-height:100dvh!important;align-content:start!important;overflow:visible!important;padding:10px max(12px,calc((100vw - 790px)/2)) 22px!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) .ub{grid-area:ub!important;min-height:47px!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gKasa{position:absolute!important;top:5px!important;right:10px!important;zoom:.75!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gNo{margin-right:150px!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gRak,#eOyun .duz:not([hidden]):has(#gKart .kart) #gRak .ben{display:none!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) .orta{position:relative!important;inset:auto!important;align-items:center!important;justify-items:center!important;gap:8px!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;transform:none!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gKur{grid-area:kural!important;position:static!important;transform:none!important;width:100%!important;margin:0!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gKart{grid-area:kart!important;inset:auto!important;position:relative!important;width:250px!important;height:380px!important;transform:none!important;zoom:.68!important;margin:0!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) .fiyat{grid-area:fiyat!important;position:static!important;width:100%!important;max-width:230px!important;margin:0!important;transform:none!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gOdul{grid-area:odul!important;position:static!important;width:100%!important;display:flex!important;flex-direction:row!important;overflow:auto!important;height:auto!important;max-height:98px!important;gap:5px!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gOdul>button{width:calc(33.333% - 5px)!important;min-width:180px!important;min-height:72px!important;padding:5px!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gAlt:not([hidden]){grid-area:alt!important;position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;inset:auto!important;width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;transform:none!important;gap:6px!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gAlt>*{grid-column:1!important;max-width:100%!important;min-width:0!important;margin:0!important}
+  #eOyun #gAlt .tek{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(55px,.7fr)!important;gap:5px!important}
+  #eOyun #gAlt .tek button{font-size:clamp(14px,3vw,22px)!important;min-width:0!important;padding:4px!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gKadro{grid-area:kadro!important;display:flex!important;flex-direction:row!important;gap:6px!important;height:110px!important;min-height:110px!important;width:100%!important;position:relative!important;inset:auto!important;overflow-x:auto!important}
+  #eOyun #gKadro .yv{flex:1 0 65px!important;height:94px!important;max-height:94px!important;transform:none!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gKartim{grid-area:kartim!important;position:relative!important;inset:auto!important;width:100%!important;height:auto!important;display:flex!important;flex-wrap:wrap!important;justify-content:center!important}
+  body:has(#eOyun.on #gKart .kart) #srak{position:fixed!important;inset:auto 6px 4px 6px!important;display:flex!important;flex-direction:row!important;gap:4px!important;max-height:40px!important;width:auto!important;overflow:auto!important}
+  body:has(#eOyun.on #gKart .kart) #srak>div{font-size:12px!important;flex:1 0 auto!important;padding:5px 9px!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart){padding-bottom:58px!important}
+ }
+ @media(max-width:550px){
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gKart{zoom:.58!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) .fiyat{padding:6px!important;flex-wrap:wrap!important;gap:4px!important;min-width:0!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) .fiyat strong{font-size:23px!important}
+  #eOyun #gAlt .elf{gap:4px!important;min-width:0!important}
+  #eOyun #gAlt .elf :is(input,button){min-width:0!important;padding:6px!important;font-size:14px!important}
+  #eOyun #gAlt input.elf{width:100px!important}
+ }
+}
+@layer gece {
+ #eOyun .duz #gOdul{overflow-x:hidden!important}
+ #eOyun .duz #gOdul>button{box-sizing:border-box!important;width:100%!important;max-width:100%!important;grid-template-columns:28px minmax(0,1fr) 34px!important}
+ #eOyun .duz #gOdul>button .od-o{min-width:0!important}
+ #eOyun .duz #gOdul>button .od-o :is(b,u,small){overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+ #eOyun .duz #gOdul>button>em{color:#182336!important}
+ @media(max-width:1150px),(max-height:660px){
+  #eOyun .duz:not([hidden]):has(#gKart .kart){grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"ub ub" "kural kural" "kart fiyat" "alt alt" "kadro kadro" "odul odul" "kartim kartim"!important;gap:8px!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) .orta{display:contents!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) :is(#gKart,.fiyat){align-self:center!important;justify-self:center!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gKadro{display:grid!important;grid-template-columns:repeat(7,minmax(60px,1fr))!important;grid-template-rows:94px!important;align-items:center!important;justify-content:start!important;overflow-y:hidden!important;box-sizing:border-box!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gKadro .yv{position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;grid-area:auto!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gKadro :is(.kbas2,.bag){display:none!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gKartim .kmini{box-sizing:border-box!important;width:min(100%,440px)!important;max-width:100%!important;height:auto!important;min-height:58px!important;grid-template-columns:36px minmax(0,1fr)!important;padding:8px 14px!important;margin:0!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gKartim .kmini :is(b,small,em){font-size:13px!important;line-height:1.3!important;white-space:normal!important;grid-column:2!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gOdul{justify-content:start!important;align-items:start!important;flex-wrap:nowrap!important;min-width:0!important;max-height:124px!important;overflow-x:auto!important;overflow-y:hidden!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gOdul>button{min-width:217px!important;max-width:260px!important;height:94px!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) .ub{justify-content:flex-start!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gNo{position:static!important;margin:0!important;transform:none!important;font-size:13px!important;max-width:40%!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gKasa{zoom:.63!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gKur{min-width:0!important;max-width:100%!important}
+ }
+ @media(max-height:570px) and (min-width:680px){
+  #eOyun .duz:not([hidden]):has(#gKart .kart){grid-template-columns:180px minmax(0,1fr)!important;grid-template-areas:"ub ub" "kural kural" "kart fiyat" "kart alt" "kadro kadro" "odul odul" "kartim kartim"!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) .fiyat{max-width:100%!important;min-height:42px!important;padding:4px!important}
+  #eOyun .duz:not([hidden]):has(#gKart .kart) #gAlt{align-self:start!important}
+ }
+}
+

@@ -56,7 +56,19 @@
     const [face,hair,body] = looks[p[0]] || [seed % 7,
       ['kisa',seed % 2 ? 'yana':'taranmis','topuz','uzun','kivircik','kel','kazitma','uzun'][gr.sac] || 'kisa',
       Math.min(1.1,Math.max(.92,width + .046*build - .026*touch))];
-    return {face,hair,body,build,pace,touch,scan,role,gr,seed};
+    const rol=window.tarzMotor?.(p)?.rol;
+    const patlayici=rol==='sprinter'||rol==='derin';
+    const teknik=rol==='iceKat'||rol==='yaratici';
+    const guclu=rol==='sur'||rol==='duvar'||rol==='arkaDirek';
+    // Adım açıklığı ve kol kullanımı kartın hız puanını değiştirmez.
+    const takip=rol==='avci'||rol==='bindir';
+    const uzun=clamp(.42+.31*(body-1)+.34*Number(patlayici)+.16*pace-.29*Number(teknik)-.23*touch+((seed>>>7)%11-5)*.027);
+    const denge=clamp(.14+.46*build+.24*Number(guclu)+.26*Number(takip)+((seed>>>12)%5)*.05);
+    return {face,hair,body,build,pace,touch,scan,role,gr,seed,rol,uzun,denge,takip,
+      ritim:((seed>>>5)%17-8)*.0028, durus:((seed>>>10)%19-9)*.004,
+      sprint:clamp(.69*pace+(patlayici?.55:0)),
+      kisa:clamp(.76*touch+(teknik?.49:0)),
+      agir:clamp(.74*build+(guclu?.45:0)+(body-1)*1.4)};
   }
 
   // Oyuncu_Deneme dosyasının dokuma, tutam ve sakal üreticileri (yerel, sabit tohumlu).
@@ -607,7 +619,6 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
   }
   function feetOnGrass(f,q,dt,freeFoot){
     const moving=dt>0&&dt<.16, pace=Math.hypot(f.hiz.x,f.hiz.z);
-    const mode=q.gait;
     for(let leg=0;leg<2;leg++){
       const i=feet[leg],lock=q.locks[leg];
       const ankle=q.P[i+4],tip=q.P[i+5];
@@ -616,26 +627,33 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
       const shift=q.volume?.move;
       if(shift)marker.add(shift);
       const height=Math.min(ankle.y-.078,tip.y-.037);
-      const down=ss(.094,.018,height);
-      if(!moving||i===freeFoot||down<.05||mode!==lock.mode&&q.mix<.4){
-        lock.mode=mode;lock.set=false;lock.weight=0;continue;
+      // Yere yaklaşırken topuk, ayrılırken ön taban ağırlığı taşır.
+      const up=cl((height-(lock.lastHeight??height))/Math.max(.008,dt),-3,3);
+      lock.lastHeight=height;
+      const down=ss(.092-.021*ss(.2,1,up),.015,height);
+      if(!moving||i===freeFoot||down<.05){
+        lock.set=false;lock.weight=0;continue;
       }
       // Destek ayağını, itişte topuk kalkana kadar çimdeki ilk basışta tut.
-      lock.mode=mode;
-      if(!lock.set){lock.at.copy(marker);lock.set=true;lock.age=0;lock.weight=down*.45;}
+      if(!lock.set){lock.at.copy(marker);lock.set=true;lock.age=0;lock.weight=down*.68;}
       lock.age+=dt;
       const drift=marker.distanceTo(lock.at);
       // Yük aktarımında ayağı bir karede yeni noktaya yapıştırma.
       const pivot=f.kit.event?.tip==='cal';
-      const release=Math.max(ss(pivot?.22:.19,.39,drift),ss(.18,.29,lock.age)*ss(.9,3,pace));
+      const release=Math.max(ss(pivot?.22:.207,.39,drift),ss(.18,.29,lock.age)*ss(.9,3,pace));
       if(release>0)lock.at.lerp(marker,1-Math.exp(-dt*release*23));
+      // Parmak ucunda yükselirken ayağın merkezini çime kilitleme.
+      if(up>0&&tip.y<ankle.y-.055){
+        lock.at.lerp(marker,ss(.055,.18,ankle.y-tip.y)*(1-Math.exp(-dt*19)));
+      }
       marker.copy(lock.at);
       if(shift)marker.sub(shift);
       localPoint(f,q,marker,anchor);
       anchor.sub(footPoint);anchor.y=0;
       anchor.clampLength(0,pivot?.176:.135+.052*ss(2,6,pace));
       goal.copy(ankle).add(anchor);goal.y-=cl(height-.008,-.014,.04);
-      lock.weight=mix(lock.weight,down,1-Math.exp(-dt*48));
+      // İlk yüklenme çabuk, parmak ucundan ayrılma kademeli.
+      lock.weight=mix(lock.weight,down,1-Math.exp(-dt*(down>lock.weight?82:42)));
       reach(q,i,goal,lock.weight*.97,true);
     }
   }
@@ -682,20 +700,37 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     arkadan:['ccek',.48,.38,.14,.22,.52],kacgoc:['surme',.19,.22,.16,.19,.25],
     sombrero:['pas',.31,.32,-.12,.1,.08],tabanla:['ccek',.42,.36,.08,.14,.23],
     sutfeyki:['sut',.42,.15,.09,.22,.4],durkalk:['ccek',.25,.2,.12,.1,.08],
+    ciftmakas:['cmakas',.62,.31,.12,.17,.22],terselastik:['celastik',.35,.29,.13,.18,.25],
+    vdonus:['ccek',.48,.35,.18,.19,.42],stopdon:['ccek',.54,.39,.15,.19,.58],
+    omuzfeyk:['cvucut',.22,.21,.13,.25,.29],sekme:['pas',.19,.24,-.08,.08,.16],
+    icdis:['surme',.29,.26,.11,.17,.19],
     kroket:['celastik',.32,.27,.13,.19,.13],topuk:['ccek',.35,.34,.21,.17,.48]
   };
   function skill(f,q,e,u){
     const kind=e.tur, [key,pre,post,bend,lean,twist]=tricks[kind]||tricks.feyk;
-    const progress=clamp(u/Math.max(.08,e.T||.65)),dir=e.yan||1;
+    // Motorun yanal vektörü (-uz,ux). Sahanın yerel +X yönü (uz,-ux).
+    const dir=-(e.yan||1),span=Math.max(.08,e.T||.65);
     const moment=window.MOTOR.CAL[kind]?.vur||.62,clip=D.moves[key];
+    const lost=e.kayip?u-span*moment:-1;
+    const recover=ss(0,.24,lost);
+    const progress=clamp(lost>0?moment+Math.min(.069,lost*.47):u/span);
     const phase=progress<moment?(progress/moment-1)*pre:(progress-moment)/(1-moment)*post;
-    const mixIn=ss(0,.255,progress)*ss(1,.74,progress), sway=bell(progress,.34,.3)-.8*bell(progress,.79,.23);
+    const mixIn=ss(0,.255,progress)*ss(1,.74,progress)*(1-recover), sway=bell(progress,.34,.3)-.8*bell(progress,.79,.23);
     let mirror=dir<0;
     if(['makas','icecek','arkadan','durkalk','tabanla','topuk'].includes(kind))mirror=!mirror;
     let seconds=clip.impact+phase;
+    if(kind==='terselastik')mirror=!mirror;
+    if(kind==='ciftmakas'){
+      // Her ayağın yayı kendi destek bacağı üzerinde tamamlanır.
+      seconds=clip.impact+cl((progress-.72)*1.64,-.5,.32);
+    }
     if(kind==='sutfeyki')seconds=clip.impact-.4+.32*ss(0,.58,progress)-.14*ss(.58,.93,progress);
     if(key==='surme')seconds=(seconds+.8)%.8;
-    clipPose(q,key,seconds,mirror,mixIn);
+    if(kind==='ciftmakas'){
+      const a=ss(.27,.51,progress),b=clip.impact+cl((progress-.31)*1.64,-.5,.32);
+      if(a<1)clipPose(q,key,b,!mirror,mixIn);
+      clipPose(q,key,seconds,mirror,a*mixIn);
+    }else clipPose(q,key,seconds,mirror,mixIn);
     const hip=q.bones[0], chest=q.bones[4];
     // Önce omuzla yanlış yönü göster, tabanın üstüne yüklen, sonra
     // kalçayı çıkış hattına aç. Dönüş klibinin kendi eksenini koru.
@@ -704,8 +739,28 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     const plant=bell(progress,moment-.105,.225)*mixIn;
     const push=bell(progress,Math.min(.86,moment+.155),.205)*mixIn;
     const weightShift=dir*(plant-push*.72)*(rotateMove?.28:1);
+    const change=bell(progress,moment-.16,.21)-bell(progress,moment+.08,.22);
+    const drop=kind==='kroket'||kind==='elastik'||kind==='icecek';
+    const cut=dir*change*mixIn*(drop?1:feint?.71:.26);
+    hip.position.x+=cut*.048;
+    hip.position.y-=Math.abs(cut)*.023;
+    rotate(q.bones[2],Math.abs(cut)*.06,-cut*.135,cut*.142);
+    rotate(q.bones[7],0,cut*.16,-cut*.096);
     q.exitLoad=dir*ss(.6,.91,progress)*(rotateMove?.53:1);
-    q.exitAt=e.t+e.T;
+    q.exitAt=e.kayip?-Infinity:e.t+span;
+    q.exitSide=dir;
+    q.exitDrive=cl((window.MOTOR.CAL[kind]?.v||6)/7,.65,1.12);
+    // Top kapıldığında vuruş bacağını geri topla. Rakibin ayağındaki topu IK ile kovalama.
+    if(lost>=0){
+      const brake=bell(lost,.094,.149)*ss(0,.053,lost);
+      const leg=dir>0?29:56;
+      hip.position.y-=.083*brake;hip.position.z-=.048*brake;
+      rotate(q.bones[2],.142*brake,dir*.101*brake,-dir*.083*brake);
+      rotate(q.bones[7],-.107*brake,-dir*.157*brake,0);
+      rotate(q.bones[leg],-.255*brake,0,dir*.064*brake);
+      rotate(q.bones[leg+2],.422*brake,0,0);
+      for(const j of [9,36])rotate(q.bones[j],-.16*brake,0,(j===9?1:-1)*.27*brake);
+    }
     hip.position.x-=weightShift*.041;
     hip.position.y-=plant*(feint?.048:.029);
     rotate(q.bones[1],.072*push,-.14*weightShift,.112*weightShift);
@@ -720,15 +775,66 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     hip.position.x+=lean*dir*sway*.38*mixIn;
     rotate(chest,bend*mixIn,-twist*dir*sway,lean*dir*sway);
     rotate(q.bones[7],.09*mixIn,twist*dir*sway*.65,-lean*dir*sway*.67);
+    if(kind==='stopdon'||kind==='vdonus'){
+      const pull=bell(progress,.52,.31)*(1-recover);
+      const pivot=ss(.4,.88,progress)*ss(1,.86,progress)*(1-recover);
+      q.group.rotation.y=dir*pivot*(kind==='stopdon'?1.19:.53);
+      rotate(hip,.041*pull,.17*dir*pull,0);
+      rotate(chest,-.073*pull,-.29*dir*pull,.09*dir*pull);
+      hip.position.y-=.038*pull;
+    }
+    if(kind==='omuzfeyk'||kind==='icdis'||kind==='ciftmakas'){
+      const wave=kind==='omuzfeyk'?bell(progress,.32,.26)-.66*bell(progress,.69,.24):
+        Math.sin(progress*4*Math.PI)*mixIn;
+      const s=wave*dir*(1-recover);
+      hip.position.x-=.058*s;hip.position.y-=.025*Math.abs(s);
+      rotate(chest,.052*Math.abs(s),.169*s,.214*s);
+      rotate(q.bones[7],0,-.13*s,-.17*s);
+      rotate(q.bones[9],-.13*s,0,.19*Math.max(0,s));
+      rotate(q.bones[36],.13*s,0,.19*Math.min(0,s));
+    }
     if(kind==='arkadan'||kind==='topuk')q.group.rotation.y=dir*mixIn*ss(.35,.8,progress)*.7;
-    if(kind==='durkalk')rotate(chest,-.24*bell(progress,.37,.29)+.24*bell(progress,.79,.2),0,0);
+    if(kind==='durkalk')rotate(chest,(-.24*bell(progress,.37,.29)+.24*bell(progress,.79,.2))*(1-recover),0,0);
+    if(kind==='kacgoc'||kind==='bacak'||kind==='sekme'){
+      const launch=ss(moment-.17,moment+.085,progress)*ss(1,.84,progress)*mixIn;
+      const spread=dir*launch;
+      hip.position.z+=.063*launch;
+      rotate(q.bones[2],.134*launch,.06*spread,-.116*spread);
+      rotate(q.bones[7],-.123*launch,-.095*spread,.073*spread);
+      rotate(q.bones[dir>0?36:9],.318*launch,0,-.203*spread);
+    }
     shield(f,q,1-.38*mixIn);
     kinematics(q);
     localPoint(f,q,q.ball,ballLocal);
+    if(lost>.044){q.action=kind;return 0;}
     const around=kind==='makas',drag=['arkadan','tabanla','icecek','durkalk'].includes(kind);
     let side=dir,contact=bell(progress,moment,.22);
     let x=0,y=0,z=-.13;
-    if(around&&progress>.615){
+    if(kind==='ciftmakas'){
+      if(progress<.754){
+        const a=progress<.377?progress/.377:(progress-.377)/.377;
+        side=progress<.377?dir:-dir;
+        x=side*.274*Math.cos(Math.PI*a);z=.035+.132*Math.sin(Math.PI*a);
+        y=.044+.21*Math.sin(Math.PI*a);contact=ss(0,.21,a)*ss(1,.82,a);
+      }else{side=dir;x=-dir*.109;contact=bell(progress,.83,.095)}
+    }else if(kind==='stopdon'||kind==='vdonus'){
+      const back=progress<.634;
+      side=back?-dir:dir;
+      contact=back?ss(.14,.31,progress)*ss(.64,.52,progress):bell(progress,.74,.119);
+      y=back?.134:-.027;z=back?.028:-.095;x=side*(back?.04:.135);
+    }else if(kind==='terselastik'){
+      side=dir;contact=ss(.18,.32,progress)*ss(.88,.7,progress);
+      const arc=ss(.33,.718,progress)*2.28-1.14;
+      x=-dir*.15*Math.sin(arc);z=-.148*Math.cos(arc);
+    }else if(kind==='icdis'){
+      const a=progress<.39,b=progress<.62;
+      side=a?-dir:b?dir:-dir;
+      contact=bell(progress,a?.235:b?.50:.73,a?.16:.125);x=side*.144;z=-.075;
+    }else if(kind==='sekme'){
+      contact=bell(progress,.443,.125);y=-.085;z=-.109;x=-.045*dir;
+    }else if(kind==='omuzfeyk'){
+      side=-dir;contact=bell(progress,.59,.17);x=-.09*dir;
+    }else if(around&&progress>.615){
       // Makasta yay çizen ayağın ardından karşı ayak topu boşluğa iter.
       side=dir;
       contact=ss(.615,moment,progress)*ss(.884,moment,progress);
@@ -762,6 +868,13 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
       contact=second?bell(progress,.685,.12)*.76:bell(progress,.41,.155);
     }
     const i=side>0?29:56;
+    const amount=contact*mixIn*ss(.044,0,lost);
+    const sole=drag||kind==='rulet'||((kind==='stopdon'||kind==='vdonus')&&progress<.634);
+    const dragAngle=sole?-.20:kind==='sekme'||kind==='sombrero'?-.14:.072;
+    const open=sole?.15:kind==='kroket'||kind==='icdis'?.33:around||kind==='ciftmakas'?.14:.071;
+    const snap=kind==='elastik'||kind==='terselastik'?dir*(ss(.37,.69,progress)-.5)*(kind==='elastik'?.59:-.59):0;
+    rotate(q.bones[i+4],amount*dragAngle,amount*(side*open+snap),amount*side*(sole?.074:-.056));
+    refreshLeg(q,i);
     goal.copy(ballLocal);goal.x+=x;goal.y+=y;goal.z+=z;
     if(kind==='topuk'){
       // Topuk temasında hedef parmak ucu değil, ayakkabının arka yüzü.
@@ -771,7 +884,7 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     goal.y=Math.max(.085,goal.y);
     // Havadaki veya henüz yetişilmemiş topu bacakla takip edip kopma yaratma.
     const range=q.P[i].distanceTo(goal);
-    reach(q,i,goal,contact*mixIn*ss(1.62,.98,range),true);
+    reach(q,i,goal,amount*ss(1.62,.98,range),true);
     q.action=kind;
     return i;
   }
@@ -782,16 +895,31 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     if(strength<.001)return;
     const ball=localPoint(f,q,q.ball,ballLocal);
     const dist=Math.hypot(ball.x,ball.z);
-    const urgent=ss(17,3,dist)*ss(-1,6,q.approach);
+    const urgent=ss(17,3,dist)*ss(-1,6,q.approach||0);
     const ready=strength*ss(5.2,1.7,speed)*(.21+.48*ss(23,5,dist)+.31*urgent);
     if(ready<.002)return;
     const lateral=cl(side/3,-1,1),aim=cl(ball.x/Math.max(1,dist),-.85,.85);
-    const sit=ready*(.074+.068*urgent);
+    const line=q.profile.rol==='cizgi';
+    const split=ss(.1,1.25,Math.abs(side))*ss(4.3,1.75,speed);
+    // Kısa yan adımda yönü topun gözlenen hızından oku. Şut
+    // sonucunu veya kaleci planını hazırlık duruşuna taşıma.
+    const step=split*Math.cos((q.shufflePhase??q.phase)*TAU);
+    const react=ready*ss(21,5,dist);
+    const setAge=f.kareT-(q.setAt??-10);
+    const rise=bell(setAge,.053,.053)*react;
+    const settle=bell(setAge,.139,.086)*react;
+    const lead=(q.readSide||0)*react;
+    const sit=ready*((line?.088:.058)+.064*urgent+.02*Math.abs(step));
     const low=ss(1.6,.25,ball.y);
     const close=ss(6.2,1.65,dist)*ready;
     const facing=cl(ball.x/Math.max(.9,ball.z),-.75,.75);
     const high=ss(1.05,2.25,ball.y);
-    q.bones[0].position.y-=sit;
+    const sink=sit+.048*settle-.031*rise;
+    q.bones[0].position.y-=sink;
+    q.bones[0].position.x+=lead*.053;
+    rotate(q.bones[1],.044*settle,-lead*.059,-lead*.062);
+    rotate(q.bones[4],-.043*rise,lead*.102,0);
+    rotate(q.bones[7],-.026*settle,lead*.128,lead*.048);
     q.bones[0].position.x+=ready*(.044*lateral+.033*aim);
     rotate(q.bones[2],.10*ready,aim*.16*ready,-.06*lateral*ready);
     rotate(q.bones[7],-.08*ready-.14*high*ready,aim*.12*ready,.05*lateral*ready);
@@ -801,17 +929,20 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     for(const i of feet){
       const sign=i===29?1:-1;
       goal.copy(q.P[i+4]);
-      goal.x+=sign*(.055+.073*urgent)*ready+sign*.039*close;
+      goal.x+=sign*((line?.067:.044)+.073*urgent)*ready+sign*.039*close+.024*step;
       goal.z-=sign*lateral*.068*ready;
-      goal.y=Math.max(.084,goal.y+sit);
-      reach(q,i,goal,ss(3.9,1,speed),true);
+      goal.x+=sign*.046*settle+.048*lead*Math.max(0,step*sign);
+      goal.y=Math.max(.084,goal.y+sink+.034*rise+.057*Math.max(0,sign*step)*strength);
+      reach(q,i,goal,ss(3.9,1,speed)*strength,true);
     }
     for(const i of [9,36]){
       const sign=i===9?1:-1;
       goal.copy(q.P[4]);
       goal.x+=sign*(.38+.108*urgent+.072*close)+.06*aim;
       goal.z+=.25+.145*urgent+.068*close;
-      goal.y+=-.09-low*.185+.213*high;
+      goal.x+=.084*lead;
+      goal.y+=-.09-low*.185+.213*high+.065*rise-.052*settle;
+      goal.z+=.058*settle;
       reach(q,i,goal,.83*ready);
     }
   }
@@ -885,7 +1016,10 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     const low=kind==='alcak'||kind==='kapan';
     const wide=low||kind==='orta'||kind==='yuksek';
     const air=kind==='yukari', block=kind==='yayil'||kind==='ayak';
-    const side=Math.sign((info?.z||info?.yn||1)*-Math.sin(f.kok.rotation.y))||1;
+    const punch=tag==='cik'&&e.tut===false;
+    // Yumruğu kaldırdıktan sonra top merkez çizgiyi geçse de aynı eli kullan.
+    const side=punch?(q.punchEvent===e?q.punchSide:Math.sign(localPoint(f,q,q.ball,ballLocal).x)||1):
+      Math.sign((info?.z||info?.yn||1)*-Math.sin(f.kok.rotation.y))||1;
     const sr=info?.sr||0, after=u-sr;
     const incoming=ss(-.16,0,u), flight=ss(0,Math.max(.06,sr),u);
     const held=f.elde||!!(info?.tut&&after>=0&&f.kit.possession), catches=!!held||!!(info?.ok||info?.sy)||tag==='tut'||tag==='cik';
@@ -922,6 +1056,18 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
       hip.position.y-=coil*.065;
       hip.position.x+=side*(.039*coil+.057*push);
       rotate(q.bones[1],.091*coil,0,-side*.073*push);
+      // Kaleci sıçrama yönündeki ayağını açar. Yere yük bindiğinde
+      // diz kırılır, kalça ve omuz aynı anda yataya geçmez.
+      const load=bell(u,-.042,.11)*weight;
+      const burst=bell(before,.24,.24)*weight;
+      const leading=side>0?29:56;
+      rotate(q.bones[leading],-.227*load,side*.14*load,side*.105*load);
+      rotate(q.bones[leading+2],.386*load,0,0);
+      rotate(q.bones[leading+4],-.167*load+.096*burst,0,0);
+      rotate(q.bones[2],.046*load,side*.088*burst,-side*.081*burst);
+      rotate(q.bones[side>0?9:36],-.183*burst,0,side*.164*burst);
+      hip.position.x+=side*(.049*load+.042*burst);
+      hip.position.y-=.039*load;
       const brace=bell(up,.46,.39);
       const knee=side>0?29:56;
       rotate(q.bones[knee],-.34*brace,side*.076*brace,0);
@@ -933,6 +1079,38 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
       const trailing=side>0?56:29;
       rotate(q.bones[trailing],-.2*airborne,0,-side*.10*airborne);
       rotate(q.bones[trailing+2],.3*airborne,0,0);
+      // Alt omuz yere değdikten sonra dizler ve kalça da sırayla ağırlığı alır.
+      const impact=low?.55:kind==='yuksek'?1:.8;
+      const roll=bell(after,fall+.091,.188)*impact*(1-up)*weight;
+      const settle=bell(after,fall+.162,.217)*impact*(1-up)*weight;
+      hip.position.y-=.042*roll;
+      hip.position.x+=side*.053*roll;
+      rotate(hip,.053*roll,side*.079*roll,-side*.114*roll);
+      rotate(q.bones[trailing],-.22*settle,0,side*.093*roll);
+      rotate(q.bones[trailing+2],.36*settle,0,0);
+      rotate(q.bones[knee],-.13*roll,0,0);
+      rotate(q.bones[knee+2],.23*roll,0,0);
+      rotate(q.bones[4],.13*roll,side*(held?.12:-.078)*settle,0);
+      rotate(q.bones[7],-.122*roll,-side*.09*settle,0);
+      // İlk kurtarıştan sonra gözler serbest topa döner, üstteki bacak
+      // ayağı gövdenin altına getirir. Tutulan topta omuzlar kapanır.
+      const ground=ss(fall*.64,fall+.055,after)*(1-ss(.49,.99,up))*weight;
+      if(ground>.001){
+        const loc=localPoint(f,q,q.ball,ballLocal);
+        const track=cl(Math.atan2(loc.x,Math.max(.37,loc.z)),-.9,.9)*ground;
+        if(held){
+          rotate(q.bones[3],.15*ground,0,0);
+          rotate(q.bones[7],.071*ground,-.105*side*ground,0);
+          rotate(q.bones[trailing],-.26*ground,0,0);
+          rotate(q.bones[trailing+2],.35*ground,0,0);
+        }else{
+          rotate(q.bones[7],-.091*ground,track*.32,side*.088*ground);
+          rotate(q.bones[3],.072*ground,track*.11,0);
+          const tuck=bell(up,.28,.266);
+          rotate(q.bones[trailing],-.24*tuck,side*.092*tuck,0);
+          rotate(q.bones[trailing+2],.44*tuck,0,0);
+        }
+      }
       if(kind==='yuksek')rotate(hip,0,0,side*.24*airborne);
       if(low)q.group.rotation.y=side*weight*.37;
     }else if(air){
@@ -941,6 +1119,21 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
       clipPose(q,'kyuksek',time,false,weight);
       const height=info?.y||e?.y||q.ball.y;
       q.bones[0].position.y-=cl((3.05-height)*.38,0,.45)*weight*bell(after,0,.275);
+      // İki ayak aynı karede kilitlenmesin. İlk basıştan sonra aksi diz çöker.
+      const when=cl(.2+.105*(height-1.65),.18,.37);
+      for(const i of [29,56]){
+        const land=weight*bell(after,when+((i===29)===(side>0)?0:.069),.144);
+        rotate(q.bones[i],-.216*land,0,0);
+        rotate(q.bones[i+2],.39*land,0,0);
+        rotate(q.bones[i+4],-.144*land,0,0);
+        q.bones[0].position.y-=.035*land;
+        rotate(q.bones[3],.064*land,0,0);
+      }
+      if(punch){
+        const prep=bell(u,-.145,.165),extend=bell(u,.031,.14);
+        rotate(q.bones[3],-.135*prep+.09*extend,side*(.171*prep-.173*extend),0);
+        rotate(q.bones[side>0?36:9],.21*extend,0,-side*.27*extend);
+      }
       q.action='kyuksek';
     }else{
       const defend=dive?incoming*ss(end,end-.23,u):1;
@@ -951,8 +1144,16 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
       rotate(q.bones[4],.32*lowBall*press,0,-side*.14*press);
       if(block){
         const i=side>0?29:56;
-        rotate(q.bones[i],-.52*press,0,.52*side*press);
-        rotate(q.bones[i+2],-.5*press,0,0);
+        const j=i===29?56:29,spread=kind==='yayil';
+        const lunge=press*ss(-.156,-.013,after)*ss(.39,.081,after);
+        rotate(q.bones[i],-(spread?.43:.56)*press,0,(spread?.52:.32)*side*press);
+        rotate(q.bones[i+2],-(spread?.36:.51)*press,0,0);
+        rotate(q.bones[i+4],-.13*lunge,side*.24*lunge,0);
+        rotate(q.bones[j],-.36*lunge,0,-side*(spread?.35:.12)*lunge);
+        rotate(q.bones[j+2],.54*lunge,0,0);
+        q.bones[0].position.y-=(spread?.104:.057)*lunge;
+        rotate(q.bones[3],-.13*lunge,side*.12*lunge,0);
+        for(const arm of [9,36])rotate(q.bones[arm],.15*lunge,0,(arm===9?1:-1)*(spread?.54:.24)*lunge);
       }
       q.action=kind;
     }
@@ -993,7 +1194,24 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     const nearBall=ss(2.22,1.12,ballLocal.distanceTo(q.P[4]));
     const pull=nearBall*(held?1:catches?ss(-.186,-.01,after)*ss(.163,.024,after):0);
     const one=!!info?.tek&&!held;
-    if(pull>0&&!block){
+    if(punch){
+      // Top elden ayrıldıktan sonra kol, topu izlemek yerine yumruğun
+      // hızını kısa süre korur ve gövdeye geri döner.
+      const arm=side>0?9:36,w=ss(-.22,-.018,u)*ss(.24,.059,u);
+      if(q.punchEvent!==e||u<0){
+        q.punchEvent=e;q.punchSide=side;
+        if(!q.punchMark)q.punchMark=V();
+        q.punchMark.copy(q.ball);
+        if(u<0)q.punchMark.addScaledVector(q.ballSpeed,Math.min(.12,-u));
+      }
+      const finish=ss(-.015,.116,u);
+      localPoint(f,q,q.punchMark,goal);
+      goal.z+=-.123+.294*finish;
+      goal.y+=-.065+.081*finish;
+      goal.x+=side*.076*finish;
+      reach(q,arm,goal,w);
+      for(let j=arm+8;j<=arm+17;j+=3)rotate(q.bones[j+1],.67*w,0,0);
+    }else if(pull>0&&!block){
       target.copy(ballLocal);
       // Yakalama noktasındaki küçük açıklığı göğüs ve kalça ile kapat.
       handMid.copy(q.P[20]).lerp(q.P[47],one?(side>0?0:1):.5);
@@ -1063,7 +1281,11 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
             goal.lerp(marker,spread*bell(after,0,.153)*nearBall);
           }
         }
-        goal.y=.083;
+        // Ayakla kurtarışta tek bir hedef kullan. Yerden gelen topa
+        // uzanırken destek tabanını sabitle, diğer kramponu yüksekliğe uydur.
+        const boot=kind==='ayak'&&catches&&(i===29?1:-1)===side;
+        const lift=boot?bell(after,.003,.134)*nearBall:0;
+        goal.y=.083+lift*cl(ballLocal.y-.14,0,.323);
         reach(q,i,goal,.98,true);
       }
       if(block){
@@ -1103,7 +1325,7 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     const dt=cl((f.kareT-q.pressAt)||0,0,.15);
     const rate=dt?1-Math.exp(-dt*16):1;
     const dx=closest?closest.pos.x-f.pos.x:0,dz=closest?closest.pos.z-f.pos.z:0;
-    const a=f.kok.rotation.y, d=Math.sqrt(metric);
+    const a=q.native&&Math.abs(f.kareT-q.lastPose)<.12?q.heading:f.kok.rotation.y, d=Math.sqrt(metric);
     const x=(dx*Math.cos(a)-dz*Math.sin(a))/Math.max(.01,d);
     const z=(dx*Math.sin(a)+dz*Math.cos(a))/Math.max(.01,d);
     const near=ss(1.74,.52,d), hard=ss(.87,.34,d);
@@ -1134,11 +1356,11 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     const p=q.profile,fast=ss(1.5,7.4,speed),fatigue=clamp(f.bitkin||0);
     const t=f.kit.clock||0, seed=p.seed%19;
     const breathing=Math.sin(t*(2.6+fatigue)+seed)*(.009+.014*fatigue)*(1-fast);
-    const guard=f.kaleci?1:clamp(f.grd||0);
+    const guard=f.kaleci?1:clamp(f.grd||0)*(1-.88*ss(2.4,5.3,speed));
     const ball=localPoint(f,q,q.ball,ballLocal);
     const dist=Math.hypot(ball.x,ball.z),track=Math.atan2(ball.x,ball.z);
     const next=f.an.find(a=>a.tip==='vur'&&a.t>f.kareT&&a.t-f.kareT<1.15);
-    const glance=next?angleDiff(next.aci-f.kok.rotation.y)*bell(next.t-f.kareT,.66,.38):0;
+    const glance=next?angleDiff(next.aci-q.heading)*bell(next.t-f.kareT,.66,.38):0;
     const scanning=Math.sin(t*1.85+seed)*(.07+.18*p.scan)*(1-ss(.18,.72,fast))+glance*.63;
     // Top arkadan geçerken atan2'nin işaret değiştirdiği karede boyun
     // bir omuzdan ötekine atlamasın. Gözler pas yönüne gövdeden önce döner.
@@ -1147,13 +1369,52 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     const watch=q.gaze+=cl((look-q.gaze)*(1-Math.exp(-dt*16)),-dt*4.2,dt*4.2);
     q.gazeTime=f.kareT;
     const accelerate=cl(f.one||0,-.09,.11);
-    const turn=cl(f.egim||0,-.20,.20);
+    const turn=cl(f.egim||0,-.20,.20)*(1-.68*fast);
+    const reversing=cl(-(q.drive||0)*10,0,1);
+    const load=cl(Math.abs(q.bank||0)*4+reversing,0,1);
+    const brace=load*(1-.48*fast)*amount;
+    // Frenlemede ağırlığı geriye al ve dizleri yükle. Baş göğüsten önce çıkışa döner.
+    q.bones[0].position.z-=.054*brace;
+    q.bones[0].position.y-=.038*brace;
+    rotate(q.bones[2],p.durus*fast-.08*brace,-.47*q.bank,-.21*q.bank);
+    rotate(q.bones[7],-.57*p.durus*fast,.71*q.bank,.19*q.bank);
+    for(const leg of feet){
+      const s=leg===29?1:-1;
+      const bend=brace*(.12-.045*s*cl(q.bank*6,-1,1));
+      rotate(q.bones[leg],-bend,0,.028*brace*s);
+      rotate(q.bones[leg+2],bend*1.85,0,0);
+      rotate(q.bones[leg+4],-bend*.85,0,0);
+    }
     const braking=ss(.01,.085,-accelerate);
     const lean=amount*(accelerate+.052*fast*p.pace+.078*fatigue+.048*guard+breathing);
     const spring=.018*fast*Math.cos(q.phase*TAU*2+.43);
     const sprint=ss(4.3,7.8,speed)*(1-.38*fatigue)*(1-guard);
     const launch=ss(.012,.10,q.drive)*ss(.3,3,speed);
-    const drive=(.026+.032*p.pace+.025*sprint+.028*launch)*fast*(1-.43*fatigue);
+    if(!f.kaleci){
+      // İlk iki itişte kol daha geniş, yorgunlukta el daha alçak taşınır.
+      const delay=.22+.25*p.denge,arc=Math.cos(TAU*q.phase-delay);
+      const pump=launch*(.062+.068*p.uzun)+sprint*.028;
+      const chase=p.takip?fast*(.7+.3*launch):0;
+      const carry=q.gait==='surme'?1:0;
+      const stable=(p.denge*.045+p.kisa*.038*carry)*fast;
+      rotate(q.bones[1],chase*.047+launch*.025,arc*stable,-q.bank*.19);
+      rotate(q.bones[4],-.014*chase,-arc*stable*.81,q.bank*.105);
+      rotate(q.bones[7],-.041*chase,0,-q.bank*.076);
+      for(const i of [9,36]){
+        const sign=i===9?1:-1;
+        rotate(q.bones[i],sign*arc*pump*(1-fatigue*.49),sign*.033*chase,sign*stable);
+        rotate(q.bones[i+2],-.084*launch-.036*chase+.061*fatigue*fast,0,0);
+      }
+    }
+    // Sprinter öne yüklenir, kısa adım atan oyuncu dizlerini kırar,
+    // fizik gücü yüksek oyuncu omuzlarını daha geniş tutar.
+    const yakin=q.gait==='surme'?1:.4;
+    const atilim=p.sprint*(sprint*.6+launch*.4);
+    const alcak=p.kisa*fast*yakin;
+    rotate(q.bones[2],.075*atilim+.054*alcak,-.044*Math.cos(q.phase*TAU)*p.agir*fast,0);
+    rotate(q.bones[7],-.052*atilim-.038*alcak,0,0);
+    q.bones[0].position.y-=.028*alcak;
+    const drive=(.014+.019*p.pace+.015*sprint+.021*launch)*fast*(1-.43*fatigue);
     const cycle=Math.cos(q.phase*TAU+.37);
     const shoulder=Math.cos(q.phase*TAU+.17);
     rotate(q.bones[0],accelerate*.34,-cycle*drive,turn*.18+cycle*sprint*.018);
@@ -1161,6 +1422,18 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     rotate(q.bones[2],lean*.55,watch*.14*amount,turn*.48*amount);
     rotate(q.bones[4],lean*.45,watch*.17*amount,turn*.61*amount);
     const checking=q.gait==='surme'?bell(f.kareT-q.swingAt,-.057,.16):0;
+    if(!f.kaleci&&q.gait==='surme'&&q.swing){
+      const time=f.kareT-q.swingAt;
+      const side=q.swing===29?1:-1,shift=bell(time,-.031,.153);
+      const cut=angleDiff((q.hitAngle??q.heading)-q.heading);
+      const load=shift*(1-.39*sprint);
+      q.bones[0].position.x-=side*.034*load;
+      q.bones[0].position.y-=.024*load;
+      rotate(q.bones[2],.046*load,-side*.072*load,-side*.039*load);
+      rotate(q.bones[4],0,cut*.186*shift,side*.072*load);
+      rotate(q.bones[7],0,cut*.248*checking,0);
+      rotate(q.bones[side>0?36:9],.084*load,0,-side*(.126+.065*Math.abs(cut))*load);
+    }
     const lookDown=ss(4,.35,dist)*(.17-.084*sprint+.079*checking);
     rotate(q.bones[7],amount*(lookDown-lean*.5-.14*fast-spring*.68),watch*amount,-turn*.58*amount);
     const shift=cl(side/6,-1,1)*guard;
@@ -1176,8 +1449,8 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     }
     for(const i of [9,36]){
       const sign=i===9?1:-1;
-      const pumping=sign*shoulder*(.073*sprint+.048*launch);
-      rotate(q.bones[i],(.04*fast+sign*cycle*drive+pumping)*amount,0,sign*amount*(guard*.14+.075*p.build+.12*Math.abs(turn)+.105*braking));
+      const pumping=sign*shoulder*(.073*sprint+.048*launch+.081*atilim-.031*alcak);
+      rotate(q.bones[i],(.04*fast+sign*cycle*drive+pumping)*amount,0,sign*amount*(guard*.14+.075*p.build+.095*fast*p.agir+.08*alcak+.12*Math.abs(turn)+.105*braking));
       rotate(q.bones[i+2],-(.095*fast+.067*sprint+pumping*.55)*amount*(1-fatigue*.4),0,0);
     }
   }
@@ -1185,10 +1458,15 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
   // Kısa aralıklarda ayağı değiştir, uzun aralıklarda aynı ayak iki adım sonra gelir.
   function carryPhase(f,q,now,dt,rate){
     const h=D.moves.surme, impact=h.impact*h.fps/(h.n-1)-.5;
-    let next=null;
+    let next=null,recent=null;
     for(const evt of f.an){
-      if(evt.tip==='dok'&&evt.t>=now-.0001&&evt.t-now<.64&&(!next||evt.t<next.t))next=evt;
+      if(evt.tip!=='dok')continue;
+      if(evt.t>=now-.0001&&evt.t-now<.64&&(!next||evt.t<next.t))next=evt;
+      else if(now-evt.t>0&&now-evt.t<.114&&(!recent||evt.t>recent.t))recent=evt;
     }
+    // Canlı kontrolde komut iki görüntü karesinin arasına düşebilir.
+    // Önce kaybolan teması tamamla, sonra sonraki adımı planla.
+    if(recent&&recent.t>q.touchAt&&recent.t>q.swingAt)next=recent;
     if(next&&next.t!==q.touchAt){
       const gap=next.t-q.touchAt,lead=next.t-now;
       const predicted=q.phase+rate*lead;
@@ -1203,15 +1481,20 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
       const dx=following?following.b[0]-next.b[0]:f.hiz.x;
       const dz=following?following.b[2]-next.b[2]:f.hiz.z;
       q.nextAngle=Math.hypot(dx,dz)>.18?Math.atan2(dx,dz):f.kok.rotation.y;
-      q.nextRun=following?Math.hypot(dx,dz):0;
-      if(next.b&&(!steps||gap>.44)){
+      q.nextRun=following?Math.hypot(dx,dz):Math.hypot(dx,dz)*.42;
+      q.nextLive=!following&&!!next.b;
+      if(q.nextLive){q.nextMarkX=next.b[0];q.nextMarkZ=next.b[2];}
+      const offset=angleDiff(q.nextAngle-f.kok.rotation.y);
+      // Kısa içe kesişte topu karşı ayağın içiyle, genişte dışıyla taşı.
+      if(Math.abs(offset)>.45&&lead>.073)left=offset<0;
+      if(next.b){
         const x=next.b[0]-f.pos.x-f.hiz.x*lead,z=next.b[2]-f.pos.z-f.hiz.z*lead;
         const lateral=x*Math.cos(f.kok.rotation.y)-z*Math.sin(f.kok.rotation.y);
-        if(Math.abs(lateral)>.29)left=lateral>0;
+        if(Math.abs(lateral)>(lead>.27?.48:.25))left=lateral>0;
       }
       q.leftFoot=left;q.touchAt=next.t;
     }
-    if(next&&dt){
+    if(next&&dt&&next.t>now){
       const lead=Math.max(0,next.t-now);
       const offset=impact+(q.leftFoot?.5:0)-(q.phase+lead*rate);
       const error=offset-Math.round(offset);
@@ -1225,6 +1508,21 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
       q.swing=q.leftFoot?29:56;
       q.swingAt=q.touchAt;
       q.carryAngle=q.nextAngle;q.carryRun=q.nextRun;
+      if(q.lastBootTime!==q.swingAt){
+        q.lastBootTime=q.swingAt;
+        q.hitAngle=q.nextAngle;
+        q.liveMark=q.nextLive;
+        q.markX=q.nextMarkX;q.markZ=q.nextMarkZ;
+      }
+    }
+    if(q.liveMark&&now>q.swingAt&&now-q.swingAt<.119&&dt){
+      // Canlı maçta bir sonraki top noktası henüz yok. İlk birkaç santimde
+      // hız vektörünü koru, çıkış yönü okununca bileği o hatta aç.
+      const x=q.ball.x-q.markX,z=q.ball.z-q.markZ,r=Math.hypot(x,z);
+      if(r>.045&&r<1.34){
+        const a=angleDiff(Math.atan2(x,z)-q.hitAngle);
+        q.hitAngle+=a*(1-Math.exp(-dt*25));
+      }
     }
   }
   function carryTouch(f,q,time){
@@ -1237,20 +1535,26 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     // Ayağın iç kenarı topun arka çeyreğine gelir. Çıkışta bilek öne uzanır.
     const side=i===29?1:-1;
     const through=ss(-.085,.075,time);
-    const turn=angleDiff((q.carryAngle??f.kok.rotation.y)-f.kok.rotation.y);
+    const turn=angleDiff((q.hitAngle??q.carryAngle??f.kok.rotation.y)-q.heading);
     const long=ss(1.62,3.52,q.carryRun||0);
     const cut=cl(turn*.82+q.bank*.79,-.92,.92);
     const inside=cl(-side*cut,-1,1);
-    const open=contact*(.94-.17*long);
+    const tight=(1-long)*q.profile.kisa;
+    const open=contact*(.94-.17*long+.067*tight);
     rotate(q.bones[i+4],(.048*long-.093*inside)*open,
       (.37*cut-side*.096)*open,side*(.068-.104*inside)*open);
     refreshLeg(q,i);
     goal.copy(ballLocal);
-    const across=side*(.067-.023*through-.021*long);
-    const behind=.186-.08*through;
+    const across=side*(.067-.023*through-.021*long+.028*tight)-.041*cut;
+    const behind=.186-(.069+.042*long-.027*tight)*through;
+    // Top ayrılırken ayak onu takip edip uzamasın. Destek dizini çözerek
+    // kısa iç yüz kontrolünden sonra kramponu kalçanın altına geri çek.
+    const release=ss(.014,.104,time);
+    goal.z-=release*(.11+.088*tight);
+    goal.x-=release*cut*.094;
     goal.x+=across*Math.cos(cut)-behind*Math.sin(cut);
     goal.z-=behind*Math.cos(cut)+across*Math.sin(cut);
-    goal.y=cl(goal.y-.048+.038*through+.023*long,.087,.31);
+    goal.y=cl(goal.y-.048+.038*through+.023*long+.058*release,.087,.31);
     goal.sub(limb.subVectors(toe,ankle));
     goal.y=cl(goal.y,.09,.34);
     limb.subVectors(goal,ankle).clampLength(0,.48);
@@ -1293,7 +1597,22 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     const give=ss(-.018,.145,u),chest=e.tur==='gogus';
     const s=e.i!=null?(e.i?1:-1):Math.sign(at.x)||1;
     const hip=q.bones[0],upper=q.bones[4];
-    const cushion=(.067+.051*q.profile.touch)*give;
+    const shield=e.tur==='sakla',open=e.tur==='dönüş',run=e.tur==='akıt';
+    const cushion=(.067+.051*q.profile.touch)*give*(run?.35:shield?1.28:1);
+    const turn=ss(-.148,.094,u)*ss(.249,.116,u);
+    // Topu saklarken kalçayı rakibe koy, yarım dönüşte önce omzu aç.
+    if(open||shield||run){
+      const pivot=open?.26:shield?-.18:.073;
+      rotate(q.bones[1],(shield?.093:.037)*w,s*pivot*turn,-s*.075*turn);
+      rotate(upper,run?.12*w:shield?.146*w:.015*w,s*pivot*(give*2-1)*w,-s*.088*turn);
+      rotate(q.bones[7],-.078*w,-s*pivot*w,0);
+      if(shield){
+        const arm=s>0?36:9;
+        rotate(q.bones[arm],-.21*w,-s*.23*w,-s*.37*w);
+        hip.position.y-=.045*w;
+      }
+      if(run)hip.position.z+=.091*turn;
+    }
     rotate(upper,(chest?-.23+.31*give:.124)*w,-s*(chest?.12:.24)*w,-s*.067*w);
     rotate(q.bones[7],(chest?.08:.21)*w,s*.22*w,0);
     for(const i of [9,36]){
@@ -1319,11 +1638,13 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     const toe=q.P[i+5], ankle=q.P[i+4];
     // Ayağın içi geliş açısına açılır, temasın ardından topun hızını emer.
     const aim=Math.atan2(at.x,Math.max(.16,at.z));
-    rotate(q.bones[i+4],-.12*w,cl(aim*.7,-.78,.78)*w,s*.105*w);
+    rotate(q.bones[i+4],(run?-.06:shield?-.195:-.12)*w,cl(aim*.7+s*(open?.23:shield?-.12:0),-.78,.78)*w,s*.105*w);
     refreshLeg(q,i);
     goal.copy(at);
     goal.x-=Math.sin(aim)*(.16+cushion);
     goal.z-=Math.cos(aim)*(.16+cushion);
+    if(run)goal.z+=.132*give;
+    if(open||shield)goal.x+=s*give*(open?.11:-.064);
     goal.y=cl(goal.y-.035,.074,.54);
     goal.sub(limb.subVectors(toe,ankle));
     goal.y=Math.max(.085,goal.y);
@@ -1368,7 +1689,7 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     localPoint(f,q,duelAim,duelAim);
     if(q.opponent!==e){
       q.opponent=e;
-      q.defSide=poke&&e.i!=null?(e.i?1:-1):Math.sign(duelAim.x)||1;
+      q.defSide=Math.abs(duelAim.x)>.055?Math.sign(duelAim.x):Math.cos(q.phase*TAU)>0?1:-1;
     }
     const s=q.defSide, i=s>0?29:56, other=s>0?56:29;
     const prepare=ss(e.bas-e.t,.012,u);
@@ -1377,7 +1698,13 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     const wrong=react?ss(0,.27,u):0;
     const sway=s*weight*(react?1-1.6*wrong:1);
     const wobble=trip?Math.sin(u*16)*weight:0;
-    const lean=shoulder?(e.gec?-.26:.16):poke?.145:trip?.30:.216;
+    const contain=q.profile.rol==='sur',chase=q.profile.rol==='avci';
+    const lean=shoulder?(e.gec?-.26:.16):poke?(contain?.095:chase?.218:.145):trip?.30:.216;
+    if(poke){
+      rotate(b[3],0,s*weight*(contain?.22:chase?-.15:.05),0);
+      rotate(b[9],-.11*weight,0,weight*(contain?.22:.12));
+      rotate(b[36],-.11*weight,0,-weight*(contain?.22:.12));
+    }
     const hip=b[0];
     hip.position.x+=sway*(shoulder?.038:poke?.086:.099);
     hip.position.y-=weight*(shoulder?.045:poke?.112:.084);
@@ -1454,21 +1781,23 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
   // Vuruş çevresindeki süreyi değiştirirken klibin gerçek temasını u=0'da
   // bırak. Yumuşak pasın salınımı kısa, sert vuruşun geri çekişi uzundur.
   function strikePose(f,q,e,u,yaw,foot){
-    const type=e.tur,shot=e.sut,place=type==='plase',outside=type==='trivela';
+    const type=e.tur,shot=e.sut,curve=type==='icfalso',snap=type==='terskose';
+    const dip=type==='dusen',skip=type==='sekerek';
+    const place=type==='plase'||curve||snap,outside=type==='trivela';
     const low=type==='yer',chip=type==='asirtma'||type==='asir';
     const cross=type==='orta'||type==='korner'||type==='capraz';
     const pass=!shot&&!cross&&!chip,drive=shot&&!place&&!chip;
     const key=shot?'sut':'pas',clip=D.moves[key];
     const left=(foot>=0?foot:e.vb)===1;
     const s=left?1:-1,leg=left?29:56,post=left?56:29;
-    const strength=drive?1:cross?.78:place?.63:chip?.51:cl(e.g||.55,.32,.74);
+    const strength=snap?.47:curve?.79:skip?.87:drive?1:cross?.78:place?.63:chip?.51:cl(e.g||.55,.32,.74);
     const start=e.bas-e.t,end=e.son-e.t;
     const plant=ss(pass?-.185:-.22,-.085,u)*ss(drive?.235:.196,.085,u);
     const load=bell(u,drive?-.126:-.095,drive?.18:.142);
     const release=ss(-.052,.112,u);
     const trail=bell(u,drive?.174:.138,drive?.264:.203);
     const body=ss(start,pass?-.081:-.128,u)*ss(end,pass?.092:.164,u);
-    const speed=pass?.83:chip?.88:place?.94:low?1.03:1.08;
+    const speed=snap?1.16:dip?.99:skip?1.11:curve?.89:pass?.83:chip?.88:place?.94:low?1.03:1.08;
     const time=clip.impact+u*(speed+(drive?.16:.074)*bell(u,0,.109));
     const root=q.group,hip=q.bones[0],sn=Math.sin(yaw),cs=Math.cos(yaw);
     const turn=Math.atan2(Math.sin(e.aci-yaw),Math.cos(e.aci-yaw));
@@ -1490,11 +1819,17 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     q.action=key;
     if(body<.001)return;
     const power=body*strength;
-    const open=(place||pass) ? .17 : outside ? -.17 : cross ? .105 : .042;
-    const lean=low?.21:chip?-.155:cross?-.07:place?.068:.118;
+    const open=snap?.315:curve?.245:(place||pass) ? .17 : outside ? -.17 : cross ? .105 : .042;
+    const lean=dip?.275:skip?.197:snap?.041:curve?.091:low?.21:chip?-.155:cross?-.07:place?.068:.118;
     // Göğüs önce açılır, vuruşla ters omuz öne gelir. Destek tarafındaki
     // kol denge kurar, baş vuruşun hemen ardından topun çıkışını izler.
-    const coil=s*power*(.19*load-.205*trail);
+    const coil=s*power*((curve?.285:dip?.24:.19)*load-(curve?.347:snap?.12:.205)*trail);
+    // Maskelemede bakış önce diğer köşede kalır. Sert vuruşta gövde topun üstüne kapanır.
+    if(snap)rotate(q.bones[7],0,s*body*.28*ss(.04,-.035,u),0);
+    if(curve||dip||skip){
+      rotate(q.bones[1],body*(dip?.097:skip?.064:.018)*release,s*body*(curve?.14:.075)*(load-trail),-s*body*plant*(curve?.11:.046));
+      rotate(q.bones[left?36:9],-.095*body*release,0,-s*body*plant*(curve?.17:.09));
+    }
     rotate(q.bones[2],power*(lean*release-.063*load),coil*.54,s*power*(.046*load-.07*trail));
     rotate(q.bones[4],body*lean*(.47*release-.24*load),coil*.63+s*open*body*.51,
       s*body*((outside?-.105:.058)*plant-.068*trail));
@@ -1510,8 +1845,8 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     kinematics(q);
     // Kaynak klipteki ayak içi, dışı ve tarak yönünü vuruşa uyarla.
     // Bilek dönerken ayakkabı ucunun topun içinden geçmesini önle.
-    const curl=outside?-.22:place?.165:chip?.106:pass?.105:.018;
-    const bend=chip?-.16:low?.115:drive?.058:-.04;
+    const curl=curve?.294:snap?.247:outside?-.22:place?.165:chip?.106:pass?.105:.018;
+    const bend=dip?.164:skip?.136:chip?-.16:low?.115:drive?.058:-.04;
     const touch=bell(u,0,.101);
     footPoint.copy(q.P[leg+5]);
     rotate(q.bones[leg+4],bend*plant,s*curl*plant,s*(outside?.16:-.04)*plant);
@@ -1520,15 +1855,15 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     // Falso ve yükseliş kayıtlı top yolunu değiştirmez. Sadece takip
     // adımındaki kalça, diz ve kramponun bitiş yüksekliğini değiştirir.
     const sweep=ss(0,.128,u)*ss(.40,.18,u);
-    goal.x+=s*sweep*(outside?.16:place?-.085:cross?-.063:0);
-    goal.y+=sweep*(low?-.216:chip?.143:pass?-.088:cross?.102:place?-.116:.036);
-    goal.z+=sweep*(low?.086:drive?.067:pass?-.047:.018);
+    goal.x+=s*sweep*(curve?-.234:snap?.064:dip?-.092:outside?.16:place?-.085:cross?-.063:0);
+    goal.y+=sweep*(dip?.148:skip?-.157:snap?-.207:curve?.038:low?-.216:chip?.143:pass?-.088:cross?.102:place?-.116:.036);
+    goal.z+=sweep*(snap?-.157:skip?.105:curve?-.072:low?.086:drive?.067:pass?-.047:.018);
     goal.y=Math.max(.081,goal.y);
     reach(q,leg,goal,Math.max(touch,sweep),true);
     if(plant<.001)return;
     // Çapa, motorun vuruş noktasından ve modelin boyundan hesaplanır.
     // Destek ayağının ön kısmı yerde kalır, topuk çıkışta dönebilir.
-    const lateral=-s*(shot?.515:cross?.635:.659)*f.boy;
+    const lateral=-s*(curve?.574:snap?.48:shot?.515:cross?.635:.659)*f.boy;
     const back=(shot?.269:.327)*f.boy;
     const sa=Math.sin(e.aci),ca=Math.cos(e.aci);
     marker.set(e.b[0]+lateral*ca-back*sa,0,e.b[2]-lateral*sa-back*ca);
@@ -1538,17 +1873,110 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     goal.y=anchor.y+Math.max(.079,.039-limb.y)+.026*ss(.078,.19,u);
     reach(q,post,goal,plant,true);
   }
+  // Kalça koşu hattını, baş ve göğüs oyunu takip eder. Küçük hızlarda
+  // savunmacı yana adımlayabilir. Hızlandıkça ayaklar gidiş yönüne açılır.
+  const wrapYaw=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  function runHeading(f,q,yaw,speed,tick,tag){
+    if(f.kaleci||tag&&tag!=='kon')return yaw;
+    const path=Math.atan2(f.hiz.x,f.hiz.z);
+    let gap=wrapYaw(path-yaw);
+    if(Math.abs(gap)>2.85&&q.reverseSide&&tick)gap=q.reverseSide*Math.abs(gap);
+    q.reverseSide=Math.sign(gap);
+    const weight=ss(1.95,4.35,speed)*(tag==='kon'?.25:1);
+    let target=yaw+gap*weight;
+    if(!tick||!q.gait)return q.gait&&f.kareT===q.lastPose?q.heading:target;
+    // Yaklaşan vuruş için son adımda açıl. Koşu yönü 180 dereceye
+    // yakınsa dönüşün iki taraf arasında gidip gelmesini önle.
+    for(const a of f.an){
+      if((a.tip==='vur'||a.tip==='cal'||a.tip==='kon')&&a.bas>=f.kareT&&a.bas-f.kareT<.24){
+        target+=wrapYaw(yaw-target)*ss(.24,0,a.bas-f.kareT);break;
+      }
+    }
+    let delta=wrapYaw(target-q.heading);
+    if(Math.abs(delta)>2.78&&Math.abs(q.turnRate)>.8)delta=Math.sign(q.turnRate)*Math.abs(delta);
+    // Kısa adımlı oyuncu daha dar döner. Depar sırasında kütleyi
+    // hız yönüne bir anda çevirmeden önce dış ayağın itişine zaman tanı.
+    const limit=(6.9+.68*q.profile.kisa-.43*q.profile.agir)*(1-.21*ss(4.6,8.6,speed));
+    const desired=cl(delta*(14+3*q.profile.kisa),-limit,limit);
+    q.turnRate=mix(q.turnRate,desired,1-Math.exp(-tick*46));
+    return wrapYaw(q.heading+q.turnRate*tick);
+  }
+  // Kaynak klipte sol krampon kalçanın altından geçerken ölçülen
+  // fazlar. Kesilen geçişte bütün kliplerin o anki payını koru.
+  const loops=['dur0','kbekle','yuru','kos','depar','yan','yan','geri','surme'];
+  const phaseBias=[0,0,-.01,0,.46,-.03,.47,-.19,.5];
+  function strideBlend(q,name,flip,speed,tick,reset){
+    const weights=q.strides||(q.strides=new Float32Array(loops.length));
+    let a=loops.indexOf(name)+(flip?1:0),b=a,t=0;
+    if(name==='yuru'||name==='kos'||name==='depar'){
+      a=speed<4?2:3;b=a+1;
+      t=a===2?ss(1.46,3.22,speed):ss(4.62,6.86,speed);
+    }
+    const gain=reset?1:1-Math.exp(-tick*(name==='surme'?29:19));
+    let sum=0;
+    for(let i=0;i<loops.length;i++){
+      const target=i===a?1-t:i===b?t:0;
+      const w=weights[i]=mix(weights[i],target,gain);
+      if(w<.003)continue;
+      sum+=w;
+      loopPose(q,loops[i],q.phase+phaseBias[i],i===6,w/sum);
+    }
+  }
+  // Koşu kaydındaki göğüs dönüşü ile kollar aynı karede yön
+  // değiştirmesin. Dirsekler omuzları, eller dirsekleri takip eder.
+  // Eklem açıları yerel. Ayak, kalça ve top hedefi gecikmez.
+  const upperJoints=[1,2,3,4,6,7,8,9,11,13,35,36,38,40];
+  const response=[59,56,54,53,59,62,54,46,39,34,54,46,39,34];
+  function followArms(q,tick,now){
+    const prev=q.upperPose||(q.upperPose=upperJoints.map(Q));
+    const follow=tick>0&&tick<.095&&Math.abs(now-q.upperTime-tick)<.001;
+    for(let j=0;j<upperJoints.length;j++){
+      const joint=q.bones[upperJoints[j]].quaternion;
+      if(follow)joint.slerp(prev[j],Math.exp(-tick*response[j]));
+      prev[j].copy(joint);
+    }
+    q.upperTime=now;
+  }
+  // Serbest bacağı, kayıtlı pozdaki gerçek bilek yüksekliğinden bul.
+  // Yerdeki ayağın basışını veya topla buluşacak ayağı yeniden hedefleme.
+  function swingPath(q,speed,forward,freeFoot,fatigue){
+    const drive=ss(1.95,6.42,speed)*ss(.42,.91,forward);
+    if(drive<.002)return;
+    const p=q.profile,withBall=q.gait==='surme';
+    const acceleration=ss(.004,.083,q.drive);
+    const cut=cl(q.bank*5.4,-1,1);
+    const stride=(p.uzun-.5)*.19+(withBall?-.051*p.kisa:.035*acceleration);
+    for(const i of feet){
+      if(i===freeFoot)continue;
+      const foot=q.P[i+4],toe=q.P[i+5],hip=q.P[i];
+      const air=ss(.025,.162,Math.min(foot.y-.079,toe.y-.039));
+      if(air<.008)continue;
+      const sign=i===29?1:-1,delta=foot.z-hip.z;
+      const back=ss(.03,-.38,delta),front=ss(-.09,.34,delta);
+      const flex=.069*p.sprint+.046*acceleration+.025*Number(p.takip)-.041*fatigue;
+      goal.copy(foot);
+      goal.z+=cl(delta*stride,-.082,.082)+back*flex*.46;
+      goal.y+=back*flex+front*(.038*acceleration-.038*p.kisa*Number(withBall));
+      goal.x+=sign*(.035*p.denge-.018*p.sprint)+cut*(.028+.027*front);
+      goal.y=Math.max(goal.y,.094,foot.y-toe.y+.046);
+      reach(q,i,goal,air*drive,true);
+      refreshLeg(q,i);
+    }
+  }
   function motion(f,q){
     const {event:e,elapsed:u,clock,foot,possession,touch}=f.kit;
     const tag=e?.tip||'', speed=Math.hypot(f.hiz.x,f.hiz.z), yaw=f.kok.rotation.y;
-    const forward=(f.hiz.x*Math.sin(yaw)+f.hiz.z*Math.cos(yaw))/Math.max(.01,speed);
-    const side=f.hiz.x*Math.cos(yaw)-f.hiz.z*Math.sin(yaw);
     const now=f.kareT>=0?f.kareT:clock,dt=now-q.lastTime;
     q.lastTime=now;
     const tick=dt>0&&dt<.23?dt:0;
+    const reset=!q.gait||!(dt>=0&&dt<.23);
+    const heading=runHeading(f,q,yaw,speed,tick,tag);
+    const forward=(f.hiz.x*Math.sin(heading)+f.hiz.z*Math.cos(heading))/Math.max(.01,speed);
+    const side=f.hiz.x*Math.cos(heading)-f.hiz.z*Math.sin(heading);
     if(!(dt>=0&&dt<.23)){
       q.exitAt=-Infinity;q.saveAt=q.balanceAt=null;
-      q.returnStep=null;q.cadence=0;
+      q.punchEvent=null;q.liveMark=false;
+      q.returnStep=null;q.cadence=0;q.lastBootTime=null;q.hitAngle=null;
     }
     if(f.kaleci){
       const range=q.ball.distanceTo(f.pos);
@@ -1558,6 +1986,17 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
       q.lastBall.copy(q.ball);
       if(!tick&&dt!==0)q.approach=0;
       else if(tick)q.approach=mix(q.approach||0,cl(((q.range??range)-range)/tick,-16,22),1-Math.exp(-tick*17));
+      const lateralBall=(q.ballSpeed.x*Math.cos(yaw)-q.ballSpeed.z*Math.sin(yaw));
+      if(reset){
+        q.readSide=0;q.setAt=-10;q.shufflePhase=0;q.rush=0;
+      }
+      if(tick){
+        q.shufflePhase=(q.shufflePhase+tick*cl(.61+.53*Math.abs(side),.61,2.29))%1;
+        const read=cl(lateralBall/9,-1,1)*ss(28,7,range)*ss(-.5,5,q.approach);
+        q.readSide=mix(q.readSide,read,1-Math.exp(-tick*11));
+        if(range<24&&range>2.8&&q.approach>6.8&&q.rush<=6.8&&now-q.setAt>.59)q.setAt=now;
+        q.rush=q.approach;
+      }
       q.range=range;
     }
     const idle=f.kaleci?'kbekle':'dur0';
@@ -1573,13 +2012,13 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
       else name='kos';
     }
     const h=D.moves[name];
-    if(!q.gait||dt<0||dt>.23){
+    if(reset){
       q.phase=(q.profile.seed%103)/103;q.mix=1;
       q.touchAt=q.swingAt=-Infinity;q.swing=0;q.bank=q.drive=0;
-      q.speed=speed;q.heading=yaw;
+      q.speed=speed;q.heading=heading;q.turnRate=0;
     }
     if(name!==q.gait||flip!==q.flip){
-      if(q.gait&&tick){q.lastGait=q.gait;q.lastFlip=q.flip;q.mix=0;}
+      if(q.gait&&tick)q.mix=0;
       else q.mix=1;
       q.gait=name;q.flip=flip;
     }
@@ -1590,11 +2029,26 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     if(f.kaleci&&dt!==0)keeperReturn(f,q,now,tick,ds,tag,u);
     q.prevPos.copy(f.pos);
     const phaseDt=tick&&speed>.75&&ds<1.48&&ds>.002?mix(tick,cl(ds/speed,tick*.6,tick*1.38),.65):tick;
-    const cadence=pace*h.fps/(h.n-1);
+    let cadence=pace*h.fps/(h.n-1);
+    if(name==='yuru'||name==='kos'||name==='depar'){
+      // Mesafe / çevrim. Klip değiştirilince aynı adım birden hızlanmasın.
+      const stepLen=key=>{const c=D.moves[key];return c.speed*(c.n-1)/c.fps};
+      const run=mix(stepLen('yuru'),stepLen('kos'),ss(1.46,3.22,speed));
+      const path=mix(run,stepLen('depar'),ss(4.62,6.86,speed));
+      cadence=cl(speed/(path*1.237*f.boy),.46,2.14);
+    }
+    if(!f.kaleci&&name!==idle)cadence*=1+q.profile.ritim;
+    if(name==='surme'){
+      const acik=ss(3.25,6.7,speed);
+      const ritim=mix(1.48,1.93,ss(4,8,speed))*(1+q.profile.ritim);
+      cadence=mix(cadence,ritim,acik*.74);
+      // Top duruyorsa tüm sürüş kaydını sabit bir asgari hızda oynatma.
+      cadence*=.14+.86*ss(.12,2.25,speed);
+    }
     // Ayak temasını sürdürerek hızlan ve yavaşla. Ağır bir gövdenin
     // adım boyu ile teknik oyuncunun kısa adım frekansı birbirinden ayrılır.
     const rapid=name==='surme'&&touch!=null;
-    const desired=cadence*(1+ss(2,6,speed)*(.041*q.profile.touch-.027*q.profile.build));
+    const desired=cadence*(1+ss(2,6,speed)*(.049*(.5-q.profile.uzun)+.037*q.profile.touch-.023*q.profile.build+.038*q.profile.kisa-.023*q.profile.agir));
     q.cadence=!tick||!q.cadence||name===idle?desired:
       mix(q.cadence,desired,1-Math.exp(-tick*(rapid?29:17)));
     const rate=q.cadence;
@@ -1602,28 +2056,34 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     if(name==='surme')carryPhase(f,q,now,tick,rate);
     else if(now>q.swingAt+.18)q.swing=0;
     if(tick){
-      const roll=cl(angleDiff(yaw-q.heading)/tick,-3,3)*ss(1,6.5,speed);
+      const roll=cl(angleDiff(heading-q.heading)/tick,-3,3)*ss(1,6.5,speed);
       q.bank=mix(q.bank,roll*.061,1-Math.exp(-tick*12));
       q.drive=mix(q.drive,cl((speed-q.speed)/tick,-7,8)*.013,1-Math.exp(-tick*11));
     }
-    q.speed=speed;q.heading=yaw;
+    q.speed=speed;q.heading=heading;
     q.mix=Math.min(1,q.mix+tick/.145);
-    const offset=k=>k==='depar'||k==='surme'?.5:k==='yuru'?.22:0;
-    if(q.mix<1)loopPose(q,q.lastGait,q.phase+offset(q.lastGait),q.lastFlip);
-    loopPose(q,name,q.phase+offset(name),flip,ss(0,1,q.mix));
+    strideBlend(q,name,flip,speed,tick,reset);
     const swingTime=now-q.swingAt;
+    const carryWeight=ss(.11,2.43,speed);
+    const nearTouch=bell(swingTime,0,.155);
     if(name==='surme'&&q.swing===29)loopPose(q,name,q.phase,true,bell(swingTime,0,.18)*q.mix);
+    if(name==='surme'&&speed<2.43){
+      // Hareket neredeyse durduğunda desteği yere indir, dokunuşu IK tamamlar.
+      loopPose(q,'dur0',q.phase,false,(1-carryWeight)*(1-.32*nearTouch)*q.mix);
+    }
     if(name==='surme'&&forward>.6){
       // Uzun sürüşte topu öne açınca koşu adımı uzar. Dokunuşa yaklaşınca
       // kısa sürüş klibine dön, ayak seçimini ve temas zamanını koru.
       const gap=1-bell(swingTime,0,.17);
-      const stretch=ss(4.35,7.4,speed)*gap*q.mix;
-      loopPose(q,'kos',q.phase,false,.36*stretch);
-      loopPose(q,'depar',q.phase+.5,false,.44*stretch*ss(5.4,7.4,speed));
+      const reachBall=ss(1.0,2.55,Math.hypot(f.pos.x-q.ball.x,f.pos.z-q.ball.z));
+      const stretch=ss(3.38,6.81,speed)*(.17+.83*gap)*q.mix*(.90+reachBall*.25-.10*q.profile.kisa);
+      loopPose(q,'kos',q.phase,false,.49*stretch);
+      loopPose(q,'depar',q.phase+.46,false,.74*stretch*ss(4.65,7.15,speed));
     }
     const root=q.group;
     let contestFoot=0;
     root.position.set(0,0,0);root.quaternion.identity();
+    if(!f.kaleci)root.rotation.y=wrapYaw(heading-yaw);
     // Maç kaydı dünya konumunu taşır. Denemedeki yürüyüş yolunu ikinci kez ekleme.
     if(goalkeeping){
       root.position.y=-f.kok.position.y/f.boy;
@@ -1676,15 +2136,24 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
       if(!f.kaleci){
         shield(f,q,1);
         const exitAge=now-q.exitAt;
-        if(exitAge>=0&&exitAge<.29){
+        if(exitAge>=0&&exitAge<.36){
           const thrust=bell(exitAge,.089,.19)*ss(0,.069,exitAge);
           const pivot=q.exitLoad*thrust;
           rotate(q.bones[1],.095*thrust,.105*pivot,-.087*pivot);
           rotate(q.bones[4],.062*thrust,-.088*pivot,-.096*pivot);
           rotate(q.bones[7],-.11*thrust,.106*pivot,.102*pivot);
           q.bones[0].position.y-=.034*thrust;
+          // İlk iki adımda dış ayağın itişinden sonra karşı diz öne gelir.
+          const lift=bell(exitAge,.174,.157)*(q.exitDrive||1)*ss(.5,4.5,speed);
+          const leg=q.exitSide>0?29:56;
+          if(leg!==q.swing||Math.abs(swingTime)>.151){
+            rotate(q.bones[leg],-.181*lift,0,.045*q.exitSide*lift);
+            rotate(q.bones[leg+2],.226*lift,0,0);
+          }
+          rotate(q.bones[q.exitSide>0?36:9],.19*lift,0,-.105*q.exitSide*lift);
+          rotate(q.bones[q.exitSide>0?9:36],-.22*lift,0,.117*q.exitSide*lift);
         }
-        const steer=q.bank*(possession?1.08:.88);
+        const steer=q.bank*(possession?1.08:.88)*(1-.22*ss(.02,.09,-q.drive));
         const braking=Math.max(0,-q.drive);
         rotate(q.bones[1],q.drive*.49,steer*.33,-steer*.46);
         rotate(q.bones[4],q.drive*.45,-steer*.48,-steer*.41);
@@ -1695,6 +2164,22 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
           const s=i===9?1:-1;
           rotate(q.bones[i],-braking*.78,steer*.38,s*(braking+.93*Math.max(0,s*steer)));
         }
+      }
+      if(!tag&&!f.kaleci){
+        // Canlı komutta topun çıkacağı kare henüz üretilmedi. Hazırlık
+        // aşamasında kalçayı alçalt, vuruş ayağını yükle ve denge kolunu aç.
+        const haz=f.hazirlik;
+        if(haz){
+          const sert=haz.sut||haz.orta,k=ss(sert?.20:.118,.008,haz.kalan);
+          const ayak=localPoint(f,q,q.ball,ballLocal).x>=0?29:56;
+          const s=ayak===29?1:-1;
+          rotate(q.bones[ayak],k*(sert?.34:.19),0,.043*s*k);
+          rotate(q.bones[ayak+2],k*(sert?.34:.17),0,0);
+          rotate(q.bones[4],-.048*k,.18*s*k,-.068*s*k);
+          rotate(q.bones[s>0?36:9],-.15*k,0,-s*.28*k);
+          q.bones[0].position.x-=s*.044*k;q.bones[0].position.y-=.036*k;
+        }
+        followArms(q,reset?0:tick,now);
       }
       if(tag==='kon'&&e.b){
         contestFoot=firstTouch(f,q,e,u);
@@ -1714,6 +2199,7 @@ vec3 dqYer(vec3 v){return dqDon(v)+2.*(dqR.w*dqD.xyz-dqD.w*dqR.xyz+cross(dqR.xyz
     if(tag==='cal')kinematics(q);
     else if(freeFoot)refreshLeg(q,freeFoot);
     if(!special){
+      if(!tag&&!f.kaleci)swingPath(q,speed,forward,freeFoot,clamp(f.bitkin||0));
       feetOnGrass(f,q,tick,freeFoot);
       for(const leg of feet)if(leg!==freeFoot)refreshLeg(q,leg);
     }else{

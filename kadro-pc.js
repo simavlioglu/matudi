@@ -140,6 +140,11 @@
     const T = THREE, { R, sc, ST } = q; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .96; const Mx = new T.Matrix4(), E = new T.Euler(), Q = new T.Quaternion(), S1 = new T.Vector3(), c = new T.Color(), kf = kafaGeo(T);
     ST.halk.forEach((h, n) => { h.a.geometry = insanGeo(T, [0, 1, 3, 0][n]); h.b.geometry = kf; [h.a, h.b].forEach(m => { m.material.vertexColors = true; m.material.color.set('#fff'); m.material.needsUpdate = true; }); h.L.forEach((y, i) => { const v = (i * 37 + n * 11) % 100 / 100; E.set(0, (y[1] ? -Math.sign(y[1]) * Math.PI / 2 : 0) + (v - .5) * .5, 0); Q.setFromEuler(E); const b = .92 + v * .2; S1.set(b, b, b); Mx.compose(new T.Vector3(y[0].x, y[0].y + .5, y[0].z), Q, S1); h.a.setMatrixAt(i, Mx); Mx.compose(new T.Vector3(y[0].x, y[0].y + 1.2 * b, y[0].z), Q, S1); h.b.setMatrixAt(i, Mx); h.b.setColorAt(i, c.set(TEN[(i * 7 + n) % 6]).convertSRGBToLinear()); }); h.a.instanceMatrix.needsUpdate = h.b.instanceMatrix.needsUpdate = h.b.instanceColor.needsUpdate = true; });
   }
+  window.tgYerelStad=q=>{
+    sahneKur(q);halkRenk(q);isik(q,'gece');
+    q.pc(null,()=>{q.gun.position.copy(q.gun.target.position).add(konum.fromArray(q.pcGun));});
+    const konum=new THREE.Vector3();
+  };
   function halkRenk(q) { const c = new THREE.Color(), g = new THREE.Color(); q.ST.halk.forEach((h, n) => { for (let i = 0; i < h.L.length; i++) { h.a.getColorAt(i, c); g.set(GYS[(i * 5 + n) % 7]).convertSRGBToLinear(); c.lerp(g, (i * 13 + n * 3) % 10 < 4 ? .87 : .13).multiplyScalar(.84); h.a.setColorAt(i, c); } h.a.instanceColor.needsUpdate = true; }); }
   function isik(q, hv) {
     const h = q.sc.children.find(o => o.isHemisphereLight), acik = hv !== 'gece' && hv !== 'sis' && hv !== 'yagmur' && hv !== 'kar', gc = hv === 'gece'; q.pcGun = gc ? [-14, 30, 20] : acik ? [-27, 26, 17] : [-16, 31, 18];
