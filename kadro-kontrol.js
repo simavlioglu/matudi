@@ -8,7 +8,7 @@ const tuslar=[
 ];
 class Kontrol{
  constructor(n){
-  this.n=n;this.sec=[4,11];this.once=[-1,-1];this.kilit=[0,0];this.temiz();
+  this.n=n;this.uzak=[null,null];this.sec=[4,11];this.once=[-1,-1];this.kilit=[0,0];this.temiz();
  }
  temiz(){this.keys=new Set();this.emir=[null,null];this.guc=[null,null];this.pad=[[],[]];this.yon=[[0,0],[0,0]]}
  insan(t){return t<this.n}
@@ -23,6 +23,7 @@ class Kontrol{
  oku(m){
   const pads=Array.from(navigator.getGamepads?.()||[]).filter(p=>p?.mapping==='standard');
   for(let t=0;t<this.n;t++){
+   if(this.uzak[t]){this.yon[t]=this.uzak[t];continue}
    const down=i=>+this.keys.has(tuslar[t][i]),p=pads[t];
    const axis=i=>Math.abs(p?.axes[i]||0)>.19?p.axes[i]:0;
    let x=down(3)-down(2)||axis(0),z=down(1)-down(0)||axis(1);
@@ -155,37 +156,100 @@ const yardim=`<div class="dkKeys">
 </div>`;
 let cam,m,girdi,bant,raf,son,art=0,n=1,donuk=true,bitti=false,kamera=0;
 function sil(){cancelAnimationFrame(raf);cam?.kapat();cam=m=girdi=bant=null;donuk=true;art=0}
-function cik(){sil();root.close();root.innerHTML=''}
+function cik(){agKapat();sil();root.close();root.innerHTML=''}
+/* Online: odayı kuran maçı çalıştırır, katılan yalnız tuşlarını gönderir ve gelen kareleri oynatır. */
+const PID='babavance-hizli-';let ag=null;
+const misafirMi=()=>ag?.rol==='katil';
+function gonder(o){if(ag?.con?.open)ag.con.send(o)}
+function agKapat(){const a=ag;ag=null;if(a){clearTimeout(a.sure);try{a.peer.destroy()}catch(e){}}}
+function durumYaz(t){const e=find('.dkDurum');if(e)e.textContent=t}
+function koptu(a){
+ if(ag!==a)return;const oyunda=!!m;agKapat();
+ if(!oyunda){durumYaz('Bağlantı koptu.');return}
+ donuk=true;girdi?.temiz();const menu=find('.dkMenu');menu.hidden=false;
+ menu.innerHTML='<div class="dkBox"><h2>Rakip ayrıldı</h2><footer><button data-act="ayar">Yeni maç</button><button data-act="cik">Çık</button></footer></div>';
+}
+function bagla(a,c){
+ a.con=c;c.on('data',v=>{if(ag===a&&v&&typeof v==='object')(a.rol==='kur'?kurucuAl:misafirAl)(v)});
+ c.on('close',()=>koptu(a));c.on('error',()=>koptu(a));
+}
+function odaKur(){
+ agKapat();if(!window.Peer){durumYaz('Bağlantı kütüphanesi yüklenemedi. Sayfayı yenile.');return}
+ const kod=String(1000+Math.floor(Math.random()*9000)),a=ag={rol:'kur',kod,peer:new Peer(PID+kod)};
+ durumYaz('Oda açılıyor…');
+ a.peer.on('open',()=>{if(ag===a)durumYaz('Oda kodu: '+kod+' · Arkadaşın bekleniyor…')});
+ a.peer.on('connection',c=>{
+  if(ag!==a||a.con){c.on('open',()=>c.close());return}
+  bagla(a,c);c.on('open',()=>{if(ag===a)baslat(2)});
+ });
+ a.peer.on('error',e=>{if(ag!==a||a.con?.open)return;if(e.type==='unavailable-id')odaKur();else durumYaz('Oda açılamadı. İnternetini kontrol edip tekrar dene.')});
+}
+function odayaKatil(){
+ const kod=(find('.dkKod')?.value||'').trim();if(!/^\d{4}$/.test(kod)){durumYaz('4 haneli oda kodunu yaz.');return}
+ agKapat();if(!window.Peer){durumYaz('Bağlantı kütüphanesi yüklenemedi. Sayfayı yenile.');return}
+ const a=ag={rol:'katil',kod,peer:new Peer()};durumYaz('Bağlanılıyor…');
+ a.peer.on('open',()=>{if(ag===a)bagla(a,a.peer.connect(PID+kod,{reliable:true,serialization:'json'}))});
+ a.peer.on('error',e=>{if(ag!==a||a.con?.open)return;agKapat();durumYaz(e.type==='peer-unavailable'?'Bu kodla oda yok.':'Bağlanılamadı. Tekrar dene.')});
+ a.sure=setTimeout(()=>{if(ag===a&&!m){agKapat();durumYaz('Bağlanılamadı. Kodu kontrol et.')}},15000);
+}
+function kurucuAl(v){
+ if(!m||!girdi)return;
+ if(v.t==='tus'&&Number.isInteger(v.k)&&v.k>=5&&v.k<=10){if(!donuk)girdi.bas(1,v.k,!!v.on,m)}
+ else if(v.t==='yon'&&Array.isArray(v.v)){const k=x=>clamp(+x||0,-1,1);girdi.uzak[1]=[k(v.v[0]),k(v.v[1]),!!v.v[2],!!v.v[3]]}
+ else if(v.t==='durIste')dur(!donuk);
+}
+function misafirAl(v){
+ if(v.t==='basla'){clearTimeout(ag.sure);baslat(2,v.ilk);return}
+ if(!m||!bant)return;
+ if(v.t==='c'){
+  const h=v.h;bant.L.push(v.c);cam.parca(v.c);
+  m.t=h.t;m.g=h.g;m.dk=()=>h.dk;m.b.vx=h.vx;m.sahaVeri=h.sv;girdi.sec=h.sec;girdi.guc=h.guc;
+  m.P.forEach((p,i)=>{p.kon=h.kon[i];p.out=!!h.out[i]});m.haz=h.haz;if(h.bitti)bitti=true;
+ }else if(v.t==='dur')durGoster(!!v.v);
+}
 function ayar(){
- sil();bitti=false;
+ agKapat();sil();bitti=false;
  if(!root.open)root.showModal();
  root.innerHTML=`<section class="dkBox">
  <header><div><small>TRANSFER GECESİ &nbsp; / &nbsp; 7 × 7</small><h2>Hızlı maç</h2></div><button data-act="cik">Menüye dön</button></header>
  <div class="dkArena">${kadro.map((L,i)=>`<section style="--renk:${renk[i]}"><strong>${ad[i]} &nbsp; ${i?'←':'→'}</strong>${L.map(p=>`<div><b>${p[6]}</b> ${p[0]}</div>`).join('')}</section>`).join('')}<section><h3>Tuşlar &nbsp; · &nbsp; Kor / Buz</h3>${yardim}</section></div>
  <p>Yön vererek pas hedefini ve şut köşesini seç. Şutu basılı tutarak güç ver. Deparla şut çekersen kısa basışta seken şut (yakında ters köşe), yan yönle iç falso, uzun basışta düşen şut çıkar. Çalımda rakibe doğru makas, yana bilek hareketi, geriye çekiş, deparla ileriye itiş denersin. Savunmada aynı tuşu basılı tutarak rakibi karşıla. Esc ile duraklat. Radarda sarı nokta topu, beyaz halkalar kontrol edilen oyuncuları gösterir. Oyun kolunda sol çubukla yön ver, RT ile koş, A ile pas ver, B ile şut çek, X ile orta aç, Y ile ara pası ver, RB ile çalım at ve LB ile oyuncu değiştir.</p>
  <footer><button data-act="bir">Bilgisayara karşı</button><button data-act="iki">Aynı ekranda iki kişi</button></footer>
+ <div class="dkNet"><strong>Online · iki bilgisayar · ikiniz de WASD tuşları</strong><button data-act="kur">Oda kur</button><input class="dkKod" inputmode="numeric" maxlength="4" placeholder="Oda kodu" aria-label="Oda kodu"><button data-act="katil">Katıl</button></div>
+ <p class="dkDurum" role="status"></p>
  </section>`;
+}
+function durGoster(v){
+ donuk=bant.donuk=v;girdi.temiz();son=performance.now();
+ const menu=find('.dkMenu');menu.hidden=!v;
+ if(v)menu.innerHTML=`<div class="dkBox"><header><h2>Maç durdu</h2><button data-act="cik">Çık</button></header>${yardim}<footer>${ag?'':'<button data-act="ayar">Yeni maç</button>'}<button data-act="devam">Devam et</button></footer></div>`;
 }
 function dur(v){
  if(!m||bitti)return;
- donuk=bant.donuk=v;girdi.temiz();son=performance.now();
- const menu=find('.dkMenu');menu.hidden=!v;
- if(v)menu.innerHTML=`<div class="dkBox"><header><h2>Maç durdu</h2><button data-act="cik">Çık</button></header>${yardim}<footer><button data-act="ayar">Yeni maç</button><button data-act="devam">Devam et</button></footer></div>`;
+ if(misafirMi()){gonder({t:'durIste'});return}
+ durGoster(v);gonder({t:'dur',v});
 }
-function baslat(kisi){
+function baslat(kisi,uzakIlk){
  sil();n=kisi;bitti=false;
+ const misafir=misafirMi(),kim=i=>ag?(i===(misafir?1:0)?'SEN':'RAKİP'):i<n?i+1+'. OYUNCU':'BİLGİSAYAR';
  root.innerHTML=`<div class="dkView"><canvas></canvas></div>
  <div class="dkScore"><b>KOR</b><strong>0 – 0</strong><b>BUZ</b><time>1′</time></div>
  <div class="dkNav"><button data-act="kamera">Kamera · C</button><button data-act="dur">Duraklat · Esc</button></div>
- <div class="dkTeams">${ad.map((a,i)=>`<div style="--renk:${renk[i]}"><small>${i<n?i+1+'. OYUNCU':'BİLGİSAYAR'}</small><strong></strong><progress max="1" value="0"></progress></div>`).join('')}</div>
+ <div class="dkTeams">${ad.map((a,i)=>`<div style="--renk:${renk[i]}"><small>${kim(i)}</small><strong></strong><progress max="1" value="0"></progress></div>`).join('')}</div>
  <canvas class="dkRadar" width="384" height="250" aria-label="Saha radarı"></canvas>
  <div class="dkMenu" hidden></div>`;
  const view=find('.dkView'),cv=find('.dkView canvas');
- girdi=new Kontrol(n);
- const tk=kadro.map(L=>({g:L.map(p=>p[6]),tz:L.map(p=>tarzi(p)),ts:L.map(p=>tarzMotor(p))}));
- m=new MOTOR.Mac({tk,kontrol:girdi,insan:[false,false],sure:180,taktik:()=>'dengeli'});
- m.basla(0);m.sahne=()=>{m.goster=1};
- const ilk=m.ilerle(0);
+ girdi=new Kontrol(misafir?1:n);if(ag&&!misafir)girdi.uzak[1]=[0,0,false,false];
+ let ilk=uzakIlk;
+ if(misafir){
+  girdi.bas=(t,k,on)=>gonder({t:'tus',k,on});
+  m={t:0,g:[0,0],dk:()=>1,b:{vx:0},P:Array.from({length:14},()=>({kon:100,out:false})),sahip:null,sahaVeri:[[0,0],[0,0]],haz:null};
+ }else{
+  const tk=kadro.map(L=>({g:L.map(p=>p[6]),tz:L.map(p=>tarzi(p)),ts:L.map(p=>tarzMotor(p))}));
+  m=new MOTOR.Mac({tk,kontrol:girdi,insan:[false,false],sure:180,taktik:()=>'dengeli'});
+  m.basla(0);m.sahne=()=>{m.goster=1};
+  ilk=m.ilerle(0);gonder({t:'basla',ilk});
+ }
  bant={p:null,e:0,L:[ilk],hiz:1,canli:true};
  cam=SAHA.ac(cv,view,{olay(){},saat(){}});
  cam.takimlar(kadro.map((L,i)=>({k:L.map((p,j)=>({p,no:[1,4,2,6,10,9,11][j],ad:p[0]})),r:i?'#2f77e9':'#e32e35',f:i?['#2256be','#a5ecff','#ffffff','kol','#fff']:['#e72d38','#651022','#ffffff','cizgi','#10172d']})),0);
@@ -239,11 +303,21 @@ function baslat(kisi){
    }
  };
  donuk=false;son=performance.now();
+ let yonSon='',yonAn=0;
+ const sonuc=()=>{
+  cancelAnimationFrame(raf);donuk=true;
+  const menu=find('.dkMenu');menu.hidden=false;
+  menu.innerHTML=`<div class="dkBox"><small>MAÇ SONUCU</small><h2>KOR &nbsp; ${m.g.join(' – ')} &nbsp; BUZ</h2><p>Şutlar &nbsp; ${m.sahaVeri[0][1]} – ${m.sahaVeri[1][1]} &nbsp; · &nbsp; Paslar &nbsp; ${m.sahaVeri[0][0]} – ${m.sahaVeri[1][0]}</p><footer><button data-act="cik">Menüye dön</button><button data-act="tekrar">Rövanş</button></footer></div>`;
+  if(misafirMi())menu.querySelector('[data-act="tekrar"]')?.remove();
+ };
  const loop=t=>{
   if(!m)return;
   raf=requestAnimationFrame(loop);
   if(donuk||document.hidden){son=t;return}
-  girdi.oku(m);art+=clamp((t-son)*.001,0,.12);son=t;
+  girdi.oku(m);const gecen=clamp((t-son)*.001,0,.12);son=t;
+  if(misafirMi()){
+   const y=JSON.stringify(girdi.yon[0]);if(y!==yonSon||t-yonAn>200){yonSon=y;yonAn=t;gonder({t:'yon',v:girdi.yon[0]})}
+  }else art+=gecen;
   while(art>=.04&&!bitti){
    art-=.04;
    const c=m.ilerle(.04);
@@ -251,6 +325,7 @@ function baslat(kisi){
     e.yav=0;e.im=0;
     if(e.tip==='pas'||e.tip==='sut')e.yon=Math.atan2(m.b.vz,m.b.vx);
    }
+   if(ag){const s=m.sahip,v=s?.niyet;gonder({t:'c',c,h:{t:m.t,g:m.g,dk:m.dk(),vx:m.b.vx,sec:girdi.sec,guc:girdi.guc,sv:m.sahaVeri,kon:m.P.map(p=>Math.round(p.kon)),out:m.P.map(p=>p.out?1:0),haz:s?.s&&v?[s.i,v.tip==='sut',v.t-m.t,v.q?.tur==='orta']:null,bitti:c.dur==='bitis'}})}
    bant.L.push(c);cam.parca(c);
    if(c.dur==='gol')m.golSonrasi();
    else if(c.dur==='karar')m.kararVer(m.rastV(),m.rastK());
@@ -258,28 +333,27 @@ function baslat(kisi){
   }
   // Sabit motor adımlarını ekran yenileme hızında ara değerle.
   const sonKare=bant.L[bant.L.length-1];
-  bant.imlec=bitti?sonKare.s:Math.max(0,sonKare.s-.04+art);
+  // Misafirde ağ dalgalanmasını yutmak için kare biraz geriden oynatılır.
+  if(!misafirMi())bant.imlec=bitti?sonKare.s:Math.max(0,sonKare.s-.04+art);
+  else{let i=(bant.imlec??sonKare.s-.12)+gecen;if(i<sonKare.s-.4)i=sonKare.s-.12;bant.imlec=Math.max(0,Math.min(i,bitti?sonKare.s:sonKare.s-.02))}
   for(const f of q.F){
    while(f.an.length&&f.an[0].son<bant.p-1.5)f.an.shift();
    f.hazirlik=null;
   }
-  const s=m.sahip,nvt=s?.niyet;
-  if(s?.s&&nvt){
-   q.F[s.i].hazirlik={sut:nvt.tip==='sut',kalan:nvt.t-m.t,orta:nvt.q?.tur==='orta'};
-  }
+  const s=m.sahip,nvt=s?.niyet,hz=misafirMi()?m.haz:s?.s&&nvt?[s.i,nvt.tip==='sut',nvt.t-m.t,nvt.q?.tur==='orta']:null;
+  if(hz&&q.F[hz[0]])q.F[hz[0]].hazirlik={sut:hz[1],kalan:hz[2],orta:hz[3]};
   affiche();
-  if(bitti){
-   cancelAnimationFrame(raf);donuk=true;
-   const menu=find('.dkMenu');menu.hidden=false;menu.innerHTML=`<div class="dkBox"><small>MAÇ SONUCU</small><h2>KOR &nbsp; ${m.g.join(' – ')} &nbsp; BUZ</h2><p>Şutlar &nbsp; ${m.sahaVeri[0][1]} – ${m.sahaVeri[1][1]} &nbsp; · &nbsp; Paslar &nbsp; ${m.sahaVeri[0][0]} – ${m.sahaVeri[1][0]}</p><footer><button data-act="cik">Menüye dön</button><button data-act="tekrar">Rövanş</button></footer></div>`;
-  }
+  if(bitti&&(!misafirMi()||bant.imlec>=bant.L[bant.L.length-1].s-.05))sonuc();
  };
  raf=requestAnimationFrame(loop);
 }
 root.onclick=e=>{
  const a=e.target.closest('button')?.dataset.act;
  if(a==='cik')cik();if(a==='ayar')ayar();if(a==='dur'||a==='devam')dur(!donuk);
- if(a==='bir'||a==='iki'||a==='tekrar')baslat(a==='bir'?1:a==='iki'?2:n);
+ if(a==='bir'||a==='iki'){agKapat();baslat(a==='bir'?1:2)}
+ if(a==='tekrar'&&!misafirMi())baslat(n);
  if(a==='kamera')kamera^=1;
+ if(a==='kur')odaKur();if(a==='katil')odayaKatil();
 };
 function tus(e){
  if(!root.open)return;
@@ -288,7 +362,7 @@ function tus(e){
  if(code==='Escape'){e.preventDefault();if(on&&!e.repeat){if(m&&!bitti)dur(!donuk);else cik()}return}
  if(!m||donuk)return;
  if(code==='KeyC'){if(on&&!e.repeat)kamera^=1;return}
- for(let t=0;t<n;t++){
+ for(let t=0;t<(ag?1:n);t++){
   const k=tuslar[t].indexOf(code);if(k<0)continue;
   e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
   if(on)girdi.keys.add(code);else girdi.keys.delete(code);
@@ -296,8 +370,8 @@ function tus(e){
  }
 }
 window.addEventListener('keydown',tus,true);window.addEventListener('keyup',tus,true);
-window.addEventListener('blur',()=>{if(m&&!donuk)dur(true)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&m&&!donuk)dur(true)});
+window.addEventListener('blur',()=>{if(!m||donuk)return;if(ag)girdi.temiz();else dur(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&m&&!donuk&&!misafirMi())dur(true)});
 root.oncancel=e=>{e.preventDefault();if(m&&!bitti)dur(!donuk);else cik()};
 document.getElementById('tgPlay').onclick=ayar;
 })();
